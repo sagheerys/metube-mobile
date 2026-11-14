@@ -21,6 +21,9 @@ class Wire {
   final Stream<Map<String, dynamic>> _replies;
   var _id = 0;
 
+  /// The server's reply to `initialize`.
+  late final Map<String, dynamic> initialized;
+
   static Future<Wire> connect(LibraryTools tools, CompanionLog log) async {
     final toServer = StreamController<List<int>>();
     final fromServer = StreamController<List<int>>();
@@ -33,11 +36,13 @@ class Wire {
       IOStreamTransport(stream: toServer.stream, sink: fromServer.sink),
     );
     final wire = Wire._(toServer, replies);
-    await wire.call('initialize', {
-      'protocolVersion': '2025-11-25',
-      'capabilities': {},
-      'clientInfo': {'name': 't', 'version': '1'},
-    });
+    wire.initialized =
+        (await wire.call('initialize', {
+              'protocolVersion': '2025-11-25',
+              'capabilities': {},
+              'clientInfo': {'name': 't', 'version': '1'},
+            }))['result']
+            as Map<String, dynamic>;
     wire._send({'jsonrpc': '2.0', 'method': 'notifications/initialized'});
     return wire;
   }
@@ -93,7 +98,17 @@ void main() {
   tearDown(() => f.dispose());
 
   test('every tool answers through the MCP layer', () async {
-    final w = await Wire.connect(LibraryTools(LinkedLibrary(f.dir)), log);
+    final opened = <String>[];
+    final w = await Wire.connect(
+      LibraryTools(
+        LinkedLibrary(f.dir),
+        launch: (address) async {
+          opened.add(address);
+          return true;
+        },
+      ),
+      log,
+    );
     final backups = clipIdFor(backupsUrl);
     final calls = <String, Map<String, Object?>>{
       Tools.overview: {},
@@ -108,6 +123,7 @@ void main() {
         'max_chars': 1000,
         'text': 'spoken',
       },
+      Tools.open: {'clip': backups, 'at_sec': 30.0},
     };
     for (final MapEntry(key: name, value: args) in calls.entries) {
       final (text, isError) = await w.tool(name, args);
@@ -116,6 +132,21 @@ void main() {
     }
     await w.close();
     expect(err.toString(), contains('call ${Tools.card} clip=$backups'));
+    expect(opened, ['metube://open?clip=$backups&t=30']);
+  });
+
+  test('the assistant is told how to link and how to play', () async {
+    final w = await Wire.connect(LibraryTools(LinkedLibrary(f.dir)), log);
+    final text = w.initialized['instructions'] as String;
+    expect(text, contains('never write one yourself'));
+    expect(text, contains(Tools.open));
+    // Only the tool that opens a clip admits it is not read-only.
+    final listed = (await w.call('tools/list'))['result']['tools'] as List;
+    for (final t in listed) {
+      final readOnly = t['annotations']['readOnlyHint'] as bool;
+      expect(readOnly, t['name'] != Tools.open, reason: '${t['name']}');
+    }
+    await w.close();
   });
 
   test('a missing snapshot becomes a sentence, not a crash', () async {
@@ -142,7 +173,7 @@ void main() {
     await w.close();
   });
 
-  test('the catalog is fixed: six tools, prefixed, closed schemas', () {
+  test('the catalog is fixed: seven tools, prefixed, closed schemas', () {
     expect(catalog.map((t) => t.name), [
       Tools.overview,
       Tools.findClips,
@@ -150,6 +181,7 @@ void main() {
       Tools.card,
       Tools.chapters,
       Tools.transcript,
+      Tools.open,
     ]);
     for (final t in catalog) {
       expect(t.name, startsWith('metube_'));

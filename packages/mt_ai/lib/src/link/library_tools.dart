@@ -11,9 +11,14 @@ import 'tool_answer.dart';
 /// The MCP layer only maps arguments and results; everything an assistant
 /// can learn is decided here, which keeps it testable without a client.
 class LibraryTools {
-  LibraryTools(this.library);
+  LibraryTools(this.library, {this.launch});
 
   final LinkedLibrary library;
+
+  /// Hands a `metube://open` address to MeTube Ember on this computer and
+  /// says whether it could be started. Null where nothing can be opened,
+  /// as in tests that only read.
+  final Future<bool> Function(String address)? launch;
 
   /// Counts and names: what the library holds, before reading any of it.
   Future<ToolAnswer> overview() async {
@@ -97,6 +102,36 @@ class LibraryTools {
           'metube_get_transcript.',
     });
   }
+
+  /// Plays one shared clip in MeTube Ember from [atSec]. Assistants show
+  /// `metube://` links as plain text, so this is how "play it" reaches the
+  /// app; the address is built here from a checked id and a number, never
+  /// from what the assistant sent.
+  Future<ToolAnswer> openClip(String id, {int atSec = 0}) async {
+    final clip = await library.clip(id);
+    if (clip == null) return ToolAnswer.notInScope;
+    final end = clip.duration?.inSeconds;
+    final at = atSec.clamp(0, end == null || end <= 0 ? maxOpenSec : end);
+    final address = emberLink(clip, Duration(seconds: at));
+    final started = await launch?.call(address) ?? false;
+    if (!started) {
+      return ToolAnswer.error(
+        'MeTube Ember could not be started on this computer. The user can '
+        'paste this address into the Run box (Windows key + R) instead: '
+        '$address',
+      );
+    }
+    return ToolAnswer.data(ToolAnswer.sourceLibrary, {
+      'opened': clip.id,
+      'title': clip.title,
+      'at_sec': at,
+      'result': 'MeTube Ember is opening this clip on the user\'s computer.',
+    });
+  }
+
+  /// The furthest a link may start when the clip's length is unknown,
+  /// matching what Ember accepts.
+  static const maxOpenSec = 7 * 24 * 3600;
 
   static bool _hasAll(String folded, List<String> words) =>
       words.every(folded.contains);

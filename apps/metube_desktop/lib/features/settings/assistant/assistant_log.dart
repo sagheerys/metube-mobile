@@ -90,12 +90,16 @@ class _AssistantLogState extends ConsumerState<AssistantLog> {
   }
 }
 
-/// Clips the assistant opened today: each clip once, however many times.
+/// Clips the assistant read today: each clip once, however many times.
+/// Playing a clip in the app for the user reads nothing of it.
 int _clipsToday(List<LinkLogEntry> entries) {
   final now = DateTime.now();
   return {
     for (final e in entries)
-      if (e.clip != null && e.ok && DateUtils.isSameDay(e.at.toLocal(), now))
+      if (e.clip != null &&
+          e.ok &&
+          e.tool != 'metube_open_clip' &&
+          DateUtils.isSameDay(e.at.toLocal(), now))
         e.clip,
   }.length;
 }
@@ -134,6 +138,7 @@ class _LogLine extends StatelessWidget {
             'metube_get_card' => l.desktopAssistantToolCard,
             'metube_get_chapters' => l.desktopAssistantToolChapters,
             'metube_get_transcript' => l.desktopAssistantToolTranscript,
+            'metube_open_clip' => l.desktopAssistantToolOpen,
             _ => l.desktopAssistantToolOther,
           };
     final detail = outside

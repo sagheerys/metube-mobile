@@ -12,3 +12,4 @@ export 'src/link/spoken_tools.dart';
 export 'src/link/tool_answer.dart' show ToolAnswer;
 export 'src/mcp/companion_log.dart';
 export 'src/mcp/companion_server.dart' show companionVersion, serveOverStdio;
+export 'src/mcp/ember_launcher.dart' show launchEmber;

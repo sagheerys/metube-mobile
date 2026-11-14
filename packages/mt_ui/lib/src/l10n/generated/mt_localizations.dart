@@ -1400,6 +1400,12 @@ abstract class MTLocalizations {
   /// **'Searched for clips'**
   String get desktopAssistantToolFind;
 
+  /// No description provided for @desktopAssistantToolOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened a clip in MeTube'**
+  String get desktopAssistantToolOpen;
+
   /// No description provided for @desktopAssistantToolOther.
   ///
   /// In en, this message translates to:

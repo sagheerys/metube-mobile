@@ -861,6 +861,9 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopAssistantToolFind => 'بحث عن مقاطع';
 
   @override
+  String get desktopAssistantToolOpen => 'فتح مقطعاً في MeTube';
+
+  @override
   String get desktopAssistantToolOther => 'استعمل أداة';
 
   @override

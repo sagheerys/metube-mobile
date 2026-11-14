@@ -8,13 +8,19 @@ about them in your own words: "which of my clips talk about sourdough?",
 It works through **MCP** (Model Context Protocol), the standard most desktop
 assistants use to reach local tools. Ember ships a small companion program,
 `metube-mcp.exe`, next to `metube_desktop.exe`. The assistant starts it when
-it needs it. The companion only reads.
+it needs it. The companion reads, and the one thing it starts is Ember itself,
+to play a clip you asked for.
 
 ## What the assistant can and cannot do
 
-- **Read only.** It can list clips, search titles and what was said, and read
-  a time range of a transcript. It cannot delete, download, add or change
+- **Reads, and plays when asked.** It can list clips, search titles and what
+  was said, and read a time range of a transcript. Ask it to play a clip or a
+  moment and it opens that clip in Ember at that second; your assistant may
+  ask you before the first time. It cannot delete, download, add or change
   anything, and it never contacts your server.
+- **Why it opens the clip itself.** Most assistants show `metube://` links
+  as plain text that cannot be clicked, in chat and in the pages they make.
+  Copying a link into the Run box (Windows key + R) works too.
 - **Only what you choose.** Reading starts off. When you turn it on, the
   choice starts empty: you pick folders and tags, or the whole library on
   purpose. A clip outside your choice is not written where the companion

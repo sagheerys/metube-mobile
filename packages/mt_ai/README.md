@@ -10,8 +10,9 @@ same computer (Claude Desktop, Claude Code, LM Studio and others) read them.
 - `lib/mt_ai.dart` — for the apps: the snapshot and the link scope, writing
   the snapshot, reading the companion's log, and adding the companion to an
   assistant's MCP settings file without touching the rest of it.
-- `lib/companion.dart` and `bin/metube_mcp.dart` — the companion: six read-only
-  tools over stdio, answering both the `initialize` era of MCP and 2026-07-28.
+- `lib/companion.dart` and `bin/metube_mcp.dart` — the companion: six reading
+  tools and one that plays a clip in Ember, over stdio, answering both the
+  `initialize` era of MCP and 2026-07-28.
 
 The companion reads files only and has **no network access**. It imports the
 network-free entry points of the other packages, and `test/companion_guard_test.dart`

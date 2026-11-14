@@ -20,13 +20,14 @@ import 'tool_catalog.dart';
 /// The companion's version, reported to the assistant on connect.
 const companionVersion = '0.1.0';
 
-/// Builds the MCP server with the six read-only tools of [catalog], in its
-/// order, answering from [tools].
+/// Builds the MCP server with the tools of [catalog], in its order,
+/// answering from [tools].
 McpServer buildCompanionServer(LibraryTools tools, CompanionLog log) {
   final server = McpServer(
     const Implementation(name: 'metube', version: companionVersion),
     options: const McpServerOptions(
       capabilities: ServerCapabilities(tools: ServerCapabilitiesTools()),
+      instructions: serverInstructions,
     ),
   );
   for (final spec in catalog) {
@@ -37,7 +38,7 @@ McpServer buildCompanionServer(LibraryTools tools, CompanionLog log) {
       inputSchema: spec.input,
       annotations: ToolAnnotations(
         title: spec.title,
-        readOnlyHint: true,
+        readOnlyHint: spec.readOnly,
         destructiveHint: false,
         idempotentHint: true,
         openWorldHint: false,
@@ -115,6 +116,10 @@ Future<ToolAnswer> _answer(
         fromSec: number('from_sec') ?? 0,
         toSec: number('to_sec'),
         maxChars: number('max_chars') ?? 6000,
+      ),
+      Tools.open => await tools.openClip(
+        text('clip') ?? '',
+        atSec: number('at_sec') ?? 0,
       ),
       _ => const ToolAnswer.error('Unknown tool.'),
     };

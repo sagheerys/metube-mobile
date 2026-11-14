@@ -105,12 +105,15 @@ void main() {
         'metube_get_card',
         'metube_get_chapters',
         'metube_get_transcript',
+        'metube_open_clip',
       ],
     );
+    expect(init['result']['instructions'], contains('metube_open_clip'));
     for (final t in tools) {
       expect(t['annotations'], {
         'title': t['title'],
-        'readOnlyHint': true,
+        // Opening a clip is the one thing that is not reading.
+        'readOnlyHint': t['name'] != 'metube_open_clip',
         'destructiveHint': false,
         'idempotentHint': true,
         'openWorldHint': false,
@@ -177,7 +180,7 @@ void main() {
       contains('2026-07-28'),
     );
     final tools = await c.request('tools/list', {'_meta': meta});
-    expect((tools['result']['tools'] as List), hasLength(6));
+    expect((tools['result']['tools'] as List), hasLength(7));
     final card = _toolBody(
       await c.request('tools/call', {
         '_meta': meta,

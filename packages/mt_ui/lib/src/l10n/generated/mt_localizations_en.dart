@@ -812,6 +812,9 @@ class MTLocalizationsEn extends MTLocalizations {
   String get desktopAssistantToolFind => 'Searched for clips';
 
   @override
+  String get desktopAssistantToolOpen => 'Opened a clip in MeTube';
+
+  @override
   String get desktopAssistantToolOther => 'Used a tool';
 
   @override

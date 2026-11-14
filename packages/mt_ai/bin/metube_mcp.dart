@@ -2,6 +2,8 @@
 // computer starts it and talks to it over stdin and stdout; it reads the
 // library snapshot Ember wrote and the transcripts it names, and nothing
 // else. It has no network access and knows no server address or password.
+// The one thing it starts is Ember itself, to play a clip the user asked
+// for.
 //
 // Usage: metube-mcp [--data <folder>]
 // The folder defaults to Ember's data folder, %APPDATA%\MeTube Ember.
@@ -24,7 +26,10 @@ Future<void> main(List<String> args) async {
     return;
   }
   log.write('started, version $companionVersion, pid $pid');
-  await serveOverStdio(LibraryTools(LinkedLibrary(data)), log);
+  await serveOverStdio(
+    LibraryTools(LinkedLibrary(data), launch: launchEmber),
+    log,
+  );
 }
 
 Directory? _dataFolder(List<String> args) {

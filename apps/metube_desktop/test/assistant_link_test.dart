@@ -251,6 +251,12 @@ void main() {
         clip: 'c_ffffffffffffffff',
         ok: false,
       ),
+      LinkLogEntry(
+        at: DateTime.now().subtract(const Duration(minutes: 3)),
+        tool: 'metube_open_clip',
+        clip: clipIdFor(_talk),
+        chars: 200,
+      ),
     ];
 
     ShellHarness harness(LinkSettings settings) => ShellHarness(
@@ -332,6 +338,8 @@ void main() {
       expect(find.text('Counting songs'), findsOneWidget);
       expect(find.text('Searched what was said'), findsOneWidget);
       expect(find.text('6 places'), findsOneWidget);
+      expect(find.text('Opened a clip in MeTube'), findsOneWidget);
+      expect(find.text('Home lab hour'), findsOneWidget);
       expect(find.text('Asked for a clip outside your choice'), findsOneWidget);
       expect(find.text('Given nothing'), findsOneWidget);
       expect(find.textContaining('read 1 clip today'), findsOneWidget);
