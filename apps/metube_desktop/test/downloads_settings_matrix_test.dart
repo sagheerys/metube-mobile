@@ -142,6 +142,7 @@ void main() {
     'appearance',
     'transcripts',
     'updates',
+    'assistant',
   ]) {
     testWidgets('settings: $pane', (tester) async {
       await expectNoOverflow(

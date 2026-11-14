@@ -10,6 +10,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # The library link: the snapshot an assistant's companion reads, and
+  # the assistants' settings files it edits.
+  mt_ai:
+    path: ../../packages/mt_ai
   mt_core:
     path: ../../packages/mt_core
   mt_media:

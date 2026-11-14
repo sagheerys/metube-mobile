@@ -27,6 +27,14 @@ class TranscriptStore {
   static String nameFor(String canonicalUrl, String language) =>
       _hashName('$canonicalUrl\n$language');
 
+  /// The names the file of [canonicalUrl] in [language] may have on disk,
+  /// the current one first. For a reader outside the store that must name
+  /// the file without opening the folder.
+  static List<String> namesFor(String canonicalUrl, String language) => [
+    nameFor(canonicalUrl, language),
+    _legacyNameFor(canonicalUrl),
+  ];
+
   /// The name a clip's only file had before a clip could hold two
   /// languages. Still read, and replaced on the next write.
   static String _legacyNameFor(String canonicalUrl) => _hashName(canonicalUrl);

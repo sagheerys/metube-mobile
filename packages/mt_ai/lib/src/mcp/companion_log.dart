@@ -14,8 +14,8 @@ class CompanionLog {
   final File? file;
   final IOSink _err;
 
-  /// Past this size the file is renamed to `.1`, replacing the previous
-  /// one, so the log never grows without bound.
+  /// Past this size the file is copied to `.1`, replacing the previous
+  /// copy, and emptied, so the log never grows without bound.
   static const maxBytes = 512 * 1024;
 
   void call(
@@ -45,9 +45,11 @@ class CompanionLog {
     if (f == null) return;
     try {
       if (f.existsSync() && f.lengthSync() > maxBytes) {
-        final old = File('${f.path}.1');
-        if (old.existsSync()) old.deleteSync();
-        f.renameSync(old.path);
+        // Emptied in place rather than renamed: an assistant installed from
+        // the Microsoft Store would put a newly created file in its own
+        // private copy of AppData, where Ember could no longer read it.
+        f.copySync('${f.path}.1');
+        f.writeAsStringSync('', flush: true);
       }
       f.parent.createSync(recursive: true);
       f.writeAsStringSync('$line\n', mode: FileMode.append, flush: true);

@@ -6,5 +6,8 @@
 /// package, so it can never reach any of it.
 library;
 
+export 'src/link/assistant_setup.dart';
 export 'src/link/library_snapshot.dart';
+export 'src/link/link_files.dart';
+export 'src/link/link_log.dart';
 export 'src/link/link_scope.dart';

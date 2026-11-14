@@ -7,7 +7,9 @@ The first part is the **library link**: the app writes a snapshot of the clips
 the user chose to share, and a companion MCP executable lets an assistant on the
 same computer (Claude Desktop, Claude Code, LM Studio and others) read them.
 
-- `lib/mt_ai.dart` — the snapshot and the link scope, for the apps.
+- `lib/mt_ai.dart` — for the apps: the snapshot and the link scope, writing
+  the snapshot, reading the companion's log, and adding the companion to an
+  assistant's MCP settings file without touching the rest of it.
 - `lib/companion.dart` and `bin/metube_mcp.dart` — the companion: six read-only
   tools over stdio, answering both the `initialize` era of MCP and 2026-07-28.
 

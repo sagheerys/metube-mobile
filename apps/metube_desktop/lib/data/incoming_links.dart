@@ -4,7 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// a browser or another program opened, or a link copied elsewhere that the
 /// user chose to add. Each one **opens the add dialog with it; nothing is
 /// ever sent to the server by itself**, so a web page that opens such a link
-/// can at most put a link in front of the user.
+/// can at most put a link in front of the user. A `metube://open` address
+/// from a linked assistant plays a clip already in the library instead.
 ///
 /// A link that comes before the window can show it (the app started by the
 /// link) waits for the shell.
@@ -56,10 +57,41 @@ String? linkFromProtocol(String address) {
   return link.host.isEmpty ? null : link.toString();
 }
 
-/// The links among a start's arguments: Windows starts the app with the
-/// `metube://` address as one argument.
+/// A clip and the second to start it at, from a linked assistant's answer.
+class ClipMoment {
+  const ClipMoment(this.clip, this.at);
+
+  /// The opaque id the link snapshot gives the clip.
+  final String clip;
+  final Duration at;
+}
+
+/// The clip a `metube://open?clip=…&t=…` address names, when the id has the
+/// snapshot's shape. It only starts a clip already in the library, so a web
+/// page that opens such a link can do no more than play it.
+ClipMoment? clipMomentFromProtocol(String address) {
+  final uri = Uri.tryParse(address.trim());
+  if (uri == null || uri.scheme != protocolScheme) return null;
+  final action = uri.host.isNotEmpty ? uri.host : uri.path;
+  if (action != 'open') return null;
+  final clip = uri.queryParameters['clip'] ?? '';
+  if (!_clipId.hasMatch(clip)) return null;
+  final seconds = int.tryParse(uri.queryParameters['t'] ?? '') ?? 0;
+  return ClipMoment(clip, Duration(seconds: seconds.clamp(0, _longest)));
+}
+
+final _clipId = RegExp(r'^c_[0-9a-f]{16}$');
+
+/// No clip runs this long; a larger number is a bad link, not a moment.
+const _longest = 7 * 24 * 3600;
+
+/// What a start's arguments bring: web links to add, and `metube://open`
+/// addresses kept whole for the shell to resolve. Windows starts the app
+/// with the `metube://` address as one argument.
 List<String> linksFromArgs(List<String> args) => [
-  for (final arg in args) ?linkFromProtocol(arg),
+  for (final arg in args)
+    ?(linkFromProtocol(arg) ??
+        (clipMomentFromProtocol(arg) == null ? null : arg.trim())),
 ];
 
 const protocolScheme = 'metube';

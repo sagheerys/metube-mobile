@@ -1,0 +1,191 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mt_ai/mt_ai.dart';
+import 'package:mt_ui/mt_ui.dart';
+
+import '../../../data/link/link_assistants.dart';
+import '../../../data/link/link_snapshot.dart';
+import 'assistant_pane.dart';
+
+/// "What the assistant read": when it last connected, how many clips it
+/// read today, and one line per call. Only what was read and when; the
+/// companion never logs a search phrase or a line of a transcript.
+class AssistantLog extends ConsumerStatefulWidget {
+  const AssistantLog({super.key});
+
+  /// The lines shown before "Full log".
+  static const shortLength = 5;
+
+  @override
+  ConsumerState<AssistantLog> createState() => _AssistantLogState();
+}
+
+class _AssistantLogState extends ConsumerState<AssistantLog> {
+  bool _full = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.mtl;
+    final p = MTThemeX.of(context).palette;
+    final text = Theme.of(context).textTheme;
+    final entries = ref.watch(linkLogProvider).valueOrNull ?? const [];
+    final titles = <String, String>{
+      for (final e
+          in ref.watch(linkEntriesProvider).valueOrNull ??
+              const <LibraryEntry>[])
+        clipIdFor(e.canonicalUrl): e.title,
+    };
+    final calls = entries.where((e) => !e.isStart).toList();
+    final shown = _full ? calls : calls.take(AssistantLog.shortLength);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LinkHeading(
+          l.desktopAssistantRead,
+          trailing: calls.length > AssistantLog.shortLength
+              ? MTLinkButton(
+                  label: l.desktopAssistantFullLog,
+                  icon: MTIcons.list,
+                  onPressed: () => setState(() => _full = !_full),
+                )
+              : null,
+        ),
+        const SizedBox(height: MTSpace.xs),
+        Text(
+          entries.isEmpty
+              ? l.desktopAssistantNever
+              : mtMetaLine([
+                  l.desktopAssistantLastContact(
+                    _when(context, entries.first.at),
+                  ),
+                  l.desktopAssistantReadToday(_clipsToday(entries)),
+                ]),
+          style: text.bodySmall?.copyWith(color: p.ink2),
+        ),
+        const SizedBox(height: MTSpace.xs),
+        for (final e in shown) _LogLine(entry: e, titles: titles),
+        const SizedBox(height: MTSpace.sm),
+        LinkRowLayout(
+          action: entries.isEmpty
+              ? null
+              : MTLinkButton(
+                  label: l.desktopAssistantClearLog,
+                  icon: MTIcons.trash,
+                  danger: true,
+                  onPressed: () => unawaited(clearLinkLogOf(ref)),
+                ),
+          children: [
+            Expanded(
+              child: Text(
+                l.desktopAssistantLogNote,
+                style: text.labelSmall?.copyWith(color: p.ink3),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Clips the assistant opened today: each clip once, however many times.
+int _clipsToday(List<LinkLogEntry> entries) {
+  final now = DateTime.now();
+  return {
+    for (final e in entries)
+      if (e.clip != null && e.ok && DateUtils.isSameDay(e.at.toLocal(), now))
+        e.clip,
+  }.length;
+}
+
+/// A time today as the clock reads it; an older one with its date.
+String _when(BuildContext context, DateTime at) {
+  final local = at.toLocal();
+  final loc = MaterialLocalizations.of(context);
+  final time = loc.formatTimeOfDay(TimeOfDay.fromDateTime(local));
+  return DateUtils.isSameDay(local, DateTime.now())
+      ? time
+      : '${loc.formatShortDate(local)} $time';
+}
+
+class _LogLine extends StatelessWidget {
+  const _LogLine({required this.entry, required this.titles});
+
+  final LinkLogEntry entry;
+  final Map<String, String> titles;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.mtl;
+    final p = MTThemeX.of(context).palette;
+    final text = Theme.of(context).textTheme;
+    final clip = entry.clip;
+    // A refused call about one clip: the companion gives the same answer
+    // for a clip outside the choice and one that does not exist.
+    final outside = clip != null && !entry.ok;
+    final what = outside
+        ? l.desktopAssistantOutside
+        : switch (entry.tool) {
+            'metube_library_overview' => l.desktopAssistantToolOverview,
+            'metube_find_clips' => l.desktopAssistantToolFind,
+            'metube_search_spoken' => l.desktopAssistantToolSpoken,
+            'metube_get_card' => l.desktopAssistantToolCard,
+            'metube_get_chapters' => l.desktopAssistantToolChapters,
+            'metube_get_transcript' => l.desktopAssistantToolTranscript,
+            _ => l.desktopAssistantToolOther,
+          };
+    final detail = outside
+        ? l.desktopAssistantGivenNothing
+        : !entry.ok
+        ? l.desktopAssistantNoAnswer
+        : clip != null
+        ? titles[clip] ?? ''
+        : switch (entry.tool) {
+            'metube_search_spoken' when entry.results != null =>
+              l.desktopAssistantPlaces(entry.results!),
+            'metube_find_clips' when entry.results != null =>
+              l.transcriptsClips(entry.results!),
+            _ => '',
+          };
+    final warn = outside || !entry.ok;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: MTSpace.xxs),
+      child: MergeSemantics(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 64,
+              child: Text(
+                MaterialLocalizations.of(
+                  context,
+                ).formatTimeOfDay(TimeOfDay.fromDateTime(entry.at.toLocal())),
+                style: text.labelSmall?.copyWith(color: p.ink3),
+              ),
+            ),
+            Expanded(
+              child: Text(
+                what,
+                style: text.bodySmall?.copyWith(
+                  color: warn ? p.accentInk : p.ink,
+                ),
+              ),
+            ),
+            const SizedBox(width: MTSpace.sm),
+            Flexible(
+              child: Text(
+                detail,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+                style: text.labelSmall?.copyWith(color: p.ink3),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

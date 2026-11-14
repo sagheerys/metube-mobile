@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mt_ai/mt_ai.dart' show LinkState;
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_ui/mt_ui.dart';
 
@@ -7,9 +8,13 @@ import '../../data/appearance_data.dart';
 import '../../data/channels_data.dart';
 import '../../data/choices_data.dart';
 import '../../data/library_data.dart';
+import '../../data/link/link_assistants.dart';
+import '../../data/link/link_settings.dart';
+import '../../data/link/link_snapshot.dart';
 import '../../data/update_data.dart';
 import '../../router.dart';
 import '../../shell/ui_zoom.dart';
+import 'assistant/assistant_rows.dart';
 import 'simple_panes.dart';
 import 'transcripts_pane.dart';
 
@@ -52,6 +57,20 @@ String? paneValue(BuildContext context, WidgetRef ref, EmberSettingsPane pane) {
         return l.updateVersionAvailable(release.version.toString());
       }
       return ref.watch(installedVersionProvider).valueOrNull;
+    case EmberSettingsPane.assistant:
+      if (!ref.watch(linkSettingsProvider.select((s) => s.on))) {
+        return l.settingsValueOff;
+      }
+      final linked = [
+        for (final a
+            in ref.watch(assistantStatusProvider).valueOrNull ?? const [])
+          if (a.state == LinkState.linked) assistantName(a.assistant),
+      ];
+      final reach = ref.watch(linkReachProvider);
+      return mtMetaLine([
+        ...linked,
+        if (reach != null) l.transcriptsClips(reach.shared),
+      ]);
     case EmberSettingsPane.about:
       final version = ref.watch(installedVersionProvider).valueOrNull;
       return version == null ? null : '${l.version} $version';

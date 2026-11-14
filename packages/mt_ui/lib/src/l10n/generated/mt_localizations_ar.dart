@@ -619,6 +619,272 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopAskEachTimeHint => 'يسألك Windows عن المجلد عند كل تنزيل.';
 
   @override
+  String get desktopAssistantAllow => 'السماح بالقراءة';
+
+  @override
+  String get desktopAssistantAllowOff =>
+      'متوقف، ولا يستطيع أي مساعد قراءة شيء.';
+
+  @override
+  String get desktopAssistantAllowOn =>
+      'يعمل والتطبيق مغلق أيضاً، على آخر حال للمكتبة.';
+
+  @override
+  String get desktopAssistantChange => 'تعديل الاختيار';
+
+  @override
+  String get desktopAssistantChosen => 'مجلدات ووسوم أختارها';
+
+  @override
+  String desktopAssistantChosenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مقطع مختار',
+      many: '$count مقطعاً مختاراً',
+      few: '$count مقاطع مختارة',
+      two: 'مقطعان مختاران',
+      one: 'مقطع واحد مختار',
+      zero: 'لم يُختر مقطع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get desktopAssistantClearLog => 'امسح السجل';
+
+  @override
+  String get desktopAssistantClipMissing => 'هذا المقطع لم يعد في مكتبتك.';
+
+  @override
+  String get desktopAssistantCodeHint => 'شغّل الأمر المنسوخ في الطرفية';
+
+  @override
+  String get desktopAssistantConnected => 'اتصل';
+
+  @override
+  String get desktopAssistantCopyCommand => 'انسخ الأمر';
+
+  @override
+  String get desktopAssistantCopySetup => 'انسخ إعداد MCP';
+
+  @override
+  String desktopAssistantDialogAfter(String name) {
+    return 'بعدها أغلق $name كلياً ثم افتحه.';
+  }
+
+  @override
+  String desktopAssistantDialogBody(String name) {
+    return 'سيُضاف هذا المدخل إلى ملف إعداد $name، وتُحفظ نسخة من الملف قبل تعديله.';
+  }
+
+  @override
+  String get desktopAssistantDialogFile => 'الملف';
+
+  @override
+  String desktopAssistantDialogTitle(String name) {
+    return 'ربط $name';
+  }
+
+  @override
+  String get desktopAssistantEmpty =>
+      'لم تختر شيئاً بعد، فالمساعد لا يرى أي مقطع.';
+
+  @override
+  String get desktopAssistantFix => 'أصلح الربط';
+
+  @override
+  String get desktopAssistantFoot =>
+      'المساعد لا يصل إلى إعداداتك، ولا إلى عنوان سيرفرك وكلمة مروره.';
+
+  @override
+  String get desktopAssistantFullLog => 'السجل كاملاً';
+
+  @override
+  String get desktopAssistantGivenNothing => 'لم يُعطَ شيئاً';
+
+  @override
+  String get desktopAssistantGone =>
+      'ملف الربط غير موجود في مجلد التطبيق. قد يكون برنامج الحماية أزاله.';
+
+  @override
+  String get desktopAssistantGoneHow => 'كيف أعيده';
+
+  @override
+  String get desktopAssistantGuide => 'دليل الربط';
+
+  @override
+  String get desktopAssistantHint =>
+      'يتيح لمساعد مثبّت على هذا الكمبيوتر، مثل Claude، أن يبحث في مكتبتك ويقرأ نصوص مقاطعها، فتسأله عنها بكلامك. للقراءة فقط: لا يحذف ولا ينزّل ولا يغيّر شيئاً. وما يقرؤه المساعد يصل إلى الشركة التي تشغّله.';
+
+  @override
+  String desktopAssistantLastContact(String time) {
+    return 'آخر اتصال $time';
+  }
+
+  @override
+  String get desktopAssistantLink => 'اربط';
+
+  @override
+  String get desktopAssistantLinked => 'مربوط';
+
+  @override
+  String get desktopAssistantLocalModel => 'لنموذج يعمل على جهازك';
+
+  @override
+  String get desktopAssistantLogNote =>
+      'يُحفظ هنا ما قُرئ ومتى، لا المحتوى ولا ما سُئل عنه.';
+
+  @override
+  String desktopAssistantMoved(String name) {
+    return 'تحديث التطبيق غيّر مكان ملف الربط، وما زال $name يبحث عنه في المكان القديم.';
+  }
+
+  @override
+  String get desktopAssistantNever => 'لم يتصل أي مساعد بعد.';
+
+  @override
+  String get desktopAssistantNoAnswer => 'تعذّر الرد';
+
+  @override
+  String get desktopAssistantNoFolders => 'لا مجلدات في المكتبة بعد.';
+
+  @override
+  String get desktopAssistantNoTags => 'لا وسوم بعد.';
+
+  @override
+  String get desktopAssistantNotInstalled => 'غير مثبّت على هذا الكمبيوتر';
+
+  @override
+  String get desktopAssistantNotLinked => 'غير مربوط';
+
+  @override
+  String get desktopAssistantNotWritten =>
+      'تعذّرت الكتابة في ملف إعداد المساعد.';
+
+  @override
+  String get desktopAssistantOldPlace => 'يبحث عن ملف الربط في مكان قديم';
+
+  @override
+  String get desktopAssistantOther => 'مساعد آخر';
+
+  @override
+  String get desktopAssistantOtherHint => 'الصق الإعداد فيه بيدك';
+
+  @override
+  String get desktopAssistantOutside => 'طلب مقطعاً خارج ما اخترته';
+
+  @override
+  String get desktopAssistantPick => 'اختر مجلدات ووسوماً';
+
+  @override
+  String desktopAssistantPlaces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موضع',
+      many: '$count موضعاً',
+      few: '$count مواضع',
+      two: 'موضعان',
+      one: 'موضع واحد',
+      zero: 'لا مواضع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String desktopAssistantReach(int shared, int total, int withText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      shared,
+      locale: localeName,
+      other: '$shared مقطع',
+      many: '$shared مقطعاً',
+      few: '$shared مقاطع',
+      two: 'مقطعان',
+      one: 'مقطع واحد',
+      zero: 'لا مقطع',
+    );
+    return '$_temp0 من $total، ولـ$withText منها نص يُقرأ.';
+  }
+
+  @override
+  String get desktopAssistantRead => 'ما قرأه المساعد';
+
+  @override
+  String desktopAssistantReadToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قرأ $count مقطع اليوم',
+      many: 'قرأ $count مقطعاً اليوم',
+      few: 'قرأ $count مقاطع اليوم',
+      two: 'قرأ مقطعين اليوم',
+      one: 'قرأ مقطعاً واحداً اليوم',
+      zero: 'لم يقرأ شيئاً اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get desktopAssistantRefused =>
+      'ملف إعداد المساعد معطوب، فلم يُكتب فيه شيء.';
+
+  @override
+  String get desktopAssistantRestart =>
+      'أعد تشغيل المساعد بعد ربطه. تطبيقات الجوال والمتصفح لا تصل إلى هذا الربط.';
+
+  @override
+  String get desktopAssistantRisk =>
+      'نص المقطع قد يحمل تعليمات مدسوسة لمساعدك. فإن كانت لمساعدك أدوات أخرى تُخرج بيانات، كالتصفح والبريد، فقد يُحمَل على تسريب ما قرأه من مكتبتك. التطبيق لا يملك منع ذلك: ضيّق ما يراه المساعد، وراجع أدواته.';
+
+  @override
+  String get desktopAssistantScope => 'ما يراه المساعد';
+
+  @override
+  String get desktopAssistantScopeNote =>
+      'ما عدا ذلك لا يراه المساعد، ولا طريق له إليه ولو عرف اسمه.';
+
+  @override
+  String get desktopAssistantShared =>
+      'إن كان حساب المساعد مشتركاً مع غيرك، فما قرأه المساعد يبقى في سجل محادثاته، ويراه شريكك فيه.';
+
+  @override
+  String get desktopAssistantTitle => 'ربط مساعد (MCP)';
+
+  @override
+  String get desktopAssistantToolCard => 'قرأ تفاصيل مقطع';
+
+  @override
+  String get desktopAssistantToolChapters => 'قرأ فصول مقطع';
+
+  @override
+  String get desktopAssistantToolFind => 'بحث عن مقاطع';
+
+  @override
+  String get desktopAssistantToolOther => 'استعمل أداة';
+
+  @override
+  String get desktopAssistantToolOverview => 'نظرة عامة على المكتبة';
+
+  @override
+  String get desktopAssistantToolSpoken => 'بحث فيما قيل';
+
+  @override
+  String get desktopAssistantToolTranscript => 'قرأ جزءاً من نص';
+
+  @override
+  String get desktopAssistantUnlink => 'ألغِ الربط';
+
+  @override
+  String get desktopAssistantUnreadable => 'ملف إعداده لا يُقرأ';
+
+  @override
+  String get desktopAssistantWhole => 'المكتبة كلها';
+
+  @override
+  String get desktopAssistants => 'المساعدون على هذا الكمبيوتر';
+
+  @override
   String get desktopBack => 'رجوع';
 
   @override
@@ -2833,6 +3099,9 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get settingsDownloads => 'التحميل';
+
+  @override
+  String get settingsGroupAi => 'الذكاء الاصطناعي';
 
   @override
   String get settingsGroupApp => 'التطبيق';

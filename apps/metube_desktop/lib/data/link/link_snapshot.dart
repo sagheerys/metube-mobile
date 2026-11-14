@@ -1,0 +1,184 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mt_ai/mt_ai.dart';
+import 'package:mt_core/mt_core.dart';
+import 'package:mt_media/library.dart';
+import 'package:mt_transcripts/mt_transcripts.dart';
+
+import '../../di.dart';
+import '../library_data.dart';
+import '../lists_data.dart';
+import '../transcripts_data.dart';
+import 'link_settings.dart';
+
+/// Ember's data folder (`%APPDATA%\MeTube Ember`), where the snapshot goes
+/// and where the companion looks by default. Null in tests that do not
+/// write one.
+final linkDataFolderProvider = Provider<Directory?>((ref) => null);
+
+/// The library as the link sees it, before the scope is applied: each clip
+/// with its tags, the playlists it is in, and the transcript files on disk.
+/// Null until the library and the transcript index have loaded.
+final linkEntriesProvider = FutureProvider<List<LibraryEntry>?>((ref) async {
+  final items = ref.watch(libraryItemsProvider).valueOrNull;
+  final playlists = ref.watch(playlistsProvider).valueOrNull;
+  final hasStore = ref.watch(transcriptStoreProvider) != null;
+  final index = ref.watch(transcriptIndexProvider).valueOrNull;
+  if (items == null || playlists == null || (hasStore && index == null)) {
+    return null;
+  }
+  final folder = ref.watch(linkDataFolderProvider);
+  final onDisk = folder == null
+      ? const <String>{}
+      : await _transcriptFiles(
+          Directory('${folder.path}${Platform.pathSeparator}transcripts'),
+        );
+  return linkEntries(
+    items: items,
+    playlists: playlists,
+    transcriptsOf: index == null ? (_) => const [] : index.transcriptsFor,
+    filesOnDisk: onDisk,
+  );
+});
+
+/// Builds the link's view of [items]. A transcript is listed under the name
+/// its file really has, so the companion opens it without ever listing the
+/// folder; one whose file is gone is left out.
+List<LibraryEntry> linkEntries({
+  required List<LibraryItem> items,
+  required List<SavedPlaylist> playlists,
+  required List<Transcript> Function(String canonicalUrl) transcriptsOf,
+  required Set<String> filesOnDisk,
+}) {
+  final listsOf = <String, List<String>>{};
+  for (final list in playlists) {
+    for (final entry in list.items) {
+      (listsOf[entry.canonicalUrl] ??= []).add(list.name);
+    }
+  }
+  return [
+    for (final item in items)
+      LibraryEntry(
+        canonicalUrl: item.canonicalUrl,
+        title: item.title,
+        platform: item.platform.label,
+        channel: item.uploader,
+        folder: item.topFolder,
+        duration: item.duration,
+        addedAt: item.timestamp,
+        tags: item.tags,
+        playlists: listsOf[item.canonicalUrl] ?? const [],
+        transcripts: [
+          for (final t in transcriptsOf(item.canonicalUrl))
+            if (TranscriptStore.namesFor(
+                  item.canonicalUrl,
+                  t.language,
+                ).where(filesOnDisk.contains).firstOrNull
+                case final file?)
+              SnapshotTranscript(
+                language: t.language,
+                source: t.source,
+                file: file,
+              ),
+        ],
+      ),
+  ];
+}
+
+Future<Set<String>> _transcriptFiles(Directory dir) async {
+  try {
+    if (!await dir.exists()) return const {};
+    return {
+      await for (final e in dir.list())
+        if (e is File) e.uri.pathSegments.last,
+    };
+  } on FileSystemException {
+    return const {};
+  }
+}
+
+/// How much of the library the current choice shares, for the line under
+/// it ("214 of 825 clips; 187 of them have a transcript to read").
+class LinkReach {
+  const LinkReach({
+    required this.shared,
+    required this.total,
+    required this.withText,
+  });
+  final int shared;
+  final int total;
+  final int withText;
+}
+
+final linkReachProvider = Provider<LinkReach?>((ref) {
+  final entries = ref.watch(linkEntriesProvider).valueOrNull;
+  if (entries == null) return null;
+  final snapshot = buildSnapshot(
+    entries: entries,
+    scope: ref.watch(linkSettingsProvider.select((s) => s.scope)),
+    now: DateTime.now(),
+  );
+  return LinkReach(
+    shared: snapshot.clips.length,
+    total: entries.length,
+    withText: snapshot.clips.where((c) => c.transcripts.isNotEmpty).length,
+  );
+});
+
+/// Keeps the snapshot on disk in step with the library and the choice:
+/// rewritten when either changes, removed when reading is off. Watched by
+/// the shell for as long as the window lives.
+final linkSnapshotWriterProvider = Provider<void>((ref) {
+  final folder = ref.watch(linkDataFolderProvider);
+  if (folder == null) return;
+  final files = LinkFiles(folder);
+  final settings = ref.watch(linkSettingsProvider);
+  final last = ref.read(_lastWrittenProvider);
+  if (!settings.on) {
+    last.text = null;
+    unawaited(files.remove());
+    return;
+  }
+  final entries = ref.watch(linkEntriesProvider).valueOrNull;
+  // Until the library has loaded, the last snapshot stands.
+  if (entries == null) return;
+  final snapshot = buildSnapshot(
+    entries: entries,
+    scope: settings.scope,
+    now: DateTime.now().toUtc(),
+  );
+  // The library is polled; most changes touch nothing the link shows.
+  final text = LibrarySnapshot(
+    writtenAt: DateTime.utc(2000),
+    clips: snapshot.clips,
+  ).encode();
+  if (text == last.text) return;
+  // A burst of changes (a sync, a tag edit) writes once.
+  final timer = Timer(_settle, () async {
+    try {
+      await files.write(snapshot);
+      last.text = text;
+    } on FileSystemException catch (e) {
+      unawaited(
+        ref
+            .read(loggerProvider)
+            .log(
+              'snapshot not written: ${e.message}',
+              level: LogLevel.warn,
+              tag: 'link',
+            ),
+      );
+    }
+  });
+  ref.onDispose(timer.cancel);
+});
+
+const _settle = Duration(milliseconds: 600);
+
+class _LastWritten {
+  String? text;
+}
+
+final _lastWrittenProvider = Provider((ref) => _LastWritten());

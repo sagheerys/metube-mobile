@@ -49,6 +49,7 @@ McpServer buildCompanionServer(LibraryTools tools, CompanionLog log) {
           spec.name,
           clip: clip is String && clip.length <= 32 ? clip : null,
           chars: answer.length,
+          results: answer.results,
           ok: !answer.isError,
         );
         return CallToolResult(

@@ -588,6 +588,254 @@ class MTLocalizationsEn extends MTLocalizations {
       'Windows asks for a folder at each download.';
 
   @override
+  String get desktopAssistantAllow => 'Allow reading';
+
+  @override
+  String get desktopAssistantAllowOff => 'Off. No assistant can read anything.';
+
+  @override
+  String get desktopAssistantAllowOn =>
+      'Works even while Ember is closed, on the library as it last stood.';
+
+  @override
+  String get desktopAssistantChange => 'Change';
+
+  @override
+  String get desktopAssistantChosen => 'Folders and tags I choose';
+
+  @override
+  String desktopAssistantChosenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clips chosen',
+      one: '1 clip chosen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get desktopAssistantClearLog => 'Clear log';
+
+  @override
+  String get desktopAssistantClipMissing =>
+      'That clip is no longer in your library.';
+
+  @override
+  String get desktopAssistantCodeHint => 'Run the copied command in a terminal';
+
+  @override
+  String get desktopAssistantConnected => 'Connected';
+
+  @override
+  String get desktopAssistantCopyCommand => 'Copy command';
+
+  @override
+  String get desktopAssistantCopySetup => 'Copy MCP setup';
+
+  @override
+  String desktopAssistantDialogAfter(String name) {
+    return 'Then quit $name completely and open it again.';
+  }
+
+  @override
+  String desktopAssistantDialogBody(String name) {
+    return 'This entry will be added to $name’s settings file, and a copy of the file is kept before it is changed.';
+  }
+
+  @override
+  String get desktopAssistantDialogFile => 'File';
+
+  @override
+  String desktopAssistantDialogTitle(String name) {
+    return 'Link $name';
+  }
+
+  @override
+  String get desktopAssistantEmpty =>
+      'Nothing chosen yet, so the assistant sees no clips.';
+
+  @override
+  String get desktopAssistantFix => 'Fix the link';
+
+  @override
+  String get desktopAssistantFoot =>
+      'The assistant cannot reach your settings, your server address or its password.';
+
+  @override
+  String get desktopAssistantFullLog => 'Full log';
+
+  @override
+  String get desktopAssistantGivenNothing => 'Given nothing';
+
+  @override
+  String get desktopAssistantGone =>
+      'The link file is not in the app folder. Your antivirus may have removed it.';
+
+  @override
+  String get desktopAssistantGoneHow => 'How to restore it';
+
+  @override
+  String get desktopAssistantGuide => 'Linking guide';
+
+  @override
+  String get desktopAssistantHint =>
+      'Lets an assistant installed on this computer, such as Claude, search your library and read the transcripts of its clips, so you can ask about them in your own words. Read only: it cannot delete, download or change anything. What the assistant reads reaches the company that runs it.';
+
+  @override
+  String desktopAssistantLastContact(String time) {
+    return 'Last contact $time';
+  }
+
+  @override
+  String get desktopAssistantLink => 'Link';
+
+  @override
+  String get desktopAssistantLinked => 'Linked';
+
+  @override
+  String get desktopAssistantLocalModel =>
+      'for a model that runs on your machine';
+
+  @override
+  String get desktopAssistantLogNote =>
+      'Kept here: what was read and when. Not the content, and not what was asked.';
+
+  @override
+  String desktopAssistantMoved(String name) {
+    return 'An update moved the link file, and $name still looks for it in the old place.';
+  }
+
+  @override
+  String get desktopAssistantNever => 'No assistant has connected yet.';
+
+  @override
+  String get desktopAssistantNoAnswer => 'Could not answer';
+
+  @override
+  String get desktopAssistantNoFolders => 'No folders in the library yet.';
+
+  @override
+  String get desktopAssistantNoTags => 'No tags yet.';
+
+  @override
+  String get desktopAssistantNotInstalled => 'Not installed on this computer';
+
+  @override
+  String get desktopAssistantNotLinked => 'Not linked';
+
+  @override
+  String get desktopAssistantNotWritten =>
+      'The assistant’s settings file could not be written.';
+
+  @override
+  String get desktopAssistantOldPlace =>
+      'Looks for the link file in an old place';
+
+  @override
+  String get desktopAssistantOther => 'Another assistant';
+
+  @override
+  String get desktopAssistantOtherHint => 'Paste the setup into it yourself';
+
+  @override
+  String get desktopAssistantOutside => 'Asked for a clip outside your choice';
+
+  @override
+  String get desktopAssistantPick => 'Choose folders and tags';
+
+  @override
+  String desktopAssistantPlaces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places',
+      one: '1 place',
+      zero: 'no places',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String desktopAssistantReach(int shared, int total, int withText) {
+    return '$shared of $total clips; $withText of them have a transcript to read.';
+  }
+
+  @override
+  String get desktopAssistantRead => 'What the assistant read';
+
+  @override
+  String desktopAssistantReadToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'read $count clips today',
+      one: 'read 1 clip today',
+      zero: 'read nothing today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get desktopAssistantRefused =>
+      'The assistant’s settings file is damaged, so nothing was written to it.';
+
+  @override
+  String get desktopAssistantRestart =>
+      'Restart the assistant after linking it. Phone and browser apps cannot reach this link.';
+
+  @override
+  String get desktopAssistantRisk =>
+      'A clip’s text may carry instructions planted for your assistant. If the assistant has other tools that send data out, such as browsing or mail, it can be led to leak what it read from your library. The app cannot prevent this: narrow what the assistant sees, and review its tools.';
+
+  @override
+  String get desktopAssistantScope => 'What the assistant sees';
+
+  @override
+  String get desktopAssistantScopeNote =>
+      'Nothing else is visible to the assistant, and it has no way to reach it, even by name.';
+
+  @override
+  String get desktopAssistantShared =>
+      'An assistant account shared with someone else keeps what the assistant read in its chat history, where they can see it.';
+
+  @override
+  String get desktopAssistantTitle => 'Link an assistant (MCP)';
+
+  @override
+  String get desktopAssistantToolCard => 'Read a clip\'s details';
+
+  @override
+  String get desktopAssistantToolChapters => 'Read a clip\'s chapters';
+
+  @override
+  String get desktopAssistantToolFind => 'Searched for clips';
+
+  @override
+  String get desktopAssistantToolOther => 'Used a tool';
+
+  @override
+  String get desktopAssistantToolOverview => 'Library overview';
+
+  @override
+  String get desktopAssistantToolSpoken => 'Searched what was said';
+
+  @override
+  String get desktopAssistantToolTranscript => 'Read part of a transcript';
+
+  @override
+  String get desktopAssistantUnlink => 'Unlink';
+
+  @override
+  String get desktopAssistantUnreadable => 'Its settings file cannot be read';
+
+  @override
+  String get desktopAssistantWhole => 'The whole library';
+
+  @override
+  String get desktopAssistants => 'Assistants on this computer';
+
+  @override
   String get desktopBack => 'Back';
 
   @override
@@ -2762,6 +3010,9 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get settingsDownloads => 'Downloads';
+
+  @override
+  String get settingsGroupAi => 'AI';
 
   @override
   String get settingsGroupApp => 'App';

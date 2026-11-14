@@ -1058,6 +1058,396 @@ abstract class MTLocalizations {
   /// **'Windows asks for a folder at each download.'**
   String get desktopAskEachTimeHint;
 
+  /// No description provided for @desktopAssistantAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow reading'**
+  String get desktopAssistantAllow;
+
+  /// No description provided for @desktopAssistantAllowOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off. No assistant can read anything.'**
+  String get desktopAssistantAllowOff;
+
+  /// No description provided for @desktopAssistantAllowOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Works even while Ember is closed, on the library as it last stood.'**
+  String get desktopAssistantAllowOn;
+
+  /// No description provided for @desktopAssistantChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get desktopAssistantChange;
+
+  /// No description provided for @desktopAssistantChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders and tags I choose'**
+  String get desktopAssistantChosen;
+
+  /// No description provided for @desktopAssistantChosenCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 clip chosen} other{{count} clips chosen}}'**
+  String desktopAssistantChosenCount(int count);
+
+  /// No description provided for @desktopAssistantClearLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear log'**
+  String get desktopAssistantClearLog;
+
+  /// No description provided for @desktopAssistantClipMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'That clip is no longer in your library.'**
+  String get desktopAssistantClipMissing;
+
+  /// No description provided for @desktopAssistantCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Run the copied command in a terminal'**
+  String get desktopAssistantCodeHint;
+
+  /// No description provided for @desktopAssistantConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get desktopAssistantConnected;
+
+  /// No description provided for @desktopAssistantCopyCommand.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy command'**
+  String get desktopAssistantCopyCommand;
+
+  /// No description provided for @desktopAssistantCopySetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy MCP setup'**
+  String get desktopAssistantCopySetup;
+
+  /// No description provided for @desktopAssistantDialogAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Then quit {name} completely and open it again.'**
+  String desktopAssistantDialogAfter(String name);
+
+  /// No description provided for @desktopAssistantDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry will be added to {name}’s settings file, and a copy of the file is kept before it is changed.'**
+  String desktopAssistantDialogBody(String name);
+
+  /// No description provided for @desktopAssistantDialogFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get desktopAssistantDialogFile;
+
+  /// No description provided for @desktopAssistantDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link {name}'**
+  String desktopAssistantDialogTitle(String name);
+
+  /// No description provided for @desktopAssistantEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing chosen yet, so the assistant sees no clips.'**
+  String get desktopAssistantEmpty;
+
+  /// No description provided for @desktopAssistantFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix the link'**
+  String get desktopAssistantFix;
+
+  /// No description provided for @desktopAssistantFoot.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant cannot reach your settings, your server address or its password.'**
+  String get desktopAssistantFoot;
+
+  /// No description provided for @desktopAssistantFullLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Full log'**
+  String get desktopAssistantFullLog;
+
+  /// No description provided for @desktopAssistantGivenNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Given nothing'**
+  String get desktopAssistantGivenNothing;
+
+  /// No description provided for @desktopAssistantGone.
+  ///
+  /// In en, this message translates to:
+  /// **'The link file is not in the app folder. Your antivirus may have removed it.'**
+  String get desktopAssistantGone;
+
+  /// No description provided for @desktopAssistantGoneHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How to restore it'**
+  String get desktopAssistantGoneHow;
+
+  /// No description provided for @desktopAssistantGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Linking guide'**
+  String get desktopAssistantGuide;
+
+  /// No description provided for @desktopAssistantHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets an assistant installed on this computer, such as Claude, search your library and read the transcripts of its clips, so you can ask about them in your own words. Read only: it cannot delete, download or change anything. What the assistant reads reaches the company that runs it.'**
+  String get desktopAssistantHint;
+
+  /// No description provided for @desktopAssistantLastContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Last contact {time}'**
+  String desktopAssistantLastContact(String time);
+
+  /// No description provided for @desktopAssistantLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get desktopAssistantLink;
+
+  /// No description provided for @desktopAssistantLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked'**
+  String get desktopAssistantLinked;
+
+  /// No description provided for @desktopAssistantLocalModel.
+  ///
+  /// In en, this message translates to:
+  /// **'for a model that runs on your machine'**
+  String get desktopAssistantLocalModel;
+
+  /// No description provided for @desktopAssistantLogNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept here: what was read and when. Not the content, and not what was asked.'**
+  String get desktopAssistantLogNote;
+
+  /// No description provided for @desktopAssistantMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'An update moved the link file, and {name} still looks for it in the old place.'**
+  String desktopAssistantMoved(String name);
+
+  /// No description provided for @desktopAssistantNever.
+  ///
+  /// In en, this message translates to:
+  /// **'No assistant has connected yet.'**
+  String get desktopAssistantNever;
+
+  /// No description provided for @desktopAssistantNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not answer'**
+  String get desktopAssistantNoAnswer;
+
+  /// No description provided for @desktopAssistantNoFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'No folders in the library yet.'**
+  String get desktopAssistantNoFolders;
+
+  /// No description provided for @desktopAssistantNoTags.
+  ///
+  /// In en, this message translates to:
+  /// **'No tags yet.'**
+  String get desktopAssistantNoTags;
+
+  /// No description provided for @desktopAssistantNotInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not installed on this computer'**
+  String get desktopAssistantNotInstalled;
+
+  /// No description provided for @desktopAssistantNotLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not linked'**
+  String get desktopAssistantNotLinked;
+
+  /// No description provided for @desktopAssistantNotWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant’s settings file could not be written.'**
+  String get desktopAssistantNotWritten;
+
+  /// No description provided for @desktopAssistantOldPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks for the link file in an old place'**
+  String get desktopAssistantOldPlace;
+
+  /// No description provided for @desktopAssistantOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Another assistant'**
+  String get desktopAssistantOther;
+
+  /// No description provided for @desktopAssistantOtherHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the setup into it yourself'**
+  String get desktopAssistantOtherHint;
+
+  /// No description provided for @desktopAssistantOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked for a clip outside your choice'**
+  String get desktopAssistantOutside;
+
+  /// No description provided for @desktopAssistantPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folders and tags'**
+  String get desktopAssistantPick;
+
+  /// No description provided for @desktopAssistantPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no places} =1{1 place} other{{count} places}}'**
+  String desktopAssistantPlaces(int count);
+
+  /// No description provided for @desktopAssistantReach.
+  ///
+  /// In en, this message translates to:
+  /// **'{shared} of {total} clips; {withText} of them have a transcript to read.'**
+  String desktopAssistantReach(int shared, int total, int withText);
+
+  /// No description provided for @desktopAssistantRead.
+  ///
+  /// In en, this message translates to:
+  /// **'What the assistant read'**
+  String get desktopAssistantRead;
+
+  /// No description provided for @desktopAssistantReadToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{read nothing today} =1{read 1 clip today} other{read {count} clips today}}'**
+  String desktopAssistantReadToday(int count);
+
+  /// No description provided for @desktopAssistantRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant’s settings file is damaged, so nothing was written to it.'**
+  String get desktopAssistantRefused;
+
+  /// No description provided for @desktopAssistantRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart the assistant after linking it. Phone and browser apps cannot reach this link.'**
+  String get desktopAssistantRestart;
+
+  /// No description provided for @desktopAssistantRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'A clip’s text may carry instructions planted for your assistant. If the assistant has other tools that send data out, such as browsing or mail, it can be led to leak what it read from your library. The app cannot prevent this: narrow what the assistant sees, and review its tools.'**
+  String get desktopAssistantRisk;
+
+  /// No description provided for @desktopAssistantScope.
+  ///
+  /// In en, this message translates to:
+  /// **'What the assistant sees'**
+  String get desktopAssistantScope;
+
+  /// No description provided for @desktopAssistantScopeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing else is visible to the assistant, and it has no way to reach it, even by name.'**
+  String get desktopAssistantScopeNote;
+
+  /// No description provided for @desktopAssistantShared.
+  ///
+  /// In en, this message translates to:
+  /// **'An assistant account shared with someone else keeps what the assistant read in its chat history, where they can see it.'**
+  String get desktopAssistantShared;
+
+  /// No description provided for @desktopAssistantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link an assistant (MCP)'**
+  String get desktopAssistantTitle;
+
+  /// No description provided for @desktopAssistantToolCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Read a clip\'s details'**
+  String get desktopAssistantToolCard;
+
+  /// No description provided for @desktopAssistantToolChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'Read a clip\'s chapters'**
+  String get desktopAssistantToolChapters;
+
+  /// No description provided for @desktopAssistantToolFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Searched for clips'**
+  String get desktopAssistantToolFind;
+
+  /// No description provided for @desktopAssistantToolOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Used a tool'**
+  String get desktopAssistantToolOther;
+
+  /// No description provided for @desktopAssistantToolOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Library overview'**
+  String get desktopAssistantToolOverview;
+
+  /// No description provided for @desktopAssistantToolSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Searched what was said'**
+  String get desktopAssistantToolSpoken;
+
+  /// No description provided for @desktopAssistantToolTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'Read part of a transcript'**
+  String get desktopAssistantToolTranscript;
+
+  /// No description provided for @desktopAssistantUnlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get desktopAssistantUnlink;
+
+  /// No description provided for @desktopAssistantUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Its settings file cannot be read'**
+  String get desktopAssistantUnreadable;
+
+  /// No description provided for @desktopAssistantWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole library'**
+  String get desktopAssistantWhole;
+
+  /// No description provided for @desktopAssistants.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistants on this computer'**
+  String get desktopAssistants;
+
   /// No description provided for @desktopBack.
   ///
   /// In en, this message translates to:
@@ -4687,6 +5077,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Downloads'**
   String get settingsDownloads;
+
+  /// No description provided for @settingsGroupAi.
+  ///
+  /// In en, this message translates to:
+  /// **'AI'**
+  String get settingsGroupAi;
 
   /// No description provided for @settingsGroupApp.
   ///

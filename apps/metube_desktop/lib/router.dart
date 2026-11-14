@@ -18,7 +18,8 @@ enum EmberSettingsPane {
   sync,
   updates,
   logs,
-  about;
+  about,
+  assistant;
 
   /// **Each section has its own address**, so a message about a problem
   /// can open the very page that fixes it.

@@ -23,6 +23,9 @@ import 'data/covers/covers_data.dart';
 import 'data/folders_data.dart';
 import 'data/incoming_links.dart';
 import 'data/lab_hover.dart';
+import 'data/link/link_assistants.dart';
+import 'data/link/link_settings.dart';
+import 'data/link/link_snapshot.dart';
 import 'data/lab_server.dart';
 import 'data/server_release.dart';
 import 'data/setup_data.dart';
@@ -282,6 +285,17 @@ Future<void> main(List<String> args) async {
         transcriptStoreProvider.overrideWithValue(
           TranscriptStore(Directory('${roaming.path}/transcripts')),
         ),
+        initialLinkSettingsProvider.overrideWithValue(
+          await LinkSettings.read(store),
+        ),
+        linkDataFolderProvider.overrideWithValue(Directory(roaming.path)),
+        companionExeProvider.overrideWithValue(
+          File(
+            '${File(Platform.resolvedExecutable).parent.path}'
+            '${Platform.pathSeparator}metube-mcp.exe',
+          ),
+        ),
+        assistantEnvironmentProvider.overrideWithValue(Platform.environment),
         artworkCacheProvider.overrideWithValue(
           artworkCacheIn('${local.path}/cache'),
         ),

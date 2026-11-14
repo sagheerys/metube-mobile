@@ -2,14 +2,20 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mt_ai/mt_ai.dart';
+import 'package:mt_ui/mt_ui.dart';
 
 import '../../data/incoming_links.dart';
+import '../../data/library_data.dart';
+import '../palette/command_palette.dart';
 import 'add_dialog.dart';
 
 /// Links from outside the window (a `metube://` link, a copied link the
 /// user chose to add) each open the add dialog, **one at a time**: the next
 /// waits for the one before to close, rather than a pile of dialogs one
-/// over another, and none is lost.
+/// over another, and none is lost. A linked assistant's `metube://open`
+/// link plays its clip instead.
 class OutsideLinks extends ConsumerStatefulWidget {
   const OutsideLinks({super.key, required this.child});
 
@@ -48,9 +54,34 @@ class _OutsideLinksState extends ConsumerState<OutsideLinks> {
   Future<void> _showAll() async {
     _showing = true;
     while (_waiting.isNotEmpty && mounted) {
-      await openAddDialog(context, text: _waiting.removeAt(0));
+      final text = _waiting.removeAt(0);
+      if (clipMomentFromProtocol(text) case final moment?) {
+        await _play(moment);
+      } else if (mounted) {
+        await openAddDialog(context, text: text);
+      }
     }
     _showing = false;
+  }
+
+  /// A linked assistant's "open in MeTube" link: the clip whose snapshot id
+  /// it names, from the second it names.
+  Future<void> _play(ClipMoment moment) async {
+    final router = GoRouter.of(context);
+    final items = await ref.read(libraryItemsProvider.future);
+    if (!mounted) return;
+    final item = items
+        .where((i) => clipIdFor(i.canonicalUrl) == moment.clip)
+        .firstOrNull;
+    if (item == null) {
+      showMTNotice(
+        context,
+        message: context.mtl.desktopAssistantClipMissing,
+        kind: MTNoticeKind.failed,
+      );
+      return;
+    }
+    await playFromMoment(ref, router, item, moment.at);
   }
 
   @override

@@ -11,7 +11,7 @@ import 'library_snapshot.dart';
 /// trusted: titles and transcripts are written by strangers on the
 /// internet, and a line in a video can be phrased as an instruction.
 class ToolAnswer {
-  ToolAnswer.data(String source, Map<String, Object?> body)
+  ToolAnswer.data(String source, Map<String, Object?> body, {this.results})
     : isError = false,
       text = jsonEncode({
         'source': source,
@@ -20,10 +20,14 @@ class ToolAnswer {
         ...body,
       });
 
-  const ToolAnswer.error(this.text) : isError = true;
+  const ToolAnswer.error(this.text) : isError = true, results = null;
 
   final bool isError;
   final String text;
+
+  /// How many clips or places the answer found, for the log Ember shows
+  /// ("searched what was said · 6 places"); null for a single item.
+  final int? results;
 
   /// The size of [text], which the tools keep under [maxChars].
   int get length => text.length;
@@ -84,7 +88,7 @@ ToolAnswer pageOf(
     'total': items.length,
     key: shown,
     if (next < items.length) 'next_cursor': '$next',
-  });
+  }, results: items.length);
 }
 
 /// A link that opens the clip inside MeTube Ember, at [at] when given.

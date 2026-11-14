@@ -6,6 +6,7 @@ import '../../router.dart';
 import 'about_pane.dart';
 import 'addresses_pane.dart';
 import 'appearance_pane.dart';
+import 'assistant/assistant_pane.dart';
 import 'backup_pane.dart';
 import 'channels_pane.dart';
 import 'cookies_pane.dart';
@@ -68,6 +69,7 @@ class SettingsPlace extends StatelessWidget {
           EmberSettingsPane.about,
         ],
       ),
+      (l.settingsGroupAi, const [EmberSettingsPane.assistant]),
     ];
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -173,6 +175,7 @@ class SettingsPlace extends StatelessWidget {
                           EmberSettingsPane.updates => const UpdatesPane(),
                           EmberSettingsPane.logs => const LogsPane(),
                           EmberSettingsPane.about => const AboutPane(),
+                          EmberSettingsPane.assistant => const AssistantPane(),
                         },
                       ],
                     ),
@@ -202,4 +205,5 @@ String paneTitle(MTLocalizations l, EmberSettingsPane pane) => switch (pane) {
   EmberSettingsPane.updates => l.updates,
   EmberSettingsPane.logs => l.diagnosticLogs,
   EmberSettingsPane.about => l.about,
+  EmberSettingsPane.assistant => l.desktopAssistantTitle,
 };
