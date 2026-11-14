@@ -10,8 +10,8 @@ import 'link_snapshot.dart';
 /// exe. Overridden in main; null in tests that do not need it.
 final companionExeProvider = Provider<File?>((ref) => null);
 
-/// The environment the assistants' settings files are found from
-/// (`Platform.environment` in the app).
+/// The environment the assistants' settings files are found from; the
+/// process environment in the app.
 final assistantEnvironmentProvider = Provider<Map<String, String>>(
   (ref) => const {},
 );

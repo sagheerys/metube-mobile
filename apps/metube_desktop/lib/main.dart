@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/mt_media.dart';
-import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,7 +14,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app.dart';
 import 'data/addresses_data.dart';
 import 'data/appearance_data.dart';
-import 'data/backup_data.dart';
 import 'data/choices_data.dart';
 import 'data/clip_handover.dart';
 import 'data/copied_links.dart';
@@ -23,13 +21,9 @@ import 'data/covers/covers_data.dart';
 import 'data/folders_data.dart';
 import 'data/incoming_links.dart';
 import 'data/lab_hover.dart';
-import 'data/link/link_assistants.dart';
-import 'data/link/link_settings.dart';
-import 'data/link/link_snapshot.dart';
 import 'data/lab_server.dart';
 import 'data/server_release.dart';
 import 'data/setup_data.dart';
-import 'data/transcripts_data.dart';
 import 'data/update_data.dart';
 import 'features/add/add_entry.dart';
 import 'features/library/artwork.dart';
@@ -43,6 +37,7 @@ import 'di.dart';
 import 'identity.dart';
 import 'platform/clip_drag.dart';
 import 'platform/clipboard_windows.dart';
+import 'platform/roaming_data.dart';
 import 'platform/link_drop.dart';
 import 'platform/media_kit_debug.dart';
 import 'platform/notifications.dart';
@@ -276,26 +271,10 @@ Future<void> main(List<String> args) async {
           await store.getBool(OfferCopiedLinks.key) ?? false,
         ),
         clipboardPortProvider.overrideWithValue(WindowsClipboard()),
-        backupFolderProvider.overrideWithValue(
-          Directory('${roaming.path}/backup'),
-        ),
         secretStoreProvider.overrideWithValue(secrets),
         initialAddressesProvider.overrideWithValue(addresses),
         desktopFoldersProvider.overrideWithValue(const WindowsFolders()),
-        transcriptStoreProvider.overrideWithValue(
-          TranscriptStore(Directory('${roaming.path}/transcripts')),
-        ),
-        initialLinkSettingsProvider.overrideWithValue(
-          await LinkSettings.read(store),
-        ),
-        linkDataFolderProvider.overrideWithValue(Directory(roaming.path)),
-        companionExeProvider.overrideWithValue(
-          File(
-            '${File(Platform.resolvedExecutable).parent.path}'
-            '${Platform.pathSeparator}metube-mcp.exe',
-          ),
-        ),
-        assistantEnvironmentProvider.overrideWithValue(Platform.environment),
+        ...await roamingDataOverrides(store, roaming),
         artworkCacheProvider.overrideWithValue(
           artworkCacheIn('${local.path}/cache'),
         ),

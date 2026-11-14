@@ -32,9 +32,7 @@ final linkEntriesProvider = FutureProvider<List<LibraryEntry>?>((ref) async {
   final folder = ref.watch(linkDataFolderProvider);
   final onDisk = folder == null
       ? const <String>{}
-      : await _transcriptFiles(
-          Directory('${folder.path}${Platform.pathSeparator}transcripts'),
-        );
+      : await _transcriptFiles(Directory('${folder.path}/transcripts'));
   return linkEntries(
     items: items,
     playlists: playlists,

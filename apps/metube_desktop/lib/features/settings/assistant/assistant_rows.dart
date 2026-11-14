@@ -265,7 +265,15 @@ class _Row extends StatelessWidget {
                     Row(
                       children: [
                         if (linked) ...[
-                          Icon(Icons.circle, size: 7, color: p.ok),
+                          SizedBox.square(
+                            dimension: 7,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: p.ok,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
                           const SizedBox(width: MTSpace.xs),
                         ],
                         Flexible(
