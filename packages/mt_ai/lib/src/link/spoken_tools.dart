@@ -1,0 +1,191 @@
+import 'dart:convert';
+
+import 'package:mt_transcripts/offline.dart';
+
+import 'library_snapshot.dart';
+import 'library_tools.dart';
+import 'tool_answer.dart';
+
+/// A language as the tools accept it: `en`, `ar`, `pt-BR`. Checked before
+/// use, since the value comes from the assistant and may be echoed back.
+final languageCode = RegExp(r'^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?$');
+
+/// The tools that read what was said in a clip. Split from [LibraryTools]
+/// only to keep each file short; they share its library.
+extension SpokenTools on LibraryTools {
+  /// Moments where [query] was said, across every clip in scope: the
+  /// closest matches first, a few moments per clip.
+  Future<ToolAnswer> searchSpoken(
+    String query, {
+    Object? cursor,
+    int limit = 10,
+  }) async {
+    final snap = await library.snapshot();
+    if (snap.clips.isEmpty) return ToolAnswer.emptyScope;
+    final from = offsetOf(cursor);
+    if (from == null) return ToolAnswer.badCursor;
+    if (SearchText.fold(query).trim().length < TranscriptIndex.minQueryLength) {
+      return const ToolAnswer.error(
+        'The phrase is too short to search for. Use at least two letters.',
+      );
+    }
+    final index = await library.index();
+    final results = <Map<String, Object?>>[];
+    for (final found in index.search(query, perClip: 3)) {
+      final id = library.idForTranscriptKey(found.canonicalUrl);
+      final clip = id == null ? null : snap.clip(id);
+      if (clip == null) continue;
+      results.add({
+        'clip': clip.id,
+        'title': clip.title,
+        'moments_found': found.total,
+        'moments': [
+          for (final h in found.hits)
+            {
+              'at_sec': h.start.inSeconds,
+              'line': h.text,
+              'next_line': ?h.next,
+              'language': h.language,
+              'match': h.kind.name,
+              'url': ?pageAt(clip, h.start),
+              'open_in_app': emberLink(clip, h.start),
+            },
+        ],
+      });
+    }
+    return pageOf(
+      results,
+      from,
+      limit.clamp(1, 20),
+      'clips',
+      source: ToolAnswer.sourceTranscript,
+    );
+  }
+
+  /// The clip's chapters, found from the pauses in its speech: where each
+  /// begins and how it opens.
+  Future<ToolAnswer> chapters(String id, {String? language}) async {
+    final picked = await _transcriptOf(id, language);
+    if (picked.$2 case final error?) return error;
+    final (clip, transcript) = (picked.$1!, picked.$3!);
+    final found = chaptersOf(transcript.segments);
+    return ToolAnswer.data(ToolAnswer.sourceTranscript, {
+      'clip': clip.id,
+      'title': clip.title,
+      'language': transcript.language,
+      'chapters': [
+        for (final c in found)
+          {
+            'at_sec': c.start.inSeconds,
+            'opening': c.opening,
+            'open_in_app': emberLink(clip, c.start),
+          },
+      ],
+      if (found.isEmpty)
+        'chapters_note':
+            'The clip is too short or too even to split into chapters.',
+    });
+  }
+
+  /// What was said between [fromSec] and [toSec], line by line with the
+  /// second of each, cut at [maxChars] with the second to continue from.
+  Future<ToolAnswer> transcript(
+    String id, {
+    String? language,
+    String text = 'spoken',
+    int fromSec = 0,
+    int? toSec,
+    int maxChars = 6000,
+  }) async {
+    if (text == 'screen') {
+      final clip = await library.clip(id);
+      if (clip == null) return ToolAnswer.notInScope;
+      return const ToolAnswer.error(
+        'This version of MeTube does not read the text shown on screen. Ask '
+        'for text "spoken" instead.',
+      );
+    }
+    final picked = await _transcriptOf(id, language);
+    if (picked.$2 case final error?) return error;
+    final (clip, t) = (picked.$1!, picked.$3!);
+    final budget = maxChars.clamp(500, ToolAnswer.maxChars - 2000);
+    final start = Duration(seconds: fromSec < 0 ? 0 : fromSec);
+    final end = toSec == null ? null : Duration(seconds: toSec);
+    final lines = <Map<String, Object>>[];
+    var used = 0;
+    Duration? resumeAt;
+    for (final s in t.segments) {
+      if (s.end <= start) continue;
+      if (end != null && s.start >= end) break;
+      final text = s.text.trim();
+      if (text.isEmpty) continue;
+      final line = {'at_sec': s.start.inSeconds, 'text': text};
+      // The line as it will be sent: on short lines the keys and quotes
+      // weigh as much as the words.
+      final size = jsonEncode(line).length + 1;
+      if (used + size > budget && lines.isNotEmpty) {
+        resumeAt = s.start;
+        break;
+      }
+      used += size;
+      lines.add(line);
+    }
+    return ToolAnswer.data(ToolAnswer.sourceTranscript, {
+      'clip': clip.id,
+      'title': clip.title,
+      'language': t.language,
+      'languages_available': [for (final x in clip.transcripts) x.language],
+      'transcript_source': t.source,
+      'lines': lines,
+      if (resumeAt != null) 'continue_from_sec': resumeAt.inSeconds,
+    });
+  }
+
+  /// The clip and one of its transcripts: [language] when it has it,
+  /// otherwise the first the snapshot lists. Exactly one of the error and
+  /// the pair is set.
+  Future<(SnapshotClip?, ToolAnswer?, Transcript?)> _transcriptOf(
+    String id,
+    String? language,
+  ) async {
+    if (language != null && !languageCode.hasMatch(language)) {
+      return (
+        null,
+        const ToolAnswer.error(
+          'A language is a code such as "en" or "ar". Leave it out to get '
+          'the clip\'s first transcript.',
+        ),
+        null,
+      );
+    }
+    final clip = await library.clip(id);
+    if (clip == null) return (null, ToolAnswer.notInScope, null);
+    final all = await library.transcriptsOf(clip);
+    if (all.isEmpty) {
+      return (
+        null,
+        const ToolAnswer.error(
+          'MeTube has no transcript for this clip. Its title and details '
+          'are in metube_get_card.',
+        ),
+        null,
+      );
+    }
+    final wanted = language == null ? null : Transcript.baseLanguage(language);
+    final t = all.firstWhere(
+      (x) => x.language == wanted,
+      orElse: () => all.first,
+    );
+    if (wanted != null && t.language != wanted) {
+      return (
+        null,
+        ToolAnswer.error(
+          'This clip has no transcript in "$wanted". It has: '
+          '${all.map((x) => x.language).join(', ')}.',
+        ),
+        null,
+      );
+    }
+    return (clip, null, t);
+  }
+}

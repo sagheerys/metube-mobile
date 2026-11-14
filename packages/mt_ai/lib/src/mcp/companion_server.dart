@@ -1,0 +1,131 @@
+// The only file that knows the MCP package, so swapping it stays a change
+// in one place. It imports the server, stdio and types libraries directly:
+// the package's main library also exports its client and HTTP transports,
+// and the companion must have nothing in its import graph that can open a
+// socket (a guard test checks this).
+// ignore_for_file: implementation_imports
+import 'package:mcp_dart/src/server/mcp_server.dart';
+import 'package:mcp_dart/src/server/server.dart';
+import 'package:mcp_dart/src/server/stdio.dart';
+import 'package:mcp_dart/src/shared/logging.dart';
+import 'package:mcp_dart/src/types.dart';
+
+import '../link/library_tools.dart';
+import '../link/linked_library.dart';
+import '../link/spoken_tools.dart';
+import '../link/tool_answer.dart';
+import 'companion_log.dart';
+import 'tool_catalog.dart';
+
+/// The companion's version, reported to the assistant on connect.
+const companionVersion = '0.1.0';
+
+/// Builds the MCP server with the six read-only tools of [catalog], in its
+/// order, answering from [tools].
+McpServer buildCompanionServer(LibraryTools tools, CompanionLog log) {
+  final server = McpServer(
+    const Implementation(name: 'metube', version: companionVersion),
+    options: const McpServerOptions(
+      capabilities: ServerCapabilities(tools: ServerCapabilitiesTools()),
+    ),
+  );
+  for (final spec in catalog) {
+    server.registerTool(
+      spec.name,
+      title: spec.title,
+      description: spec.description,
+      inputSchema: spec.input,
+      annotations: ToolAnnotations(
+        title: spec.title,
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      ),
+      callback: (args, _) async {
+        final clip = args['clip'];
+        final answer = await _answer(spec.name, args, tools, log);
+        log.call(
+          spec.name,
+          clip: clip is String && clip.length <= 32 ? clip : null,
+          chars: answer.length,
+          ok: !answer.isError,
+        );
+        return CallToolResult(
+          content: [TextContent(text: answer.text)],
+          isError: answer.isError,
+        );
+      },
+    );
+  }
+  return server;
+}
+
+/// Serves [tools] over stdin and stdout until the assistant closes them.
+Future<void> serveOverStdio(LibraryTools tools, CompanionLog log) async {
+  // The package's own messages go to the companion log, warnings and up.
+  setMcpLogHandler((name, level, message) {
+    if (level.index >= LogLevel.warn.index) log.write('$name: $message');
+  });
+  await buildCompanionServer(tools, log).connect(StdioServerTransport());
+}
+
+Future<ToolAnswer> _answer(
+  String tool,
+  Map<String, dynamic> a,
+  LibraryTools tools,
+  CompanionLog log,
+) async {
+  String? text(String key) => switch (a[key]) {
+    final String s when s.trim().isNotEmpty => s.trim(),
+    _ => null,
+  };
+  int? number(String key) => switch (a[key]) {
+    final int n => n,
+    final double d when d.isFinite => d.round(),
+    _ => null,
+  };
+  try {
+    return switch (tool) {
+      Tools.overview => await tools.overview(),
+      Tools.findClips => await tools.findClips(
+        query: text('query'),
+        folder: text('folder'),
+        tag: text('tag'),
+        channel: text('channel'),
+        platform: text('platform'),
+        cursor: a['cursor'],
+        limit: number('limit') ?? 20,
+      ),
+      Tools.searchSpoken => await tools.searchSpoken(
+        text('phrase') ?? '',
+        cursor: a['cursor'],
+        limit: number('limit') ?? 10,
+      ),
+      Tools.card => await tools.card(text('clip') ?? ''),
+      Tools.chapters => await tools.chapters(
+        text('clip') ?? '',
+        language: text('language'),
+      ),
+      Tools.transcript => await tools.transcript(
+        text('clip') ?? '',
+        language: text('language'),
+        text: text('text') ?? 'spoken',
+        fromSec: number('from_sec') ?? 0,
+        toSec: number('to_sec'),
+        maxChars: number('max_chars') ?? 6000,
+      ),
+      _ => const ToolAnswer.error('Unknown tool.'),
+    };
+  } on LinkUnavailable catch (e) {
+    return ToolAnswer.error(e.message);
+  } catch (e, st) {
+    // A bad call must never bring the companion down: the assistant would
+    // lose every tool until it restarts. The details stay in the log.
+    log.write('$tool failed: ${e.runtimeType}: $e\n$st');
+    return const ToolAnswer.error(
+      'MeTube could not read the library just now. Try again; if it keeps '
+      'failing, the details are in the MeTube MCP log.',
+    );
+  }
+}

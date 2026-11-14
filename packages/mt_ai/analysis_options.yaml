@@ -1,0 +1,7 @@
+include: package:lints/recommended.yaml
+
+linter:
+  rules:
+    # Nothing but the protocol may reach stdout: one stray line breaks the
+    # connection with the assistant.
+    - avoid_print

@@ -1,4 +1,4 @@
-import 'package:mt_core/mt_core.dart';
+import 'package:mt_core/platforms.dart';
 
 import 'search_text.dart';
 import 'transcript.dart';

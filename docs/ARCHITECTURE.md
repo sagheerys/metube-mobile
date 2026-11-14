@@ -48,6 +48,7 @@ library types with the same names.
 | `mt_media` | Audio handler, video playback, playback stores | Knows the server only through `mt_core` |
 | `mt_ui` | Design tokens, themes, shared widgets, localisation | **Does not know the server exists** |
 | `mt_transcripts` | Subtitle parsing, Arabic-aware search, the transcript store, fetching subtitles without disturbing the library | **Pure Dart. Super only**: Lite does not depend on it, so the family app cannot reach it |
+| `mt_ai` | AI features. First part: the library link — the snapshot of the clips a user shares, and the companion MCP executable (`bin/metube_mcp.dart`) that lets an assistant on the same computer read them | **Pure Dart. Super and Ember only.** The companion has **no network**: it imports `mt_transcripts/offline.dart` and `mt_core/platforms.dart`, never their full libraries, and a test walks its import graph to prove it |
 | `apps/*` | Screens, routing, dependency injection | May depend on the packages above; Super and Ember on `mt_transcripts`, never Lite |
 | `apps/metube_desktop/lib/platform/` | Everything specific to Windows | **The only place** that knows it runs on Windows; `mt_ui` learns it only through `MTDesktopApp` |
 
@@ -115,6 +116,7 @@ flutter pub get                      # once, at the repository root
 flutter analyze --no-pub             # zero issues is the gate
 cd packages/mt_core && dart test     # pure Dart core
 cd packages/mt_transcripts && dart test
+cd packages/mt_ai && dart test       # includes the companion's guards
 flutter test --no-pub                # in mt_media, mt_ui and the three apps
 flutter build apk --debug            # in apps/metube_lite or apps/metube_super
 flutter build windows --debug        # in apps/metube_desktop (Ember)

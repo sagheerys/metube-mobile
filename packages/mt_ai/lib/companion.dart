@@ -1,0 +1,14 @@
+/// What the companion executable is built from: the linked library, its
+/// tools and the MCP server around them.
+///
+/// Kept apart from `mt_ai.dart`, which the apps import, so that the
+/// executable's import graph holds only what it runs. A guard test walks
+/// that graph and fails on anything that could open a socket.
+library;
+
+export 'src/link/library_tools.dart';
+export 'src/link/linked_library.dart';
+export 'src/link/spoken_tools.dart';
+export 'src/link/tool_answer.dart' show ToolAnswer;
+export 'src/mcp/companion_log.dart';
+export 'src/mcp/companion_server.dart' show companionVersion, serveOverStdio;

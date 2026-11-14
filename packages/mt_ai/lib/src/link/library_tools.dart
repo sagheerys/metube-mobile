@@ -1,0 +1,109 @@
+import 'package:mt_transcripts/offline.dart';
+
+import 'library_snapshot.dart';
+import 'linked_library.dart';
+import 'tool_answer.dart';
+
+/// The read-only tools a linked assistant calls, cheapest first. Each takes
+/// a clip id from the snapshot, never a path, and answers within
+/// [ToolAnswer.maxChars].
+///
+/// The MCP layer only maps arguments and results; everything an assistant
+/// can learn is decided here, which keeps it testable without a client.
+class LibraryTools {
+  LibraryTools(this.library);
+
+  final LinkedLibrary library;
+
+  /// Counts and names: what the library holds, before reading any of it.
+  Future<ToolAnswer> overview() async {
+    final snap = await library.snapshot();
+    if (snap.clips.isEmpty) return ToolAnswer.emptyScope;
+    Map<String, int> count(Iterable<String?> values) {
+      final m = <String, int>{};
+      for (final v in values) {
+        if (v != null) m[v] = (m[v] ?? 0) + 1;
+      }
+      return m;
+    }
+
+    List<Map<String, Object>> top(Map<String, int> m, int n) => [
+      for (final e
+          in (m.entries.toList()..sort((a, b) => b.value.compareTo(a.value)))
+              .take(n))
+        {'name': e.key, 'clips': e.value},
+    ];
+
+    final clips = snap.clips;
+    return ToolAnswer.data(ToolAnswer.sourceLibrary, {
+      'clips': clips.length,
+      'clips_with_transcript': clips
+          .where((c) => c.transcripts.isNotEmpty)
+          .length,
+      'platforms': top(count(clips.map((c) => c.platform)), 20),
+      'folders': top(count(clips.map((c) => c.folder)), 100),
+      'tags': top(count(clips.expand((c) => c.tags)), 100),
+      'channels': top(count(clips.map((c) => c.channel)), 50),
+      'transcript_languages': top(
+        count(clips.expand((c) => c.transcripts.map((t) => t.language))),
+        20,
+      ),
+      'shared_at': snap.writtenAt.toUtc().toIso8601String(),
+    });
+  }
+
+  /// Clips whose title or channel holds every word of [query], narrowed by
+  /// folder, tag, channel or platform, newest first.
+  Future<ToolAnswer> findClips({
+    String? query,
+    String? folder,
+    String? tag,
+    String? channel,
+    String? platform,
+    Object? cursor,
+    int limit = 20,
+  }) async {
+    final snap = await library.snapshot();
+    if (snap.clips.isEmpty) return ToolAnswer.emptyScope;
+    final from = offsetOf(cursor);
+    if (from == null) return ToolAnswer.badCursor;
+    final words = query == null ? const <String>[] : SearchText.wordsOf(query);
+    String fold(String? s) => s == null ? '' : SearchText.fold(s);
+    bool same(String? a, String? b) => b == null || fold(a) == fold(b);
+    final matches = [
+      for (final c in snap.clips)
+        if (same(c.folder, folder) &&
+            same(c.channel, channel) &&
+            same(c.platform, platform) &&
+            (tag == null || c.tags.any((t) => same(t, tag))) &&
+            _hasAll('${fold(c.title)} ${fold(c.channel)}', words))
+          c,
+    ]..sort(_newestFirst);
+    return pageOf(matches.map(clipBrief).toList(), from, limit, 'clips');
+  }
+
+  /// The facts about one clip. Summaries arrive in a later version; until
+  /// then the answer says so and points at the transcript.
+  Future<ToolAnswer> card(String id) async {
+    final clip = await library.clip(id);
+    if (clip == null) return ToolAnswer.notInScope;
+    return ToolAnswer.data(ToolAnswer.sourceLibrary, {
+      ...clipBrief(clip),
+      if (clip.playlists.isNotEmpty) 'playlists': clip.playlists,
+      if (clip.addedAt case final a?) 'added_at': a.toUtc().toIso8601String(),
+      'summary': null,
+      'summary_note':
+          'This clip has no summary in MeTube. Read what was said with '
+          'metube_get_transcript.',
+    });
+  }
+
+  static bool _hasAll(String folded, List<String> words) =>
+      words.every(folded.contains);
+
+  static int _newestFirst(SnapshotClip a, SnapshotClip b) {
+    final x = a.addedAt, y = b.addedAt;
+    if (x == null || y == null) return x == null ? (y == null ? 0 : 1) : -1;
+    return y.compareTo(x);
+  }
+}

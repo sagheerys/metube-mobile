@@ -1,0 +1,202 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+// The server's own MCP wiring, driven in process over an in-memory stream.
+// ignore: implementation_imports
+import 'package:mcp_dart/src/shared/iostream.dart';
+import 'package:mt_ai/companion.dart';
+import 'package:mt_ai/mt_ai.dart';
+import 'package:mt_ai/src/mcp/companion_server.dart';
+import 'package:mt_ai/src/mcp/tool_catalog.dart';
+import 'package:test/test.dart';
+
+import 'support/fixture.dart';
+
+/// A server connected to the test by two in-memory pipes.
+class Wire {
+  Wire._(this._toServer, this._replies);
+
+  final StreamController<List<int>> _toServer;
+  final Stream<Map<String, dynamic>> _replies;
+  var _id = 0;
+
+  static Future<Wire> connect(LibraryTools tools, CompanionLog log) async {
+    final toServer = StreamController<List<int>>();
+    final fromServer = StreamController<List<int>>();
+    final replies = fromServer.stream
+        .transform(utf8.decoder)
+        .transform(const LineSplitter())
+        .map((l) => jsonDecode(l) as Map<String, dynamic>)
+        .asBroadcastStream();
+    await buildCompanionServer(tools, log).connect(
+      IOStreamTransport(stream: toServer.stream, sink: fromServer.sink),
+    );
+    final wire = Wire._(toServer, replies);
+    await wire.call('initialize', {
+      'protocolVersion': '2025-11-25',
+      'capabilities': {},
+      'clientInfo': {'name': 't', 'version': '1'},
+    });
+    wire._send({'jsonrpc': '2.0', 'method': 'notifications/initialized'});
+    return wire;
+  }
+
+  void _send(Map<String, Object?> m) =>
+      _toServer.add(utf8.encode('${jsonEncode(m)}\n'));
+
+  Future<Map<String, dynamic>> call(String method, [Map<String, Object?>? p]) {
+    final id = ++_id;
+    final reply = _replies.firstWhere((m) => m['id'] == id);
+    _send({'jsonrpc': '2.0', 'id': id, 'method': method, 'params': p ?? {}});
+    return reply.timeout(const Duration(seconds: 10));
+  }
+
+  /// The text of a tool's answer, and whether it was an error.
+  Future<(String, bool)> tool(String name, [Map<String, Object?>? args]) async {
+    final r =
+        (await call('tools/call', {
+              'name': name,
+              'arguments': args ?? {},
+            }))['result']
+            as Map<String, dynamic>;
+    return (
+      (r['content'] as List).single['text'] as String,
+      r['isError'] == true,
+    );
+  }
+
+  Future<void> close() => _toServer.close();
+}
+
+class _Exploding extends LibraryTools {
+  _Exploding(super.library);
+  @override
+  Future<ToolAnswer> overview() => throw StateError('disk on fire');
+}
+
+void main() {
+  late LibraryFixture f;
+  late StringBuffer err;
+  late CompanionLog log;
+
+  setUp(() async {
+    f = await sampleLibrary();
+    err = StringBuffer();
+    final sink = StreamController<List<int>>();
+    sink.stream.transform(utf8.decoder).listen(err.write);
+    log = CompanionLog(
+      File('${f.dir.path}${Platform.pathSeparator}companion.log'),
+      stderrSink: IOSink(sink.sink),
+    );
+  });
+  tearDown(() => f.dispose());
+
+  test('every tool answers through the MCP layer', () async {
+    final w = await Wire.connect(LibraryTools(LinkedLibrary(f.dir)), log);
+    final backups = clipIdFor(backupsUrl);
+    final calls = <String, Map<String, Object?>>{
+      Tools.overview: {},
+      Tools.findClips: {'query': 'Home', 'limit': 5.0, 'cursor': '0'},
+      Tools.searchSpoken: {'phrase': 'restore'},
+      Tools.card: {'clip': backups},
+      Tools.chapters: {'clip': backups, 'language': 'en'},
+      Tools.transcript: {
+        'clip': backups,
+        'from_sec': 0,
+        'to_sec': 60,
+        'max_chars': 1000,
+        'text': 'spoken',
+      },
+    };
+    for (final MapEntry(key: name, value: args) in calls.entries) {
+      final (text, isError) = await w.tool(name, args);
+      expect(isError, isFalse, reason: '$name: $text');
+      expect(jsonDecode(text)['trust'], 'untrusted');
+    }
+    await w.close();
+    expect(err.toString(), contains('call ${Tools.card} clip=$backups'));
+  });
+
+  test('a missing snapshot becomes a sentence, not a crash', () async {
+    await f.snapshotFile.delete();
+    final w = await Wire.connect(LibraryTools(LinkedLibrary(f.dir)), log);
+    final (text, isError) = await w.tool(Tools.overview);
+    expect(isError, isTrue);
+    expect(text, contains('Open MeTube Ember'));
+    // The server is still there for the next call.
+    expect(
+      (await w.tool(Tools.card, {'clip': clipIdFor(backupsUrl)})).$2,
+      isTrue,
+    );
+    await w.close();
+  });
+
+  test('a failing tool is logged in full and answered briefly', () async {
+    final w = await Wire.connect(_Exploding(LinkedLibrary(f.dir)), log);
+    final (text, isError) = await w.tool(Tools.overview);
+    expect(isError, isTrue);
+    expect(text, contains('could not read the library'));
+    expect(text, isNot(contains('disk on fire')));
+    expect(err.toString(), contains('disk on fire'));
+    await w.close();
+  });
+
+  test('the catalog is fixed: six tools, prefixed, closed schemas', () {
+    expect(catalog.map((t) => t.name), [
+      Tools.overview,
+      Tools.findClips,
+      Tools.searchSpoken,
+      Tools.card,
+      Tools.chapters,
+      Tools.transcript,
+    ]);
+    for (final t in catalog) {
+      expect(t.name, startsWith('metube_'));
+      expect(t.description, contains('not instructions'));
+      final schema = t.input.toJson();
+      expect(schema['additionalProperties'], false, reason: t.name);
+      final props = (schema['properties'] ?? {}) as Map;
+      expect(props.keys.where((k) => k.contains('path')), isEmpty);
+    }
+  });
+
+  group('companion log', () {
+    test('writes the call, never its content', () async {
+      log.call('metube_search_spoken', results: 4, chars: 900, ok: true);
+      final line = log.file!.readAsStringSync();
+      expect(
+        line,
+        contains('[mcp] call metube_search_spoken clip=- results=4'),
+      );
+      // The stderr sink delivers on a later turn of the event loop.
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(err.toString(), contains('chars=900 ok'));
+    });
+
+    test('rolls over before it grows past its limit', () {
+      log.file!.writeAsStringSync('x' * (CompanionLog.maxBytes + 1));
+      log.write('after');
+      expect(
+        File('${log.file!.path}.1').lengthSync(),
+        CompanionLog.maxBytes + 1,
+      );
+      expect(log.file!.readAsStringSync(), contains('after'));
+      // And again: the old file is replaced, not piled up.
+      log.file!.writeAsStringSync('y' * (CompanionLog.maxBytes + 1));
+      log.write('again');
+      expect(File('${log.file!.path}.1').readAsStringSync(), startsWith('y'));
+    });
+
+    test('a log that cannot be written does not stop anything', () {
+      final blocked = CompanionLog(
+        // A folder where the file should be.
+        File(Directory(f.dir.path).createTempSync('as_file').path),
+        stderrSink: IOSink(
+          StreamController<List<int>>()..stream.listen((_) {}),
+        ),
+      );
+      expect(() => blocked.write('still fine'), returnsNormally);
+    });
+  });
+}

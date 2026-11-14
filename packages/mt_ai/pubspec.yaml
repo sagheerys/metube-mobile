@@ -1,0 +1,19 @@
+name: mt_ai
+description: "AI features for MeTube Super and MeTube Ember. First part: the library link, a companion MCP server that lets an assistant on the same computer read the clips the user chose — pure Dart, no Flutter."
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  # Pinned: the server answers both MCP eras through this package, and an
+  # upgrade is measured against real clients before it is taken.
+  mcp_dart: 2.4.3
+  mt_transcripts:
+    path: ../mt_transcripts
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

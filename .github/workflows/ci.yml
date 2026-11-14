@@ -44,7 +44,7 @@ jobs:
       - name: Check comments
         run: python3 tool/comment-lint.py
 
-      # mt_core and mt_transcripts are pure Dart, so they run under
+      # mt_core, mt_transcripts and mt_ai are pure Dart, so they run under
       # `dart test`; the rest need the Flutter test runner.
       - name: Test mt_core
         run: dart test
@@ -53,6 +53,12 @@ jobs:
       - name: Test mt_transcripts
         run: dart test
         working-directory: packages/mt_transcripts
+
+      # Includes the guards on the companion MCP executable: nothing it
+      # imports can open a socket, and it answers both protocol eras.
+      - name: Test mt_ai
+        run: dart test
+        working-directory: packages/mt_ai
 
       - name: Test mt_media
         run: flutter test --no-pub
