@@ -113,13 +113,13 @@ class _LinkableRow extends ConsumerWidget {
         icon: MTIcons.link,
         onPressed: () => unawaited(linkWithConfirm(context, ref, status)),
       ),
+      // Nothing to link until the assistant is installed: its line says so.
       LinkState.unreadable => null,
+      LinkState.notLinked when !status.installed => null,
       LinkState.notLinked => MTLinkButton(
         label: l.desktopAssistantLink,
         icon: MTIcons.link,
-        onPressed: status.installed
-            ? () => unawaited(linkWithConfirm(context, ref, status))
-            : null,
+        onPressed: () => unawaited(linkWithConfirm(context, ref, status)),
       ),
     };
     return _Row(

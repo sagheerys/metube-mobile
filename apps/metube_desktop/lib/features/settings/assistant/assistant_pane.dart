@@ -96,8 +96,11 @@ class _AssistantPaneState extends ConsumerState<AssistantPane> {
           const SizedBox(height: MTSpace.lg),
           const AssistantLog(),
         ],
-        const SizedBox(height: MTSpace.lg),
-        Divider(height: 1, color: p.line),
+        // Off, the switch's own hairline already closes the page above.
+        if (settings.on) ...[
+          const SizedBox(height: MTSpace.lg),
+          Divider(height: 1, color: p.line),
+        ],
         const SizedBox(height: MTSpace.md),
         _FootLine(icon: MTIcons.lock, text: l.desktopAssistantFoot),
         if (settings.on) ...[

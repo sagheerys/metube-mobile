@@ -804,7 +804,7 @@ class MTLocalizationsAr extends MTLocalizations {
       one: 'مقطع واحد',
       zero: 'لا مقطع',
     );
-    return '$_temp0 من $total، ولـ$withText منها نص يُقرأ.';
+    return '$_temp0 من $total، منها $withText لها نص يُقرأ.';
   }
 
   @override
