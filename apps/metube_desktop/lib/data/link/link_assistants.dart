@@ -60,7 +60,7 @@ Future<AssistantStatus> _statusOf(
   place: place,
   state: place == null || exe == null
       ? LinkState.notLinked
-      : await linkStateOf(place.settings, exe.path),
+      : await linkStateOf(place.settings, exe.path, shape: place.shape),
 );
 
 /// Links or unlinks [a], then refreshes the rows. Throws [SetupRefused]
@@ -75,9 +75,9 @@ Future<void> setAssistantLinked(
   if (place == null || exe == null) return;
   try {
     if (linked) {
-      await linkAssistant(place.settings, exe.path);
+      await linkAssistant(place.settings, exe.path, shape: place.shape);
     } else {
-      await unlinkAssistant(place.settings);
+      await unlinkAssistant(place.settings, shape: place.shape);
     }
   } finally {
     ref.invalidate(assistantStatusProvider);

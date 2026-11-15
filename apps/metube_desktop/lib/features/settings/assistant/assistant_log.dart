@@ -114,6 +114,20 @@ String _when(BuildContext context, DateTime at) {
       : '${loc.formatShortDate(local)} $time';
 }
 
+/// A log line's time; one from another day carries its date on the line
+/// above, so last night's call is not read as tonight's.
+String _lineTime(BuildContext context, DateTime at) {
+  final local = at.toLocal();
+  final loc = MaterialLocalizations.of(context);
+  final time = loc.formatTimeOfDay(TimeOfDay.fromDateTime(local));
+  final now = DateTime.now();
+  if (DateUtils.isSameDay(local, now)) return time;
+  final day = local.year == now.year
+      ? loc.formatShortMonthDay(local)
+      : loc.formatShortDate(local);
+  return '$day\n$time';
+}
+
 class _LogLine extends StatelessWidget {
   const _LogLine({required this.entry, required this.titles});
 
@@ -164,9 +178,7 @@ class _LogLine extends StatelessWidget {
             SizedBox(
               width: 64,
               child: Text(
-                MaterialLocalizations.of(
-                  context,
-                ).formatTimeOfDay(TimeOfDay.fromDateTime(entry.at.toLocal())),
+                _lineTime(context, entry.at),
                 style: text.labelSmall?.copyWith(color: p.ink3),
               ),
             ),

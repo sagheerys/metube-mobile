@@ -257,16 +257,24 @@ void main() {
         clip: clipIdFor(_talk),
         chars: 200,
       ),
+      LinkLogEntry(
+        at: DateTime.now().subtract(const Duration(days: 1)),
+        tool: 'metube_library_overview',
+        chars: 500,
+      ),
     ];
 
-    ShellHarness harness(LinkSettings settings) => ShellHarness(
+    ShellHarness harness(
+      LinkSettings settings, {
+      List<AssistantStatus>? statuses,
+    }) => ShellHarness(
       library: _library,
       server: ServerConfig(baseUrl: 'http://nas:8081'),
       overrides: [
         installedVersionProvider.overrideWith((ref) async => '0.1.0'),
         channelsProvider.overrideWith((ref) async => const ChannelsState([])),
         initialLinkSettingsProvider.overrideWithValue(settings),
-        assistantStatusProvider.overrideWith((ref) async => linked),
+        assistantStatusProvider.overrideWith((ref) async => statuses ?? linked),
         companionPresentProvider.overrideWith((ref) async => true),
         companionExeProvider.overrideWithValue(
           File(r'C:\Ember\metube-mcp.exe'),
@@ -278,10 +286,11 @@ void main() {
 
     Future<ShellHarness> open(
       WidgetTester tester,
-      LinkSettings settings,
-    ) async {
+      LinkSettings settings, {
+      List<AssistantStatus>? statuses,
+    }) async {
       ShellHarness.useWindow(tester, const Size(1440, 900));
-      final h = harness(settings);
+      final h = harness(settings, statuses: statuses);
       await tester.pumpWidget(h.app());
       await tester.pumpAndSettle();
       GoRouter.of(tester.element(find.byType(EmberSidebar)))
@@ -343,6 +352,41 @@ void main() {
       expect(find.text('Asked for a clip outside your choice'), findsOneWidget);
       expect(find.text('Given nothing'), findsOneWidget);
       expect(find.textContaining('read 1 clip today'), findsOneWidget);
+      // Only yesterday's call carries its date, above its time.
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Text &&
+              RegExp(r'^\S[^\n]*\n\d{1,2}:\d{2}\s?[AP]M$')
+                  .hasMatch(w.data ?? ''),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('linking Bionic shows its own file and list shape', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        const LinkSettings(on: true, whole: true),
+        statuses: [
+          AssistantStatus(
+            assistant: LinkedAssistant.lmStudio,
+            place: AssistantPlace(
+              File(r'C:\home\.lmstudio\apps\bionic\.internal\ng-mcp.json'),
+              installed: true,
+              shape: SettingsShape.serverList,
+            ),
+            state: LinkState.notLinked,
+          ),
+        ],
+      );
+      await tester.tap(find.text('Link'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('ng-mcp.json'), findsOneWidget);
+      expect(find.textContaining('"servers"'), findsOneWidget);
+      expect(find.textContaining('"mcpServers"'), findsNothing);
     });
 
     testWidgets('no overflow, on and populated', (tester) async {

@@ -160,7 +160,7 @@ Future<void> linkWithConfirm(
         '${l.desktopAssistantDialogAfter(name)}',
     confirmLabel: l.desktopAssistantLink,
     cancelLabel: l.cancel,
-    preview: _SetupPreview(file: place.settings, exe: exe),
+    preview: _SetupPreview(place: place, exe: exe),
   );
   if (!ok || !context.mounted) return;
   try {
@@ -181,9 +181,9 @@ void _failed(BuildContext context, {bool refused = false}) => showMTNotice(
 );
 
 class _SetupPreview extends StatelessWidget {
-  const _SetupPreview({required this.file, required this.exe});
+  const _SetupPreview({required this.place, required this.exe});
 
-  final File file;
+  final AssistantPlace place;
   final String exe;
 
   @override
@@ -197,7 +197,7 @@ class _SetupPreview extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '${context.mtl.desktopAssistantDialogFile}: ${file.path}',
+            '${context.mtl.desktopAssistantDialogFile}: ${place.settings.path}',
             style: text.labelSmall?.copyWith(color: p.ink3),
           ),
           const SizedBox(height: MTSpace.xs),
@@ -208,7 +208,10 @@ class _SetupPreview extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.all(MTSpace.sm),
-              child: SelectableText(setupText(exe), style: mono),
+              child: SelectableText(
+                setupText(exe, shape: place.shape),
+                style: mono,
+              ),
             ),
           ),
         ],

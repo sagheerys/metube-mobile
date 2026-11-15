@@ -1,5 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
+
+part 'settings_shape.dart';
 
 /// The assistants the link page can set up by itself, by editing their
 /// MCP settings file. Others get the setup text to paste.
@@ -11,9 +14,14 @@ const linkServerName = 'metube';
 /// Where an assistant keeps its MCP settings on this computer, and whether
 /// it seems to be installed at all.
 class AssistantPlace {
-  const AssistantPlace(this.settings, {required this.installed});
+  const AssistantPlace(
+    this.settings, {
+    required this.installed,
+    this.shape = SettingsShape.serverMap,
+  });
   final File settings;
   final bool installed;
+  final SettingsShape shape;
 }
 
 /// Finds [a]'s settings file from the environment ([env] is
@@ -21,7 +29,9 @@ class AssistantPlace {
 ///
 /// Claude Desktop from the Microsoft Store does not read the documented
 /// `%APPDATA%\Claude` file: it keeps its settings, MCP servers included,
-/// in `%LOCALAPPDATA%\Claude-Data\claude_<package id>`.
+/// in `%LOCALAPPDATA%\Claude-Data\claude_<package id>`. LM Studio's Bionic
+/// app does not read the documented `.lmstudio\mcp.json` either: its MCP
+/// page lists the servers in a file of its own, in another shape.
 AssistantPlace? placeOf(LinkedAssistant a, Map<String, String> env) {
   String? dir(String key) {
     final v = env[key];
@@ -54,6 +64,14 @@ AssistantPlace? placeOf(LinkedAssistant a, Map<String, String> env) {
       final home = dir('USERPROFILE');
       if (home == null) return null;
       final folder = Directory(_join([home, '.lmstudio']));
+      final bionic = Directory(_join([folder.path, 'apps', 'bionic']));
+      if (bionic.existsSync()) {
+        return AssistantPlace(
+          File(_join([bionic.path, '.internal', 'ng-mcp.json'])),
+          installed: true,
+          shape: SettingsShape.serverList,
+        );
+      }
       return AssistantPlace(
         File(_join([folder.path, 'mcp.json'])),
         installed: folder.existsSync(),
@@ -69,13 +87,17 @@ enum LinkState { notLinked, linked, otherPath, unreadable }
 Map<String, Object?> serverEntry(String exe) => {'command': exe, 'args': []};
 
 /// The text "copy MCP setup" puts on the clipboard, with the full path, for
-/// an assistant the page cannot set up by itself.
-String setupText(String exe) => const JsonEncoder.withIndent('  ').convert({
-  'mcpServers': {linkServerName: serverEntry(exe)},
-});
+/// an assistant the page cannot set up by itself; and, in [shape], what the
+/// link dialog shows will be written.
+String setupText(String exe, {SettingsShape shape = SettingsShape.serverMap}) =>
+    const JsonEncoder.withIndent('  ').convert(_setupJson(exe, shape));
 
 /// Reads [settings] and says whether it starts the companion at [exe].
-Future<LinkState> linkStateOf(File settings, String exe) async {
+Future<LinkState> linkStateOf(
+  File settings,
+  String exe, {
+  SettingsShape shape = SettingsShape.serverMap,
+}) async {
   final Map<String, Object?> json;
   try {
     if (!await settings.exists()) return LinkState.notLinked;
@@ -85,12 +107,9 @@ Future<LinkState> linkStateOf(File settings, String exe) async {
   } on FileSystemException {
     return LinkState.unreadable;
   }
-  final servers = json['mcpServers'];
-  if (servers is! Map || servers[linkServerName] == null) {
-    return LinkState.notLinked;
-  }
-  final entry = servers[linkServerName];
-  final command = entry is Map ? entry['command'] : null;
+  final entry = _entryOf(json, shape);
+  if (entry == null) return LinkState.notLinked;
+  final command = _commandOf(entry, shape);
   return command is String && _samePath(command, exe)
       ? LinkState.linked
       : LinkState.otherPath;
@@ -108,24 +127,25 @@ class SetupRefused implements Exception {
 /// at [exe], keeping everything else in the file. A copy of the file is
 /// kept next to it first. A file that is not valid JSON is not touched:
 /// rewriting it would lose what the user had in it.
-Future<void> linkAssistant(File settings, String exe) async {
+Future<void> linkAssistant(
+  File settings,
+  String exe, {
+  SettingsShape shape = SettingsShape.serverMap,
+}) async {
   final json = await _readForEdit(settings);
-  final servers = json['mcpServers'];
-  json['mcpServers'] = {
-    if (servers is Map) ...servers.cast<String, Object?>(),
-    linkServerName: serverEntry(exe),
-  };
+  _putOurs(json, exe, shape);
   await _write(settings, json);
 }
 
 /// Removes the companion from [settings], keeping everything else.
-Future<void> unlinkAssistant(File settings) async {
+Future<void> unlinkAssistant(
+  File settings, {
+  SettingsShape shape = SettingsShape.serverMap,
+}) async {
   if (!await settings.exists()) return;
   final json = await _readForEdit(settings);
-  final servers = json['mcpServers'];
-  if (servers is! Map || !servers.containsKey(linkServerName)) return;
-  json['mcpServers'] = {...servers.cast<String, Object?>()}
-    ..remove(linkServerName);
+  if (_entryOf(json, shape) == null) return;
+  _removeOurs(json, shape);
   await _write(settings, json);
 }
 

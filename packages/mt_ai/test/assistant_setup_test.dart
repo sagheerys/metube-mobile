@@ -47,6 +47,20 @@ void main() {
       );
     });
 
+    test('LM Studio\'s Bionic app is linked through its own list', () {
+      Directory(p(['home', '.lmstudio', 'apps', 'bionic']))
+          .createSync(recursive: true);
+      final place = placeOf(LinkedAssistant.lmStudio, {
+        'USERPROFILE': p(['home']),
+      })!;
+      expect(place.installed, isTrue);
+      expect(place.shape, SettingsShape.serverList);
+      expect(
+        place.settings.path,
+        p(['home', '.lmstudio', 'apps', 'bionic', '.internal', 'ng-mcp.json']),
+      );
+    });
+
     test('not installed, and no environment at all', () {
       final place = placeOf(LinkedAssistant.lmStudio, {
         'USERPROFILE': p(['home']),
@@ -131,6 +145,116 @@ void main() {
       expect(await linkStateOf(settings, exe), LinkState.notLinked);
       await linkAssistant(settings, exe);
       expect(await linkStateOf(settings, exe), LinkState.linked);
+    });
+  });
+
+  group('Bionic\'s server list', () {
+    const list = SettingsShape.serverList;
+    late File settings;
+    // The file as Bionic 1.2 wrote it for a server added by hand, with
+    // another server beside it.
+    final written = {
+      'servers': [
+        {
+          'id': '9b1c2d3e-0000-4000-8000-000000000001',
+          'name': 'other',
+          'enabled': false,
+          'connection': {'type': 'http', 'url': 'https://example.org/mcp'},
+        },
+      ],
+    };
+    setUp(() => settings = File(p(['.internal', 'ng-mcp.json'])));
+
+    test('adds the companion in Bionic\'s shape and keeps the rest', () async {
+      settings
+        ..createSync(recursive: true)
+        ..writeAsStringSync(jsonEncode(written));
+      expect(
+        await linkStateOf(settings, exe, shape: list),
+        LinkState.notLinked,
+      );
+      await linkAssistant(settings, exe, shape: list);
+      final servers =
+          (jsonDecode(settings.readAsStringSync()) as Map)['servers'] as List;
+      expect(servers, hasLength(2));
+      expect(servers.first, written['servers']!.first);
+      final ours = servers.last as Map;
+      expect(ours['name'], linkServerName);
+      expect(ours['enabled'], isTrue);
+      expect(
+        ours['id'],
+        matches(
+          RegExp(
+            r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+          ),
+        ),
+      );
+      expect(ours['connection'], {
+        'type': 'stdio',
+        'command': exe,
+        'args': <String>[],
+        'env': <String, String>{},
+      });
+      expect(await linkStateOf(settings, exe, shape: list), LinkState.linked);
+      // The map shape does not see an entry written in the list shape.
+      expect(await linkStateOf(settings, exe), LinkState.notLinked);
+    });
+
+    test('relinking keeps one entry and its id', () async {
+      settings
+        ..createSync(recursive: true)
+        ..writeAsStringSync(
+          jsonEncode({
+            'servers': [
+              {
+                'id': '810f5d59-73b8-4d35-ae34-13a5f8517654',
+                'name': linkServerName,
+                'enabled': false,
+                'connection': {
+                  'type': 'stdio',
+                  'command': r'D:\old\metube-mcp.exe',
+                  'args': [],
+                  'env': {},
+                },
+              },
+            ],
+          }),
+        );
+      expect(
+        await linkStateOf(settings, exe, shape: list),
+        LinkState.otherPath,
+      );
+      await linkAssistant(settings, exe, shape: list);
+      final servers =
+          (jsonDecode(settings.readAsStringSync()) as Map)['servers'] as List;
+      expect(servers, hasLength(1));
+      expect(
+        (servers.single as Map)['id'],
+        '810f5d59-73b8-4d35-ae34-13a5f8517654',
+      );
+      expect((servers.single as Map)['enabled'], isTrue);
+      expect(await linkStateOf(settings, exe, shape: list), LinkState.linked);
+    });
+
+    test('creates the file and its folder when there is none', () async {
+      await linkAssistant(settings, exe, shape: list);
+      expect(await linkStateOf(settings, exe, shape: list), LinkState.linked);
+    });
+
+    test('unlink removes only the companion', () async {
+      settings
+        ..createSync(recursive: true)
+        ..writeAsStringSync(jsonEncode(written));
+      await linkAssistant(settings, exe, shape: list);
+      await unlinkAssistant(settings, shape: list);
+      expect(jsonDecode(settings.readAsStringSync()), written);
+    });
+
+    test('the dialog shows the entry in Bionic\'s shape', () {
+      final json = jsonDecode(setupText(exe, shape: list)) as Map;
+      final entry = (json['servers'] as List).single as Map;
+      expect(entry['name'], linkServerName);
+      expect((entry['connection'] as Map)['command'], exe);
     });
   });
 

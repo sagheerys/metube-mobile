@@ -72,6 +72,21 @@ In Claude Desktop, **Settings › Desktop app › Extensions › Local MCP
 servers** should then list `metube` as *Running*. Local MCP servers work on
 the free plan too.
 
+### Where LM Studio keeps its settings
+
+- LM Studio 0.3: `%USERPROFILE%\.lmstudio\mcp.json`, in the shape above.
+- LM Studio's newer app, **Bionic**: that file is not read. Its **MCP**
+  settings page lists the servers kept in
+  `%USERPROFILE%\.lmstudio\apps\bionic\.internal\ng-mcp.json`, in a shape of
+  its own (`"servers": [...]`). Ember's **Link** button writes there when
+  Bionic is installed. To add it by hand instead: **Settings › MCP › Add
+  custom MCP**, **On this computer**, with the full path of `metube-mcp.exe`
+  as the command and no arguments.
+
+A small model running on the processor alone can take minutes to answer:
+the companion answers in a fraction of a second, and the rest is the model
+thinking.
+
 ## Things to know before you link
 
 - **What the assistant reads goes to the company that runs it**, like
