@@ -7,6 +7,7 @@ import 'package:mt_ui/mt_ui.dart';
 
 import '../../../data/link/link_assistants.dart';
 import '../../../data/link/link_snapshot.dart';
+import '../../stats/stats_page.dart' show westernDigits;
 import 'assistant_pane.dart';
 
 /// "What the assistant read": when it last connected, how many clips it
@@ -111,7 +112,7 @@ String _when(BuildContext context, DateTime at) {
   final time = loc.formatTimeOfDay(TimeOfDay.fromDateTime(local));
   return DateUtils.isSameDay(local, DateTime.now())
       ? time
-      : '${loc.formatShortDate(local)} $time';
+      : '${westernDigits(loc.formatShortDate(local))} $time';
 }
 
 /// A log line's time; one from another day carries its date on the line
@@ -125,7 +126,7 @@ String _lineTime(BuildContext context, DateTime at) {
   final day = local.year == now.year
       ? loc.formatShortMonthDay(local)
       : loc.formatShortDate(local);
-  return '$day\n$time';
+  return '${westernDigits(day)}\n$time';
 }
 
 class _LogLine extends StatelessWidget {

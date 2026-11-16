@@ -364,6 +364,22 @@ void main() {
       );
     });
 
+    testWidgets(
+      'in Arabic, an older line writes its date in the app\'s digits',
+      (tester) async {
+        tester.platformDispatcher.localesTestValue = [const Locale('ar')];
+        addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+        await open(tester, const LinkSettings(on: true, whole: true));
+        final dated = find.byWidgetPredicate(
+          (w) => w is Text && (w.data ?? '').contains('\n'),
+        );
+        expect(dated, findsOneWidget);
+        final data = tester.widget<Text>(dated).data!;
+        expect(data, isNot(matches(RegExp('[٠-٩]'))));
+        expect(data, matches(RegExp(r'\d')));
+      },
+    );
+
     testWidgets('linking Bionic shows its own file and list shape', (
       tester,
     ) async {
