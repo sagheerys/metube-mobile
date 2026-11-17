@@ -34,12 +34,21 @@ class _AssistantPaneState extends ConsumerState<AssistantPane> {
   @override
   void initState() {
     super.initState();
+    // Read afresh on opening: the providers outlive the page, so without
+    // this it shows the log, and the assistants, of its last visit.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.invalidate(assistantStatusProvider);
+      _reload();
+    });
     // An assistant reads while the page is open; what it read, and whether
     // the companion is still there, show up without leaving the page.
-    _refresh = Timer.periodic(const Duration(seconds: 5), (_) {
-      ref.invalidate(linkLogProvider);
-      ref.invalidate(companionPresentProvider);
-    });
+    _refresh = Timer.periodic(const Duration(seconds: 5), (_) => _reload());
+  }
+
+  void _reload() {
+    ref.invalidate(linkLogProvider);
+    ref.invalidate(companionPresentProvider);
   }
 
   @override

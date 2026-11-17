@@ -267,6 +267,7 @@ void main() {
     ShellHarness harness(
       LinkSettings settings, {
       List<AssistantStatus>? statuses,
+      List<LinkLogEntry> Function()? readLog,
     }) => ShellHarness(
       library: _library,
       server: ServerConfig(baseUrl: 'http://nas:8081'),
@@ -279,7 +280,7 @@ void main() {
         companionExeProvider.overrideWithValue(
           File(r'C:\Ember\metube-mcp.exe'),
         ),
-        linkLogProvider.overrideWith((ref) async => log),
+        linkLogProvider.overrideWith((ref) async => readLog?.call() ?? log),
         playlistsProvider.overrideWith((ref) async => const []),
       ],
     );
@@ -288,9 +289,10 @@ void main() {
       WidgetTester tester,
       LinkSettings settings, {
       List<AssistantStatus>? statuses,
+      List<LinkLogEntry> Function()? readLog,
     }) async {
       ShellHarness.useWindow(tester, const Size(1440, 900));
-      final h = harness(settings, statuses: statuses);
+      final h = harness(settings, statuses: statuses, readLog: readLog);
       await tester.pumpWidget(h.app());
       await tester.pumpAndSettle();
       GoRouter.of(tester.element(find.byType(EmberSidebar)))
@@ -379,6 +381,30 @@ void main() {
         expect(data, matches(RegExp(r'\d')));
       },
     );
+
+    testWidgets('coming back to the page shows what was read meanwhile', (
+      tester,
+    ) async {
+      var current = <LinkLogEntry>[];
+      await open(
+        tester,
+        const LinkSettings(on: true, whole: true),
+        readLog: () => current,
+      );
+      expect(find.text('Searched for clips'), findsNothing);
+      final router = GoRouter.of(tester.element(find.byType(EmberSidebar)));
+      router.go('/settings/desktop');
+      await tester.pumpAndSettle();
+      current = [
+        LinkLogEntry(at: DateTime.now(), tool: 'metube_find_clips', results: 2),
+      ];
+      router.go('/settings/assistant');
+      // Well inside the five seconds of the page's own refresh.
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text('Searched for clips'), findsOneWidget);
+    });
 
     testWidgets('linking Bionic shows its own file and list shape', (
       tester,

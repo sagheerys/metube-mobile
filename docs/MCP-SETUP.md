@@ -125,6 +125,12 @@ thinking.
   with the release, so you can check the file.
 - **"An update moved the link file".** The assistant still points at an old
   path. Press **Fix the link**.
+- **Ember closes when the assistant closes.** When Ember was closed and the
+  assistant opened it to play a clip, some assistants (those built on
+  Python's MCP library) end Ember along with everything else they started.
+  Open Ember yourself first: the clip then plays in the window you opened,
+  and closing the assistant leaves it alone. Claude Desktop, LM Studio and
+  Claude Code do not do this.
 - **The assistant says MeTube has not shared a library yet.** Turn on
   **Allow reading** in Ember and choose at least one folder or tag.
 - **The assistant's settings file is damaged.** Ember will not write into a
