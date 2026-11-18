@@ -64,6 +64,7 @@ export 'src/sync/sync_local.dart';
 export 'src/sync/sync_merge.dart';
 export 'src/sync/sync_snapshot.dart';
 export 'src/update/apk_downloader.dart';
+export 'src/update/pinned_download.dart';
 export 'src/update/app_version.dart';
 export 'src/update/metube_release_checker.dart';
 export 'src/update/release_notes.dart';

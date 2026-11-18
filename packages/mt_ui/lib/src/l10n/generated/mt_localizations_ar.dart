@@ -660,9 +660,6 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopAssistantCodeHint => 'شغّل الأمر المنسوخ في الطرفية';
 
   @override
-  String get desktopAssistantConnected => 'اتصل';
-
-  @override
   String get desktopAssistantCopyCommand => 'انسخ الأمر';
 
   @override
@@ -1469,10 +1466,6 @@ class MTLocalizationsAr extends MTLocalizations {
       'لا وسوم بعد. أضف وسماً لأي مقطع من صفحته فيظهر هنا.';
 
   @override
-  String get desktopNoTranscriptMessage =>
-      'يظهر هنا حين يحفظ السيرفر ترجمة المقطع.';
-
-  @override
   String get desktopNoTranscriptTitle => 'لا نص لهذا المقطع';
 
   @override
@@ -1785,6 +1778,216 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopShowPanel => 'إظهار اللوحة الجانبية';
+
+  @override
+  String desktopSpeechAboutHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'نحو $count ساعة',
+      many: 'نحو $count ساعة',
+      few: 'نحو $count ساعات',
+      two: 'نحو ساعتين',
+      one: 'نحو ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String desktopSpeechAboutMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'نحو $count دقيقة',
+      many: 'نحو $count دقيقة',
+      few: 'نحو $count دقائق',
+      two: 'نحو دقيقتين',
+      one: 'نحو دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get desktopSpeechAgain => 'أعد التنزيل';
+
+  @override
+  String get desktopSpeechBadFile =>
+      'الملف المنزَّل لم يطابق بصمته فحُذف. قد يكون التنزيل انقطع أو عُبث بالملف.';
+
+  @override
+  String get desktopSpeechBusy => 'يُفرَّغ الكلام';
+
+  @override
+  String desktopSpeechDeleteMessage(String size) {
+    return 'يُحذف من هذا الكمبيوتر ($size). والنصوص التي فرّغها تبقى.';
+  }
+
+  @override
+  String get desktopSpeechDeleteModel => 'احذف النموذج';
+
+  @override
+  String desktopSpeechDeleteTitle(String model) {
+    return 'أتحذف النموذج $model؟';
+  }
+
+  @override
+  String get desktopSpeechDiskFull => 'لا مكان على القرص للنموذج.';
+
+  @override
+  String get desktopSpeechDownload => 'نزّله';
+
+  @override
+  String get desktopSpeechDownloaded => 'منزَّل';
+
+  @override
+  String desktopSpeechEntryQueued(String model, int count) {
+    return '$model · $count في الطابور';
+  }
+
+  @override
+  String desktopSpeechEta(String time) {
+    return '$time على هذا الكمبيوتر';
+  }
+
+  @override
+  String get desktopSpeechFailedAudio =>
+      'تعذّرت قراءة صوته من السيرفر أو من الملف.';
+
+  @override
+  String get desktopSpeechFailedCrashed => 'توقف المحرك قبل أن يكمل.';
+
+  @override
+  String get desktopSpeechFailedEngine =>
+      'ملفات المحرك ناقصة أو لا تطابق بصمتها. أعد تنزيل النموذج.';
+
+  @override
+  String get desktopSpeechFailedModel =>
+      'النموذج ليس على هذا الكمبيوتر. نزّله من صفحة «التفريغ الصوتي».';
+
+  @override
+  String get desktopSpeechFailedNoSource =>
+      'المقطع ليس على هذا الكمبيوتر، والسيرفر لا يُوصَل إليه.';
+
+  @override
+  String get desktopSpeechFailedTitle => 'لم يتمّ التفريغ';
+
+  @override
+  String get desktopSpeechFetchFailed =>
+      'توقف التنزيل. إعادته تُكمل من حيث توقف.';
+
+  @override
+  String get desktopSpeechFetchNote =>
+      'يُستأنف إن انقطع، ويُتحقق من سلامته قبل استعماله.';
+
+  @override
+  String desktopSpeechFetching(String model, String received, String total) {
+    return 'يُنزَّل النموذج $model · $received من $total';
+  }
+
+  @override
+  String get desktopSpeechGo => 'فرّغ الكلام';
+
+  @override
+  String get desktopSpeechHeld => 'متوقف ما دام مقطع يُشغَّل';
+
+  @override
+  String get desktopSpeechHint =>
+      'يحوّل كلام المقطع إلى نص بتوقيته، للمقاطع التي لا نص لها من منصتها، كأغلب مقاطع إنستغرام وتيك توك. يجري على هذا الكمبيوتر، ولا يغادر الصوت جهازك. والنص الناتج يصل جوالك بالمزامنة.';
+
+  @override
+  String get desktopSpeechHonest =>
+      'الدقة تتفاوت: الفصحى والإنجليزية جيدتان، والعامية يخطئ فيها كثيراً. فالنص المفرَّغ يصلح للبحث والتلخيص، وقد لا يصلح ترجمةً على الشاشة بلا مراجعة.';
+
+  @override
+  String get desktopSpeechModel => 'النموذج';
+
+  @override
+  String get desktopSpeechModelAccurate => 'الأدق';
+
+  @override
+  String get desktopSpeechModelAccurateHint =>
+      'الأقرب لما قيل في العربية ولهجاتها. على جهاز بلا كرت شاشة يأخذ نحو ضعف مدة المقطع.';
+
+  @override
+  String get desktopSpeechModelFast => 'الأسرع';
+
+  @override
+  String get desktopSpeechModelFastHint =>
+      'أسرع بنحو الضعف، وأخطاؤه في العربية أكثر. والإنجليزية فيه جيدة كالأدق.';
+
+  @override
+  String get desktopSpeechNoTranscriptMessage => 'منصته لم تقدّم نصاً.';
+
+  @override
+  String desktopSpeechPace(String time) {
+    return 'على هذا الكمبيوتر: مقطع عشر دقائق يأخذ $time. قيس من آخر خمسة مقاطع.';
+  }
+
+  @override
+  String get desktopSpeechPaceNone =>
+      'تُقاس السرعة على هذا الكمبيوتر بعد أول مقطع.';
+
+  @override
+  String get desktopSpeechPauseQueue => 'أوقف الطابور';
+
+  @override
+  String get desktopSpeechPlace => 'مكان النماذج';
+
+  @override
+  String get desktopSpeechQueue => 'الطابور';
+
+  @override
+  String get desktopSpeechQueueEmpty => 'لا مقاطع تنتظر.';
+
+  @override
+  String get desktopSpeechQueued => 'ينتظر في الطابور';
+
+  @override
+  String get desktopSpeechResumeQueue => 'أكمل الطابور';
+
+  @override
+  String desktopSpeechRunning(int percent) {
+    return 'يُفرَّغ الآن · $percent%';
+  }
+
+  @override
+  String get desktopSpeechSilentMessage => 'فيه موسيقى أو صمت.';
+
+  @override
+  String get desktopSpeechSilentTitle => 'لا كلام في هذا المقطع';
+
+  @override
+  String desktopSpeechSourceLine(String model, String date) {
+    return 'تفريغ آلي · النموذج $model · $date';
+  }
+
+  @override
+  String get desktopSpeechSwitch => 'التفريغ على هذا الكمبيوتر';
+
+  @override
+  String get desktopSpeechSwitchOff => 'متوقف. تفعيله ينزّل نموذجاً تختاره.';
+
+  @override
+  String get desktopSpeechSwitchOn =>
+      'يعمل والتطبيق مفتوح فقط، ويتنحّى حين تشغّل مقطعاً.';
+
+  @override
+  String get desktopSpeechTitle => 'التفريغ الصوتي';
+
+  @override
+  String get desktopSpeechWaiting => 'ينتظر';
+
+  @override
+  String get desktopSpeechWhen => 'متى يُفرَّغ';
+
+  @override
+  String get desktopSpeechWhenAsked => 'حين أطلبه لمقطع';
+
+  @override
+  String get desktopSpeechWhenNew => 'كل مقطع جديد بلا نص';
+
+  @override
+  String get desktopSpeechWhenNewHint => 'يدخل الطابور وحده بعد اكتمال تنزيله';
 
   @override
   String get desktopStartWithWindows => 'التشغيل مع بدء Windows';

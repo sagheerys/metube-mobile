@@ -10,6 +10,7 @@ import 'package:mt_ui/mt_ui.dart';
 import '../../data/transcripts_data.dart';
 import '../../features/reading/reading_find.dart';
 import '../../features/reading/reading_room.dart';
+import '../../features/speech/speech_empty.dart';
 import 'transcript_line.dart';
 
 /// Where Ctrl+F goes while the side panel shows a transcript: its find
@@ -35,7 +36,6 @@ class TranscriptView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.mtl;
     final transcript = ref.watch(
       transcriptForProvider((
         canonicalUrl: item.canonicalUrl,
@@ -48,13 +48,14 @@ class TranscriptView extends ConsumerWidget {
         segments: t.segments,
         player: player,
         findHook: ref.read(panelFindProvider),
+        source: speechSourceLine(context, t),
       ),
       AsyncLoading() => const Center(child: MTSpinner()),
       _ => Center(
         child: SingleChildScrollView(
-          child: MTEmptyFrame(
-            title: l.desktopNoTranscriptTitle,
-            message: l.desktopNoTranscriptMessage,
+          child: SpeechEmpty(
+            canonicalUrl: item.canonicalUrl,
+            duration: item.duration,
           ),
         ),
       ),
@@ -68,11 +69,15 @@ class _Lines extends StatefulWidget {
     required this.segments,
     required this.player,
     required this.findHook,
+    this.source,
   });
 
   final List<TranscriptSegment> segments;
   final MTPlayer player;
   final ValueNotifier<VoidCallback?> findHook;
+
+  /// Which model wrote a machine transcript, and when; null for subtitles.
+  final String? source;
 
   @override
   State<_Lines> createState() => _LinesState();
@@ -238,6 +243,14 @@ class _LinesState extends State<_Lines> {
                             ? (chosen!.start, chosen.end)
                             : null,
                         onTap: () => unawaited(widget.player.seek(line.start)),
+                      ),
+                    if (widget.source case final source?)
+                      Padding(
+                        padding: const EdgeInsets.only(top: MTSpace.md),
+                        child: Text(
+                          source,
+                          style: text.labelSmall?.copyWith(color: p.ink3),
+                        ),
                       ),
                   ],
                 ),

@@ -38,6 +38,7 @@ import 'identity.dart';
 import 'platform/clip_drag.dart';
 import 'platform/clipboard_windows.dart';
 import 'platform/roaming_data.dart';
+import 'platform/speech_wiring.dart';
 import 'platform/link_drop.dart';
 import 'platform/media_kit_debug.dart';
 import 'platform/notifications.dart';
@@ -282,6 +283,7 @@ Future<void> main(List<String> args) async {
           Directory('${local.path}/cache/embedded'),
         ),
         ...windowsFileOverrides(),
+        ...await speechOverrides(store, local),
       ],
       child: EmberApp(
         locale: labLocale == null ? null : Locale(labLocale),

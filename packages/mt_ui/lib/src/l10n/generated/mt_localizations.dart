@@ -1112,12 +1112,6 @@ abstract class MTLocalizations {
   /// **'Run the copied command in a terminal'**
   String get desktopAssistantCodeHint;
 
-  /// No description provided for @desktopAssistantConnected.
-  ///
-  /// In en, this message translates to:
-  /// **'Connected'**
-  String get desktopAssistantConnected;
-
   /// No description provided for @desktopAssistantCopyCommand.
   ///
   /// In en, this message translates to:
@@ -2420,12 +2414,6 @@ abstract class MTLocalizations {
   /// **'No tags yet. Tag a clip from its page and it appears here.'**
   String get desktopNoTags;
 
-  /// No description provided for @desktopNoTranscriptMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'It shows here once the server has the clip\'s subtitles.'**
-  String get desktopNoTranscriptMessage;
-
   /// No description provided for @desktopNoTranscriptTitle.
   ///
   /// In en, this message translates to:
@@ -2935,6 +2923,324 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Show side panel'**
   String get desktopShowPanel;
+
+  /// No description provided for @desktopSpeechAboutHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{about an hour} other{about {count} hours}}'**
+  String desktopSpeechAboutHours(int count);
+
+  /// No description provided for @desktopSpeechAboutMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{about a minute} other{about {count} minutes}}'**
+  String desktopSpeechAboutMinutes(int count);
+
+  /// No description provided for @desktopSpeechAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Download again'**
+  String get desktopSpeechAgain;
+
+  /// No description provided for @desktopSpeechBadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file did not match its fingerprint, so it was deleted. The download may have been cut, or the file tampered with.'**
+  String get desktopSpeechBadFile;
+
+  /// No description provided for @desktopSpeechBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribing speech'**
+  String get desktopSpeechBusy;
+
+  /// No description provided for @desktopSpeechDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It is removed from this computer ({size}). The transcripts it wrote stay.'**
+  String desktopSpeechDeleteMessage(String size);
+
+  /// No description provided for @desktopSpeechDeleteModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete model'**
+  String get desktopSpeechDeleteModel;
+
+  /// No description provided for @desktopSpeechDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the {model} model?'**
+  String desktopSpeechDeleteTitle(String model);
+
+  /// No description provided for @desktopSpeechDiskFull.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no room on the disk for the model.'**
+  String get desktopSpeechDiskFull;
+
+  /// No description provided for @desktopSpeechDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get desktopSpeechDownload;
+
+  /// No description provided for @desktopSpeechDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded'**
+  String get desktopSpeechDownloaded;
+
+  /// No description provided for @desktopSpeechEntryQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'{model} · {count} queued'**
+  String desktopSpeechEntryQueued(String model, int count);
+
+  /// No description provided for @desktopSpeechEta.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} on this computer'**
+  String desktopSpeechEta(String time);
+
+  /// No description provided for @desktopSpeechFailedAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Its sound could not be read from the server or the file.'**
+  String get desktopSpeechFailedAudio;
+
+  /// No description provided for @desktopSpeechFailedCrashed.
+  ///
+  /// In en, this message translates to:
+  /// **'The engine stopped before it finished.'**
+  String get desktopSpeechFailedCrashed;
+
+  /// No description provided for @desktopSpeechFailedEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'The engine\'s files are missing or do not match their fingerprints. Download the model again.'**
+  String get desktopSpeechFailedEngine;
+
+  /// No description provided for @desktopSpeechFailedModel.
+  ///
+  /// In en, this message translates to:
+  /// **'The model is not on this computer. Download it on the Transcription page.'**
+  String get desktopSpeechFailedModel;
+
+  /// No description provided for @desktopSpeechFailedNoSource.
+  ///
+  /// In en, this message translates to:
+  /// **'The clip is not on this computer, and the server cannot be reached.'**
+  String get desktopSpeechFailedNoSource;
+
+  /// No description provided for @desktopSpeechFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcription did not finish'**
+  String get desktopSpeechFailedTitle;
+
+  /// No description provided for @desktopSpeechFetchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The download stopped. Downloading again carries on from where it stopped.'**
+  String get desktopSpeechFetchFailed;
+
+  /// No description provided for @desktopSpeechFetchNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Picks up where it left off if cut, and is checked before use.'**
+  String get desktopSpeechFetchNote;
+
+  /// No description provided for @desktopSpeechFetching.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the {model} model · {received} of {total}'**
+  String desktopSpeechFetching(String model, String received, String total);
+
+  /// No description provided for @desktopSpeechGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribe speech'**
+  String get desktopSpeechGo;
+
+  /// No description provided for @desktopSpeechHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused while a clip plays'**
+  String get desktopSpeechHeld;
+
+  /// No description provided for @desktopSpeechHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns what is said in a clip into timed text, for clips whose platform gives none, like most Instagram and TikTok clips. It runs on this computer; the audio never leaves it. The text reaches your phone through sync.'**
+  String get desktopSpeechHint;
+
+  /// No description provided for @desktopSpeechHonest.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy varies: standard Arabic and English are good; dialects are often wrong. The text suits search and summaries, and may not suit on-screen subtitles without a review.'**
+  String get desktopSpeechHonest;
+
+  /// No description provided for @desktopSpeechModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get desktopSpeechModel;
+
+  /// No description provided for @desktopSpeechModelAccurate.
+  ///
+  /// In en, this message translates to:
+  /// **'Most accurate'**
+  String get desktopSpeechModelAccurate;
+
+  /// No description provided for @desktopSpeechModelAccurateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Closest to what was said in Arabic and its dialects. Without a graphics card it takes about twice the clip\'s length.'**
+  String get desktopSpeechModelAccurateHint;
+
+  /// No description provided for @desktopSpeechModelFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Faster'**
+  String get desktopSpeechModelFast;
+
+  /// No description provided for @desktopSpeechModelFastHint.
+  ///
+  /// In en, this message translates to:
+  /// **'About twice as fast, with more mistakes in Arabic. English is as good.'**
+  String get desktopSpeechModelFastHint;
+
+  /// No description provided for @desktopSpeechNoTranscriptMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Its platform gave none.'**
+  String get desktopSpeechNoTranscriptMessage;
+
+  /// No description provided for @desktopSpeechPace.
+  ///
+  /// In en, this message translates to:
+  /// **'On this computer: a ten-minute clip takes {time}. Measured over the last five clips.'**
+  String desktopSpeechPace(String time);
+
+  /// No description provided for @desktopSpeechPaceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'The speed on this computer is measured after the first clip.'**
+  String get desktopSpeechPaceNone;
+
+  /// No description provided for @desktopSpeechPauseQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause queue'**
+  String get desktopSpeechPauseQueue;
+
+  /// No description provided for @desktopSpeechPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Where models are kept'**
+  String get desktopSpeechPlace;
+
+  /// No description provided for @desktopSpeechQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue'**
+  String get desktopSpeechQueue;
+
+  /// No description provided for @desktopSpeechQueueEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No clips are waiting.'**
+  String get desktopSpeechQueueEmpty;
+
+  /// No description provided for @desktopSpeechQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting in the queue'**
+  String get desktopSpeechQueued;
+
+  /// No description provided for @desktopSpeechResumeQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume queue'**
+  String get desktopSpeechResumeQueue;
+
+  /// No description provided for @desktopSpeechRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribing · {percent}%'**
+  String desktopSpeechRunning(int percent);
+
+  /// No description provided for @desktopSpeechSilentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It holds music or silence.'**
+  String get desktopSpeechSilentMessage;
+
+  /// No description provided for @desktopSpeechSilentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No speech in this clip'**
+  String get desktopSpeechSilentTitle;
+
+  /// No description provided for @desktopSpeechSourceLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Machine transcription · {model} model · {date}'**
+  String desktopSpeechSourceLine(String model, String date);
+
+  /// No description provided for @desktopSpeechSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribe on this computer'**
+  String get desktopSpeechSwitch;
+
+  /// No description provided for @desktopSpeechSwitchOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off. Turning it on downloads a model you choose.'**
+  String get desktopSpeechSwitchOff;
+
+  /// No description provided for @desktopSpeechSwitchOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs only while the app is open, and steps aside when you play a clip.'**
+  String get desktopSpeechSwitchOn;
+
+  /// No description provided for @desktopSpeechTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcription'**
+  String get desktopSpeechTitle;
+
+  /// No description provided for @desktopSpeechWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get desktopSpeechWaiting;
+
+  /// No description provided for @desktopSpeechWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When to transcribe'**
+  String get desktopSpeechWhen;
+
+  /// No description provided for @desktopSpeechWhenAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'When I ask for a clip'**
+  String get desktopSpeechWhenAsked;
+
+  /// No description provided for @desktopSpeechWhenNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Every new clip without a transcript'**
+  String get desktopSpeechWhenNew;
+
+  /// No description provided for @desktopSpeechWhenNewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Joins the queue by itself once downloaded'**
+  String get desktopSpeechWhenNewHint;
 
   /// No description provided for @desktopStartWithWindows.
   ///

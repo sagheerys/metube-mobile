@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../router.dart';
+import '../speech/speech_pane.dart';
 import 'about_pane.dart';
 import 'addresses_pane.dart';
 import 'appearance_pane.dart';
@@ -69,7 +70,10 @@ class SettingsPlace extends StatelessWidget {
           EmberSettingsPane.about,
         ],
       ),
-      (l.settingsGroupAi, const [EmberSettingsPane.assistant]),
+      (
+        l.settingsGroupAi,
+        const [EmberSettingsPane.assistant, EmberSettingsPane.speech],
+      ),
     ];
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -176,6 +180,7 @@ class SettingsPlace extends StatelessWidget {
                           EmberSettingsPane.logs => const LogsPane(),
                           EmberSettingsPane.about => const AboutPane(),
                           EmberSettingsPane.assistant => const AssistantPane(),
+                          EmberSettingsPane.speech => const SpeechPane(),
                         },
                       ],
                     ),
@@ -206,4 +211,5 @@ String paneTitle(MTLocalizations l, EmberSettingsPane pane) => switch (pane) {
   EmberSettingsPane.logs => l.diagnosticLogs,
   EmberSettingsPane.about => l.about,
   EmberSettingsPane.assistant => l.desktopAssistantTitle,
+  EmberSettingsPane.speech => l.desktopSpeechTitle,
 };

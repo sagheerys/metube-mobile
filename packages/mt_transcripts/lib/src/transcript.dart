@@ -94,11 +94,20 @@ class Transcript {
     required this.fetchedAt,
     required this.segments,
     this.reader = 1,
+    this.model,
   });
 
   /// The format written by this code. A reader meeting a higher number
   /// skips the file rather than misreading it.
   static const schema = 1;
+
+  /// [source] of subtitles the platform or the server supplied.
+  static const captions = 'captions';
+
+  /// [source] of text a speech model wrote from the clip's audio. Told
+  /// apart because it is less accurate, above all in dialects, and a
+  /// reader is owed that warning.
+  static const speech = 'asr';
 
   /// The key of every piece of app data, as `/history` reports it.
   final String canonicalUrl;
@@ -117,7 +126,15 @@ class Transcript {
   /// again once, from its subtitle file, to gain them.
   final int reader;
 
+  /// The speech model that wrote a [speech] transcript, such as
+  /// `large-v3-turbo-q5_0`; null for subtitles. Optional in the file, so
+  /// an older app skips it and a file without it reads as null.
+  final String? model;
+
   bool get isEmpty => segments.isEmpty;
+
+  /// Written by a speech model rather than read from subtitles.
+  bool get isSpeech => source == speech;
 
   Map<String, Object> toJson() => {
     'schema': schema,
@@ -127,6 +144,7 @@ class Transcript {
     'fetchedAt': fetchedAt.toUtc().toIso8601String(),
     'segments': [for (final s in segments) s.toJson()],
     'reader': reader,
+    'model': ?model,
   };
 
   /// The language alone, as the app asks for it: `ar` from `ar-orig` or
@@ -155,6 +173,10 @@ class Transcript {
       reader: switch (raw['reader']) {
         final int r => r,
         _ => 1,
+      },
+      model: switch (raw['model']) {
+        final String m when m.isNotEmpty => m,
+        _ => null,
       },
     );
   }

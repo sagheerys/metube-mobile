@@ -90,6 +90,9 @@ dependencies:
   # The taskbar's window class, for win32; the version already in the resolution.
   ffi: 2.2.0
   pdf: 3.12.0
+  # Unpacks the speech engine's release archive; the version already in
+  # the resolution.
+  archive: 4.0.9
 
 dev_dependencies:
   flutter_test:

@@ -19,6 +19,7 @@ import '../../shell/shell_metrics.dart';
 import '../../shell/video_surface.dart';
 import '../clip/clip_state.dart';
 import '../library/platform_label.dart';
+import '../speech/speech_empty.dart';
 import 'reading_article.dart';
 import 'reading_export_menu.dart';
 import 'reading_find.dart';
@@ -185,8 +186,7 @@ class _ReadingRoomState extends ConsumerState<ReadingRoom> {
     final picture = isCurrent && !item.isAudio && !ref.watch(audioOnlyProvider);
     return LayoutBuilder(
       builder: (context, box) {
-        // Beside the article, which narrows for it, while the article
-        // keeps a readable width; else above its title.
+        // Beside the article, which narrows yet stays readable; else above.
         final corner =
             box.maxWidth >=
             _narrowest + EmberShellSize.readingVideo + 3 * MTSpace.xl;
@@ -247,9 +247,9 @@ class _ReadingRoomState extends ConsumerState<ReadingRoom> {
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   header,
-                                  MTEmptyFrame(
-                                    title: l.desktopNoTranscriptTitle,
-                                    message: l.desktopNoTranscriptMessage,
+                                  SpeechEmpty(
+                                    canonicalUrl: url,
+                                    duration: item.duration,
                                   ),
                                 ],
                               ),

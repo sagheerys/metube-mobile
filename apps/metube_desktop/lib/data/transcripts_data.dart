@@ -73,6 +73,12 @@ final transcriptForProvider = FutureProvider.family<Transcript?, TranscriptKey>(
     final languages = readerLanguages(ref.watch(appearanceProvider).locale);
     final stored = await store.readFor(key.canonicalUrl);
     if (_pick(stored, languages) case final kept?) return kept;
+    // Speech is written down in the language spoken, and only when the
+    // user asked: one in another language is shown, or the clip would
+    // offer to transcribe itself again right after it was done.
+    if (stored.where((t) => t.isSpeech).firstOrNull case final spoken?) {
+      return spoken;
+    }
 
     final api = ref.watch(apiClientProvider);
     final filename = key.serverFilename;

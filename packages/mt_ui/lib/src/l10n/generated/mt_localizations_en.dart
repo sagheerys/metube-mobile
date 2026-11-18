@@ -625,9 +625,6 @@ class MTLocalizationsEn extends MTLocalizations {
   String get desktopAssistantCodeHint => 'Run the copied command in a terminal';
 
   @override
-  String get desktopAssistantConnected => 'Connected';
-
-  @override
   String get desktopAssistantCopyCommand => 'Copy command';
 
   @override
@@ -1415,10 +1412,6 @@ class MTLocalizationsEn extends MTLocalizations {
       'No tags yet. Tag a clip from its page and it appears here.';
 
   @override
-  String get desktopNoTranscriptMessage =>
-      'It shows here once the server has the clip\'s subtitles.';
-
-  @override
   String get desktopNoTranscriptTitle => 'No transcript for this clip';
 
   @override
@@ -1725,6 +1718,214 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopShowPanel => 'Show side panel';
+
+  @override
+  String desktopSpeechAboutHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'about $count hours',
+      one: 'about an hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String desktopSpeechAboutMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'about $count minutes',
+      one: 'about a minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get desktopSpeechAgain => 'Download again';
+
+  @override
+  String get desktopSpeechBadFile =>
+      'The downloaded file did not match its fingerprint, so it was deleted. The download may have been cut, or the file tampered with.';
+
+  @override
+  String get desktopSpeechBusy => 'Transcribing speech';
+
+  @override
+  String desktopSpeechDeleteMessage(String size) {
+    return 'It is removed from this computer ($size). The transcripts it wrote stay.';
+  }
+
+  @override
+  String get desktopSpeechDeleteModel => 'Delete model';
+
+  @override
+  String desktopSpeechDeleteTitle(String model) {
+    return 'Delete the $model model?';
+  }
+
+  @override
+  String get desktopSpeechDiskFull =>
+      'There is no room on the disk for the model.';
+
+  @override
+  String get desktopSpeechDownload => 'Download';
+
+  @override
+  String get desktopSpeechDownloaded => 'Downloaded';
+
+  @override
+  String desktopSpeechEntryQueued(String model, int count) {
+    return '$model · $count queued';
+  }
+
+  @override
+  String desktopSpeechEta(String time) {
+    return '$time on this computer';
+  }
+
+  @override
+  String get desktopSpeechFailedAudio =>
+      'Its sound could not be read from the server or the file.';
+
+  @override
+  String get desktopSpeechFailedCrashed =>
+      'The engine stopped before it finished.';
+
+  @override
+  String get desktopSpeechFailedEngine =>
+      'The engine\'s files are missing or do not match their fingerprints. Download the model again.';
+
+  @override
+  String get desktopSpeechFailedModel =>
+      'The model is not on this computer. Download it on the Transcription page.';
+
+  @override
+  String get desktopSpeechFailedNoSource =>
+      'The clip is not on this computer, and the server cannot be reached.';
+
+  @override
+  String get desktopSpeechFailedTitle => 'Transcription did not finish';
+
+  @override
+  String get desktopSpeechFetchFailed =>
+      'The download stopped. Downloading again carries on from where it stopped.';
+
+  @override
+  String get desktopSpeechFetchNote =>
+      'Picks up where it left off if cut, and is checked before use.';
+
+  @override
+  String desktopSpeechFetching(String model, String received, String total) {
+    return 'Downloading the $model model · $received of $total';
+  }
+
+  @override
+  String get desktopSpeechGo => 'Transcribe speech';
+
+  @override
+  String get desktopSpeechHeld => 'Paused while a clip plays';
+
+  @override
+  String get desktopSpeechHint =>
+      'Turns what is said in a clip into timed text, for clips whose platform gives none, like most Instagram and TikTok clips. It runs on this computer; the audio never leaves it. The text reaches your phone through sync.';
+
+  @override
+  String get desktopSpeechHonest =>
+      'Accuracy varies: standard Arabic and English are good; dialects are often wrong. The text suits search and summaries, and may not suit on-screen subtitles without a review.';
+
+  @override
+  String get desktopSpeechModel => 'Model';
+
+  @override
+  String get desktopSpeechModelAccurate => 'Most accurate';
+
+  @override
+  String get desktopSpeechModelAccurateHint =>
+      'Closest to what was said in Arabic and its dialects. Without a graphics card it takes about twice the clip\'s length.';
+
+  @override
+  String get desktopSpeechModelFast => 'Faster';
+
+  @override
+  String get desktopSpeechModelFastHint =>
+      'About twice as fast, with more mistakes in Arabic. English is as good.';
+
+  @override
+  String get desktopSpeechNoTranscriptMessage => 'Its platform gave none.';
+
+  @override
+  String desktopSpeechPace(String time) {
+    return 'On this computer: a ten-minute clip takes $time. Measured over the last five clips.';
+  }
+
+  @override
+  String get desktopSpeechPaceNone =>
+      'The speed on this computer is measured after the first clip.';
+
+  @override
+  String get desktopSpeechPauseQueue => 'Pause queue';
+
+  @override
+  String get desktopSpeechPlace => 'Where models are kept';
+
+  @override
+  String get desktopSpeechQueue => 'Queue';
+
+  @override
+  String get desktopSpeechQueueEmpty => 'No clips are waiting.';
+
+  @override
+  String get desktopSpeechQueued => 'Waiting in the queue';
+
+  @override
+  String get desktopSpeechResumeQueue => 'Resume queue';
+
+  @override
+  String desktopSpeechRunning(int percent) {
+    return 'Transcribing · $percent%';
+  }
+
+  @override
+  String get desktopSpeechSilentMessage => 'It holds music or silence.';
+
+  @override
+  String get desktopSpeechSilentTitle => 'No speech in this clip';
+
+  @override
+  String desktopSpeechSourceLine(String model, String date) {
+    return 'Machine transcription · $model model · $date';
+  }
+
+  @override
+  String get desktopSpeechSwitch => 'Transcribe on this computer';
+
+  @override
+  String get desktopSpeechSwitchOff =>
+      'Off. Turning it on downloads a model you choose.';
+
+  @override
+  String get desktopSpeechSwitchOn =>
+      'Runs only while the app is open, and steps aside when you play a clip.';
+
+  @override
+  String get desktopSpeechTitle => 'Transcription';
+
+  @override
+  String get desktopSpeechWaiting => 'Waiting';
+
+  @override
+  String get desktopSpeechWhen => 'When to transcribe';
+
+  @override
+  String get desktopSpeechWhenAsked => 'When I ask for a clip';
+
+  @override
+  String get desktopSpeechWhenNew => 'Every new clip without a transcript';
+
+  @override
+  String get desktopSpeechWhenNewHint =>
+      'Joins the queue by itself once downloaded';
 
   @override
   String get desktopStartWithWindows => 'Start with Windows';

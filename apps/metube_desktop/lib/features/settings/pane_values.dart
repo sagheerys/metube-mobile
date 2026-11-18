@@ -11,9 +11,12 @@ import '../../data/library_data.dart';
 import '../../data/link/link_assistants.dart';
 import '../../data/link/link_settings.dart';
 import '../../data/link/link_snapshot.dart';
+import '../../data/speech/speech_queue.dart';
+import '../../data/speech/speech_settings.dart';
 import '../../data/update_data.dart';
 import '../../router.dart';
 import '../../shell/ui_zoom.dart';
+import '../speech/speech_words.dart';
 import 'assistant/assistant_rows.dart';
 import 'simple_panes.dart';
 import 'transcripts_pane.dart';
@@ -71,6 +74,14 @@ String? paneValue(BuildContext context, WidgetRef ref, EmberSettingsPane pane) {
         ...linked,
         if (reach != null) l.transcriptsClips(reach.shared),
       ]);
+    case EmberSettingsPane.speech:
+      final speech = ref.watch(speechSettingsProvider);
+      if (!speech.on) return l.settingsValueOff;
+      final model = speechModelName(l, speech.model);
+      final waiting = ref.watch(
+        speechQueueProvider.select((q) => q.tasks.length),
+      );
+      return waiting == 0 ? model : l.desktopSpeechEntryQueued(model, waiting);
     case EmberSettingsPane.about:
       final version = ref.watch(installedVersionProvider).valueOrNull;
       return version == null ? null : '${l.version} $version';

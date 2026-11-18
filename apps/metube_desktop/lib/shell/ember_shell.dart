@@ -12,6 +12,7 @@ import '../data/shapes/shapes_data.dart';
 import '../data/library_data.dart';
 import '../data/library_watch.dart';
 import '../data/link/link_snapshot.dart';
+import '../data/speech/speech_new_clips.dart';
 import '../data/sync_runner.dart';
 import '../data/taskbar_data.dart';
 import '../data/lists_data.dart';
@@ -133,6 +134,7 @@ class _EmberShellState extends ConsumerState<EmberShell> {
     ref.watch(libraryWatchProvider);
     ref.watch(taskbarDownloadsWiringProvider);
     ref.watch(linkSnapshotWriterProvider);
+    ref.watch(speechNewClipsProvider);
 
     // Theater widens a clip's picture over the side panel's column too.
     final theater =
