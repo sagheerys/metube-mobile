@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../../data/speech/speech_engine.dart';
 import '../../data/speech/speech_queue.dart';
 import '../../data/speech/speech_task.dart';
-import '../../di.dart';
 import '../settings/assistant/assistant_pane.dart'
     show LinkHeading, LinkRowLayout;
 import 'speech_words.dart';
@@ -24,7 +24,7 @@ class SpeechQueueList extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final queue = ref.watch(speechQueueProvider);
     final notifier = ref.read(speechQueueProvider.notifier);
-    final playing = ref.watch(_playingProvider).valueOrNull ?? false;
+    final playing = ref.watch(speechPlaybackProvider).valueOrNull ?? false;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -58,12 +58,6 @@ class SpeechQueueList extends ConsumerWidget {
   }
 }
 
-/// Whether a clip is playing, for the "paused while a clip plays" line.
-final _playingProvider = StreamProvider.autoDispose<bool>((ref) {
-  final player = ref.watch(playerProvider);
-  return player.states.map(playerRunning).distinct();
-});
-
 class _TaskRow extends StatelessWidget {
   const _TaskRow({
     required this.task,
@@ -84,8 +78,7 @@ class _TaskRow extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final failed = task.phase == SpeechTaskPhase.failed;
     final status = switch (task.phase) {
-      SpeechTaskPhase.running when held => l.desktopSpeechHeld,
-      SpeechTaskPhase.running => l.desktopSpeechRunning(task.percent ?? 0),
+      SpeechTaskPhase.running => speechRunningText(l, task, held: held),
       SpeechTaskPhase.waiting => l.desktopSpeechWaiting,
       SpeechTaskPhase.failed => speechFailureText(
         l,

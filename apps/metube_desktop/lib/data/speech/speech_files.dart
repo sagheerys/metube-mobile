@@ -3,9 +3,17 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_core/mt_core.dart';
 
 import 'speech_catalog.dart';
+import 'speech_engine.dart';
+
+/// The engine and models on disk; null until main names the folder.
+final speechFilesProvider = Provider<SpeechFiles?>((ref) {
+  final folder = ref.watch(speechFolderProvider);
+  return folder == null ? null : SpeechFiles(folder);
+});
 
 /// The engine and models on disk, in `%LOCALAPPDATA%\MeTube Ember\speech\`:
 /// the machine's own folder, since hundreds of megabytes have no place in

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
-import 'package:mt_media/mt_media.dart';
 
 import '../../di.dart';
 import '../library_data.dart';
@@ -15,12 +14,6 @@ import 'speech_files.dart';
 import 'speech_settings.dart';
 import 'speech_task.dart';
 
-/// The engine and models on disk; null until main names the folder.
-final speechFilesProvider = Provider<SpeechFiles?>((ref) {
-  final folder = ref.watch(speechFolderProvider);
-  return folder == null ? null : SpeechFiles(folder);
-});
-
 /// Restored in main from the last session.
 final initialSpeechQueueProvider = Provider<SpeechQueueState>(
   (ref) => const SpeechQueueState(),
@@ -29,13 +22,6 @@ final initialSpeechQueueProvider = Provider<SpeechQueueState>(
 final speechQueueProvider = NotifierProvider<SpeechQueue, SpeechQueueState>(
   SpeechQueue.new,
 );
-
-/// Playback really under way: playing, and neither loading nor waiting
-/// for data. The same test the captions use.
-bool playerRunning(MTPlayerState s) =>
-    s.playing &&
-    s.phase != MediaPlaybackState.buffering &&
-    s.phase != MediaPlaybackState.loading;
 
 /// Clips waiting for their speech to be written down, one at a time.
 ///
@@ -185,6 +171,7 @@ class SpeechQueue extends Notifier<SpeechQueueState> {
       canonicalUrl: url,
       source: source,
       expected: item.duration,
+      pace: settings.paceOf(settings.model).ratio,
     );
     final player = ref.read(playerProvider);
     clip.hold(playerRunning(player.state));
@@ -195,7 +182,8 @@ class SpeechQueue extends Notifier<SpeechQueueState> {
     );
     try {
       final result = await clip.run(
-        onProgress: (p) => _setTask(url, (t) => t.copyWith(percent: p)),
+        onProgress: (p, left) =>
+            _setTask(url, (t) => t.copyWith(percent: p, left: left)),
       );
       switch (result) {
         case SpeechHeard(:final transcript, :final audio, :final took):

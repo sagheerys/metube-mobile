@@ -3170,6 +3170,12 @@ abstract class MTLocalizations {
   /// **'Transcribing · {percent}%'**
   String desktopSpeechRunning(int percent);
 
+  /// No description provided for @desktopSpeechRunningLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribing · {percent}% · {time} left'**
+  String desktopSpeechRunningLeft(int percent, String time);
+
   /// No description provided for @desktopSpeechSilentMessage.
   ///
   /// In en, this message translates to:

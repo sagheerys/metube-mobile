@@ -1052,6 +1052,8 @@
   "desktopSpeechResumeQueue": "Resume queue",
   "desktopSpeechRunning": "Transcribing · {percent}%",
   "@desktopSpeechRunning": {"placeholders": {"percent": {"type": "int"}}},
+  "desktopSpeechRunningLeft": "Transcribing · {percent}% · {time} left",
+  "@desktopSpeechRunningLeft": {"placeholders": {"percent": {"type": "int"}, "time": {"type": "String"}}},
   "desktopSpeechSilentMessage": "It holds music or silence.",
   "desktopSpeechSilentTitle": "No speech in this clip",
   "desktopSpeechSourceLine": "Machine transcription · {model} model · {date}",

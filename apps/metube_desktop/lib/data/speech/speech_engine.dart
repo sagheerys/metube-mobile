@@ -2,6 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ai/mt_ai.dart';
+import 'package:mt_media/mt_media.dart';
+
+import '../../di.dart';
 
 /// How taking a clip's sound out ended.
 enum AudioOutcome {
@@ -53,3 +56,16 @@ final speechRunStarterProvider = Provider<SpeechRunStarter?>((ref) => null);
 
 /// `%LOCALAPPDATA%\MeTube Ember\speech`, overridden in main.
 final speechFolderProvider = Provider<Directory?>((ref) => null);
+
+/// Playback really under way: playing, and neither loading nor waiting
+/// for data. The same test the captions use.
+bool playerRunning(MTPlayerState s) =>
+    s.playing &&
+    s.phase != MediaPlaybackState.buffering &&
+    s.phase != MediaPlaybackState.loading;
+
+/// Whether a clip is playing, for "paused while a clip plays" on screen.
+final speechPlaybackProvider = StreamProvider.autoDispose<bool>((ref) {
+  final player = ref.watch(playerProvider);
+  return player.states.map(playerRunning).distinct();
+});

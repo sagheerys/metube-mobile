@@ -37,3 +37,18 @@ String speechFailureText(MTLocalizations l, SpeechFailure f) => switch (f) {
   SpeechFailure.model => l.desktopSpeechFailedModel,
   SpeechFailure.crashed => l.desktopSpeechFailedCrashed,
 };
+
+/// A clip under way: how far, and how long is left; or, while a clip
+/// plays, that it is paused, with the figure it stopped at.
+String speechRunningText(
+  MTLocalizations l,
+  SpeechTask task, {
+  required bool held,
+}) {
+  final percent = task.percent ?? 0;
+  if (held) return mtMetaLine([l.desktopSpeechHeld, '$percent%']);
+  if (task.left case final left? when percent > 0) {
+    return l.desktopSpeechRunningLeft(percent, speechAbout(l, left));
+  }
+  return l.desktopSpeechRunning(percent);
+}

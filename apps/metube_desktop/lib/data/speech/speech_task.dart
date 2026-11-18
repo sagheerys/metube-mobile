@@ -28,6 +28,7 @@ class SpeechTask {
     required this.title,
     this.phase = SpeechTaskPhase.waiting,
     this.percent,
+    this.left,
     this.failure,
   });
 
@@ -40,17 +41,22 @@ class SpeechTask {
 
   /// The engine's own progress while running.
   final int? percent;
+
+  /// The time still expected while running, from this computer's pace.
+  final Duration? left;
   final SpeechFailure? failure;
 
   SpeechTask copyWith({
     SpeechTaskPhase? phase,
     int? percent,
+    Duration? left,
     SpeechFailure? failure,
   }) => SpeechTask(
     canonicalUrl: canonicalUrl,
     title: title,
     phase: phase ?? this.phase,
     percent: percent,
+    left: left,
     failure: failure,
   );
 

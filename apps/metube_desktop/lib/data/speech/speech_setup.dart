@@ -5,6 +5,7 @@ import 'package:mt_core/mt_core.dart';
 
 import '../../di.dart';
 import 'speech_catalog.dart';
+import 'speech_files.dart';
 import 'speech_queue.dart';
 
 /// Fetching a model, as the settings page shows it.

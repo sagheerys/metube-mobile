@@ -257,6 +257,40 @@ void main() {
     );
   });
 
+  test(
+    'the progress moves each second, and stands still while a clip plays',
+    () async {
+      final runs = <FakeRun>[];
+      final seen = <int>[];
+      final c = SpeechClip(
+        files: ReadyFiles(dir),
+        extract: extractWith(AudioOutcome.done, seconds: 20),
+        start: (program, job) async {
+          final run = FakeRun(job, output: heardJson('en', ['hi']));
+          runs.add(run);
+          return run;
+        },
+        model: SpeechModel.fast,
+        canonicalUrl: url,
+        source: (url: 'x', headers: const {}),
+        pace: 1.0,
+      );
+      final done = c.run(onProgress: (p, left) => seen.add(p));
+      await until(() => seen.length >= 2);
+      expect(seen.last, greaterThan(0));
+      c.hold(true);
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+      final frozenAt = seen.length;
+      await Future<void>.delayed(const Duration(milliseconds: 2200));
+      expect(seen.length, frozenAt, reason: 'no progress while frozen');
+      c.hold(false);
+      await until(() => seen.length > frozenAt);
+      runs.single.finish.complete();
+      expect(await done, isA<SpeechHeard>());
+    },
+    timeout: const Timeout(Duration(seconds: 30)),
+  );
+
   group('the queue', () {
     late TranscriptStore store;
     late FakePlayer player;

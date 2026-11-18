@@ -689,6 +689,7 @@
   "desktopSpeechQueued": "ينتظر في الطابور",
   "desktopSpeechResumeQueue": "أكمل الطابور",
   "desktopSpeechRunning": "يُفرَّغ الآن · {percent}%",
+  "desktopSpeechRunningLeft": "يُفرَّغ الآن · {percent}% · بقي {time}",
   "desktopSpeechSilentMessage": "فيه موسيقى أو صمت.",
   "desktopSpeechSilentTitle": "لا كلام في هذا المقطع",
   "desktopSpeechSourceLine": "تفريغ آلي · النموذج {model} · {date}",

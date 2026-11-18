@@ -1951,6 +1951,11 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
+  String desktopSpeechRunningLeft(int percent, String time) {
+    return 'يُفرَّغ الآن · $percent% · بقي $time';
+  }
+
+  @override
   String get desktopSpeechSilentMessage => 'فيه موسيقى أو صمت.';
 
   @override

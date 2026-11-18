@@ -11,6 +11,7 @@ enum SpeechModel {
   /// included, at about twice the clip's length on that laptop.
   accurate(
     id: 'large-v3-turbo-q5_0',
+    typicalPace: 1.7,
     file: PinnedFile(
       url:
           'https://huggingface.co/ggerganov/whisper.cpp/resolve/'
@@ -25,6 +26,7 @@ enum SpeechModel {
   /// About twice as fast, with more mistakes in Arabic; English is as good.
   fast(
     id: 'small-q5_1',
+    typicalPace: 0.7,
     file: PinnedFile(
       url:
           'https://huggingface.co/ggerganov/whisper.cpp/resolve/'
@@ -35,10 +37,19 @@ enum SpeechModel {
     ),
   );
 
-  const SpeechModel({required this.id, required this.file});
+  const SpeechModel({
+    required this.id,
+    required this.typicalPace,
+    required this.file,
+  });
 
   /// Written into each transcript, so a reader knows which model wrote it.
   final String id;
+
+  /// Time taken as a multiple of the clip's length on the laptop it was
+  /// measured on (the middle of its reels). Moves the progress until this
+  /// computer has measured its own.
+  final double typicalPace;
   final PinnedFile file;
 
   String get fileName => 'ggml-$id.bin';

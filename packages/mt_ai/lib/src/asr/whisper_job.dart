@@ -87,8 +87,57 @@ class SpeechPace {
   }
 
   /// The expected time for a clip of [length]; null before any measure.
+  /// [SpeechEstimate] uses it to move the progress between the engine's
+  /// own reports.
   Duration? estimate(Duration length) => switch (ratio) {
     final r? => Duration(milliseconds: (length.inMilliseconds * r).round()),
     null => null,
   };
+}
+
+/// How far a run has got, second by second.
+///
+/// The engine reports its progress only at the end of each half minute of
+/// sound, so a one-minute reel jumped from 0 to 92 and then sat there. In
+/// between, the progress follows the time the engine has worked against
+/// the time this computer is expected to take; the engine's own figure
+/// wins whenever it is ahead. Time spent frozen while a clip plays is not
+/// worked time, so the figure stands still then, which is how the user
+/// sees that playback holds the transcription.
+class SpeechEstimate {
+  SpeechEstimate(this.expected);
+
+  /// The whole run's expected length on this computer.
+  final Duration expected;
+
+  int _engine = 0;
+  Duration _reportedAt = Duration.zero;
+
+  /// Kept below the end until the engine says it is done: the last part
+  /// (writing the result) is never instant.
+  static const _ceiling = 97;
+
+  /// The engine's own report, in percent, after [worked] time on it. The
+  /// estimate goes on from there rather than waiting for time to catch up.
+  void reported(int percent, Duration worked) {
+    _engine = percent.clamp(0, 100);
+    _reportedAt = worked;
+  }
+
+  /// The percent and the time left after [worked] time on the engine.
+  ({int percent, Duration left}) at(Duration worked) {
+    final ms = expected.inMilliseconds;
+    var percent = _engine;
+    if (ms > 0 && _engine < _ceiling) {
+      final fromStart = worked.inMilliseconds * 100 ~/ ms;
+      final fromReport =
+          _engine + (worked - _reportedAt).inMilliseconds * 100 ~/ ms;
+      final byTime = fromStart > fromReport ? fromStart : fromReport;
+      if (byTime > percent) percent = byTime.clamp(0, _ceiling);
+    }
+    return (
+      percent: percent,
+      left: Duration(milliseconds: ms * (100 - percent) ~/ 100),
+    );
+  }
 }

@@ -147,4 +147,38 @@ void main() {
       );
     });
   });
+
+  group('progress between the engine’s reports', () {
+    const minute = Duration(minutes: 1);
+
+    test('it moves with the time worked, and says what is left', () {
+      final e = SpeechEstimate(const Duration(seconds: 100));
+      final (:percent, :left) = e.at(const Duration(seconds: 30));
+      expect(percent, 30);
+      expect(left, const Duration(seconds: 70));
+    });
+
+    test(
+      'the engine ahead of the clock wins, and the clock goes on from it',
+      () {
+        final e = SpeechEstimate(minute)
+          ..reported(92, const Duration(seconds: 20));
+        expect(e.at(const Duration(seconds: 20)).percent, 92);
+        expect(e.at(const Duration(seconds: 23)).percent, 97);
+      },
+    );
+
+    test('it never claims the end before the engine does', () {
+      final e = SpeechEstimate(minute);
+      expect(e.at(const Duration(minutes: 5)).percent, 97);
+      e.reported(100, const Duration(minutes: 5));
+      expect(e.at(const Duration(minutes: 5)).percent, 100);
+    });
+
+    test('no time worked, no movement: a frozen engine stands still', () {
+      final e = SpeechEstimate(minute);
+      final before = e.at(const Duration(seconds: 12)).percent;
+      expect(e.at(const Duration(seconds: 12)).percent, before);
+    });
+  });
 }

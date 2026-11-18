@@ -57,6 +57,7 @@ class SpeechClip {
     required this.canonicalUrl,
     required this.source,
     this.expected,
+    this.pace,
     this.now = DateTime.now,
   });
 
@@ -67,7 +68,13 @@ class SpeechClip {
   final String canonicalUrl;
   final SpeechSource source;
   final Duration? expected;
+
+  /// This computer's measured pace for [model], if any.
+  final double? pace;
   final DateTime Function() now;
+
+  /// How often the progress moves between the engine's own reports.
+  static const _tick = Duration(seconds: 1);
 
   final _stopped = Completer<void>();
   SpeechRun? _run;
@@ -94,7 +101,11 @@ class SpeechClip {
     }
   }
 
-  Future<SpeechResult> run({void Function(int percent)? onProgress}) async {
+  /// [onProgress] gets the percent and the time left about once a
+  /// second while the engine works, and nothing while it is frozen.
+  Future<SpeechResult> run({
+    void Function(int percent, Duration left)? onProgress,
+  }) async {
     final work = Directory('${files.root.path}\\work');
     await work.create(recursive: true);
     final base =
@@ -157,8 +168,22 @@ class SpeechClip {
       final run = _run = await start(files.program, job);
       if (_stopped.isCompleted) run.kill();
       if (_holding) run.freeze();
-      final progress = run.progress.listen(onProgress);
+      final estimate = SpeechEstimate(length * (pace ?? model.typicalPace));
+      Duration worked() => clock.elapsed - _held.elapsed;
+      void show() {
+        final (:percent, :left) = estimate.at(worked());
+        onProgress?.call(percent, left);
+      }
+
+      final progress = run.progress.listen((p) {
+        estimate.reported(p, worked());
+        show();
+      });
+      final ticks = Timer.periodic(_tick, (_) {
+        if (!_holding) show();
+      });
       final code = await run.exitCode;
+      ticks.cancel();
       await progress.cancel();
       clock.stop();
       if (_stopped.isCompleted) return const SpeechStopped();

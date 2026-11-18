@@ -1887,6 +1887,11 @@ class MTLocalizationsEn extends MTLocalizations {
   }
 
   @override
+  String desktopSpeechRunningLeft(int percent, String time) {
+    return 'Transcribing · $percent% · $time left';
+  }
+
+  @override
   String get desktopSpeechSilentMessage => 'It holds music or silence.';
 
   @override

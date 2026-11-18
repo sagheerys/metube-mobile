@@ -7,6 +7,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../data/library_data.dart';
+import '../../data/speech/speech_engine.dart';
 import '../../data/speech/speech_queue.dart';
 import '../../data/speech/speech_settings.dart';
 import '../../data/speech/speech_setup.dart';
@@ -38,7 +39,11 @@ class SpeechEmpty extends ConsumerWidget {
       return MTEmptyFrame(
         title: failed ? l.desktopSpeechFailedTitle : l.desktopSpeechBusy,
         message: switch (task.phase) {
-          SpeechTaskPhase.running => l.desktopSpeechRunning(task.percent ?? 0),
+          SpeechTaskPhase.running => speechRunningText(
+            l,
+            task,
+            held: ref.watch(speechPlaybackProvider).valueOrNull ?? false,
+          ),
           SpeechTaskPhase.waiting => l.desktopSpeechQueued,
           SpeechTaskPhase.failed => speechFailureText(
             l,

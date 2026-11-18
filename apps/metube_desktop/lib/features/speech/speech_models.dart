@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../data/speech/speech_catalog.dart';
-import '../../data/speech/speech_queue.dart';
+import '../../data/speech/speech_files.dart';
 import '../../data/speech/speech_settings.dart';
 import '../../data/speech/speech_setup.dart';
 import '../settings/assistant/assistant_pane.dart' show LinkRowLayout;

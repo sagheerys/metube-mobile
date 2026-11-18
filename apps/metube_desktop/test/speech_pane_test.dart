@@ -8,16 +8,19 @@ import 'package:metube_desktop/data/channels_data.dart';
 import 'package:metube_desktop/data/library_data.dart';
 import 'package:metube_desktop/data/lists_data.dart';
 import 'package:metube_desktop/data/speech/speech_catalog.dart';
+import 'package:metube_desktop/data/speech/speech_files.dart';
 import 'package:metube_desktop/data/speech/speech_queue.dart';
 import 'package:metube_desktop/data/speech/speech_settings.dart';
 import 'package:metube_desktop/data/speech/speech_setup.dart';
 import 'package:metube_desktop/data/speech/speech_task.dart';
 import 'package:metube_desktop/data/update_data.dart';
+import 'package:metube_desktop/di.dart';
 import 'package:metube_desktop/features/speech/speech_empty.dart';
 import 'package:metube_desktop/shell/sidebar.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
+import 'package:mt_media/mt_media.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import 'desktop_matrix.dart';
@@ -174,28 +177,32 @@ void main() {
   });
 
   group('the transcript tab with no text', () {
-    Widget host(Widget child, {SpeechQueueState? queue}) => ProviderScope(
-      overrides: [
-        initialSpeechQueueProvider.overrideWithValue(
-          queue ?? const SpeechQueueState(),
-        ),
-        initialSpeechSettingsProvider.overrideWithValue(
-          SpeechSettings(
-            on: true,
-            paces: {
-              SpeechModel.accurate.name: SpeechPace(const [2.0]),
-            },
+    Widget host(Widget child, {SpeechQueueState? queue, FakePlayer? player}) =>
+        ProviderScope(
+          overrides: [
+            playerProvider.overrideWithValue(player ?? FakePlayer()),
+            initialSpeechQueueProvider.overrideWithValue(
+              queue ?? const SpeechQueueState(),
+            ),
+            initialSpeechSettingsProvider.overrideWithValue(
+              SpeechSettings(
+                on: true,
+                paces: {
+                  SpeechModel.accurate.name: SpeechPace(const [2.0]),
+                },
+              ),
+            ),
+            libraryItemsProvider.overrideWith(
+              (ref) async => const <LibraryItem>[],
+            ),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: MTLocalizations.localizationsDelegates,
+            supportedLocales: MTLocalizations.supportedLocales,
+            theme: mtTheme(MTVariant.superApp, Brightness.light),
+            home: Scaffold(body: Center(child: child)),
           ),
-        ),
-        libraryItemsProvider.overrideWith((ref) async => const <LibraryItem>[]),
-      ],
-      child: MaterialApp(
-        localizationsDelegates: MTLocalizations.localizationsDelegates,
-        supportedLocales: MTLocalizations.supportedLocales,
-        theme: mtTheme(MTVariant.superApp, Brightness.light),
-        home: Scaffold(body: Center(child: child)),
-      ),
-    );
+        );
 
     testWidgets('offers to write the speech down, with the expected wait', (
       tester,
@@ -226,6 +233,24 @@ void main() {
       final l = MTLocalizations.of(tester.element(find.byType(SpeechEmpty)));
       expect(find.text(l.desktopSpeechRunning(34)), findsOneWidget);
       expect(find.text(l.cancel), findsOneWidget);
+    });
+
+    testWidgets('while a clip plays, it says the run is paused', (
+      tester,
+    ) async {
+      final player = FakePlayer();
+      await tester.pumpWidget(
+        host(
+          const SpeechEmpty(canonicalUrl: _url),
+          queue: _queue,
+          player: player,
+        ),
+      );
+      player.showPlaying(const [PlaylistItem(canonicalUrl: 'x', title: 'x')]);
+      await tester.pump();
+      await tester.pump();
+      final l = MTLocalizations.of(tester.element(find.byType(SpeechEmpty)));
+      expect(find.textContaining(l.desktopSpeechHeld), findsOneWidget);
     });
 
     testWidgets('a silent clip says so, with nothing to press', (tester) async {
