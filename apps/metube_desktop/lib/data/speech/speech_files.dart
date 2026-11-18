@@ -111,7 +111,9 @@ class SpeechFiles {
   /// Keeps only the pinned files from the archive, and only if each
   /// matches its fingerprint; otherwise the engine folder is left empty.
   Future<void> _unpackEngine(File zip) async {
-    final wanted = await Isolate.run(() => pickEngineFiles(zip.readAsBytesSync()));
+    final wanted = await Isolate.run(
+      () => pickEngineFiles(zip.readAsBytesSync()),
+    );
     final dir = engineDir;
     if (dir.existsSync()) await dir.delete(recursive: true);
     await dir.create(recursive: true);
@@ -147,7 +149,7 @@ class SpeechFiles {
     return bytes;
   }
 
-  static String _join(String a, String b) => '$a${Platform.pathSeparator}$b';
+  static String _join(String a, String b) => '$a\\$b';
 }
 
 /// The pinned engine files in a whisper.cpp release archive, by name.

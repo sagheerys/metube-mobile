@@ -72,9 +72,8 @@ class SpeechPace {
   List<double> get recent => List.unmodifiable(_recent);
 
   /// Null until a clip has been done: no guess is shown as a measurement.
-  double? get ratio => _recent.isEmpty
-      ? null
-      : _recent.reduce((a, b) => a + b) / _recent.length;
+  double? get ratio =>
+      _recent.isEmpty ? null : _recent.reduce((a, b) => a + b) / _recent.length;
 
   /// A clip shorter than this says more about start-up than about speed.
   static const _shortest = Duration(seconds: 10);
@@ -82,7 +81,9 @@ class SpeechPace {
   SpeechPace add({required Duration audio, required Duration took}) {
     if (audio < _shortest || took <= Duration.zero) return this;
     final next = [..._recent, took.inMilliseconds / audio.inMilliseconds];
-    return SpeechPace(next.skip(next.length > window ? next.length - window : 0));
+    return SpeechPace(
+      next.skip(next.length > window ? next.length - window : 0),
+    );
   }
 
   /// The expected time for a clip of [length]; null before any measure.

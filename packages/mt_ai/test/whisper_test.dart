@@ -69,7 +69,10 @@ void main() {
         line(4, 6, 'وبعدين يبعد عنه'),
         line(6, 8, 'ويرجع يساوي لك تصميم'),
       ]);
-      expect(clean.map((s) => s.text), ['وبعدين يبعد عنه', 'ويرجع يساوي لك تصميم']);
+      expect(clean.map((s) => s.text), [
+        'وبعدين يبعد عنه',
+        'ويرجع يساوي لك تصميم',
+      ]);
       expect(clean.first.end, const Duration(seconds: 6));
     });
 

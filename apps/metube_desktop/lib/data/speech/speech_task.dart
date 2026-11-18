@@ -73,7 +73,9 @@ class SpeechTask {
       return SpeechTask(
         canonicalUrl: url,
         title: title,
-        phase: failure == null ? SpeechTaskPhase.waiting : SpeechTaskPhase.failed,
+        phase: failure == null
+            ? SpeechTaskPhase.waiting
+            : SpeechTaskPhase.failed,
         failure: failure,
       );
     }

@@ -31,8 +31,9 @@ class SpeechSetupFailed extends SpeechSetupState {
   final PinnedDownloadFailure failure;
 }
 
-final speechSetupProvider =
-    NotifierProvider<SpeechSetup, SpeechSetupState>(SpeechSetup.new);
+final speechSetupProvider = NotifierProvider<SpeechSetup, SpeechSetupState>(
+  SpeechSetup.new,
+);
 
 /// Which models are on this computer. Read again after each fetch or
 /// removal.
@@ -76,11 +77,7 @@ class SpeechSetup extends Notifier<SpeechSetupState> {
       unawaited(
         ref
             .read(loggerProvider)
-            .log(
-              'model fetch failed: $e',
-              level: LogLevel.warn,
-              tag: 'speech',
-            ),
+            .log('model fetch failed: $e', level: LogLevel.warn, tag: 'speech'),
       );
       state = SpeechSetupFailed(model, e.failure);
     } finally {

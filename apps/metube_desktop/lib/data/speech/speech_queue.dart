@@ -26,8 +26,9 @@ final initialSpeechQueueProvider = Provider<SpeechQueueState>(
   (ref) => const SpeechQueueState(),
 );
 
-final speechQueueProvider =
-    NotifierProvider<SpeechQueue, SpeechQueueState>(SpeechQueue.new);
+final speechQueueProvider = NotifierProvider<SpeechQueue, SpeechQueueState>(
+  SpeechQueue.new,
+);
 
 /// Playback really under way: playing, and neither loading nor waiting
 /// for data. The same test the captions use.
@@ -85,7 +86,9 @@ class SpeechQueue extends Notifier<SpeechQueueState> {
     if (!tasks.any((t) => t.canonicalUrl == url)) {
       tasks.add(SpeechTask(canonicalUrl: url, title: item.title));
     }
-    await _save(state.copyWith(tasks: tasks, silent: {...state.silent}..remove(url)));
+    await _save(
+      state.copyWith(tasks: tasks, silent: {...state.silent}..remove(url)),
+    );
     unawaited(pump());
   }
 
@@ -252,7 +255,10 @@ class SpeechQueue extends Notifier<SpeechQueueState> {
 
   Future<void> _drop(String url) => _save(
     state.copyWith(
-      tasks: [for (final t in state.tasks) if (t.canonicalUrl != url) t],
+      tasks: [
+        for (final t in state.tasks)
+          if (t.canonicalUrl != url) t,
+      ],
     ),
   );
 
@@ -260,8 +266,7 @@ class SpeechQueue extends Notifier<SpeechQueueState> {
       _save(
         state.copyWith(
           tasks: [
-            for (final t in state.tasks)
-              t.canonicalUrl == url ? change(t) : t,
+            for (final t in state.tasks) t.canonicalUrl == url ? change(t) : t,
           ],
         ),
       );

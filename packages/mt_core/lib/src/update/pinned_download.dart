@@ -190,8 +190,10 @@ class PinnedDownloader {
   Future<HttpClientResponse> _open(HttpClient client, Uri uri, int from) async {
     var at = uri;
     for (var hop = 0; hop <= _maxRedirects; hop++) {
-      final request = await client.getUrl(at)..followRedirects = false;
-      if (from > 0) request.headers.set(HttpHeaders.rangeHeader, 'bytes=$from-');
+      final request = await client.getUrl(at)
+        ..followRedirects = false;
+      if (from > 0)
+        request.headers.set(HttpHeaders.rangeHeader, 'bytes=$from-');
       final response = await request.close();
       final location = response.headers.value(HttpHeaders.locationHeader);
       if (response.isRedirect && location != null) {

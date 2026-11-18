@@ -22,14 +22,13 @@ enum AudioOutcome {
 /// Writes [source]'s sound into [into] as 16 kHz mono WAV. [stop]'s
 /// appearance ends it early. [expected], when known, catches a read cut
 /// short.
-typedef AudioExtractor =
-    Future<AudioOutcome> Function({
-      required String source,
-      required Map<String, String> headers,
-      required File into,
-      required File stop,
-      Duration? expected,
-    });
+typedef AudioExtractor = Future<AudioOutcome> Function({
+  required String source,
+  required Map<String, String> headers,
+  required File into,
+  required File stop,
+  Duration? expected,
+});
 
 /// One run of the speech engine over one clip.
 abstract interface class SpeechRun {
@@ -42,8 +41,10 @@ abstract interface class SpeechRun {
   void kill();
 }
 
-typedef SpeechRunStarter =
-    Future<SpeechRun> Function(String program, WhisperJob job);
+typedef SpeechRunStarter = Future<SpeechRun> Function(
+  String program,
+  WhisperJob job,
+);
 
 /// The Windows parts, overridden in main; null (tests without them)
 /// transcribes nothing.

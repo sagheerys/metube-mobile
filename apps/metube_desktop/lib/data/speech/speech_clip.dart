@@ -95,12 +95,10 @@ class SpeechClip {
   }
 
   Future<SpeechResult> run({void Function(int percent)? onProgress}) async {
-    final work = Directory(
-      '${files.root.path}${Platform.pathSeparator}work',
-    );
+    final work = Directory('${files.root.path}\\work');
     await work.create(recursive: true);
     final base =
-        '${work.path}${Platform.pathSeparator}'
+        '${work.path}\\'
         '${TranscriptStore.nameFor(canonicalUrl, 'speech').split('.').first}';
     final wav = File('$base.wav'), halt = File('$base.stop');
     final output = File('$base.json');
