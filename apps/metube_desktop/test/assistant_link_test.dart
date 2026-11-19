@@ -454,6 +454,10 @@ void main() {
           ),
         ],
       );
+      // The saving switch made the page longer; the row may sit below the
+      // window's edge.
+      await tester.ensureVisible(find.text('Link'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Link'));
       await tester.pumpAndSettle();
       expect(find.textContaining('ng-mcp.json'), findsOneWidget);
