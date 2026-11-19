@@ -229,6 +229,15 @@ void main() {
     }
   });
 
+  test('a bare clip title sends the assistant to the library first', () {
+    // An assistant given only "Video by someone" took it for an account
+    // name and never searched; the fixed text must point it at the search.
+    final find = catalog.firstWhere((t) => t.name == Tools.findClips);
+    expect(find.description, contains('even without saying MeTube'));
+    expect(find.description, contains('Video by <account>'));
+    expect(serverInstructions, contains('look for it with metube_find_clips'));
+  });
+
   group('companion log', () {
     test('writes the call, never its content', () async {
       log.call('metube_search_spoken', results: 4, chars: 900, ok: true);

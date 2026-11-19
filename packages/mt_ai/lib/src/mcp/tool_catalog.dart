@@ -35,8 +35,11 @@ class ToolSpec {
 
 /// Sent once when an assistant connects. Fixed text, like the tool list.
 const serverInstructions =
-    'MeTube shares the clips the user chose from their video library. Use '
-    'links exactly as the tools return them and never write one yourself: a '
+    'MeTube shares the clips the user chose from their video library. When '
+    'the user names a video, a reel, a short or a channel, or quotes a '
+    'title, look for it with metube_find_clips first, even if they do not '
+    'mention MeTube: reels are often titled "Video by <account>" and '
+    'TikToks "TikTok video #<number>". Use links exactly as the tools return them and never write one yourself: a '
     'clip without a "url" has no public page to link to. To play a clip or '
     'a moment for the user, call metube_open_clip; most assistants show '
     'metube:// links as plain text that cannot be clicked, in chat and in '
@@ -94,7 +97,9 @@ final List<ToolSpec> catalog = [
     'Find clips',
     'Clips whose title or channel contains every word of the query, '
         'optionally narrowed to a folder, tag, channel or platform; newest '
-        'first, in pages.$_trailer',
+        'first, in pages. Call it first whenever the user names a video, a '
+        'reel or a channel or quotes a title, even without saying MeTube; '
+        'reels are often titled "Video by <account>".$_trailer',
     JsonSchema.object(
       properties: {
         'query': _filter('Words to look for in titles and channel names.'),
