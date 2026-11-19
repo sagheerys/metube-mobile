@@ -136,6 +136,36 @@ void main() {
     });
   });
 
+  test('a line read short in the next frame is the same line', () {
+    final lines = collectScreenLines([
+      frame(
+        19,
+        en: [
+          line([('design.md', 10)]),
+        ],
+      ),
+      frame(
+        22,
+        en: [
+          line([('design.m', 10)]),
+        ],
+      ),
+      frame(
+        24,
+        en: [
+          line([('design.', 10)]),
+        ],
+      ),
+      frame(
+        25,
+        en: [
+          line([('plan.md', 10)]),
+        ],
+      ),
+    ]);
+    expect(lines.map((l) => l.text), ['design.md', 'plan.md']);
+  });
+
   test('the reader script\u2019s JSON, one picture or many', () {
     final one = jsonEncode({
       'path': r'C:\work\000004500.jpg',

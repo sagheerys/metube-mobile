@@ -207,12 +207,22 @@ List<ScreenLine> collectScreenLines(
     for (final text in mergeFrame(frame)) {
       final key = _key(text);
       if (key.isEmpty || !now.add(key)) continue;
-      if (!seen.contains(key)) out.add(ScreenLine(frame.at, text));
+      if (!_seenBefore(key, seen)) out.add(ScreenLine(frame.at, text));
     }
     recent.add(now);
     if (recent.length > lookback) recent.removeAt(0);
   }
   return out;
+}
+
+/// Seen in the last few frames, whole or as a part: the reader often
+/// reads a line short in the next frame ("design.md", then "design.m"),
+/// and that is the same line, not a new one. A part counts only from three
+/// letters, so a short word is not swallowed by any longer line.
+bool _seenBefore(String key, Set<String> seen) {
+  if (seen.contains(key)) return true;
+  if (key.length < 3) return false;
+  return seen.any((s) => s.contains(key));
 }
 
 /// How often a clip's screen is looked at.
