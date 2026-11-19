@@ -156,6 +156,7 @@ class LibrarySnapshot {
     required this.writtenAt,
     required List<SnapshotClip> clips,
     this.prepare = false,
+    this.save = false,
   }) : clips = List.unmodifiable(clips),
        _byId = {for (final c in clips) c.id: c};
 
@@ -173,12 +174,18 @@ class LibrarySnapshot {
   /// anything: a request can be written by any program on the computer.
   final bool prepare;
 
+  /// Whether the user lets the assistant ask to save tags and playlists.
+  /// The companion lists the saving tools only then; Ember checks it again
+  /// before showing a request.
+  final bool save;
+
   SnapshotClip? clip(String id) => _byId[id];
 
   String encode() => jsonEncode({
     'schema': schema,
     'writtenAt': writtenAt.toUtc().toIso8601String(),
     if (prepare) 'prepare': true,
+    if (save) 'save': true,
     'clips': [for (final c in clips) c.toJson()],
   });
 
@@ -202,6 +209,7 @@ class LibrarySnapshot {
     return LibrarySnapshot(
       writtenAt: written,
       prepare: raw['prepare'] == true,
+      save: raw['save'] == true,
       clips: [
         for (final c in list)
           if (SnapshotClip.fromJson(c) case final clip?)

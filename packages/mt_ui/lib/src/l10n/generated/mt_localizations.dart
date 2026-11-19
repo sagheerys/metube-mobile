@@ -1058,6 +1058,18 @@ abstract class MTLocalizations {
   /// **'Windows asks for a folder at each download.'**
   String get desktopAskEachTimeHint;
 
+  /// No description provided for @desktopAssistantAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get desktopAssistantAccept;
+
+  /// No description provided for @desktopAssistantAcceptAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept those that replace nothing ({count})'**
+  String desktopAssistantAcceptAll(int count);
+
   /// No description provided for @desktopAssistantAllow.
   ///
   /// In en, this message translates to:
@@ -1123,6 +1135,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Copy MCP setup'**
   String get desktopAssistantCopySetup;
+
+  /// No description provided for @desktopAssistantDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get desktopAssistantDecline;
 
   /// No description provided for @desktopAssistantDialogAfter.
   ///
@@ -1201,6 +1219,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Lets an assistant installed on this computer, such as Claude, search your library and read the transcripts of its clips, so you can ask about them in your own words. Read only: it cannot delete, download or change anything. What the assistant reads reaches the company that runs it.'**
   String get desktopAssistantHint;
+
+  /// No description provided for @desktopAssistantHintSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets an assistant installed on this computer, such as Claude, search your library and read the transcripts of its clips, and save into it what you permit. What the assistant reads reaches the company that runs it.'**
+  String get desktopAssistantHintSave;
 
   /// No description provided for @desktopAssistantLastContact.
   ///
@@ -1286,6 +1310,12 @@ abstract class MTLocalizations {
   /// **'Looks for the link file in an old place'**
   String get desktopAssistantOldPlace;
 
+  /// No description provided for @desktopAssistantOpenList.
+  ///
+  /// In en, this message translates to:
+  /// **'Open it'**
+  String get desktopAssistantOpenList;
+
   /// No description provided for @desktopAssistantOther.
   ///
   /// In en, this message translates to:
@@ -1303,6 +1333,66 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Asked for a clip outside your choice'**
   String get desktopAssistantOutside;
+
+  /// No description provided for @desktopAssistantPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests waiting for your approval'**
+  String get desktopAssistantPending;
+
+  /// No description provided for @desktopAssistantPendingAddTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To playlist “{name}”'**
+  String desktopAssistantPendingAddTo(String name);
+
+  /// No description provided for @desktopAssistantPendingAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 already in it} other{{count} already in it}}'**
+  String desktopAssistantPendingAlready(int count);
+
+  /// No description provided for @desktopAssistantPendingList.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist “{name}”'**
+  String desktopAssistantPendingList(String name);
+
+  /// No description provided for @desktopAssistantPendingNewList.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{New playlist · 1 clip} other{New playlist · {count} clips}}'**
+  String desktopAssistantPendingNewList(int count);
+
+  /// No description provided for @desktopAssistantPendingNewTag.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{New tag · added to 1 clip} other{New tag · added to {count} clips}}'**
+  String desktopAssistantPendingNewTag(int count);
+
+  /// No description provided for @desktopAssistantPendingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Click a row to open the request with its clips. A request waits here until you decide, even if Ember is closed and opened again.'**
+  String get desktopAssistantPendingNote;
+
+  /// No description provided for @desktopAssistantPendingOldList.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Existing playlist · every clip is in it already} =1{Existing playlist · 1 new clip} other{Existing playlist · {count} new clips}}'**
+  String desktopAssistantPendingOldList(int count);
+
+  /// No description provided for @desktopAssistantPendingOldTag.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Existing tag · every clip has it already} =1{Existing tag · added to 1 clip} other{Existing tag · added to {count} clips}}'**
+  String desktopAssistantPendingOldTag(int count);
+
+  /// No description provided for @desktopAssistantPendingTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag “{name}”'**
+  String desktopAssistantPendingTag(String name);
 
   /// No description provided for @desktopAssistantPick.
   ///
@@ -1352,6 +1442,126 @@ abstract class MTLocalizations {
   /// **'A clip’s text may carry instructions planted for your assistant. If the assistant has other tools that send data out, such as browsing or mail, it can be led to leak what it read from your library. The app cannot prevent this: narrow what the assistant sees, and review its tools.'**
   String get desktopAssistantRisk;
 
+  /// No description provided for @desktopAssistantSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow saving'**
+  String get desktopAssistantSave;
+
+  /// No description provided for @desktopAssistantSaveAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get desktopAssistantSaveAddButton;
+
+  /// No description provided for @desktopAssistantSaveAddCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing ticked, so nothing is added.} =1{1 new clip goes to the end of the playlist.} other{{count} new clips go to the end of the playlist.}}'**
+  String desktopAssistantSaveAddCount(int count);
+
+  /// No description provided for @desktopAssistantSaveAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant wants to add clips to a playlist'**
+  String get desktopAssistantSaveAddTitle;
+
+  /// No description provided for @desktopAssistantSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get desktopAssistantSaveButton;
+
+  /// No description provided for @desktopAssistantSaveGone.
+  ///
+  /// In en, this message translates to:
+  /// **'That request was already decided.'**
+  String get desktopAssistantSaveGone;
+
+  /// No description provided for @desktopAssistantSaveHasTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Already has the tag'**
+  String get desktopAssistantSaveHasTag;
+
+  /// No description provided for @desktopAssistantSaveInList.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in the playlist'**
+  String get desktopAssistantSaveInList;
+
+  /// No description provided for @desktopAssistantSaveListCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing ticked, so no playlist is made.} =1{1 clip, in the assistant\'s order.} other{{count} clips, in the assistant\'s order.}}'**
+  String desktopAssistantSaveListCount(int count);
+
+  /// No description provided for @desktopAssistantSaveListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant wants to make a playlist'**
+  String get desktopAssistantSaveListTitle;
+
+  /// No description provided for @desktopAssistantSaveNever.
+  ///
+  /// In en, this message translates to:
+  /// **'It cannot delete or download, and never touches the server or the settings.'**
+  String get desktopAssistantSaveNever;
+
+  /// No description provided for @desktopAssistantSaveNewListNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A new playlist in Playlists.'**
+  String get desktopAssistantSaveNewListNote;
+
+  /// No description provided for @desktopAssistantSaveNewTagNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A new tag. It shows in your tags like any tag you add yourself.'**
+  String get desktopAssistantSaveNewTagNote;
+
+  /// No description provided for @desktopAssistantSaveOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off. The assistant cannot ask to save anything.'**
+  String get desktopAssistantSaveOff;
+
+  /// No description provided for @desktopAssistantSaveOn.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant asks to add a tag to clips, or to make a playlist of them. Each request waits for your approval here.'**
+  String get desktopAssistantSaveOn;
+
+  /// No description provided for @desktopAssistantSaveTagCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing ticked, so nothing is added.} =1{Added to 1 of the {total} clips the assistant asked for.} other{Added to {count} of the {total} clips the assistant asked for.}}'**
+  String desktopAssistantSaveTagCount(int count, int total);
+
+  /// No description provided for @desktopAssistantSaveTagTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant wants to add a tag'**
+  String get desktopAssistantSaveTagTitle;
+
+  /// No description provided for @desktopAssistantSavedAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing new added to “{name}”} =1{1 clip added to “{name}”} other{{count} clips added to “{name}”}}'**
+  String desktopAssistantSavedAdded(String name, int count);
+
+  /// No description provided for @desktopAssistantSavedList.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Playlist “{name}” made · 1 clip} other{Playlist “{name}” made · {count} clips}}'**
+  String desktopAssistantSavedList(String name, int count);
+
+  /// No description provided for @desktopAssistantSavedTag.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Tag “{name}” added to 1 clip} other{Tag “{name}” added to {count} clips}}'**
+  String desktopAssistantSavedTag(String name, int count);
+
   /// No description provided for @desktopAssistantScope.
   ///
   /// In en, this message translates to:
@@ -1369,6 +1579,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'An assistant account shared with someone else keeps what the assistant read in its chat history, where they can see it.'**
   String get desktopAssistantShared;
+
+  /// No description provided for @desktopAssistantSomeAssistant.
+  ///
+  /// In en, this message translates to:
+  /// **'An assistant'**
+  String get desktopAssistantSomeAssistant;
 
   /// No description provided for @desktopAssistantTitle.
   ///
@@ -1411,6 +1627,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Library overview'**
   String get desktopAssistantToolOverview;
+
+  /// No description provided for @desktopAssistantToolPlaylist.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked to make a playlist'**
+  String get desktopAssistantToolPlaylist;
 
   /// No description provided for @desktopAssistantToolSpoken.
   ///
@@ -1663,6 +1885,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Asked to prepare a clip'**
   String get desktopAssistantToolPrepare;
+
+  /// No description provided for @desktopAssistantToolTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked to add a tag'**
+  String get desktopAssistantToolTag;
 
   /// No description provided for @desktopAssistantToolTranscript.
   ///

@@ -13,6 +13,7 @@ import 'assistant_log.dart';
 import 'assistant_prepare.dart';
 import 'assistant_prepare_switch.dart';
 import 'assistant_rows.dart';
+import 'assistant_save.dart';
 import 'assistant_scope.dart';
 
 /// Where the linking guide lives, for "Linking guide" and "how to restore
@@ -22,8 +23,8 @@ const linkGuideUrl =
 
 /// "Link an assistant (MCP)": lets an assistant on this computer read the
 /// clips the user chooses, through the companion beside the app. In order:
-/// the switches, what the assistant sees, the assistants, the clips it had
-/// prepared, what it read.
+/// the switches and the save requests waiting, what the assistant sees,
+/// the assistants, the clips it had prepared, what it read.
 class AssistantPane extends ConsumerStatefulWidget {
   const AssistantPane({super.key});
 
@@ -88,7 +89,9 @@ class _AssistantPaneState extends ConsumerState<AssistantPane> {
             onAction: () => unawaited(linkWithConfirm(context, ref, moved)),
           ),
         Text(
-          l.desktopAssistantHint,
+          settings.on && settings.save
+              ? l.desktopAssistantHintSave
+              : l.desktopAssistantHint,
           style: text.bodyMedium?.copyWith(color: p.ink2),
         ),
         SwitchLine(
@@ -102,6 +105,8 @@ class _AssistantPaneState extends ConsumerState<AssistantPane> {
         ),
         if (settings.on) ...[
           const PrepareSwitch(),
+          const SaveSwitch(),
+          if (settings.save) const PendingSavesSection(),
           const SizedBox(height: MTSpace.lg),
           const LinkScopeSection(),
           const SizedBox(height: MTSpace.lg),

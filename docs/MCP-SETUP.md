@@ -16,8 +16,10 @@ to play a clip you asked for.
 - **Reads, and plays when asked.** It can list clips, search titles and what
   was said, and read a time range of a transcript. Ask it to play a clip or a
   moment and it opens that clip in Ember at that second; your assistant may
-  ask you before the first time. It cannot delete, download, add or change
-  anything, and it never contacts your server.
+  ask you before the first time. It cannot delete, download or change
+  anything, and it never contacts your server. With **Allow saving** on, it
+  can *ask* to add a tag or make a playlist; nothing is saved until you
+  accept (see below).
 - **Why it opens the clip itself.** Most assistants show `metube://` links
   as plain text that cannot be clicked, in chat and in the pages they make.
   Copying a link into the Run box (Windows key + R) works too.
@@ -54,6 +56,26 @@ clips an hour. The assistant sees separate frames, so it misses the motion
 between them, the music and the tone of voice: enough for "what is in this
 clip, what are its steps, what is written in it", not for judging a
 performance.
+
+## Tags and playlists from the assistant
+
+With another switch, **Allow saving** (off until you turn it on), you can
+say "tag these as home lab" or "make a playlist of the bread videos". The
+assistant then asks; it never saves anything itself:
+
+- Each request waits under **Requests waiting for your approval** on the
+  link page, even if Ember was closed when the assistant asked. Click a row
+  to see its clips and untick any you do not want, or accept or decline it
+  from the row.
+- A tag goes only on clips in your choice. A playlist is made in the order
+  the assistant gave, or, when one of that name exists, the clips go to its
+  end; a clip already in it is not added twice.
+- At most 50 clips in a request and 20 requests waiting at once, and the
+  app's own tag rules apply (24 characters, 50 tags in the library).
+- Turning the switch off drops what was waiting. The assistant sees the two
+  saving tools only while the switch is on (after it restarts).
+- An accepted tag or playlist is yours like any other; nothing marks it as
+  the assistant's.
 
 ## Setting it up
 
@@ -144,6 +166,9 @@ thinking.
 - `%APPDATA%\MeTube Ember\link\inbox\`: where the companion leaves a
   request to prepare a clip. Ember reads and removes each one; with the
   switch off it removes them unread.
+- `%APPDATA%\MeTube Ember\link\requests\`: the save requests waiting for
+  you. Each is removed once you accept or decline it; with **Allow saving**
+  off they are removed unread.
 
 ## Troubleshooting
 

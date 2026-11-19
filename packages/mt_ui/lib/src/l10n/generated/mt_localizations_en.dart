@@ -588,6 +588,14 @@ class MTLocalizationsEn extends MTLocalizations {
       'Windows asks for a folder at each download.';
 
   @override
+  String get desktopAssistantAccept => 'Accept';
+
+  @override
+  String desktopAssistantAcceptAll(int count) {
+    return 'Accept those that replace nothing ($count)';
+  }
+
+  @override
   String get desktopAssistantAllow => 'Allow reading';
 
   @override
@@ -629,6 +637,9 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopAssistantCopySetup => 'Copy MCP setup';
+
+  @override
+  String get desktopAssistantDecline => 'Decline';
 
   @override
   String desktopAssistantDialogAfter(String name) {
@@ -678,6 +689,10 @@ class MTLocalizationsEn extends MTLocalizations {
   @override
   String get desktopAssistantHint =>
       'Lets an assistant installed on this computer, such as Claude, search your library and read the transcripts of its clips, so you can ask about them in your own words. Read only: it cannot delete, download or change anything. What the assistant reads reaches the company that runs it.';
+
+  @override
+  String get desktopAssistantHintSave =>
+      'Lets an assistant installed on this computer, such as Claude, search your library and read the transcripts of its clips, and save into it what you permit. What the assistant reads reaches the company that runs it.';
 
   @override
   String desktopAssistantLastContact(String time) {
@@ -730,6 +745,9 @@ class MTLocalizationsEn extends MTLocalizations {
       'Looks for the link file in an old place';
 
   @override
+  String get desktopAssistantOpenList => 'Open it';
+
+  @override
   String get desktopAssistantOther => 'Another assistant';
 
   @override
@@ -737,6 +755,85 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopAssistantOutside => 'Asked for a clip outside your choice';
+
+  @override
+  String get desktopAssistantPending => 'Requests waiting for your approval';
+
+  @override
+  String desktopAssistantPendingAddTo(String name) {
+    return 'To playlist “$name”';
+  }
+
+  @override
+  String desktopAssistantPendingAlready(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count already in it',
+      one: '1 already in it',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String desktopAssistantPendingList(String name) {
+    return 'Playlist “$name”';
+  }
+
+  @override
+  String desktopAssistantPendingNewList(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'New playlist · $count clips',
+      one: 'New playlist · 1 clip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String desktopAssistantPendingNewTag(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'New tag · added to $count clips',
+      one: 'New tag · added to 1 clip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get desktopAssistantPendingNote =>
+      'Click a row to open the request with its clips. A request waits here until you decide, even if Ember is closed and opened again.';
+
+  @override
+  String desktopAssistantPendingOldList(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Existing playlist · $count new clips',
+      one: 'Existing playlist · 1 new clip',
+      zero: 'Existing playlist · every clip is in it already',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String desktopAssistantPendingOldTag(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Existing tag · added to $count clips',
+      one: 'Existing tag · added to 1 clip',
+      zero: 'Existing tag · every clip has it already',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String desktopAssistantPendingTag(String name) {
+    return 'Tag “$name”';
+  }
 
   @override
   String get desktopAssistantPick => 'Choose folders and tags';
@@ -786,6 +883,124 @@ class MTLocalizationsEn extends MTLocalizations {
       'A clip’s text may carry instructions planted for your assistant. If the assistant has other tools that send data out, such as browsing or mail, it can be led to leak what it read from your library. The app cannot prevent this: narrow what the assistant sees, and review its tools.';
 
   @override
+  String get desktopAssistantSave => 'Allow saving';
+
+  @override
+  String get desktopAssistantSaveAddButton => 'Add';
+
+  @override
+  String desktopAssistantSaveAddCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new clips go to the end of the playlist.',
+      one: '1 new clip goes to the end of the playlist.',
+      zero: 'Nothing ticked, so nothing is added.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get desktopAssistantSaveAddTitle =>
+      'The assistant wants to add clips to a playlist';
+
+  @override
+  String get desktopAssistantSaveButton => 'Save';
+
+  @override
+  String get desktopAssistantSaveGone => 'That request was already decided.';
+
+  @override
+  String get desktopAssistantSaveHasTag => 'Already has the tag';
+
+  @override
+  String get desktopAssistantSaveInList => 'Already in the playlist';
+
+  @override
+  String desktopAssistantSaveListCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clips, in the assistant\'s order.',
+      one: '1 clip, in the assistant\'s order.',
+      zero: 'Nothing ticked, so no playlist is made.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get desktopAssistantSaveListTitle =>
+      'The assistant wants to make a playlist';
+
+  @override
+  String get desktopAssistantSaveNever =>
+      'It cannot delete or download, and never touches the server or the settings.';
+
+  @override
+  String get desktopAssistantSaveNewListNote => 'A new playlist in Playlists.';
+
+  @override
+  String get desktopAssistantSaveNewTagNote =>
+      'A new tag. It shows in your tags like any tag you add yourself.';
+
+  @override
+  String get desktopAssistantSaveOff =>
+      'Off. The assistant cannot ask to save anything.';
+
+  @override
+  String get desktopAssistantSaveOn =>
+      'The assistant asks to add a tag to clips, or to make a playlist of them. Each request waits for your approval here.';
+
+  @override
+  String desktopAssistantSaveTagCount(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Added to $count of the $total clips the assistant asked for.',
+      one: 'Added to 1 of the $total clips the assistant asked for.',
+      zero: 'Nothing ticked, so nothing is added.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get desktopAssistantSaveTagTitle => 'The assistant wants to add a tag';
+
+  @override
+  String desktopAssistantSavedAdded(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clips added to “$name”',
+      one: '1 clip added to “$name”',
+      zero: 'Nothing new added to “$name”',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String desktopAssistantSavedList(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Playlist “$name” made · $count clips',
+      one: 'Playlist “$name” made · 1 clip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String desktopAssistantSavedTag(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tag “$name” added to $count clips',
+      one: 'Tag “$name” added to 1 clip',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get desktopAssistantScope => 'What the assistant sees';
 
   @override
@@ -795,6 +1010,9 @@ class MTLocalizationsEn extends MTLocalizations {
   @override
   String get desktopAssistantShared =>
       'An assistant account shared with someone else keeps what the assistant read in its chat history, where they can see it.';
+
+  @override
+  String get desktopAssistantSomeAssistant => 'An assistant';
 
   @override
   String get desktopAssistantTitle => 'Link an assistant (MCP)';
@@ -816,6 +1034,9 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopAssistantToolOverview => 'Library overview';
+
+  @override
+  String get desktopAssistantToolPlaylist => 'Asked to make a playlist';
 
   @override
   String get desktopAssistantToolSpoken => 'Searched what was said';
@@ -980,6 +1201,9 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopAssistantToolPrepare => 'Asked to prepare a clip';
+
+  @override
+  String get desktopAssistantToolTag => 'Asked to add a tag';
 
   @override
   String get desktopAssistantToolTranscript => 'Read part of a transcript';

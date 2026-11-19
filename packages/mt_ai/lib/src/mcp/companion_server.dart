@@ -15,6 +15,7 @@ import 'package:mcp_dart/src/types.dart';
 import '../link/library_tools.dart';
 import '../link/linked_library.dart';
 import '../link/prepare_tools.dart';
+import '../link/save_tools.dart';
 import '../link/spoken_tools.dart';
 import '../link/tool_answer.dart';
 import 'companion_log.dart';
@@ -24,8 +25,12 @@ import 'tool_catalog.dart';
 const companionVersion = '0.1.0';
 
 /// Builds the MCP server with the tools of [catalog], in its order,
-/// answering from [tools].
-McpServer buildCompanionServer(LibraryTools tools, CompanionLog log) {
+/// answering from [tools]. The saving tools are listed only when [saving].
+McpServer buildCompanionServer(
+  LibraryTools tools,
+  CompanionLog log, {
+  bool saving = false,
+}) {
   final server = McpServer(
     const Implementation(name: 'metube', version: companionVersion),
     options: const McpServerOptions(
@@ -34,6 +39,7 @@ McpServer buildCompanionServer(LibraryTools tools, CompanionLog log) {
     ),
   );
   for (final spec in catalog) {
+    if (spec.saving && !saving) continue;
     server.registerTool(
       spec.name,
       title: spec.title,
@@ -43,12 +49,18 @@ McpServer buildCompanionServer(LibraryTools tools, CompanionLog log) {
         title: spec.title,
         readOnlyHint: spec.readOnly,
         destructiveHint: false,
-        idempotentHint: true,
+        idempotentHint: !spec.saving,
         openWorldHint: false,
       ),
       callback: (args, _) async {
         final clip = args['clip'];
-        final answer = await _answer(spec.name, args, tools, log);
+        final answer = await _answer(
+          spec.name,
+          args,
+          tools,
+          log,
+          assistant: server.server.getClientVersion()?.name,
+        );
         log.call(
           spec.name,
           clip: clip is String && clip.length <= 32 ? clip : null,
@@ -72,20 +84,32 @@ McpServer buildCompanionServer(LibraryTools tools, CompanionLog log) {
 }
 
 /// Serves [tools] over stdin and stdout until the assistant closes them.
+/// Whether saving is allowed is read once, at start: an assistant asks for
+/// the tool list when it connects, and a later change reaches it on the
+/// next start, which is when it asks again.
 Future<void> serveOverStdio(LibraryTools tools, CompanionLog log) async {
   // The package's own messages go to the companion log, warnings and up.
   setMcpLogHandler((name, level, message) {
     if (level.index >= LogLevel.warn.index) log.write('$name: $message');
   });
-  await buildCompanionServer(tools, log).connect(StdioServerTransport());
+  final saving = await tools.library.snapshot().then(
+    (s) => s.save,
+    onError: (Object _) => false,
+  );
+  await buildCompanionServer(
+    tools,
+    log,
+    saving: saving,
+  ).connect(StdioServerTransport());
 }
 
 Future<ToolAnswer> _answer(
   String tool,
   Map<String, dynamic> a,
   LibraryTools tools,
-  CompanionLog log,
-) async {
+  CompanionLog log, {
+  String? assistant,
+}) async {
   String? text(String key) => switch (a[key]) {
     final String s when s.trim().isNotEmpty => s.trim(),
     _ => null,
@@ -134,6 +158,16 @@ Future<ToolAnswer> _answer(
         text('clip') ?? '',
         page: number('page') ?? 1,
         atSec: number('at_sec'),
+      ),
+      Tools.tagClips => await tools.tagClips(
+        text('tag') ?? '',
+        a['clips'],
+        assistant: assistant,
+      ),
+      Tools.makePlaylist => await tools.makePlaylist(
+        text('name') ?? '',
+        a['clips'],
+        assistant: assistant,
       ),
       _ => const ToolAnswer.error('Unknown tool.'),
     };

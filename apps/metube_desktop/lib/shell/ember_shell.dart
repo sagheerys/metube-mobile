@@ -12,7 +12,7 @@ import '../data/shapes/shapes_data.dart';
 import '../data/library_data.dart';
 import '../data/library_watch.dart';
 import '../data/link/link_snapshot.dart';
-import '../data/link/prepare_worker.dart';
+import '../data/link/link_workers.dart';
 import '../data/speech/speech_new_clips.dart';
 import '../data/sync_runner.dart';
 import '../data/taskbar_data.dart';
@@ -137,8 +137,7 @@ class _EmberShellState extends ConsumerState<EmberShell> {
     ref.watch(libraryWatchProvider);
     ref.watch(taskbarDownloadsWiringProvider);
     ref.watch(linkSnapshotWriterProvider);
-    // A listen, not a watch: its progress must not rebuild the window.
-    ref.listen(prepareWorkerProvider, (_, _) {});
+    ref.listen(linkWorkersProvider, (_, _) {});
     ref.watch(speechNewClipsProvider);
     // A transcribed clip opened from the downloads panel or a notice.
     ref.listen(transcriptTabRequestProvider, (_, _) {

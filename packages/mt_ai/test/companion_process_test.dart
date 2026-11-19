@@ -189,7 +189,11 @@ void main() {
       contains('2026-07-28'),
     );
     final tools = await c.request('tools/list', {'_meta': meta});
-    expect((tools['result']['tools'] as List), hasLength(catalog.length));
+    // Saving is not allowed in the sample, so its two tools are not listed.
+    expect(
+      (tools['result']['tools'] as List),
+      hasLength(catalog.where((t) => !t.saving).length),
+    );
     final card = _toolBody(
       await c.request('tools/call', {
         '_meta': meta,

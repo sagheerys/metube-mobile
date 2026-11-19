@@ -24,7 +24,11 @@ class Wire {
   /// The server's reply to `initialize`.
   late final Map<String, dynamic> initialized;
 
-  static Future<Wire> connect(LibraryTools tools, CompanionLog log) async {
+  static Future<Wire> connect(
+    LibraryTools tools,
+    CompanionLog log, {
+    bool saving = false,
+  }) async {
     final toServer = StreamController<List<int>>();
     final fromServer = StreamController<List<int>>();
     final replies = fromServer.stream
@@ -32,7 +36,7 @@ class Wire {
         .transform(const LineSplitter())
         .map((l) => jsonDecode(l) as Map<String, dynamic>)
         .asBroadcastStream();
-    await buildCompanionServer(tools, log).connect(
+    await buildCompanionServer(tools, log, saving: saving).connect(
       IOStreamTransport(stream: toServer.stream, sink: fromServer.sink),
     );
     final wire = Wire._(toServer, replies);
@@ -155,6 +159,45 @@ void main() {
     await w.close();
   });
 
+  test('the saving tools are listed only when saving is allowed', () async {
+    Future<List<String>> listed({required bool saving}) async {
+      final w = await Wire.connect(
+        LibraryTools(LinkedLibrary(f.dir)),
+        log,
+        saving: saving,
+      );
+      final tools = (await w.call('tools/list'))['result']['tools'] as List;
+      await w.close();
+      return [for (final t in tools) t['name'] as String];
+    }
+
+    expect(await listed(saving: false), isNot(contains(Tools.tagClips)));
+    expect(await listed(saving: false), isNot(contains(Tools.makePlaylist)));
+    expect(
+      await listed(saving: true),
+      containsAll([Tools.tagClips, Tools.makePlaylist]),
+    );
+  });
+
+  test(
+    'a saving tool says what it is: not read-only, not repeatable',
+    () async {
+      final w = await Wire.connect(
+        LibraryTools(LinkedLibrary(f.dir)),
+        log,
+        saving: true,
+      );
+      final tools = (await w.call('tools/list'))['result']['tools'] as List;
+      for (final t in tools) {
+        final saving = {Tools.tagClips, Tools.makePlaylist}.contains(t['name']);
+        final notes = t['annotations'] as Map;
+        expect(notes['idempotentHint'], !saving, reason: '${t['name']}');
+        if (saving) expect(notes['readOnlyHint'], false);
+      }
+      await w.close();
+    },
+  );
+
   test('frames reach the assistant as pictures after their text', () async {
     final backups = clipIdFor(backupsUrl);
     await f.writeSnapshot(
@@ -207,7 +250,7 @@ void main() {
     await w.close();
   });
 
-  test('the catalog is fixed: nine tools, prefixed, closed schemas', () {
+  test('the catalog is fixed: eleven tools, prefixed, closed schemas', () {
     expect(catalog.map((t) => t.name), [
       Tools.overview,
       Tools.findClips,
@@ -218,6 +261,13 @@ void main() {
       Tools.open,
       Tools.prepare,
       Tools.frames,
+      Tools.tagClips,
+      Tools.makePlaylist,
+    ]);
+    // Only the last two ask to save, and only they say so.
+    expect(catalog.where((t) => t.saving).map((t) => t.name), [
+      Tools.tagClips,
+      Tools.makePlaylist,
     ]);
     for (final t in catalog) {
       expect(t.name, startsWith('metube_'));

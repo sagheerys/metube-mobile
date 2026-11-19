@@ -158,6 +158,8 @@ class _LogLine extends StatelessWidget {
             'metube_open_clip' => l.desktopAssistantToolOpen,
             'metube_prepare_clip' => l.desktopAssistantToolPrepare,
             'metube_get_frames' => l.desktopAssistantToolFrames,
+            'metube_tag_clips' => l.desktopAssistantToolTag,
+            'metube_make_playlist' => l.desktopAssistantToolPlaylist,
             _ => l.desktopAssistantToolOther,
           };
     final detail = outside
@@ -175,7 +177,8 @@ class _LogLine extends StatelessWidget {
         : switch (entry.tool) {
             'metube_search_spoken' when entry.results != null =>
               l.desktopAssistantPlaces(entry.results!),
-            'metube_find_clips' when entry.results != null =>
+            'metube_find_clips' || 'metube_tag_clips' || 'metube_make_playlist'
+                when entry.results != null =>
               l.transcriptsClips(entry.results!),
             _ => '',
           };

@@ -1,6 +1,8 @@
 // ignore_for_file: implementation_imports
 import 'package:mcp_dart/src/types.dart';
 
+part 'saving_tools.dart';
+
 /// The tool names, prefixed so another server's tools cannot shadow them.
 abstract final class Tools {
   static const overview = 'metube_library_overview';
@@ -12,6 +14,8 @@ abstract final class Tools {
   static const open = 'metube_open_clip';
   static const prepare = 'metube_prepare_clip';
   static const frames = 'metube_get_frames';
+  static const tagClips = 'metube_tag_clips';
+  static const makePlaylist = 'metube_make_playlist';
 }
 
 /// One tool as the assistant sees it.
@@ -22,6 +26,7 @@ class ToolSpec {
     this.description,
     this.input, {
     this.readOnly = true,
+    this.saving = false,
   });
   final String name;
   final String title;
@@ -31,6 +36,10 @@ class ToolSpec {
   /// False for the one tool that does something on the computer, so the
   /// assistant can ask the user before calling it.
   final bool readOnly;
+
+  /// One of the tools that ask to save into the library: listed only when
+  /// the user allows saving, so an assistant without leave never sees it.
+  final bool saving;
 }
 
 /// Sent once when an assistant connects. Fixed text, like the tool list.
@@ -80,7 +89,8 @@ JsonString _filter(String what) =>
     JsonSchema.string(description: what, maxLength: 200);
 
 /// The six reading tools, cheapest first, then the one that opens a clip,
-/// then the two that prepare a clip and show its frames.
+/// then the two that prepare a clip and show its frames, then the two that
+/// ask to save (listed only when saving is allowed).
 /// The order and the wording are part of the contract with assistants,
 /// which cache tool lists.
 final List<ToolSpec> catalog = [
@@ -246,4 +256,5 @@ final List<ToolSpec> catalog = [
       additionalProperties: false,
     ),
   ),
+  ..._savingTools,
 ];

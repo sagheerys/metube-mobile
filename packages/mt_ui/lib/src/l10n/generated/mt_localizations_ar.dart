@@ -619,6 +619,14 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopAskEachTimeHint => 'يسألك Windows عن المجلد عند كل تنزيل.';
 
   @override
+  String get desktopAssistantAccept => 'اقبل';
+
+  @override
+  String desktopAssistantAcceptAll(int count) {
+    return 'اقبل ما لا يستبدل شيئاً ($count)';
+  }
+
+  @override
   String get desktopAssistantAllow => 'السماح بالقراءة';
 
   @override
@@ -664,6 +672,9 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopAssistantCopySetup => 'انسخ إعداد MCP';
+
+  @override
+  String get desktopAssistantDecline => 'ارفض';
 
   @override
   String desktopAssistantDialogAfter(String name) {
@@ -715,6 +726,10 @@ class MTLocalizationsAr extends MTLocalizations {
       'يتيح لمساعد مثبّت على هذا الكمبيوتر، مثل Claude، أن يبحث في مكتبتك ويقرأ نصوص مقاطعها، فتسأله عنها بكلامك. للقراءة فقط: لا يحذف ولا ينزّل ولا يغيّر شيئاً. وما يقرؤه المساعد يصل إلى الشركة التي تشغّله.';
 
   @override
+  String get desktopAssistantHintSave =>
+      'يتيح لمساعد مثبّت على هذا الكمبيوتر، مثل Claude، أن يبحث في مكتبتك ويقرأ نصوص مقاطعها، وأن يحفظ فيها ما تأذن به. وما يقرؤه المساعد يصل إلى الشركة التي تشغّله.';
+
+  @override
   String desktopAssistantLastContact(String time) {
     return 'آخر اتصال $time';
   }
@@ -763,6 +778,9 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopAssistantOldPlace => 'يبحث عن ملف الربط في مكان قديم';
 
   @override
+  String get desktopAssistantOpenList => 'افتحها';
+
+  @override
   String get desktopAssistantOther => 'مساعد آخر';
 
   @override
@@ -770,6 +788,100 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopAssistantOutside => 'طلب مقطعاً خارج ما اخترته';
+
+  @override
+  String get desktopAssistantPending => 'طلبات تنتظر موافقتك';
+
+  @override
+  String desktopAssistantPendingAddTo(String name) {
+    return 'إلى قائمة «$name»';
+  }
+
+  @override
+  String desktopAssistantPendingAlready(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فيها سلفاً',
+      many: '$count فيها سلفاً',
+      few: '$count فيها سلفاً',
+      two: 'اثنان فيها سلفاً',
+      one: 'واحد فيها سلفاً',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String desktopAssistantPendingList(String name) {
+    return 'قائمة «$name»';
+  }
+
+  @override
+  String desktopAssistantPendingNewList(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قائمة جديدة · $count مقطع',
+      many: 'قائمة جديدة · $count مقطعاً',
+      few: 'قائمة جديدة · $count مقاطع',
+      two: 'قائمة جديدة · مقطعان',
+      one: 'قائمة جديدة · مقطع واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String desktopAssistantPendingNewTag(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'وسم جديد · يُضاف إلى $count مقطع',
+      many: 'وسم جديد · يُضاف إلى $count مقطعاً',
+      few: 'وسم جديد · يُضاف إلى $count مقاطع',
+      two: 'وسم جديد · يُضاف إلى مقطعين',
+      one: 'وسم جديد · يُضاف إلى مقطع واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get desktopAssistantPendingNote =>
+      'اضغط السطر لتفتح الطلب بمقاطعه. والطلب ينتظر هنا حتى تقرّر، ولو أُغلق Ember وفُتح.';
+
+  @override
+  String desktopAssistantPendingOldList(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قائمة موجودة · $count مقطع جديد',
+      many: 'قائمة موجودة · $count مقطعاً جديداً',
+      few: 'قائمة موجودة · $count مقاطع جديدة',
+      two: 'قائمة موجودة · مقطعان جديدان',
+      one: 'قائمة موجودة · مقطع جديد',
+      zero: 'قائمة موجودة · كل المقاطع فيها سلفاً',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String desktopAssistantPendingOldTag(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'وسم موجود · يُضاف إلى $count مقطع',
+      many: 'وسم موجود · يُضاف إلى $count مقطعاً',
+      few: 'وسم موجود · يُضاف إلى $count مقاطع',
+      two: 'وسم موجود · يُضاف إلى مقطعين',
+      one: 'وسم موجود · يُضاف إلى مقطع واحد',
+      zero: 'وسم موجود · كل المقاطع عليها سلفاً',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String desktopAssistantPendingTag(String name) {
+    return 'وسم «$name»';
+  }
 
   @override
   String get desktopAssistantPick => 'اختر مجلدات ووسوماً';
@@ -835,6 +947,140 @@ class MTLocalizationsAr extends MTLocalizations {
       'نص المقطع قد يحمل تعليمات مدسوسة لمساعدك. فإن كانت لمساعدك أدوات أخرى تُخرج بيانات، كالتصفح والبريد، فقد يُحمَل على تسريب ما قرأه من مكتبتك. التطبيق لا يملك منع ذلك: ضيّق ما يراه المساعد، وراجع أدواته.';
 
   @override
+  String get desktopAssistantSave => 'السماح بالحفظ';
+
+  @override
+  String get desktopAssistantSaveAddButton => 'أضف';
+
+  @override
+  String desktopAssistantSaveAddCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مقطع جديد يُضاف إلى آخر القائمة.',
+      many: '$count مقطعاً جديداً يُضاف إلى آخر القائمة.',
+      few: '$count مقاطع جديدة تُضاف إلى آخر القائمة.',
+      two: 'مقطعان جديدان يُضافان إلى آخر القائمة.',
+      one: 'مقطع جديد يُضاف إلى آخر القائمة.',
+      zero: 'لا علامة، فلا يُضاف شيء.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get desktopAssistantSaveAddTitle =>
+      'المساعد يريد إضافة مقاطع إلى قائمة';
+
+  @override
+  String get desktopAssistantSaveButton => 'احفظ';
+
+  @override
+  String get desktopAssistantSaveGone => 'قُرّر هذا الطلب سلفاً.';
+
+  @override
+  String get desktopAssistantSaveHasTag => 'عليه الوسم سلفاً';
+
+  @override
+  String get desktopAssistantSaveInList => 'في القائمة سلفاً';
+
+  @override
+  String desktopAssistantSaveListCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مقطع، بترتيب المساعد.',
+      many: '$count مقطعاً، بترتيب المساعد.',
+      few: '$count مقاطع، بترتيب المساعد.',
+      two: 'مقطعان، بترتيب المساعد.',
+      one: 'مقطع واحد، بترتيب المساعد.',
+      zero: 'لا علامة، فلا تُنشأ قائمة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get desktopAssistantSaveListTitle => 'المساعد يريد إنشاء قائمة';
+
+  @override
+  String get desktopAssistantSaveNever =>
+      'لا يحذف ولا ينزّل، ولا يمسّ السيرفر ولا الإعدادات.';
+
+  @override
+  String get desktopAssistantSaveNewListNote => 'قائمة جديدة في «القوائم».';
+
+  @override
+  String get desktopAssistantSaveNewTagNote =>
+      'وسم جديد. يظهر في قائمة الوسوم كأي وسم تضيفه بيدك.';
+
+  @override
+  String get desktopAssistantSaveOff => 'متوقف. لا يستطيع المساعد طلب حفظ شيء.';
+
+  @override
+  String get desktopAssistantSaveOn =>
+      'يطلب المساعد إضافة وسم إلى مقاطع، أو إنشاء قائمة منها. وكل طلب ينتظر موافقتك هنا.';
+
+  @override
+  String desktopAssistantSaveTagCount(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سيُضاف إلى $count مقطع من $total طلبها المساعد.',
+      many: 'سيُضاف إلى $count مقطعاً من $total طلبها المساعد.',
+      few: 'سيُضاف إلى $count مقاطع من $total طلبها المساعد.',
+      two: 'سيُضاف إلى مقطعين من $total طلبها المساعد.',
+      one: 'سيُضاف إلى مقطع واحد من $total طلبها المساعد.',
+      zero: 'لا علامة، فلا يُضاف شيء.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get desktopAssistantSaveTagTitle => 'المساعد يريد إضافة وسم';
+
+  @override
+  String desktopAssistantSavedAdded(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُضيف $count مقطع إلى «$name»',
+      many: 'أُضيف $count مقطعاً إلى «$name»',
+      few: 'أُضيفت $count مقاطع إلى «$name»',
+      two: 'أُضيف مقطعان إلى «$name»',
+      one: 'أُضيف مقطع واحد إلى «$name»',
+      zero: 'لم يُضف جديد إلى «$name»',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String desktopAssistantSavedList(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُنشئت قائمة «$name» · $count مقطع',
+      many: 'أُنشئت قائمة «$name» · $count مقطعاً',
+      few: 'أُنشئت قائمة «$name» · $count مقاطع',
+      two: 'أُنشئت قائمة «$name» · مقطعان',
+      one: 'أُنشئت قائمة «$name» · مقطع واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String desktopAssistantSavedTag(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُضيف وسم «$name» إلى $count مقطع',
+      many: 'أُضيف وسم «$name» إلى $count مقطعاً',
+      few: 'أُضيف وسم «$name» إلى $count مقاطع',
+      two: 'أُضيف وسم «$name» إلى مقطعين',
+      one: 'أُضيف وسم «$name» إلى مقطع واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get desktopAssistantScope => 'ما يراه المساعد';
 
   @override
@@ -844,6 +1090,9 @@ class MTLocalizationsAr extends MTLocalizations {
   @override
   String get desktopAssistantShared =>
       'إن كان حساب المساعد مشتركاً مع غيرك، فما قرأه المساعد يبقى في سجل محادثاته، ويراه شريكك فيه.';
+
+  @override
+  String get desktopAssistantSomeAssistant => 'مساعد';
 
   @override
   String get desktopAssistantTitle => 'ربط مساعد (MCP)';
@@ -865,6 +1114,9 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopAssistantToolOverview => 'نظرة عامة على المكتبة';
+
+  @override
+  String get desktopAssistantToolPlaylist => 'طلب إنشاء قائمة';
 
   @override
   String get desktopAssistantToolSpoken => 'بحث فيما قيل';
@@ -1031,6 +1283,9 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopAssistantToolPrepare => 'طلب تجهيز مقطع';
+
+  @override
+  String get desktopAssistantToolTag => 'طلب إضافة وسم';
 
   @override
   String get desktopAssistantToolTranscript => 'قرأ جزءاً من نص';

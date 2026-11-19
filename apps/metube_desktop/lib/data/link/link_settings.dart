@@ -16,6 +16,7 @@ class LinkSettings {
     this.folders = const {},
     this.tags = const {},
     this.prepare = false,
+    this.save = false,
   });
 
   final bool on;
@@ -28,6 +29,10 @@ class LinkSettings {
   /// starts rather than the user.
   final bool prepare;
 
+  /// "Allow saving": the assistant may ask to add a tag or make a
+  /// playlist, and each request waits for the user here. Off by default.
+  final bool save;
+
   LinkScope get scope => whole
       ? const LinkScope.wholeLibrary()
       : LinkScope.chosen(folders: folders, tags: tags);
@@ -38,12 +43,14 @@ class LinkSettings {
     Set<String>? folders,
     Set<String>? tags,
     bool? prepare,
+    bool? save,
   }) => LinkSettings(
     on: on ?? this.on,
     whole: whole ?? this.whole,
     folders: folders ?? this.folders,
     tags: tags ?? this.tags,
     prepare: prepare ?? this.prepare,
+    save: save ?? this.save,
   );
 
   static const onKey = 'ember_link_on';
@@ -51,6 +58,7 @@ class LinkSettings {
   static const foldersKey = 'ember_link_folders';
   static const tagsKey = 'ember_link_tags';
   static const prepareKey = 'ember_link_prepare';
+  static const saveKey = 'ember_link_save';
 
   static Future<LinkSettings> read(KeyValueStore store) async {
     Set<String> list(Object? v) =>
@@ -61,6 +69,7 @@ class LinkSettings {
       folders: list(await store.get(foldersKey)),
       tags: list(await store.get(tagsKey)),
       prepare: await store.getBool(prepareKey) ?? false,
+      save: await store.getBool(saveKey) ?? false,
     );
   }
 }
@@ -85,6 +94,8 @@ class LinkSettingsNotifier extends Notifier<LinkSettings> {
   Future<void> setPrepare(bool prepare) =>
       _save(state.copyWith(prepare: prepare));
 
+  Future<void> setSave(bool save) => _save(state.copyWith(save: save));
+
   Future<void> setWhole(bool whole) => _save(state.copyWith(whole: whole));
 
   Future<void> setChoice({
@@ -101,6 +112,7 @@ class LinkSettingsNotifier extends Notifier<LinkSettings> {
       await store.setStringList(LinkSettings.foldersKey, [...next.folders]);
       await store.setStringList(LinkSettings.tagsKey, [...next.tags]);
       await store.setBool(LinkSettings.prepareKey, next.prepare);
+      await store.setBool(LinkSettings.saveKey, next.save);
     });
   }
 }

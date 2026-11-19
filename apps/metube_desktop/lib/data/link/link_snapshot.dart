@@ -160,12 +160,14 @@ final linkSnapshotWriterProvider = Provider<void>((ref) {
     scope: settings.scope,
     now: DateTime.now().toUtc(),
     prepare: settings.prepare,
+    save: settings.save,
   );
   // The library is polled; most changes touch nothing the link shows.
   final text = LibrarySnapshot(
     writtenAt: DateTime.utc(2000),
     clips: snapshot.clips,
     prepare: snapshot.prepare,
+    save: snapshot.save,
   ).encode();
   if (text == last.text) return;
   // A burst of changes (a sync, a tag edit) writes once.

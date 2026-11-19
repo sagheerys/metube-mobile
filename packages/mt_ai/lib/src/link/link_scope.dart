@@ -71,6 +71,7 @@ LibrarySnapshot buildSnapshot({
   Set<String> privateTags = const {},
   required DateTime now,
   bool prepare = false,
+  bool save = false,
 }) {
   final clips = <SnapshotClip>[];
   for (final e in entries) {
@@ -104,7 +105,12 @@ LibrarySnapshot buildSnapshot({
       ),
     );
   }
-  return LibrarySnapshot(writtenAt: now, clips: clips, prepare: prepare);
+  return LibrarySnapshot(
+    writtenAt: now,
+    clips: clips,
+    prepare: prepare,
+    save: save,
+  );
 }
 
 /// A stable, opaque handle for a clip: the same link always gives the same

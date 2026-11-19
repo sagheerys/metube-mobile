@@ -9,6 +9,7 @@ library;
 export 'src/link/library_tools.dart';
 export 'src/link/linked_library.dart';
 export 'src/link/prepare_tools.dart';
+export 'src/link/save_tools.dart';
 export 'src/link/spoken_tools.dart';
 export 'src/link/tool_answer.dart' show ToolAnswer;
 export 'src/mcp/companion_log.dart';

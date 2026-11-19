@@ -18,4 +18,5 @@ export 'src/link/link_log.dart';
 export 'src/link/link_scope.dart';
 export 'src/link/prepare_files.dart';
 export 'src/link/prepare_status.dart';
+export 'src/link/save_requests.dart';
 export 'src/screen/screen_reading.dart';
