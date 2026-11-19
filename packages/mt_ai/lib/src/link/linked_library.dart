@@ -35,6 +35,8 @@ class LinkedLibrary {
 
   Directory get _transcripts => Directory(_join([dataDir.path, 'transcripts']));
 
+  Directory get _screen => Directory(_join([dataDir.path, 'ai', 'screen']));
+
   LibrarySnapshot? _snapshot;
   DateTime? _snapshotStamp;
   TranscriptIndex? _index;
@@ -85,6 +87,24 @@ class LinkedLibrary {
       if (t != null && !t.isEmpty) found.add(t);
     }
     return found;
+  }
+
+  /// The text read off [clip]'s screen, when its screen was read. Opened
+  /// by the name the snapshot lists, like a transcript.
+  Future<ScreenText?> screenTextOf(SnapshotClip clip) async {
+    final name = clip.screen;
+    if (name == null || !SnapshotTranscript.isTranscriptFile(name)) {
+      return null;
+    }
+    final file = File(_join([_screen.path, name]));
+    try {
+      if (await file.length() > maxTranscriptBytes) return null;
+      return ScreenText.fromJson(jsonDecode(await file.readAsString()));
+    } on FileSystemException {
+      return null;
+    } on FormatException {
+      return null;
+    }
   }
 
   /// The search over what was said in the clips in scope, built on the

@@ -10,6 +10,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 import '../../di.dart';
 import '../library_data.dart';
 import '../lists_data.dart';
+import '../screen/screen_data.dart';
 import '../transcripts_data.dart';
 import 'link_settings.dart';
 
@@ -33,22 +34,27 @@ final linkEntriesProvider = FutureProvider<List<LibraryEntry>?>((ref) async {
   final onDisk = folder == null
       ? const <String>{}
       : await _transcriptFiles(Directory('${folder.path}/transcripts'));
+  final screenDir = ref.watch(screenStoreProvider)?.root;
   return linkEntries(
     items: items,
     playlists: playlists,
     transcriptsOf: index == null ? (_) => const [] : index.transcriptsFor,
     filesOnDisk: onDisk,
+    screenFilesOnDisk: screenDir == null
+        ? const {}
+        : await _transcriptFiles(screenDir),
   );
 });
 
 /// Builds the link's view of [items]. A transcript is listed under the name
 /// its file really has, so the companion opens it without ever listing the
-/// folder; one whose file is gone is left out.
+/// folder; one whose file is gone is left out. Screen text likewise.
 List<LibraryEntry> linkEntries({
   required List<LibraryItem> items,
   required List<SavedPlaylist> playlists,
   required List<Transcript> Function(String canonicalUrl) transcriptsOf,
   required Set<String> filesOnDisk,
+  Set<String> screenFilesOnDisk = const {},
 }) {
   final listsOf = <String, List<String>>{};
   for (final list in playlists) {
@@ -81,6 +87,13 @@ List<LibraryEntry> linkEntries({
                 file: file,
               ),
         ],
+        screenFile: switch (TranscriptStore.nameFor(
+          item.canonicalUrl,
+          'screen',
+        )) {
+          final name when screenFilesOnDisk.contains(name) => name,
+          _ => null,
+        },
       ),
   ];
 }
@@ -146,11 +159,13 @@ final linkSnapshotWriterProvider = Provider<void>((ref) {
     entries: entries,
     scope: settings.scope,
     now: DateTime.now().toUtc(),
+    prepare: settings.prepare,
   );
   // The library is polled; most changes touch nothing the link shows.
   final text = LibrarySnapshot(
     writtenAt: DateTime.utc(2000),
     clips: snapshot.clips,
+    prepare: snapshot.prepare,
   ).encode();
   if (text == last.text) return;
   // A burst of changes (a sync, a tag edit) writes once.

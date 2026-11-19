@@ -31,6 +31,30 @@ to play a clip you asked for.
   included; a link into your home network is not.
 - **Works while Ember is closed**, on the library as Ember last wrote it.
 
+## Analysing a clip
+
+Most assistants, Claude among them, cannot watch a video or hear it. They read
+text and look at pictures. With a third switch, **Allow preparing clips and
+seeing their frames** (off until you turn it on), you can say "analyse this
+reel" and Ember turns the clip into what the assistant can take in:
+
+- **Frames**: one every three seconds (fewer for a long clip, at most 90),
+  sent as sheets of nine small pictures, each labelled with its time. A frame
+  nearly the same as the one before it is left out. The assistant can also
+  ask for one frame at full size, to read small text.
+- **What was written on screen**, read by Windows' own text reader, when
+  **On-screen text** is on.
+- **What was said**: the platform's subtitles, or Ember's own transcription
+  when the clip has none and **Transcription** is set up.
+
+Preparing runs on this computer, only while Ember is open, and costs nothing
+in the app: the analysis is done by the assistant, on your plan with it. A
+clip outside your choice is never prepared, and Ember prepares at most 30
+clips an hour. The assistant sees separate frames, so it misses the motion
+between them, the music and the tone of voice: enough for "what is in this
+clip, what are its steps, what is written in it", not for judging a
+performance.
+
 ## Setting it up
 
 1. In Ember: **Settings › AI › Link an assistant (MCP)**.
@@ -113,6 +137,13 @@ thinking.
   time, the tool, the clip's opaque id and the size of the answer. Never what
   was searched for and never the content. Ember shows it under **What the
   assistant read**, and **Clear log** empties it.
+- `%APPDATA%\MeTube Ember\link\prepared\`: the frames of prepared clips,
+  erased 24 hours after preparing and never more than 500 MB in all.
+  **Erase temporary frames** empties it. The transcript and the on-screen
+  text stay in your library like any other.
+- `%APPDATA%\MeTube Ember\link\inbox\`: where the companion leaves a
+  request to prepare a clip. Ember reads and removes each one; with the
+  switch off it removes them unread.
 
 ## Troubleshooting
 
@@ -131,6 +162,9 @@ thinking.
   Open Ember yourself first: the clip then plays in the window you opened,
   and closing the assistant leaves it alone. Claude Desktop, LM Studio and
   Claude Code do not do this.
+- **The assistant says MeTube Ember is not open.** Preparing a clip needs
+  Ember running. Open it; the request waits ten minutes. A clip already
+  prepared can be looked at while Ember is closed.
 - **The assistant says MeTube has not shared a library yet.** Turn on
   **Allow reading** in Ember and choose at least one folder or tag.
 - **The assistant's settings file is damaged.** Ember will not write into a

@@ -92,7 +92,7 @@ void main() {
       expect(server.text, contains('no transcript'));
       final screen = await tools.transcript(backups, text: 'screen');
       expect(screen.isError, isTrue);
-      expect(screen.text, contains('spoken'));
+      expect(screen.text, contains('metube_prepare_clip'));
     });
 
     test('a private clip reads as not found', () async {

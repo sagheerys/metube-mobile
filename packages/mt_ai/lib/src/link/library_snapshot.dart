@@ -58,6 +58,7 @@ class SnapshotClip {
     this.tags = const [],
     this.playlists = const [],
     this.transcripts = const [],
+    this.screen,
   });
 
   /// Opaque and stable, see `clipIdFor`; the only handle a tool accepts.
@@ -76,6 +77,10 @@ class SnapshotClip {
   final List<String> playlists;
   final List<SnapshotTranscript> transcripts;
 
+  /// The file in `ai/screen` holding the text read off the clip's screen,
+  /// when it was read; checked like a transcript's name on every read.
+  final String? screen;
+
   Map<String, Object> toJson() => {
     'id': id,
     'title': title,
@@ -89,6 +94,7 @@ class SnapshotClip {
     if (playlists.isNotEmpty) 'playlists': playlists,
     if (transcripts.isNotEmpty)
       'transcripts': [for (final t in transcripts) t.toJson()],
+    'screen': ?screen,
   };
 
   static SnapshotClip? fromJson(Object? raw) {
@@ -115,6 +121,10 @@ class SnapshotClip {
           for (final t in list.take(_maxTranscripts))
             ?SnapshotTranscript.fromJson(t),
       ],
+      screen: switch (raw['screen']) {
+        final String f when SnapshotTranscript.isTranscriptFile(f) => f,
+        _ => null,
+      },
     );
   }
 
@@ -142,9 +152,12 @@ class SnapshotClip {
 /// What Ember writes for the companion: the clips in the link scope and
 /// nothing else — no server address, no paths, no settings, no history.
 class LibrarySnapshot {
-  LibrarySnapshot({required this.writtenAt, required List<SnapshotClip> clips})
-    : clips = List.unmodifiable(clips),
-      _byId = {for (final c in clips) c.id: c};
+  LibrarySnapshot({
+    required this.writtenAt,
+    required List<SnapshotClip> clips,
+    this.prepare = false,
+  }) : clips = List.unmodifiable(clips),
+       _byId = {for (final c in clips) c.id: c};
 
   static const schema = 1;
 
@@ -155,11 +168,17 @@ class LibrarySnapshot {
   final List<SnapshotClip> clips;
   final Map<String, SnapshotClip> _byId;
 
+  /// Whether the user lets the assistant ask for clips to be prepared, so
+  /// the companion can say so at once. Ember checks it again before doing
+  /// anything: a request can be written by any program on the computer.
+  final bool prepare;
+
   SnapshotClip? clip(String id) => _byId[id];
 
   String encode() => jsonEncode({
     'schema': schema,
     'writtenAt': writtenAt.toUtc().toIso8601String(),
+    if (prepare) 'prepare': true,
     'clips': [for (final c in clips) c.toJson()],
   });
 
@@ -182,6 +201,7 @@ class LibrarySnapshot {
     final seen = <String>{};
     return LibrarySnapshot(
       writtenAt: written,
+      prepare: raw['prepare'] == true,
       clips: [
         for (final c in list)
           if (SnapshotClip.fromJson(c) case final clip?)

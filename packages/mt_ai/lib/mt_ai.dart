@@ -1,11 +1,12 @@
 /// AI features for MeTube Super and MeTube Ember.
 ///
-/// Two parts so far. The library link: the app writes a snapshot of the
+/// Three parts so far. The library link: the app writes a snapshot of the
 /// clips the user chose to share, and a companion MCP executable lets an
-/// assistant on the same computer read them. And speech transcription's
-/// pure half: how the model is run and how its output is read; the app
-/// runs the process. Lite never depends on this package, so it can never
-/// reach any of it.
+/// assistant on the same computer read them and ask for a clip to be
+/// prepared, which the app does through the files they share. Speech
+/// transcription's pure half: how the model is run and how its output is
+/// read; the app runs the process. And reading what a clip's screen shows.
+/// Lite never depends on this package, so it can never reach any of it.
 library;
 
 export 'src/asr/whisper_job.dart';
@@ -15,4 +16,6 @@ export 'src/link/library_snapshot.dart';
 export 'src/link/link_files.dart';
 export 'src/link/link_log.dart';
 export 'src/link/link_scope.dart';
+export 'src/link/prepare_files.dart';
+export 'src/link/prepare_status.dart';
 export 'src/screen/screen_reading.dart';

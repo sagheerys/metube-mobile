@@ -11,9 +11,24 @@ import 'tool_answer.dart';
 /// The MCP layer only maps arguments and results; everything an assistant
 /// can learn is decided here, which keeps it testable without a client.
 class LibraryTools {
-  LibraryTools(this.library, {this.launch});
+  LibraryTools(
+    this.library, {
+    this.launch,
+    DateTime Function()? clock,
+    this.waitForEmber = const Duration(seconds: 20),
+  }) : clock = clock ?? _utcNow;
 
   final LinkedLibrary library;
+
+  /// The time now; set by tests that look at frames' lifetime.
+  final DateTime Function() clock;
+
+  /// How long a request to prepare a clip waits for Ember to finish before
+  /// answering with where it stands. Short enough for every assistant's
+  /// call time limit; the assistant asks again for the rest.
+  final Duration waitForEmber;
+
+  static DateTime _utcNow() => DateTime.now().toUtc();
 
   /// Hands a `metube://open` address to MeTube Ember on this computer and
   /// says whether it could be started. Null where nothing can be opened,

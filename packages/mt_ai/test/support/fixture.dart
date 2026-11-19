@@ -136,3 +136,40 @@ Future<LibraryFixture> sampleLibrary() async {
   );
   return f;
 }
+
+/// Stands in for a picture: the tools pass a frame's bytes on unread.
+final jpegBytes = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3, 0xFF, 0xD9];
+
+/// What Ember leaves after preparing [clip]: [sheets] sheets of nine frames
+/// three seconds apart, each frame and sheet on disk, and its status.
+Future<PrepareStatus> writePrepared(
+  Directory data,
+  String clip, {
+  int sheets = 2,
+  PrepareState state = PrepareState.ready,
+  DateTime? askedAt,
+  DateTime? expiresAt,
+}) async {
+  final files = PrepareFiles(data);
+  final frames = [for (var i = 0; i < sheets * 9; i++) i * 3000];
+  await files.folderOf(clip).create(recursive: true);
+  for (final ms in frames) {
+    await files.frameOf(clip, ms).writeAsBytes(jpegBytes);
+  }
+  for (var i = 0; i < sheets; i++) {
+    await files.sheetOf(clip, i).writeAsBytes(jpegBytes);
+  }
+  final status = PrepareStatus(
+    clip: clip,
+    state: state,
+    askedAt: askedAt ?? DateTime.utc(2026, 11, 19, 8),
+    preparedAt: DateTime.utc(2026, 11, 19, 8, 1),
+    expiresAt: expiresAt ?? DateTime.utc(2026, 11, 20, 8, 1),
+    frames: frames,
+    sheets: [for (var i = 0; i < sheets; i++) frames.sublist(i * 9, i * 9 + 9)],
+    speech: PreparePart.done,
+    screen: PreparePart.none,
+  );
+  await files.writeStatus(status);
+  return status;
+}

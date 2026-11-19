@@ -66,7 +66,7 @@ class Wire {
             }))['result']
             as Map<String, dynamic>;
     return (
-      (r['content'] as List).single['text'] as String,
+      (r['content'] as List).first['text'] as String,
       r['isError'] == true,
     );
   }
@@ -140,12 +140,46 @@ void main() {
     final text = w.initialized['instructions'] as String;
     expect(text, contains('never write one yourself'));
     expect(text, contains(Tools.open));
-    // Only the tool that opens a clip admits it is not read-only.
+    expect(text, contains(Tools.prepare));
+    // Only the tools that start something on the computer admit they are
+    // not read-only: opening a clip, and preparing one.
     final listed = (await w.call('tools/list'))['result']['tools'] as List;
     for (final t in listed) {
       final readOnly = t['annotations']['readOnlyHint'] as bool;
-      expect(readOnly, t['name'] != Tools.open, reason: '${t['name']}');
+      expect(
+        readOnly,
+        !{Tools.open, Tools.prepare}.contains(t['name']),
+        reason: '${t['name']}',
+      );
     }
+    await w.close();
+  });
+
+  test('frames reach the assistant as pictures after their text', () async {
+    final backups = clipIdFor(backupsUrl);
+    await f.writeSnapshot(
+      LibrarySnapshot(
+        writtenAt: DateTime.utc(2026, 11, 19),
+        prepare: true,
+        clips: [
+          (LibrarySnapshot.decode(f.snapshotFile.readAsStringSync())!)
+              .clip(backups)!,
+        ],
+      ),
+    );
+    await writePrepared(f.dir, backups, sheets: 1);
+    final w = await Wire.connect(LibraryTools(LinkedLibrary(f.dir)), log);
+    final r =
+        (await w.call('tools/call', {
+              'name': Tools.frames,
+              'arguments': {'clip': backups},
+            }))['result']
+            as Map<String, dynamic>;
+    final content = r['content'] as List;
+    expect(content.first['type'], 'text');
+    expect(content[1]['type'], 'image');
+    expect(content[1]['mimeType'], 'image/jpeg');
+    expect(base64Decode(content[1]['data'] as String), jpegBytes);
     await w.close();
   });
 
@@ -173,7 +207,7 @@ void main() {
     await w.close();
   });
 
-  test('the catalog is fixed: seven tools, prefixed, closed schemas', () {
+  test('the catalog is fixed: nine tools, prefixed, closed schemas', () {
     expect(catalog.map((t) => t.name), [
       Tools.overview,
       Tools.findClips,
@@ -182,6 +216,8 @@ void main() {
       Tools.chapters,
       Tools.transcript,
       Tools.open,
+      Tools.prepare,
+      Tools.frames,
     ]);
     for (final t in catalog) {
       expect(t.name, startsWith('metube_'));

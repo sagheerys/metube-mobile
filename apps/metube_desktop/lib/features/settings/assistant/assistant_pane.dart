@@ -10,6 +10,7 @@ import '../../../data/link/link_settings.dart';
 import '../../../shell/open_web_link.dart';
 import '../simple_panes.dart';
 import 'assistant_log.dart';
+import 'assistant_prepare.dart';
 import 'assistant_rows.dart';
 import 'assistant_scope.dart';
 
@@ -20,7 +21,8 @@ const linkGuideUrl =
 
 /// "Link an assistant (MCP)": lets an assistant on this computer read the
 /// clips the user chooses, through the companion beside the app. In order:
-/// the switch, what the assistant sees, the assistants, what it read.
+/// the switches, what the assistant sees, the assistants, the clips it had
+/// prepared, what it read.
 class AssistantPane extends ConsumerStatefulWidget {
   const AssistantPane({super.key});
 
@@ -98,10 +100,15 @@ class _AssistantPaneState extends ConsumerState<AssistantPane> {
               unawaited(ref.read(linkSettingsProvider.notifier).setOn(on)),
         ),
         if (settings.on) ...[
+          const PrepareSwitch(),
           const SizedBox(height: MTSpace.lg),
           const LinkScopeSection(),
           const SizedBox(height: MTSpace.lg),
           const AssistantRows(),
+          if (settings.prepare) ...[
+            const SizedBox(height: MTSpace.lg),
+            const PreparedSection(),
+          ],
           const SizedBox(height: MTSpace.lg),
           const AssistantLog(),
         ],
@@ -139,9 +146,12 @@ class LinkHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = MTThemeX.of(context).palette;
+    // The action beside the heading takes at most its share, so a long
+    // label at a large text size wraps rather than spilling out.
     return Semantics(
       header: true,
-      child: Row(
+      child: LinkRowLayout(
+        action: trailing,
         children: [
           Expanded(
             child: Text(
@@ -150,7 +160,6 @@ class LinkHeading extends StatelessWidget {
                   ?.copyWith(color: p.ink),
             ),
           ),
-          ?trailing,
         ],
       ),
     );

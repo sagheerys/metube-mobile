@@ -821,6 +821,167 @@ class MTLocalizationsEn extends MTLocalizations {
   String get desktopAssistantToolSpoken => 'Searched what was said';
 
   @override
+  String get desktopAssistantPrepare =>
+      'Allow preparing clips and seeing their frames';
+
+  @override
+  String get desktopAssistantPrepareOff =>
+      'Off. The assistant reads only the texts already there, and sees no pictures.';
+
+  @override
+  String get desktopAssistantPrepareOn =>
+      'The assistant asks to prepare a clip from your selection: Ember transcribes its speech, reads what is written on its screen and picks frames from it. The assistant then sees the frames as pictures.';
+
+  @override
+  String get desktopAssistantPrepareOpen =>
+      'Works only while Ember is open. A clip already prepared can be read while Ember is closed.';
+
+  @override
+  String get desktopAssistantPrepareLimit =>
+      'The assistant sees separate frames and reads the speech as text. It misses the motion between frames, the music and the tone of voice.';
+
+  @override
+  String get desktopAssistantPrepareNoSpeech =>
+      'Transcription is off. A clip with no transcript reaches the assistant with its frames and on-screen text, without its speech.';
+
+  @override
+  String get desktopAssistantPrepareAllow => 'Allow';
+
+  @override
+  String get desktopAssistantPrepareDoes => 'Does';
+
+  @override
+  String get desktopAssistantPrepareDoesText =>
+      'It asks to prepare a clip from your selection. Ember fetches it from the server if it is not on this computer, transcribes its speech, reads what is written on its screen and picks its frames.';
+
+  @override
+  String get desktopAssistantPrepareSees => 'Sees';
+
+  @override
+  String get desktopAssistantPrepareSeesText =>
+      'Frames from the clip as small pictures, with its text. They reach the company that runs the assistant.';
+
+  @override
+  String get desktopAssistantPrepareNotSees => 'Does not see';
+
+  @override
+  String get desktopAssistantPrepareNotSeesText =>
+      'What is outside your selection. Nor the video itself, nor its sound.';
+
+  @override
+  String get desktopAssistantPrepareCost => 'Cost';
+
+  @override
+  String get desktopAssistantPrepareCostText =>
+      'Nothing in the app. The assistant does the analysis on your plan with it, and pictures use more of its limit than text.';
+
+  @override
+  String get desktopAssistantPrepareWhen => 'When';
+
+  @override
+  String get desktopAssistantPrepareWhenText =>
+      'It starts when the assistant asks, not when you click, and works only while Ember is open. Every preparation is written in “What the assistant read”.';
+
+  @override
+  String get desktopAssistantPrepareFrames => 'Frames';
+
+  @override
+  String get desktopAssistantPrepareFramesText =>
+      'Kept for a while on this computer, and erased after 24 hours.';
+
+  @override
+  String get desktopAssistantPrepared => 'Clips the assistant prepared';
+
+  @override
+  String get desktopAssistantPreparedErase => 'Erase temporary frames';
+
+  @override
+  String get desktopAssistantPreparedNote =>
+      'Frames are temporary: erased 24 hours after preparing, and never more than 500 MB. The transcript and the on-screen text stay in your library like any other.';
+
+  @override
+  String get desktopAssistantPreparedWaiting => 'Waiting its turn';
+
+  @override
+  String desktopAssistantPreparedWorking(String step, int percent) {
+    return 'Preparing now · $step · $percent%';
+  }
+
+  @override
+  String get desktopAssistantPreparedStepFrames => 'taking frames';
+
+  @override
+  String get desktopAssistantPreparedStepScreen => 'reading the screen';
+
+  @override
+  String get desktopAssistantPreparedStepSpeech => 'transcribing';
+
+  @override
+  String get desktopAssistantPreparedReady => 'Ready';
+
+  @override
+  String desktopAssistantPreparedFrameCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count frames',
+      one: '1 frame',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String desktopAssistantPreparedErasedIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'frames erased in $count hours',
+      one: 'frames erased in 1 hour',
+      zero: 'frames erased within the hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get desktopAssistantPreparedSoundOnly => 'sound only, no frames';
+
+  @override
+  String desktopAssistantPreparedFailed(String reason) {
+    return 'Not done: $reason';
+  }
+
+  @override
+  String get desktopAssistantPreparedNoSource =>
+      'the clip is neither on this computer nor on the server';
+
+  @override
+  String get desktopAssistantPreparedFetch =>
+      'the server did not answer while fetching the clip';
+
+  @override
+  String get desktopAssistantPreparedStopped => 'you stopped it';
+
+  @override
+  String get desktopAssistantPreparedClosed =>
+      'Ember closed while preparing it';
+
+  @override
+  String get desktopAssistantPreparedTooMany =>
+      'more than 30 requests in an hour';
+
+  @override
+  String get desktopAssistantPreparedStop => 'Stop';
+
+  @override
+  String get desktopAssistantPreparedRetry => 'Try again';
+
+  @override
+  String get desktopAssistantToolFrames => 'Took frames';
+
+  @override
+  String get desktopAssistantToolPrepare => 'Asked to prepare a clip';
+
+  @override
   String get desktopAssistantToolTranscript => 'Read part of a transcript';
 
   @override

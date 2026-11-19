@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mt_ai/mt_ai.dart';
 
 /// How taking a clip's frames ended.
 enum FrameOutcome {
@@ -15,12 +16,27 @@ enum FrameOutcome {
   stopped,
 }
 
+/// How far apart a clip's frames are taken.
+enum FrameSpacing {
+  /// Every second and a half, for reading what is written on screen.
+  screen,
+
+  /// Every three seconds, for an assistant to see the clip.
+  assistant;
+
+  Duration stepFor(Duration length) => switch (this) {
+    screen => ScreenSampling.step(length),
+    assistant => PrepareLimits.step(length),
+  };
+}
+
 /// Writes frames of [source] into [into], each named by its millisecond.
 typedef FrameTaker = Future<FrameOutcome> Function({
   required String source,
   required Map<String, String> headers,
   required Directory into,
   required File stop,
+  FrameSpacing spacing,
   void Function(int done, int total)? onProgress,
 });
 

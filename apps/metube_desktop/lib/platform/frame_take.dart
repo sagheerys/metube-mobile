@@ -5,7 +5,6 @@ import 'dart:isolate';
 
 import 'package:media_kit/ffi/ffi.dart';
 import 'package:media_kit/generated/libmpv/bindings.dart';
-import 'package:mt_ai/mt_ai.dart';
 
 import '../data/screen/screen_engine.dart';
 
@@ -14,7 +13,7 @@ import '../data/screen/screen_engine.dart';
 /// sent to each moment in turn, writing the frame there as a picture named
 /// by its second.
 ///
-/// One frame each [ScreenSampling.step] for the clip's length, exactly
+/// One frame each [FrameSpacing.stepFor] the clip's length, exactly
 /// where asked rather than at the nearest keyframe: a reel's keyframes are
 /// five seconds apart, longer than most of its on-screen captions.
 /// Measured 2026-11-19: a 43-second reel in 2.4 s (30 frames), a
@@ -27,6 +26,7 @@ Future<FrameOutcome> takeFrames({
   required Map<String, String> headers,
   required Directory into,
   required File stop,
+  FrameSpacing spacing = FrameSpacing.screen,
   void Function(int done, int total)? onProgress,
 }) async {
   final header = [
@@ -51,6 +51,7 @@ Future<FrameOutcome> takeFrames({
       header,
       into.path,
       stop.path,
+      spacing.index,
     ), onError: port.sendPort);
     return await done.future;
   } on Object {
@@ -60,8 +61,8 @@ Future<FrameOutcome> takeFrames({
   }
 }
 
-void _take((SendPort, String, String, String, String) job) {
-  final (port, source, header, out, halt) = job;
+void _take((SendPort, String, String, String, String, int) job) {
+  final (port, source, header, out, halt, spacing) = job;
   final mpv = MPV(DynamicLibrary.open('libmpv-2.dll'));
   final handle = mpv.mpv_create();
   if (handle == nullptr) {
@@ -165,7 +166,7 @@ void _take((SendPort, String, String, String, String) job) {
       outcome = FrameOutcome.noPicture;
       return;
     }
-    final step = ScreenSampling.step(
+    final step = FrameSpacing.values[spacing].stepFor(
       Duration(milliseconds: (length * 1000).round()),
     );
     final seconds = step.inMilliseconds / 1000;

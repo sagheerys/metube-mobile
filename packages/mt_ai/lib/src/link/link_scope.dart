@@ -17,6 +17,7 @@ class LibraryEntry {
     this.tags = const [],
     this.playlists = const [],
     this.transcripts = const [],
+    this.screenFile,
   });
 
   /// The library's key for the clip. Never written to the snapshot as
@@ -31,6 +32,9 @@ class LibraryEntry {
   final List<String> tags;
   final List<String> playlists;
   final List<SnapshotTranscript> transcripts;
+
+  /// The name of its screen text's file, when its screen was read.
+  final String? screenFile;
 }
 
 /// What the user lets the linked assistant see.
@@ -66,6 +70,7 @@ LibrarySnapshot buildSnapshot({
   Set<String> privateFolders = const {},
   Set<String> privateTags = const {},
   required DateTime now,
+  bool prepare = false,
 }) {
   final clips = <SnapshotClip>[];
   for (final e in entries) {
@@ -92,10 +97,14 @@ LibrarySnapshot buildSnapshot({
           for (final t in e.transcripts)
             if (SnapshotTranscript.isTranscriptFile(t.file)) t,
         ],
+        screen: switch (e.screenFile) {
+          final String f when SnapshotTranscript.isTranscriptFile(f) => f,
+          _ => null,
+        },
       ),
     );
   }
-  return LibrarySnapshot(writtenAt: now, clips: clips);
+  return LibrarySnapshot(writtenAt: now, clips: clips, prepare: prepare);
 }
 
 /// A stable, opaque handle for a clip: the same link always gives the same

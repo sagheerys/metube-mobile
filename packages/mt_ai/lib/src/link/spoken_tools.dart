@@ -98,11 +98,11 @@ extension SpokenTools on LibraryTools {
     int maxChars = 6000,
   }) async {
     if (text == 'screen') {
-      final clip = await library.clip(id);
-      if (clip == null) return ToolAnswer.notInScope;
-      return const ToolAnswer.error(
-        'This version of MeTube does not read the text shown on screen. Ask '
-        'for text "spoken" instead.',
+      return _screenText(
+        id,
+        fromSec: fromSec,
+        toSec: toSec,
+        maxChars: maxChars,
       );
     }
     final picked = await _transcriptOf(id, language);
@@ -137,6 +137,52 @@ extension SpokenTools on LibraryTools {
       'languages_available': [for (final x in clip.transcripts) x.language],
       'transcript_source': t.source,
       'lines': lines,
+      if (resumeAt != null) 'continue_from_sec': resumeAt.inSeconds,
+    });
+  }
+
+  /// What was written on the clip's screen between two seconds, each line
+  /// from the second it first showed.
+  Future<ToolAnswer> _screenText(
+    String id, {
+    required int fromSec,
+    required int? toSec,
+    required int maxChars,
+  }) async {
+    final clip = await library.clip(id);
+    if (clip == null) return ToolAnswer.notInScope;
+    final read = await library.screenTextOf(clip);
+    if (read == null) {
+      return const ToolAnswer.error(
+        'MeTube has not read what is written on this clip\'s screen. When '
+        'the user allows preparing clips, metube_prepare_clip reads it.',
+      );
+    }
+    final budget = maxChars.clamp(500, ToolAnswer.maxChars - 2000);
+    final start = Duration(seconds: fromSec < 0 ? 0 : fromSec);
+    final end = toSec == null ? null : Duration(seconds: toSec);
+    final lines = <Map<String, Object>>[];
+    var used = 0;
+    Duration? resumeAt;
+    for (final l in read.lines) {
+      if (l.at < start) continue;
+      if (end != null && l.at >= end) break;
+      final line = {'at_sec': l.at.inSeconds, 'text': l.text};
+      final size = jsonEncode(line).length + 1;
+      if (used + size > budget && lines.isNotEmpty) {
+        resumeAt = l.at;
+        break;
+      }
+      used += size;
+      lines.add(line);
+    }
+    return ToolAnswer.data(ToolAnswer.sourceTranscript, {
+      'clip': clip.id,
+      'title': clip.title,
+      'text': 'screen',
+      'lines': lines,
+      if (read.lines.isEmpty)
+        'screen_note': 'Nothing is written on this clip\'s screen.',
       if (resumeAt != null) 'continue_from_sec': resumeAt.inSeconds,
     });
   }

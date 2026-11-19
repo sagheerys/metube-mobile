@@ -100,6 +100,7 @@ int _clipsToday(List<LinkLogEntry> entries) {
       if (e.clip != null &&
           e.ok &&
           e.tool != 'metube_open_clip' &&
+          e.tool != 'metube_prepare_clip' &&
           DateUtils.isSameDay(e.at.toLocal(), now))
         e.clip,
   }.length;
@@ -154,12 +155,20 @@ class _LogLine extends StatelessWidget {
             'metube_get_chapters' => l.desktopAssistantToolChapters,
             'metube_get_transcript' => l.desktopAssistantToolTranscript,
             'metube_open_clip' => l.desktopAssistantToolOpen,
+            'metube_prepare_clip' => l.desktopAssistantToolPrepare,
+            'metube_get_frames' => l.desktopAssistantToolFrames,
             _ => l.desktopAssistantToolOther,
           };
     final detail = outside
         ? l.desktopAssistantGivenNothing
         : !entry.ok
         ? l.desktopAssistantNoAnswer
+        : clip != null && entry.tool == 'metube_get_frames'
+        ? mtMetaLine([
+            if (entry.results case final n?)
+              l.desktopAssistantPreparedFrameCount(n),
+            ?titles[clip],
+          ])
         : clip != null
         ? titles[clip] ?? ''
         : switch (entry.tool) {

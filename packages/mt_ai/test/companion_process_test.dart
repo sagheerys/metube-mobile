@@ -5,6 +5,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+// The tool list itself, to count what the process lists.
+// ignore: implementation_imports
+import 'package:mt_ai/src/mcp/tool_catalog.dart';
 import 'package:test/test.dart';
 
 import 'support/fixture.dart';
@@ -106,14 +109,20 @@ void main() {
         'metube_get_chapters',
         'metube_get_transcript',
         'metube_open_clip',
+        'metube_prepare_clip',
+        'metube_get_frames',
       ],
     );
     expect(init['result']['instructions'], contains('metube_open_clip'));
     for (final t in tools) {
       expect(t['annotations'], {
         'title': t['title'],
-        // Opening a clip is the one thing that is not reading.
-        'readOnlyHint': t['name'] != 'metube_open_clip',
+        // Opening a clip and preparing one are the two that are not
+        // reading.
+        'readOnlyHint': !{
+          'metube_open_clip',
+          'metube_prepare_clip',
+        }.contains(t['name']),
         'destructiveHint': false,
         'idempotentHint': true,
         'openWorldHint': false,
@@ -180,7 +189,7 @@ void main() {
       contains('2026-07-28'),
     );
     final tools = await c.request('tools/list', {'_meta': meta});
-    expect((tools['result']['tools'] as List), hasLength(7));
+    expect((tools['result']['tools'] as List), hasLength(catalog.length));
     final card = _toolBody(
       await c.request('tools/call', {
         '_meta': meta,

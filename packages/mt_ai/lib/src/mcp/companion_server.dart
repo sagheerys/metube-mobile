@@ -4,6 +4,8 @@
 // and the companion must have nothing in its import graph that can open a
 // socket (a guard test checks this).
 // ignore_for_file: implementation_imports
+import 'dart:convert';
+
 import 'package:mcp_dart/src/server/mcp_server.dart';
 import 'package:mcp_dart/src/server/server.dart';
 import 'package:mcp_dart/src/server/stdio.dart';
@@ -12,6 +14,7 @@ import 'package:mcp_dart/src/types.dart';
 
 import '../link/library_tools.dart';
 import '../link/linked_library.dart';
+import '../link/prepare_tools.dart';
 import '../link/spoken_tools.dart';
 import '../link/tool_answer.dart';
 import 'companion_log.dart';
@@ -54,7 +57,11 @@ McpServer buildCompanionServer(LibraryTools tools, CompanionLog log) {
           ok: !answer.isError,
         );
         return CallToolResult(
-          content: [TextContent(text: answer.text)],
+          content: [
+            TextContent(text: answer.text),
+            for (final p in answer.pictures)
+              ImageContent(data: base64Encode(p), mimeType: 'image/jpeg'),
+          ],
           isError: answer.isError,
         );
       },
@@ -120,6 +127,12 @@ Future<ToolAnswer> _answer(
       Tools.open => await tools.openClip(
         text('clip') ?? '',
         atSec: number('at_sec') ?? 0,
+      ),
+      Tools.prepare => await tools.prepareClip(text('clip') ?? ''),
+      Tools.frames => await tools.frames(
+        text('clip') ?? '',
+        page: number('page') ?? 1,
+        atSec: number('at_sec'),
       ),
       _ => const ToolAnswer.error('Unknown tool.'),
     };

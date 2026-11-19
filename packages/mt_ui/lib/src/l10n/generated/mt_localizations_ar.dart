@@ -870,6 +870,169 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopAssistantToolSpoken => 'بحث فيما قيل';
 
   @override
+  String get desktopAssistantPrepare => 'السماح بتجهيز المقاطع ورؤية لقطاتها';
+
+  @override
+  String get desktopAssistantPrepareOff =>
+      'متوقف. المساعد يقرأ النصوص الموجودة فقط، ولا يرى صوراً.';
+
+  @override
+  String get desktopAssistantPrepareOn =>
+      'يطلب المساعد تجهيز مقطع ممّا اخترته: يفرّغ Ember كلامه، ويقرأ ما كُتب على شاشته، وينتقي لقطات منه. ثم يرى المساعد اللقطات صوراً.';
+
+  @override
+  String get desktopAssistantPrepareOpen =>
+      'يعمل وEmber مفتوح فقط. والمقطع الذي جُهِّز يُقرأ وEmber مغلق.';
+
+  @override
+  String get desktopAssistantPrepareLimit =>
+      'يرى المساعد لقطات متفرقة ويقرأ الكلام نصاً. فتفوته الحركة بين اللقطات، والموسيقى، ونبرة الصوت.';
+
+  @override
+  String get desktopAssistantPrepareNoSpeech =>
+      'التفريغ الصوتي متوقف. فالمقطع الذي لا نص له يصل المساعدَ بلقطاته وما كُتب على شاشته، بلا كلامه.';
+
+  @override
+  String get desktopAssistantPrepareAllow => 'اسمح';
+
+  @override
+  String get desktopAssistantPrepareDoes => 'يفعل';
+
+  @override
+  String get desktopAssistantPrepareDoesText =>
+      'يطلب تجهيز مقطع ممّا اخترته. فيسحبه Ember من السيرفر إن لم يكن على هذا الكمبيوتر، ويفرّغ كلامه، ويقرأ ما كُتب على شاشته، وينتقي لقطاته.';
+
+  @override
+  String get desktopAssistantPrepareSees => 'يرى';
+
+  @override
+  String get desktopAssistantPrepareSeesText =>
+      'لقطات من المقطع صوراً مصغّرة، مع نصه. وتصل الشركة التي تشغّل المساعد.';
+
+  @override
+  String get desktopAssistantPrepareNotSees => 'لا يرى';
+
+  @override
+  String get desktopAssistantPrepareNotSeesText =>
+      'ما خرج عن اختيارك. ولا الفيديو نفسه، ولا صوته.';
+
+  @override
+  String get desktopAssistantPrepareCost => 'الكلفة';
+
+  @override
+  String get desktopAssistantPrepareCostText =>
+      'لا شيء في التطبيق. التحليل يجريه المساعد من اشتراكك عنده، والصور تستهلك من حدّه أكثر من النص.';
+
+  @override
+  String get desktopAssistantPrepareWhen => 'متى';
+
+  @override
+  String get desktopAssistantPrepareWhenText =>
+      'يبدأ بطلب المساعد لا بضغطتك، ويعمل وEmber مفتوح فقط. وكل تجهيز يُكتب في «ما قرأه المساعد».';
+
+  @override
+  String get desktopAssistantPrepareFrames => 'اللقطات';
+
+  @override
+  String get desktopAssistantPrepareFramesText =>
+      'تُحفظ مؤقتاً على هذا الكمبيوتر، وتُمحى بعد 24 ساعة.';
+
+  @override
+  String get desktopAssistantPrepared => 'مقاطع جهّزها المساعد';
+
+  @override
+  String get desktopAssistantPreparedErase => 'امسح اللقطات المؤقتة';
+
+  @override
+  String get desktopAssistantPreparedNote =>
+      'اللقطات مؤقتة: تُمحى بعد 24 ساعة من تجهيزها، ولا تتجاوز 500 ميغابايت. والنص المفرَّغ ونص الشاشة يبقيان في مكتبتك كأي نص.';
+
+  @override
+  String get desktopAssistantPreparedWaiting => 'ينتظر دوره';
+
+  @override
+  String desktopAssistantPreparedWorking(String step, int percent) {
+    return 'يُجهَّز الآن · $step · $percent%';
+  }
+
+  @override
+  String get desktopAssistantPreparedStepFrames => 'تُؤخذ لقطاته';
+
+  @override
+  String get desktopAssistantPreparedStepScreen => 'تُقرأ شاشته';
+
+  @override
+  String get desktopAssistantPreparedStepSpeech => 'يُفرَّغ كلامه';
+
+  @override
+  String get desktopAssistantPreparedReady => 'جاهز';
+
+  @override
+  String desktopAssistantPreparedFrameCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count لقطة',
+      many: '$count لقطة',
+      few: '$count لقطات',
+      two: 'لقطتان',
+      one: 'لقطة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String desktopAssistantPreparedErasedIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تُمحى لقطاته بعد $count ساعة',
+      many: 'تُمحى لقطاته بعد $count ساعة',
+      few: 'تُمحى لقطاته بعد $count ساعات',
+      two: 'تُمحى لقطاته بعد ساعتين',
+      one: 'تُمحى لقطاته بعد ساعة',
+      zero: 'تُمحى لقطاته خلال الساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get desktopAssistantPreparedSoundOnly => 'صوت بلا صورة';
+
+  @override
+  String desktopAssistantPreparedFailed(String reason) {
+    return 'لم يتمّ: $reason';
+  }
+
+  @override
+  String get desktopAssistantPreparedNoSource =>
+      'المقطع ليس على هذا الكمبيوتر ولا على السيرفر';
+
+  @override
+  String get desktopAssistantPreparedFetch => 'السيرفر لم يستجب عند سحب المقطع';
+
+  @override
+  String get desktopAssistantPreparedStopped => 'أوقفته';
+
+  @override
+  String get desktopAssistantPreparedClosed => 'أُغلق Ember أثناء تجهيزه';
+
+  @override
+  String get desktopAssistantPreparedTooMany => 'أكثر من 30 طلباً في ساعة';
+
+  @override
+  String get desktopAssistantPreparedStop => 'أوقف';
+
+  @override
+  String get desktopAssistantPreparedRetry => 'أعد المحاولة';
+
+  @override
+  String get desktopAssistantToolFrames => 'أخذ لقطات';
+
+  @override
+  String get desktopAssistantToolPrepare => 'طلب تجهيز مقطع';
+
+  @override
   String get desktopAssistantToolTranscript => 'قرأ جزءاً من نص';
 
   @override

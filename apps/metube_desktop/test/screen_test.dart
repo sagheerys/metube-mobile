@@ -86,6 +86,7 @@ void main() {
             required headers,
             required into,
             required stop,
+            spacing = FrameSpacing.screen,
             onProgress,
           }) async {
             if (frames != FrameOutcome.done) return frames;

@@ -1418,6 +1418,252 @@ abstract class MTLocalizations {
   /// **'Searched what was said'**
   String get desktopAssistantToolSpoken;
 
+  /// No description provided for @desktopAssistantPrepare.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow preparing clips and seeing their frames'**
+  String get desktopAssistantPrepare;
+
+  /// No description provided for @desktopAssistantPrepareOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off. The assistant reads only the texts already there, and sees no pictures.'**
+  String get desktopAssistantPrepareOff;
+
+  /// No description provided for @desktopAssistantPrepareOn.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant asks to prepare a clip from your selection: Ember transcribes its speech, reads what is written on its screen and picks frames from it. The assistant then sees the frames as pictures.'**
+  String get desktopAssistantPrepareOn;
+
+  /// No description provided for @desktopAssistantPrepareOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Works only while Ember is open. A clip already prepared can be read while Ember is closed.'**
+  String get desktopAssistantPrepareOpen;
+
+  /// No description provided for @desktopAssistantPrepareLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant sees separate frames and reads the speech as text. It misses the motion between frames, the music and the tone of voice.'**
+  String get desktopAssistantPrepareLimit;
+
+  /// No description provided for @desktopAssistantPrepareNoSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcription is off. A clip with no transcript reaches the assistant with its frames and on-screen text, without its speech.'**
+  String get desktopAssistantPrepareNoSpeech;
+
+  /// No description provided for @desktopAssistantPrepareAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get desktopAssistantPrepareAllow;
+
+  /// No description provided for @desktopAssistantPrepareDoes.
+  ///
+  /// In en, this message translates to:
+  /// **'Does'**
+  String get desktopAssistantPrepareDoes;
+
+  /// No description provided for @desktopAssistantPrepareDoesText.
+  ///
+  /// In en, this message translates to:
+  /// **'It asks to prepare a clip from your selection. Ember fetches it from the server if it is not on this computer, transcribes its speech, reads what is written on its screen and picks its frames.'**
+  String get desktopAssistantPrepareDoesText;
+
+  /// No description provided for @desktopAssistantPrepareSees.
+  ///
+  /// In en, this message translates to:
+  /// **'Sees'**
+  String get desktopAssistantPrepareSees;
+
+  /// No description provided for @desktopAssistantPrepareSeesText.
+  ///
+  /// In en, this message translates to:
+  /// **'Frames from the clip as small pictures, with its text. They reach the company that runs the assistant.'**
+  String get desktopAssistantPrepareSeesText;
+
+  /// No description provided for @desktopAssistantPrepareNotSees.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not see'**
+  String get desktopAssistantPrepareNotSees;
+
+  /// No description provided for @desktopAssistantPrepareNotSeesText.
+  ///
+  /// In en, this message translates to:
+  /// **'What is outside your selection. Nor the video itself, nor its sound.'**
+  String get desktopAssistantPrepareNotSeesText;
+
+  /// No description provided for @desktopAssistantPrepareCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get desktopAssistantPrepareCost;
+
+  /// No description provided for @desktopAssistantPrepareCostText.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in the app. The assistant does the analysis on your plan with it, and pictures use more of its limit than text.'**
+  String get desktopAssistantPrepareCostText;
+
+  /// No description provided for @desktopAssistantPrepareWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get desktopAssistantPrepareWhen;
+
+  /// No description provided for @desktopAssistantPrepareWhenText.
+  ///
+  /// In en, this message translates to:
+  /// **'It starts when the assistant asks, not when you click, and works only while Ember is open. Every preparation is written in “What the assistant read”.'**
+  String get desktopAssistantPrepareWhenText;
+
+  /// No description provided for @desktopAssistantPrepareFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'Frames'**
+  String get desktopAssistantPrepareFrames;
+
+  /// No description provided for @desktopAssistantPrepareFramesText.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept for a while on this computer, and erased after 24 hours.'**
+  String get desktopAssistantPrepareFramesText;
+
+  /// No description provided for @desktopAssistantPrepared.
+  ///
+  /// In en, this message translates to:
+  /// **'Clips the assistant prepared'**
+  String get desktopAssistantPrepared;
+
+  /// No description provided for @desktopAssistantPreparedErase.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase temporary frames'**
+  String get desktopAssistantPreparedErase;
+
+  /// No description provided for @desktopAssistantPreparedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Frames are temporary: erased 24 hours after preparing, and never more than 500 MB. The transcript and the on-screen text stay in your library like any other.'**
+  String get desktopAssistantPreparedNote;
+
+  /// No description provided for @desktopAssistantPreparedWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting its turn'**
+  String get desktopAssistantPreparedWaiting;
+
+  /// No description provided for @desktopAssistantPreparedWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing now · {step} · {percent}%'**
+  String desktopAssistantPreparedWorking(String step, int percent);
+
+  /// No description provided for @desktopAssistantPreparedStepFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'taking frames'**
+  String get desktopAssistantPreparedStepFrames;
+
+  /// No description provided for @desktopAssistantPreparedStepScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'reading the screen'**
+  String get desktopAssistantPreparedStepScreen;
+
+  /// No description provided for @desktopAssistantPreparedStepSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'transcribing'**
+  String get desktopAssistantPreparedStepSpeech;
+
+  /// No description provided for @desktopAssistantPreparedReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get desktopAssistantPreparedReady;
+
+  /// No description provided for @desktopAssistantPreparedFrameCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 frame} other{{count} frames}}'**
+  String desktopAssistantPreparedFrameCount(int count);
+
+  /// No description provided for @desktopAssistantPreparedErasedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{frames erased within the hour} =1{frames erased in 1 hour} other{frames erased in {count} hours}}'**
+  String desktopAssistantPreparedErasedIn(int count);
+
+  /// No description provided for @desktopAssistantPreparedSoundOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'sound only, no frames'**
+  String get desktopAssistantPreparedSoundOnly;
+
+  /// No description provided for @desktopAssistantPreparedFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not done: {reason}'**
+  String desktopAssistantPreparedFailed(String reason);
+
+  /// No description provided for @desktopAssistantPreparedNoSource.
+  ///
+  /// In en, this message translates to:
+  /// **'the clip is neither on this computer nor on the server'**
+  String get desktopAssistantPreparedNoSource;
+
+  /// No description provided for @desktopAssistantPreparedFetch.
+  ///
+  /// In en, this message translates to:
+  /// **'the server did not answer while fetching the clip'**
+  String get desktopAssistantPreparedFetch;
+
+  /// No description provided for @desktopAssistantPreparedStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'you stopped it'**
+  String get desktopAssistantPreparedStopped;
+
+  /// No description provided for @desktopAssistantPreparedClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Ember closed while preparing it'**
+  String get desktopAssistantPreparedClosed;
+
+  /// No description provided for @desktopAssistantPreparedTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'more than 30 requests in an hour'**
+  String get desktopAssistantPreparedTooMany;
+
+  /// No description provided for @desktopAssistantPreparedStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get desktopAssistantPreparedStop;
+
+  /// No description provided for @desktopAssistantPreparedRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get desktopAssistantPreparedRetry;
+
+  /// No description provided for @desktopAssistantToolFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'Took frames'**
+  String get desktopAssistantToolFrames;
+
+  /// No description provided for @desktopAssistantToolPrepare.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked to prepare a clip'**
+  String get desktopAssistantToolPrepare;
+
   /// No description provided for @desktopAssistantToolTranscript.
   ///
   /// In en, this message translates to:
