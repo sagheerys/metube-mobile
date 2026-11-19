@@ -111,6 +111,10 @@ class _Chip extends StatelessWidget {
             const SizedBox(width: MTSpace.xs),
             Text(
               label,
+              textDirection: mtTextDirectionOf(
+                label,
+                Directionality.of(context),
+              ),
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: p.ink),
             ),
@@ -211,6 +215,10 @@ class _Picker extends ConsumerWidget {
                     child: Text(
                       name,
                       overflow: TextOverflow.ellipsis,
+                      textDirection: mtTextDirectionOf(
+                        name,
+                        Directionality.of(context),
+                      ),
                       style: text.bodySmall?.copyWith(color: p.ink),
                     ),
                   ),

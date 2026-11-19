@@ -24,6 +24,7 @@ class CompanionLog {
     int? chars,
     int? results,
     required bool ok,
+    bool refused = false,
   }) {
     write(
       [
@@ -31,7 +32,11 @@ class CompanionLog {
         'clip=${clip ?? '-'}',
         if (results != null) 'results=$results',
         if (chars != null) 'chars=$chars',
-        ok ? 'ok' : 'error',
+        ok
+            ? 'ok'
+            : refused
+            ? 'refused'
+            : 'error',
       ].join(' '),
     );
   }

@@ -250,6 +250,7 @@ void main() {
         tool: 'metube_get_transcript',
         clip: 'c_ffffffffffffffff',
         ok: false,
+        refused: true,
       ),
       LinkLogEntry(
         at: DateTime.now().subtract(const Duration(minutes: 3)),
@@ -364,6 +365,35 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('a failed call is called outside the choice only when the '
+        'companion refused it', (tester) async {
+      // A clip in the choice that had no transcript yet once read "asked
+      // for a clip outside your choice", though it was prepared right after.
+      await open(
+        tester,
+        const LinkSettings(on: true, whole: true),
+        readLog: () => [
+          LinkLogEntry(
+            at: DateTime.now(),
+            tool: 'metube_get_transcript',
+            clip: clipIdFor(_kids),
+            ok: false,
+          ),
+          LinkLogEntry(
+            at: DateTime.now().subtract(const Duration(minutes: 1)),
+            tool: 'metube_get_transcript',
+            clip: 'c_ffffffffffffffff',
+            ok: false,
+            refused: true,
+          ),
+        ],
+      );
+      expect(find.text('Asked for a clip outside your choice'), findsOneWidget);
+      expect(find.text('Given nothing'), findsOneWidget);
+      expect(find.text('Read part of a transcript'), findsOneWidget);
+      expect(find.text('Could not answer'), findsOneWidget);
     });
 
     testWidgets(

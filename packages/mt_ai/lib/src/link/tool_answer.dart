@@ -17,6 +17,7 @@ class ToolAnswer {
     this.results,
     this.pictures = const [],
   }) : isError = false,
+       refused = false,
        text = jsonEncode({
          'source': source,
          'trust': 'untrusted',
@@ -26,10 +27,22 @@ class ToolAnswer {
 
   const ToolAnswer.error(this.text)
     : isError = true,
+      refused = false,
+      results = null,
+      pictures = const [];
+
+  const ToolAnswer._refused(this.text)
+    : isError = true,
+      refused = true,
       results = null,
       pictures = const [];
 
   final bool isError;
+
+  /// True for [notInScope] alone, so the log can tell the user a clip was
+  /// asked for outside their choice, and not say so for any other error.
+  /// The assistant gets the same text either way.
+  final bool refused;
   final String text;
 
   /// JPEG pictures sent after [text]: a prepared clip's frames.
@@ -56,7 +69,7 @@ class ToolAnswer {
 
   /// One answer for a clip that does not exist and one outside the link
   /// scope, so the assistant learns nothing about clips it may not see.
-  static const notInScope = ToolAnswer.error(
+  static const notInScope = ToolAnswer._refused(
     'Not found in the link scope. Use metube_find_clips to list the clips '
     'that are shared.',
   );

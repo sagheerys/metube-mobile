@@ -289,11 +289,12 @@ void main() {
     ShellHarness harness(
       LinkSettings settings, {
       Map<String, PrepareStatus> jobs = const {},
+      String title = 'Three copies, no fewer',
     }) => ShellHarness(
       library: [
         LibraryItem(
           canonicalUrl: _kids,
-          title: 'Three copies, no fewer',
+          title: title,
           onServer: true,
           serverFilename: 'Kids/a.mp4',
         ),
@@ -340,9 +341,12 @@ void main() {
       WidgetTester tester,
       LinkSettings settings, {
       Map<String, PrepareStatus> jobs = const {},
+      String title = 'Three copies, no fewer',
     }) async {
       ShellHarness.useWindow(tester, const Size(1440, 900));
-      await tester.pumpWidget(harness(settings, jobs: jobs).app());
+      await tester.pumpWidget(
+        harness(settings, jobs: jobs, title: title).app(),
+      );
       await tester.pumpAndSettle();
       await go(tester);
     }
@@ -423,6 +427,26 @@ void main() {
       expect(find.text('Took frames'), findsOneWidget);
       expect(find.textContaining('Three copies, no fewer'), findsWidgets);
       expect(find.text('Asked to prepare a clip'), findsOneWidget);
+    });
+
+    testWidgets('an English title reads left to right under Arabic', (
+      tester,
+    ) async {
+      // Laid out right to left, the trailing underscores came first.
+      const title = 'Video by someone___';
+      ShellHarness.useArabic(tester);
+      await open(
+        tester,
+        const LinkSettings(on: true, whole: true, prepare: true),
+        jobs: jobs,
+        title: title,
+      );
+      final shown = tester.widgetList<Text>(find.text(title)).toList();
+      // The prepared clip and the log line about preparing it.
+      expect(shown, hasLength(2));
+      for (final t in shown) {
+        expect(t.textDirection, TextDirection.ltr);
+      }
     });
 
     testWidgets('fits every window, text size and language', (tester) async {

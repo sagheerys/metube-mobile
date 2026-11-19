@@ -55,6 +55,7 @@ McpServer buildCompanionServer(LibraryTools tools, CompanionLog log) {
           chars: answer.length,
           results: answer.results,
           ok: !answer.isError,
+          refused: answer.refused,
         );
         return CallToolResult(
           content: [

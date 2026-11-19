@@ -142,9 +142,10 @@ class _LogLine extends StatelessWidget {
     final p = MTThemeX.of(context).palette;
     final text = Theme.of(context).textTheme;
     final clip = entry.clip;
-    // A refused call about one clip: the companion gives the same answer
-    // for a clip outside the choice and one that does not exist.
-    final outside = clip != null && !entry.ok;
+    // Only a call the companion marked refused was outside the choice (or
+    // for a clip that does not exist: it answers both alike). Any other
+    // error, such as a clip with no transcript, is a plain "no answer".
+    final outside = clip != null && entry.refused;
     final what = outside
         ? l.desktopAssistantOutside
         : switch (entry.tool) {
@@ -179,6 +180,7 @@ class _LogLine extends StatelessWidget {
             _ => '',
           };
     final warn = outside || !entry.ok;
+    final ambient = Directionality.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: MTSpace.xxs),
       child: MergeSemantics(
@@ -202,11 +204,16 @@ class _LogLine extends StatelessWidget {
             ),
             const SizedBox(width: MTSpace.sm),
             Flexible(
+              // A clip title reads in its own direction, still at the end
+              // of the line in the interface's.
               child: Text(
                 detail,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.end,
+                textDirection: mtTextDirectionOf(detail, ambient),
+                textAlign: ambient == TextDirection.rtl
+                    ? TextAlign.left
+                    : TextAlign.right,
                 style: text.labelSmall?.copyWith(color: p.ink3),
               ),
             ),

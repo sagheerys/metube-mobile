@@ -11,6 +11,7 @@ class LinkLogEntry {
     this.results,
     this.chars,
     this.ok = true,
+    this.refused = false,
   });
 
   final DateTime at;
@@ -22,6 +23,10 @@ class LinkLogEntry {
   final int? results;
   final int? chars;
   final bool ok;
+
+  /// The clip was outside the user's choice (or does not exist). Lines from
+  /// a companion before this mark read as a plain error.
+  final bool refused;
 
   bool get isStart => tool == null;
 
@@ -52,6 +57,7 @@ class LinkLogEntry {
       results: int.tryParse(field('results') ?? ''),
       chars: int.tryParse(field('chars') ?? ''),
       ok: words.last == 'ok',
+      refused: words.last == 'refused',
     );
   }
 }

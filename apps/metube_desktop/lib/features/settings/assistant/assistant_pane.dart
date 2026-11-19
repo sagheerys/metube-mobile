@@ -11,6 +11,7 @@ import '../../../shell/open_web_link.dart';
 import '../simple_panes.dart';
 import 'assistant_log.dart';
 import 'assistant_prepare.dart';
+import 'assistant_prepare_switch.dart';
 import 'assistant_rows.dart';
 import 'assistant_scope.dart';
 

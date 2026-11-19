@@ -90,6 +90,33 @@ void main() {
       }
     });
 
+    test(
+      'a clip outside the choice is marked apart from other errors',
+      () async {
+        // Both answers are 85 characters, so the log alone could not tell a
+        // refused clip from one that simply had no transcript yet.
+        final file = LinkFiles(data).log;
+        final log = CompanionLog(file, stderrSink: _NullSink());
+        const clip = 'c_0123456789abcdef';
+        log.call('metube_get_transcript', clip: clip, chars: 85, ok: false);
+        log.call(
+          'metube_get_transcript',
+          clip: clip,
+          chars: 85,
+          ok: false,
+          refused: ToolAnswer.notInScope.refused,
+        );
+        final entries = await readLinkLog(file);
+        expect(entries.map((e) => (e.ok, e.refused)).toSet(), {
+          (false, false),
+          (false, true),
+        });
+        expect(ToolAnswer.notInScope.refused, isTrue);
+        expect(ToolAnswer.emptyScope.refused, isFalse);
+        expect(const ToolAnswer.error('x').refused, isFalse);
+      },
+    );
+
     test('a full log is emptied in place and kept as .1', () async {
       final file = LinkFiles(data).log..createSync(recursive: true);
       file.writeAsStringSync('x' * (CompanionLog.maxBytes + 1));
