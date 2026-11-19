@@ -1665,6 +1665,87 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
+  String get desktopScreenAddLanguage => 'أضف لغة من إعدادات Windows';
+
+  @override
+  String get desktopScreenArabicMissing =>
+      'قارئ العربية غير مثبت في Windows، فلن يُقرأ النص العربي على الشاشة.';
+
+  @override
+  String desktopScreenBusyPercent(int percent) {
+    return 'تُقرأ الشاشة · $percent%';
+  }
+
+  @override
+  String get desktopScreenFailedFrames => 'تعذّر أخذ لقطات من المقطع.';
+
+  @override
+  String get desktopScreenFailedLanguages =>
+      'لا لغة قراءة مثبتة في Windows. أضفها من إعدادات Windows.';
+
+  @override
+  String get desktopScreenFailedReader =>
+      'قارئ النص في Windows لم يعمل على هذا الكمبيوتر.';
+
+  @override
+  String get desktopScreenFailedTitle => 'لم تتمّ قراءة الشاشة';
+
+  @override
+  String get desktopScreenGo => 'اقرأ ما كُتب على الشاشة';
+
+  @override
+  String get desktopScreenHint =>
+      'يقرأ ما كُتب على الشاشة في المقطع: الشرائح والأوامر والعناوين. ينفع المقاطع التي تشرح بلا كلام. يُقرأ على هذا الكمبيوتر بقارئ Windows نفسه، ولا تُرسل صورة إلى أي مكان.';
+
+  @override
+  String get desktopScreenInstalled => 'مثبتة';
+
+  @override
+  String get desktopScreenLanguages => 'لغات القراءة المثبتة في Windows';
+
+  @override
+  String get desktopScreenLimits =>
+      'يقرأ الكتابة ولا يفهم الصورة: رسم بلا كلمات لا يخرج منه شيء.';
+
+  @override
+  String get desktopScreenMissing => 'غير مثبتة';
+
+  @override
+  String get desktopScreenNoneMessage => 'لم يُقرأ نص في لقطات هذا المقطع.';
+
+  @override
+  String get desktopScreenNoneTitle => 'لا كتابة على الشاشة';
+
+  @override
+  String get desktopScreenNote =>
+      'السطر الذي يجمع العربية واللاتينية قد يختلط ترتيبه. والأوامر والكود تُقرأ بالقارئ الإنجليزي.';
+
+  @override
+  String get desktopScreenSaid => 'الكلام';
+
+  @override
+  String get desktopScreenShown => 'الشاشة';
+
+  @override
+  String desktopScreenSourceLine(String date) {
+    return 'نص الشاشة · قُرئ على هذا الكمبيوتر · $date';
+  }
+
+  @override
+  String get desktopScreenSwitch => 'قراءة نص الشاشة';
+
+  @override
+  String get desktopScreenSwitchOff =>
+      'متوقفة. تفعيلها لا ينزّل شيئاً: القارئ جزء من Windows.';
+
+  @override
+  String get desktopScreenSwitchOn =>
+      'تجري عند الطلب لكل مقطع، من نسخته على هذا الكمبيوتر أو من السيرفر مباشرة.';
+
+  @override
+  String get desktopScreenTitle => 'نص الشاشة';
+
+  @override
   String get desktopSearch => 'البحث';
 
   @override

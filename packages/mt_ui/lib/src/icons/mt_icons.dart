@@ -234,6 +234,10 @@ abstract final class MTIcons {
     'monitor',
     r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M9 20h6"/><path d="M12 16v4"/></svg>''',
   );
+  static const screenText = MTIconData(
+    'screen_text',
+    r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M9 20h6"/><path d="M12 16v4"/><path d="M7 8.6h10"/><path d="M7 11.9h6.4"/></svg>''',
+  );
   static const appearance = MTIconData(
     'appearance',
     r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path fill="{ink}" stroke="none" d="M12 4a8 8 0 0 1 0 16z"/></svg>''',
@@ -470,6 +474,7 @@ abstract final class MTIcons {
     subscriptions,
     playback,
     monitor,
+    screenText,
     appearance,
     backup,
     info,

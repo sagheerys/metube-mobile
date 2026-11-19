@@ -11,6 +11,7 @@ import '../../data/library_data.dart';
 import '../../data/link/link_assistants.dart';
 import '../../data/link/link_settings.dart';
 import '../../data/link/link_snapshot.dart';
+import '../../data/screen/screen_data.dart';
 import '../../data/speech/speech_queue.dart';
 import '../../data/speech/speech_settings.dart';
 import '../../data/update_data.dart';
@@ -82,6 +83,14 @@ String? paneValue(BuildContext context, WidgetRef ref, EmberSettingsPane pane) {
         speechQueueProvider.select((q) => q.tasks.length),
       );
       return waiting == 0 ? model : l.desktopSpeechEntryQueued(model, waiting);
+    case EmberSettingsPane.screen:
+      if (!ref.watch(screenOnProvider)) return l.settingsValueOff;
+      final installed = ref.watch(screenLanguagesProvider).valueOrNull;
+      if (installed == null) return null;
+      return mtMetaLine([
+        for (final code in screenReadLanguages)
+          if (installed.contains(code)) mtLanguageName(code),
+      ]);
     case EmberSettingsPane.about:
       final version = ref.watch(installedVersionProvider).valueOrNull;
       return version == null ? null : '${l.version} $version';

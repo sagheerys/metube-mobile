@@ -2732,6 +2732,144 @@ abstract class MTLocalizations {
   /// **'Saving to {folder}'**
   String desktopSavingTo(String folder);
 
+  /// No description provided for @desktopScreenAddLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a language in Windows settings'**
+  String get desktopScreenAddLanguage;
+
+  /// No description provided for @desktopScreenArabicMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Windows\' Arabic reader is not installed, so Arabic text on screen will not be read.'**
+  String get desktopScreenArabicMissing;
+
+  /// No description provided for @desktopScreenBusyPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the screen · {percent}%'**
+  String desktopScreenBusyPercent(int percent);
+
+  /// No description provided for @desktopScreenFailedFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'No frames could be taken from the clip.'**
+  String get desktopScreenFailedFrames;
+
+  /// No description provided for @desktopScreenFailedLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'No reading language is installed in Windows. Add one in Windows settings.'**
+  String get desktopScreenFailedLanguages;
+
+  /// No description provided for @desktopScreenFailedReader.
+  ///
+  /// In en, this message translates to:
+  /// **'Windows\' text reader did not run on this computer.'**
+  String get desktopScreenFailedReader;
+
+  /// No description provided for @desktopScreenFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The screen was not read'**
+  String get desktopScreenFailedTitle;
+
+  /// No description provided for @desktopScreenGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Read what is written on screen'**
+  String get desktopScreenGo;
+
+  /// No description provided for @desktopScreenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reads what is written on screen in a clip: slides, commands and titles. It helps clips that explain without speaking. It is read on this computer by Windows\' own reader, and no picture is sent anywhere.'**
+  String get desktopScreenHint;
+
+  /// No description provided for @desktopScreenInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get desktopScreenInstalled;
+
+  /// No description provided for @desktopScreenLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading languages installed in Windows'**
+  String get desktopScreenLanguages;
+
+  /// No description provided for @desktopScreenLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'It reads writing and does not understand pictures: a drawing without words gives nothing.'**
+  String get desktopScreenLimits;
+
+  /// No description provided for @desktopScreenMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not installed'**
+  String get desktopScreenMissing;
+
+  /// No description provided for @desktopScreenNoneMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No text was read in this clip\'s frames.'**
+  String get desktopScreenNoneMessage;
+
+  /// No description provided for @desktopScreenNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No writing on screen'**
+  String get desktopScreenNoneTitle;
+
+  /// No description provided for @desktopScreenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A line that mixes Arabic and Latin may come out in a mixed order. Commands and code are read by the English reader.'**
+  String get desktopScreenNote;
+
+  /// No description provided for @desktopScreenSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Said'**
+  String get desktopScreenSaid;
+
+  /// No description provided for @desktopScreenShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen'**
+  String get desktopScreenShown;
+
+  /// No description provided for @desktopScreenSourceLine.
+  ///
+  /// In en, this message translates to:
+  /// **'On-screen text · read on this computer · {date}'**
+  String desktopScreenSourceLine(String date);
+
+  /// No description provided for @desktopScreenSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Read on-screen text'**
+  String get desktopScreenSwitch;
+
+  /// No description provided for @desktopScreenSwitchOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off. Turning it on downloads nothing: the reader is part of Windows.'**
+  String get desktopScreenSwitchOff;
+
+  /// No description provided for @desktopScreenSwitchOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Done when you ask, clip by clip, from its copy on this computer or straight from the server.'**
+  String get desktopScreenSwitchOn;
+
+  /// No description provided for @desktopScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On-screen text'**
+  String get desktopScreenTitle;
+
   /// No description provided for @desktopSearch.
   ///
   /// In en, this message translates to:

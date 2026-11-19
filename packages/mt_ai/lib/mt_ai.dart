@@ -15,3 +15,4 @@ export 'src/link/library_snapshot.dart';
 export 'src/link/link_files.dart';
 export 'src/link/link_log.dart';
 export 'src/link/link_scope.dart';
+export 'src/screen/screen_reading.dart';

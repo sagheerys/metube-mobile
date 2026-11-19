@@ -1608,6 +1608,89 @@ class MTLocalizationsEn extends MTLocalizations {
   }
 
   @override
+  String get desktopScreenAddLanguage => 'Add a language in Windows settings';
+
+  @override
+  String get desktopScreenArabicMissing =>
+      'Windows\' Arabic reader is not installed, so Arabic text on screen will not be read.';
+
+  @override
+  String desktopScreenBusyPercent(int percent) {
+    return 'Reading the screen · $percent%';
+  }
+
+  @override
+  String get desktopScreenFailedFrames =>
+      'No frames could be taken from the clip.';
+
+  @override
+  String get desktopScreenFailedLanguages =>
+      'No reading language is installed in Windows. Add one in Windows settings.';
+
+  @override
+  String get desktopScreenFailedReader =>
+      'Windows\' text reader did not run on this computer.';
+
+  @override
+  String get desktopScreenFailedTitle => 'The screen was not read';
+
+  @override
+  String get desktopScreenGo => 'Read what is written on screen';
+
+  @override
+  String get desktopScreenHint =>
+      'Reads what is written on screen in a clip: slides, commands and titles. It helps clips that explain without speaking. It is read on this computer by Windows\' own reader, and no picture is sent anywhere.';
+
+  @override
+  String get desktopScreenInstalled => 'Installed';
+
+  @override
+  String get desktopScreenLanguages => 'Reading languages installed in Windows';
+
+  @override
+  String get desktopScreenLimits =>
+      'It reads writing and does not understand pictures: a drawing without words gives nothing.';
+
+  @override
+  String get desktopScreenMissing => 'Not installed';
+
+  @override
+  String get desktopScreenNoneMessage =>
+      'No text was read in this clip\'s frames.';
+
+  @override
+  String get desktopScreenNoneTitle => 'No writing on screen';
+
+  @override
+  String get desktopScreenNote =>
+      'A line that mixes Arabic and Latin may come out in a mixed order. Commands and code are read by the English reader.';
+
+  @override
+  String get desktopScreenSaid => 'Said';
+
+  @override
+  String get desktopScreenShown => 'Screen';
+
+  @override
+  String desktopScreenSourceLine(String date) {
+    return 'On-screen text · read on this computer · $date';
+  }
+
+  @override
+  String get desktopScreenSwitch => 'Read on-screen text';
+
+  @override
+  String get desktopScreenSwitchOff =>
+      'Off. Turning it on downloads nothing: the reader is part of Windows.';
+
+  @override
+  String get desktopScreenSwitchOn =>
+      'Done when you ask, clip by clip, from its copy on this computer or straight from the server.';
+
+  @override
+  String get desktopScreenTitle => 'On-screen text';
+
+  @override
   String get desktopSearch => 'Search';
 
   @override

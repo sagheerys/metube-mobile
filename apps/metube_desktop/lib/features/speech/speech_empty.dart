@@ -13,6 +13,7 @@ import '../../data/speech/speech_settings.dart';
 import '../../data/speech/speech_setup.dart';
 import '../../data/speech/speech_task.dart';
 import '../../router.dart';
+import '../screen/screen_action.dart';
 import '../stats/stats_page.dart' show westernDigits;
 import 'speech_words.dart';
 
@@ -28,8 +29,19 @@ class SpeechEmpty extends ConsumerWidget {
   /// The clip's length, for the expected wait; unknown, none is shown.
   final Duration? duration;
 
+  /// Under whatever the speech shows, the offer to read the screen: a
+  /// clip with no speech (slides under music) is the one it helps most.
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      _speech(context, ref),
+      const SizedBox(height: MTSpace.md),
+      ScreenAction(canonicalUrl: canonicalUrl),
+    ],
+  );
+
+  Widget _speech(BuildContext context, WidgetRef ref) {
     final l = context.mtl;
     final queue = ref.watch(speechQueueProvider);
     final notifier = ref.read(speechQueueProvider.notifier);

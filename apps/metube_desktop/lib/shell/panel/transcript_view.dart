@@ -10,6 +10,8 @@ import 'package:mt_ui/mt_ui.dart';
 import '../../data/transcripts_data.dart';
 import '../../features/reading/reading_find.dart';
 import '../../features/reading/reading_room.dart';
+import '../../data/screen/screen_data.dart';
+import '../../features/screen/screen_switch.dart';
 import '../../features/speech/speech_empty.dart';
 import 'transcript_line.dart';
 
@@ -36,35 +38,47 @@ class TranscriptView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final url = item.canonicalUrl;
     final transcript = ref.watch(
       transcriptForProvider((
-        canonicalUrl: item.canonicalUrl,
+        canonicalUrl: url,
         serverFilename: item.serverFilename,
       )),
     );
+    final screen = ref.watch(screenTextForProvider(url)).valueOrNull;
+    final shown = screen == null || screen.isEmpty ? null : screen;
+    Widget lines(Transcript t) => TranscriptLines(
+      key: ValueKey(url),
+      segments: t.segments,
+      player: player,
+      findHook: ref.read(panelFindProvider),
+      source: speechSourceLine(context, t),
+    );
+    Widget screenLines(ScreenText s) => TranscriptLines(
+      key: ValueKey('$url screen'),
+      segments: screenSegments(s),
+      player: player,
+      findHook: ref.read(panelFindProvider),
+      source: screenSourceLine(context, s),
+    );
     return switch (transcript) {
-      AsyncData(value: final t?) when !t.isEmpty => _Lines(
-        key: ValueKey(item.canonicalUrl),
-        segments: t.segments,
-        player: player,
-        findHook: ref.read(panelFindProvider),
-        source: speechSourceLine(context, t),
-      ),
+      AsyncData(value: final t?) when !t.isEmpty =>
+        shown == null
+            ? lines(t)
+            : SaidOrShown(said: lines(t), shown: screenLines(shown)),
       AsyncLoading() => const Center(child: MTSpinner()),
+      _ when shown != null => screenLines(shown),
       _ => Center(
         child: SingleChildScrollView(
-          child: SpeechEmpty(
-            canonicalUrl: item.canonicalUrl,
-            duration: item.duration,
-          ),
+          child: SpeechEmpty(canonicalUrl: url, duration: item.duration),
         ),
       ),
     };
   }
 }
 
-class _Lines extends StatefulWidget {
-  const _Lines({
+class TranscriptLines extends StatefulWidget {
+  const TranscriptLines({
     super.key,
     required this.segments,
     required this.player,
@@ -80,10 +94,10 @@ class _Lines extends StatefulWidget {
   final String? source;
 
   @override
-  State<_Lines> createState() => _LinesState();
+  State<TranscriptLines> createState() => TranscriptLinesState();
 }
 
-class _LinesState extends State<_Lines> {
+class TranscriptLinesState extends State<TranscriptLines> {
   final _current = GlobalKey();
   StreamSubscription<Duration>? _positions;
   int? _now;
