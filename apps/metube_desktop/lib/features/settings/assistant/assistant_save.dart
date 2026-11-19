@@ -96,11 +96,16 @@ class PendingSavesSection extends ConsumerWidget {
 }
 
 /// The request's kind and what accepting it adds, for its row.
-String pendingTitle(MTLocalizations l, PendingSave s) => s.isTag
-    ? l.desktopAssistantPendingTag(s.request.name)
-    : s.playlist == null
-    ? l.desktopAssistantPendingList(s.request.name)
-    : l.desktopAssistantPendingAddTo(s.request.name);
+/// The name is isolated: an Arabic name inside English quotes, or the
+/// other way round, would carry the quote marks to the wrong ends.
+String pendingTitle(MTLocalizations l, PendingSave s) {
+  final name = mtName(s.request.name);
+  return s.isTag
+      ? l.desktopAssistantPendingTag(name)
+      : s.playlist == null
+      ? l.desktopAssistantPendingList(name)
+      : l.desktopAssistantPendingAddTo(name);
+}
 
 String pendingLine(MTLocalizations l, PendingSave s) {
   final adds = s.adds.length;
@@ -211,7 +216,7 @@ Future<void> acceptSave(
       .read(pendingSavesProvider.notifier)
       .accept(save.id, only: only);
   if (!context.mounted) return;
-  final name = save.request.name;
+  final name = mtName(save.request.name);
   switch (outcome) {
     case SaveTagLimit():
       showMTNotice(

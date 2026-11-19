@@ -293,12 +293,12 @@ void main() {
         find.text('Accept those that replace nothing (2)'),
         findsOneWidget,
       );
-      expect(find.text('Tag “home lab”'), findsOneWidget);
+      expect(find.text('Tag “⁨home lab⁩”'), findsOneWidget);
       expect(
         find.textContaining('Existing tag · added to 2 clips'),
         findsOneWidget,
       );
-      expect(find.text('Playlist “Bread recipes”'), findsOneWidget);
+      expect(find.text('Playlist “⁨Bread recipes⁩”'), findsOneWidget);
       expect(find.textContaining('New playlist · 2 clips'), findsOneWidget);
       expect(find.textContaining('Claude Desktop'), findsNWidgets(2));
     });
@@ -307,7 +307,7 @@ void main() {
       tester,
     ) async {
       final held = await open(tester);
-      await tester.tap(find.text('Tag “home lab”'));
+      await tester.tap(find.text('Tag “⁨home lab⁩”'));
       await tester.pumpAndSettle();
       expect(find.text('The assistant wants to add a tag'), findsOneWidget);
       expect(find.text('Already has the tag'), findsOneWidget);
@@ -325,7 +325,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(held.accepted.single.$1, tag.id);
       expect(held.accepted.single.$2, {_home});
-      expect(find.text('Tag “home lab” added to 1 clip'), findsOneWidget);
+      expect(find.text('Tag “⁨home lab⁩” added to 1 clip'), findsOneWidget);
     });
 
     testWidgets('Decline in a row saves nothing', (tester) async {
