@@ -355,6 +355,11 @@ void main() {
         final kept = await store.readFor(url);
         expect(kept.single.isSpeech, isTrue);
         expect(c.read(speechQueueProvider).tasks, isEmpty);
+        // The downloads panel shows it until cleared.
+        final finished = c.read(speechQueueProvider).finished.single;
+        expect((finished.canonicalUrl, finished.silent), (url, false));
+        c.read(speechQueueProvider.notifier).clearFinished();
+        expect(c.read(speechQueueProvider).finished, isEmpty);
         expect(
           c.read(speechSettingsProvider).paceOf(SpeechModel.accurate).ratio,
           isNotNull,
@@ -412,7 +417,7 @@ void main() {
         autoFinish = false;
         await c.read(speechQueueProvider.notifier).setPaused(true);
         await c.read(speechQueueProvider.notifier).add(items.single);
-        final back = await SpeechQueue.read(prefs);
+        final back = await SpeechQueueState.read(prefs);
         expect(back.paused, isTrue);
         expect(back.tasks.single.canonicalUrl, url);
         expect(back.tasks.single.phase, SpeechTaskPhase.waiting);
@@ -433,7 +438,7 @@ void main() {
       final task = c.read(speechQueueProvider).taskOf(url)!;
       expect(task.phase, SpeechTaskPhase.failed);
       expect(task.failure, SpeechFailure.noSource);
-      final back = await SpeechQueue.read(prefs);
+      final back = await SpeechQueueState.read(prefs);
       expect(back.tasks.single.failure, SpeechFailure.noSource);
     });
   });

@@ -18,6 +18,8 @@ class PanelLine extends ConsumerWidget {
     this.progress,
     this.actions = const [],
     this.onClose,
+    this.icon = MTIcons.library,
+    this.onTap,
   });
 
   /// The width of the clip's picture at the line's start.
@@ -38,13 +40,19 @@ class PanelLine extends ConsumerWidget {
   final List<Widget> actions;
   final VoidCallback? onClose;
 
+  /// Drawn where the cover would be, when there is none.
+  final MTIconData icon;
+
+  /// Opens what the line is about; null leaves the line still.
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = MTThemeX.of(context).palette;
     final text = Theme.of(context).textTheme;
     final l = context.mtl;
     const coverHeight = coverWidth * 9 / 16;
-    return Padding(
+    final line = Padding(
       padding: const EdgeInsets.symmetric(vertical: MTSpace.xs),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,7 +73,7 @@ class PanelLine extends ConsumerWidget {
                     width: coverWidth,
                     height: coverHeight,
                   ) ??
-                  MTIcon(MTIcons.library, size: MTSpace.lg, color: p.ink3),
+                  MTIcon(icon, size: MTSpace.lg, color: p.ink3),
             ),
           ),
           const SizedBox(width: MTSpace.sm),
@@ -137,5 +145,13 @@ class PanelLine extends ConsumerWidget {
         ],
       ),
     );
+    if (onTap case final tap?) {
+      return InkWell(
+        onTap: tap,
+        borderRadius: BorderRadius.circular(MTCorners.desktop.field),
+        child: line,
+      );
+    }
+    return line;
   }
 }

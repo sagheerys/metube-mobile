@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:mt_core/mt_core.dart';
+
 /// Why a clip's transcription did not finish. Each has its own words on
 /// screen and its own way out; none ends silently.
 enum SpeechFailure {
@@ -103,15 +105,36 @@ class SpeechTask {
   }
 }
 
+/// A clip whose transcription ended this session, shown in the downloads
+/// panel until it is cleared. Not kept across restarts: the transcript
+/// itself is what lasts.
+class SpeechFinished {
+  const SpeechFinished({
+    required this.canonicalUrl,
+    required this.title,
+    this.silent = false,
+  });
+
+  final String canonicalUrl;
+  final String title;
+
+  /// Ended with no speech found, rather than with a transcript.
+  final bool silent;
+}
+
 /// The queue as the screens show it.
 class SpeechQueueState {
   const SpeechQueueState({
     this.tasks = const [],
     this.paused = false,
     this.silent = const {},
+    this.finished = const [],
   });
 
   final List<SpeechTask> tasks;
+
+  /// Ended this session, newest first.
+  final List<SpeechFinished> finished;
 
   /// Stopped by the user from the settings page; goes on when resumed.
   final bool paused;
@@ -119,6 +142,18 @@ class SpeechQueueState {
   /// Clips found to have no speech: shown as such, never queued again
   /// unasked.
   final Set<String> silent;
+
+  static const tasksKey = 'ember_speech_queue';
+  static const silentKey = 'ember_speech_silent';
+  static const pausedKey = 'ember_speech_paused';
+
+  /// The queue as the last session left it, read in main.
+  static Future<SpeechQueueState> read(KeyValueStore store) async =>
+      SpeechQueueState(
+        tasks: SpeechTask.decodeAll(await store.getString(tasksKey)),
+        silent: {...?await store.getStringList(silentKey)},
+        paused: await store.getBool(pausedKey) ?? false,
+      );
 
   SpeechTask? taskOf(String canonicalUrl) {
     for (final t in tasks) {
@@ -131,9 +166,11 @@ class SpeechQueueState {
     List<SpeechTask>? tasks,
     bool? paused,
     Set<String>? silent,
+    List<SpeechFinished>? finished,
   }) => SpeechQueueState(
     tasks: tasks ?? this.tasks,
     paused: paused ?? this.paused,
     silent: silent ?? this.silent,
+    finished: finished ?? this.finished,
   );
 }

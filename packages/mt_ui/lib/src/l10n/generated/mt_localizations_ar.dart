@@ -1834,6 +1834,9 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopSpeechDiskFull => 'لا مكان على القرص للنموذج.';
 
   @override
+  String get desktopSpeechDone => 'تمّ تفريغه';
+
+  @override
   String get desktopSpeechDownload => 'نزّله';
 
   @override
@@ -1917,6 +1920,9 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopSpeechNoTranscriptMessage => 'منصته لم تقدّم نصاً.';
+
+  @override
+  String get desktopSpeechNoticeDone => 'انتهى التفريغ';
 
   @override
   String desktopSpeechPace(String time) {

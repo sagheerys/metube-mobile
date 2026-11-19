@@ -6,6 +6,7 @@ import 'package:mt_core/mt_core.dart';
 import '../data/speech/speech_engine.dart';
 import '../data/speech/speech_queue.dart';
 import '../data/speech/speech_settings.dart';
+import '../data/speech/speech_task.dart';
 import 'audio_extract.dart';
 import 'whisper_process.dart';
 
@@ -25,5 +26,7 @@ Future<List<Override>> speechOverrides(
   initialSpeechSettingsProvider.overrideWithValue(
     await SpeechSettings.read(store),
   ),
-  initialSpeechQueueProvider.overrideWithValue(await SpeechQueue.read(store)),
+  initialSpeechQueueProvider.overrideWithValue(
+    await SpeechQueueState.read(store),
+  ),
 ];

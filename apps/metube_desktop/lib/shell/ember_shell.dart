@@ -33,6 +33,7 @@ import '../features/palette/palette_entry.dart';
 import '../features/palette/palette_grow.dart';
 import '../features/settings/backup_actions.dart';
 import '../features/discover/discover_once.dart';
+import '../features/speech/speech_open.dart';
 import '../router.dart';
 import 'content_bar.dart';
 import 'focus_regions.dart';
@@ -72,6 +73,7 @@ String? _openList(Uri location) => switch (location.pathSegments) {
 class _EmberShellState extends ConsumerState<EmberShell> {
   NavHistory? _history;
   PanelTab _tab = PanelTab.transcript;
+  ShellArrangement? _arranged;
 
   /// The panel as a layer over the content, in a narrow window only. Not
   /// saved: a layer left open would cover the content on the next start.
@@ -135,6 +137,11 @@ class _EmberShellState extends ConsumerState<EmberShell> {
     ref.watch(taskbarDownloadsWiringProvider);
     ref.watch(linkSnapshotWriterProvider);
     ref.watch(speechNewClipsProvider);
+    // A transcribed clip opened from the downloads panel or a notice.
+    ref.listen(transcriptTabRequestProvider, (_, _) {
+      final arranged = _arranged;
+      if (arranged != null) _showTab(PanelTab.transcript, arranged);
+    });
 
     // Theater widens a clip's picture over the side panel's column too.
     final theater =
@@ -259,6 +266,7 @@ class _EmberShellState extends ConsumerState<EmberShell> {
     return LayoutBuilder(
       builder: (context, box) {
         final arranged = arrangeShell(box.maxWidth, layout);
+        _arranged = arranged;
         final place = placeOf(widget.location);
         final folder = ref.watch(libraryViewProvider).folder;
         final panelShown =

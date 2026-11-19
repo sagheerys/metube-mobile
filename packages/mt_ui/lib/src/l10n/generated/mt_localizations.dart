@@ -2978,6 +2978,12 @@ abstract class MTLocalizations {
   /// **'There is no room on the disk for the model.'**
   String get desktopSpeechDiskFull;
 
+  /// No description provided for @desktopSpeechDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribed'**
+  String get desktopSpeechDone;
+
   /// No description provided for @desktopSpeechDownload.
   ///
   /// In en, this message translates to:
@@ -3115,6 +3121,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Its platform gave none.'**
   String get desktopSpeechNoTranscriptMessage;
+
+  /// No description provided for @desktopSpeechNoticeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcription finished'**
+  String get desktopSpeechNoticeDone;
 
   /// No description provided for @desktopSpeechPace.
   ///

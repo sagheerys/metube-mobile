@@ -1769,6 +1769,9 @@ class MTLocalizationsEn extends MTLocalizations {
       'There is no room on the disk for the model.';
 
   @override
+  String get desktopSpeechDone => 'Transcribed';
+
+  @override
   String get desktopSpeechDownload => 'Download';
 
   @override
@@ -1853,6 +1856,9 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopSpeechNoTranscriptMessage => 'Its platform gave none.';
+
+  @override
+  String get desktopSpeechNoticeDone => 'Transcription finished';
 
   @override
   String desktopSpeechPace(String time) {

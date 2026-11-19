@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
 
 import '../../di.dart';
@@ -30,10 +29,6 @@ final speechQueueProvider = NotifierProvider<SpeechQueue, SpeechQueueState>(
 /// frozen while the user watches, then goes on from where it stood. No
 /// overnight schedule and nothing that keeps the computer awake.
 class SpeechQueue extends Notifier<SpeechQueueState> {
-  static const tasksKey = 'ember_speech_queue';
-  static const silentKey = 'ember_speech_silent';
-  static const pausedKey = 'ember_speech_paused';
-
   /// Enough to remember every clip of a large library found silent.
   static const _silentCap = 2000;
 
@@ -196,8 +191,10 @@ class SpeechQueue extends Notifier<SpeechQueueState> {
           await ref
               .read(speechSettingsProvider.notifier)
               .measured(settings.model, audio: audio, took: took);
+          _finish(task);
           await _drop(url);
         case SpeechSilent():
+          _finish(task, silent: true);
           final silent = [...state.silent, url];
           final keep = silent.length > _silentCap
               ? silent.sublist(silent.length - _silentCap)
@@ -236,6 +233,22 @@ class SpeechQueue extends Notifier<SpeechQueueState> {
     await player.states.firstWhere((s) => !playerRunning(s));
   }
 
+  /// Hides the clips that ended from the downloads panel. Failures stay:
+  /// they wait for the user.
+  void clearFinished() => state = state.copyWith(finished: const []);
+
+  void _finish(SpeechTask task, {bool silent = false}) =>
+      state = state.copyWith(
+        finished: [
+          SpeechFinished(
+            canonicalUrl: task.canonicalUrl,
+            title: task.title,
+            silent: silent,
+          ),
+          ...state.finished,
+        ],
+      );
+
   Future<void> _fail(String url, SpeechFailure failure) => _setTask(
     url,
     (t) => t.copyWith(phase: SpeechTaskPhase.failed, failure: failure),
@@ -271,17 +284,9 @@ class SpeechQueue extends Notifier<SpeechQueueState> {
     }
     final store = ref.read(keyValueStoreProvider);
     await ref.read(prefsMutexProvider).run(() async {
-      await store.setString(tasksKey, tasks);
-      await store.setStringList(silentKey, [...next.silent]);
-      await store.setBool(pausedKey, next.paused);
+      await store.setString(SpeechQueueState.tasksKey, tasks);
+      await store.setStringList(SpeechQueueState.silentKey, [...next.silent]);
+      await store.setBool(SpeechQueueState.pausedKey, next.paused);
     });
   }
-
-  /// The queue as the last session left it, read in main.
-  static Future<SpeechQueueState> read(KeyValueStore store) async =>
-      SpeechQueueState(
-        tasks: SpeechTask.decodeAll(await store.getString(tasksKey)),
-        silent: {...?await store.getStringList(silentKey)},
-        paused: await store.getBool(pausedKey) ?? false,
-      );
 }
