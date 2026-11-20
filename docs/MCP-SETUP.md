@@ -175,6 +175,10 @@ thinking.
 - **The assistant does not list `metube`.** Quit it fully (from the tray) and
   open it again. Check that the path in its settings points at
   `metube-mcp.exe` in Ember's folder.
+- **After Ember updated, the assistant says `metube` stopped running.** An
+  update has to replace `metube-mcp.exe`, and Windows cannot replace a
+  program while it runs, so the installer closes it. Quit the assistant
+  fully (from the tray) and open it again.
 - **"The link file is not in the app folder".** An antivirus may have removed
   the unsigned `metube-mcp.exe`. Restore it from the antivirus's quarantine,
   or reinstall Ember. The SHA-256 of each release's companion is published
