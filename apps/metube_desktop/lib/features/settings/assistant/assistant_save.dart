@@ -122,9 +122,21 @@ String pendingLine(MTLocalizations l, PendingSave s) {
   ]);
 }
 
+/// The names some MCP clients give themselves, as their users know them.
+const _clientNames = {
+  'claude-ai': 'Claude Desktop',
+  'claude-code': 'Claude Code',
+};
+
+/// [raw], the name the assistant sent, as the user knows that assistant.
+String shownAssistant(String raw) => _clientNames[raw.toLowerCase()] ?? raw;
+
 /// Who asked and when, after the request's own line.
 String pendingWho(BuildContext context, PendingSave s) => mtMetaLine([
-  s.request.assistant ?? context.mtl.desktopAssistantSomeAssistant,
+  switch (s.request.assistant) {
+    final who? => shownAssistant(who),
+    null => context.mtl.desktopAssistantSomeAssistant,
+  },
   mtTimeAgo(context, s.request.askedAt.toLocal()),
 ]);
 

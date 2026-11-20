@@ -101,6 +101,19 @@ void main() {
     }
   });
 
+  /// An Arabic letter glued to a Latin word (the "and" letter before
+  /// "Ember") is laid out after that word, so it reads as one more Latin
+  /// letter ("Emberg"). Arabic text keeps a space or a whole word before
+  /// any Latin name.
+  test('no Arabic letter is glued to a Latin word', () {
+    final glued = RegExp(r'[\u0600-\u06FF][A-Za-z]');
+    final bad = [
+      for (final key in messageKeys(ar))
+        if (glued.hasMatch(ar[key] as String)) key,
+    ];
+    expect(bad, isEmpty, reason: 'حرف عربي ملتصق بكلمة لاتينية');
+  });
+
   /// **The licence guard** (open-sourcing, 2026-09-09).
   ///
   /// The About screen used to say "all rights reserved", which is the

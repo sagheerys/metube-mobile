@@ -15,6 +15,8 @@ import 'package:metube_desktop/data/lists_data.dart';
 import 'package:metube_desktop/data/transcripts_data.dart';
 import 'package:metube_desktop/data/update_data.dart';
 import 'package:metube_desktop/di.dart';
+import 'package:metube_desktop/features/settings/assistant/assistant_save.dart'
+    show shownAssistant;
 import 'package:metube_desktop/shell/sidebar.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
@@ -46,12 +48,18 @@ SaveRequest _request(SaveKind kind, String name, List<String> urls) =>
       name: name,
       clips: [for (final u in urls) clipIdFor(u)],
       askedAt: _now,
-      assistant: 'Claude Desktop',
+      // What Claude Desktop calls itself over MCP.
+      assistant: 'claude-ai',
     );
 
 void main() {
   test('**the guard**: the companion\'s tag limit is the app\'s', () {
     expect(SaveLimits.maxTagLength, MTConstants.maxTagLength);
+  });
+
+  test('an assistant Ember does not know keeps the name it sent', () {
+    expect(shownAssistant('LM Studio'), 'LM Studio');
+    expect(shownAssistant('Claude-AI'), 'Claude Desktop');
   });
 
   group('the requests', () {
@@ -293,21 +301,22 @@ void main() {
         find.text('Accept those that replace nothing (2)'),
         findsOneWidget,
       );
-      expect(find.text('Tag “⁨home lab⁩”'), findsOneWidget);
+      expect(find.text('Tag “\u2068home lab\u2069”'), findsOneWidget);
       expect(
         find.textContaining('Existing tag · added to 2 clips'),
         findsOneWidget,
       );
-      expect(find.text('Playlist “⁨Bread recipes⁩”'), findsOneWidget);
+      expect(find.text('Playlist “\u2068Bread recipes\u2069”'), findsOneWidget);
       expect(find.textContaining('New playlist · 2 clips'), findsOneWidget);
       expect(find.textContaining('Claude Desktop'), findsNWidgets(2));
+      expect(find.textContaining('claude-ai'), findsNothing);
     });
 
     testWidgets('a row opens its clips; a tick taken off is not saved', (
       tester,
     ) async {
       final held = await open(tester);
-      await tester.tap(find.text('Tag “⁨home lab⁩”'));
+      await tester.tap(find.text('Tag “\u2068home lab\u2069”'));
       await tester.pumpAndSettle();
       expect(find.text('The assistant wants to add a tag'), findsOneWidget);
       expect(find.text('Already has the tag'), findsOneWidget);
@@ -325,7 +334,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(held.accepted.single.$1, tag.id);
       expect(held.accepted.single.$2, {_home});
-      expect(find.text('Tag “⁨home lab⁩” added to 1 clip'), findsOneWidget);
+      expect(
+        find.text('Tag “\u2068home lab\u2069” added to 1 clip'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('Decline in a row saves nothing', (tester) async {

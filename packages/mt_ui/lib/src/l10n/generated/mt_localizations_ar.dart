@@ -1134,7 +1134,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopAssistantPrepareOpen =>
-      'يعمل وEmber مفتوح فقط. والمقطع الذي جُهِّز يُقرأ وEmber مغلق.';
+      'يعمل ما دام Ember مفتوحاً. والمقطع الذي جُهِّز يُقرأ ولو كان Ember مغلقاً.';
 
   @override
   String get desktopAssistantPrepareLimit =>
@@ -1180,7 +1180,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopAssistantPrepareWhenText =>
-      'يبدأ بطلب المساعد لا بضغطتك، ويعمل وEmber مفتوح فقط. وكل تجهيز يُكتب في «ما قرأه المساعد».';
+      'يبدأ بطلب المساعد لا بضغطتك، ويعمل ما دام Ember مفتوحاً. وكل تجهيز يُكتب في «ما قرأه المساعد».';
 
   @override
   String get desktopAssistantPrepareFrames => 'اللقطات';
@@ -2617,7 +2617,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopSyncGuide =>
-      'داخل البيت: Syncthing على هذا الكمبيوتر وSyncthing‑Fork (من F-Droid) على الجوال يتشاركان مجلداً واحداً، واضبط Syncthing‑Fork على «Wi‑Fi فقط» توفيراً لبطارية الجوال. وعبر السحابة: مجلد برنامج السحابة على هذا الكمبيوتر (OneDrive أو Google Drive أو Dropbox)، وFolderSync على الجوال بالمجلد نفسه.';
+      'داخل البيت: Syncthing على هذا الكمبيوتر، ومعه على الجوال Syncthing‑Fork (من F-Droid)، يتشاركان مجلداً واحداً، واضبط Syncthing‑Fork على «Wi‑Fi فقط» توفيراً لبطارية الجوال. وعبر السحابة: مجلد برنامج السحابة على هذا الكمبيوتر (OneDrive أو Google Drive أو Dropbox)، ثم FolderSync على الجوال بالمجلد نفسه.';
 
   @override
   String get desktopSyncHint =>
@@ -4152,11 +4152,11 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get syncPhoneGuide =>
-      'داخل البيت: Syncthing-Fork (من F-Droid) على هذا الجوال وSyncthing على الكمبيوتر يتشاركان مجلداً واحداً، واضبطه على «Wi‑Fi فقط» توفيراً للبطارية. وعبر السحابة: FolderSync مع المجلد السحابي الذي يستعمله الكمبيوتر.';
+      'داخل البيت: Syncthing-Fork (من F-Droid) على هذا الجوال، ومعه Syncthing على الكمبيوتر، يتشاركان مجلداً واحداً، واضبطه على «Wi‑Fi فقط» توفيراً للبطارية. وعبر السحابة: FolderSync مع المجلد السحابي الذي يستعمله الكمبيوتر.';
 
   @override
   String get syncPhoneHint =>
-      'تعكس الوسوم والمفضلة والقوائم ومواضع التوقف والنصوص بين هذا الجوال وMeTube Ember على الكمبيوتر، عبر مجلد يزامنه برنامج تختاره. ولا يُرسَل شيء من هنا إلى أي خدمة.';
+      'تعكس الوسوم والمفضلة والقوائم ومواضع التوقف والنصوص بين هذا الجوال وبين MeTube Ember على الكمبيوتر، عبر مجلد يزامنه برنامج تختاره. ولا يُرسَل شيء من هنا إلى أي خدمة.';
 
   @override
   String get syncPhoneNoOthers =>
