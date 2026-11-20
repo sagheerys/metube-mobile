@@ -1,0 +1,8 @@
+{
+ "source": "https://api.deepseek.com",
+ "path": "/anthropic/v1/messages",
+ "status": 401,
+ "contentType": "application/json",
+ "retryAfter": null,
+ "body": "{\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"Authentication Fails, Your api key: **** is invalid (request_id: d5a6f4f0-4e0c-4746-b94c-44d47012ec35)\"}}"
+}

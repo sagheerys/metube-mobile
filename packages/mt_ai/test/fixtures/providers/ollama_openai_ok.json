@@ -1,0 +1,8 @@
+{
+ "source": "ollama-lan",
+ "path": "/v1/chat/completions",
+ "status": 200,
+ "contentType": "application/json",
+ "retryAfter": null,
+ "body": "{\"id\":\"chatcmpl-264\",\"object\":\"chat.completion\",\"created\":1795155778,\"model\":\"gemma3:4b\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"```json\\n{\\\"tags\\\": [\\\"sourdough\\\", \\\"baking\\\", \\\"bread\\\"]}\\n```\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":57,\"prompt_tokens_details\":{\"cached_tokens\":0},\"completion_tokens\":21,\"total_tokens\":78}}\n"
+}

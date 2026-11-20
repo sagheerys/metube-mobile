@@ -1,0 +1,8 @@
+{
+ "source": "https://api.deepseek.com",
+ "path": "/anthropic/v1/messages",
+ "status": 200,
+ "contentType": "application/json",
+ "retryAfter": null,
+ "body": "{\"id\":\"953a7144-0b12-4646-ab4c-06385973ab16\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"tags\\\": [\\\"sourdough baking\\\", \\\"bread making\\\", \\\"home baking\\\"]}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":48,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":18,\"service_tier\":\"standard\"}}"
+}

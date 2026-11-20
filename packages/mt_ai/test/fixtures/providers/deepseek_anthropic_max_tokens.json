@@ -1,0 +1,8 @@
+{
+ "source": "https://api.deepseek.com",
+ "path": "/anthropic/v1/messages",
+ "status": 200,
+ "contentType": "application/json",
+ "retryAfter": null,
+ "body": "{\"id\":\"d589fe31-139a-4102-9773-171773091adc\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-flash\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"We need answer\",\"signature\":\"d589fe31-139a-4102-9773-171773091adc\"}],\"stop_reason\":\"max_tokens\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":73,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":3,\"service_tier\":\"standard\",\"output_tokens_details\":{\"thinking_tokens\":3}}}"
+}

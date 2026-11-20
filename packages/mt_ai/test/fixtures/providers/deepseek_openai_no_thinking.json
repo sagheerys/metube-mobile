@@ -1,0 +1,8 @@
+{
+ "source": "https://api.deepseek.com",
+ "path": "/v1/chat/completions",
+ "status": 200,
+ "contentType": "application/json",
+ "retryAfter": null,
+ "body": "{\"id\":\"0810bd38-b1f0-4847-b59c-dce55bf4c742\",\"object\":\"chat.completion\",\"created\":1795155823,\"model\":\"deepseek-flash\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"tags\\\": [\\\"sourdough baking\\\", \\\"bread making\\\", \\\"home baking\\\"]}\"},\"logprobs\":null,\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":48,\"completion_tokens\":18,\"total_tokens\":66,\"prompt_tokens_details\":{\"cached_tokens\":0},\"prompt_cache_hit_tokens\":0,\"prompt_cache_miss_tokens\":48},\"system_fingerprint\":\"bc19ba97cbe016479903222bb1578db6\"}"
+}

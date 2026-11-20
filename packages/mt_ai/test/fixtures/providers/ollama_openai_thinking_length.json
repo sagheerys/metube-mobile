@@ -1,0 +1,8 @@
+{
+ "source": "ollama-lan",
+ "path": "/v1/chat/completions",
+ "status": 200,
+ "contentType": "application/json",
+ "retryAfter": null,
+ "body": "{\"id\":\"chatcmpl-785\",\"object\":\"chat.completion\",\"created\":1795155788,\"model\":\"qwen3:4b\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\",\"reasoning\":\"We are labeling video clips. The user describes baking sourdough bread at home: \\\"feed the starter, mix, fold, shape, bake.\\\"\\n We need to come up with 3 tags in\"},\"finish_reason\":\"length\"}],\"usage\":{\"prompt_tokens\":58,\"prompt_tokens_details\":{\"cached_tokens\":0},\"completion_tokens\":40,\"total_tokens\":98}}\n"
+}

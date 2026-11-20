@@ -1,0 +1,8 @@
+{
+ "source": "ollama-lan",
+ "path": "/v1/models",
+ "status": 200,
+ "contentType": "application/json",
+ "retryAfter": null,
+ "body": "{\"object\":\"list\",\"data\":[{\"id\":\"command-r7b-arabic:latest\",\"object\":\"model\",\"created\":1795139649,\"owned_by\":\"library\"},{\"id\":\"qwen3:4b\",\"object\":\"model\",\"created\":1795139225,\"owned_by\":\"library\"},{\"id\":\"gemma3:4b\",\"object\":\"model\",\"created\":1795139042,\"owned_by\":\"library\"}]}\n"
+}

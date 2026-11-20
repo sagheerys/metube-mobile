@@ -1,0 +1,8 @@
+{
+ "source": "https://api.deepseek.com",
+ "path": "/v1/chat/completions",
+ "status": 200,
+ "contentType": "application/json",
+ "retryAfter": null,
+ "body": "{\"id\":\"8935fe9b-9e4b-4850-b4cd-07edb8c70bfd\",\"object\":\"chat.completion\",\"created\":1795155739,\"model\":\"deepseek-flash\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\",\"reasoning_content\":\"We need answer JSON only tags 3 English. Need label video clips? User describes baking sourdough at home: feed starter, mix, fold, shape, bake. Need tags. JSON only {\\\"tags\\\":[...]} 3 tags English. Need infer tags likely \\\"sourdough\\\", \\\"\"},\"logprobs\":null,\"finish_reason\":\"length\"}],\"usage\":{\"prompt_tokens\":95,\"completion_tokens\":60,\"total_tokens\":155,\"prompt_tokens_details\":{\"cached_tokens\":0},\"completion_tokens_details\":{\"reasoning_tokens\":60},\"prompt_cache_hit_tokens\":0,\"prompt_cache_miss_tokens\":95},\"system_fingerprint\":\"bc19ba97cbe016479903222bb1578db6\"}"
+}

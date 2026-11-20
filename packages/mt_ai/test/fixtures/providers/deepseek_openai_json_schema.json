@@ -1,0 +1,8 @@
+{
+ "source": "https://api.deepseek.com",
+ "path": "/v1/chat/completions",
+ "status": 400,
+ "contentType": "application/json",
+ "retryAfter": null,
+ "body": "{\"error\":{\"message\":\"This response_format type is unavailable now (request_id: d54d7392-32ed-4102-9c75-1a2691b340da)\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\"}}"
+}

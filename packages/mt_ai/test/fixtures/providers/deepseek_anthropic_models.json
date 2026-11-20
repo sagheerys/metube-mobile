@@ -1,0 +1,8 @@
+{
+ "source": "https://api.deepseek.com",
+ "path": "/anthropic/v1/models",
+ "status": 404,
+ "contentType": "application/json",
+ "retryAfter": null,
+ "body": "{\"error\":{\"message\":\"Not Found (request_id: de40d67f-5164-4134-b0c6-0fa9b3e5271b)\",\"type\":\"not_found_error\",\"param\":null,\"code\":\"invalid_request_error\"}}"
+}

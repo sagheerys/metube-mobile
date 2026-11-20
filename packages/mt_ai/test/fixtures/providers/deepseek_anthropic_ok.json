@@ -1,0 +1,8 @@
+{
+ "source": "https://api.deepseek.com",
+ "path": "/anthropic/v1/messages",
+ "status": 200,
+ "contentType": "application/json",
+ "retryAfter": null,
+ "body": "{\"id\":\"5344a8d8-fb1c-4503-a28d-3c2118d4a072\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-flash\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"We need answer JSON only tags 3 English. Need label video clips. User describes video: bake sourdough bread at home feed starter mix fold shape bake. Need tags. 3 tags English. Should be concise. Maybe [\\\"sourdough baking\\\",\\\"home baking\\\",\\\"bread making\\\"]. JSON only\",\"signature\":\"5344a8d8-fb1c-4503-a28d-3c2118d4a072\"}],\"stop_reason\":\"max_tokens\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":73,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":60,\"service_tier\":\"standard\",\"output_tokens_details\":{\"thinking_tokens\":60}}}"
+}

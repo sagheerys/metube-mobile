@@ -1,0 +1,8 @@
+{
+ "source": "https://api.deepseek.com",
+ "path": "/v1/chat/completions",
+ "status": 200,
+ "contentType": "application/json",
+ "retryAfter": null,
+ "body": "{\"id\":\"c2e28490-fd1b-4d84-a331-4fb84427ed17\",\"object\":\"chat.completion\",\"created\":1795155824,\"model\":\"deepseek-flash\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"tags\\\": [\\\"sourdough\\\", \\\"bread baking\\\", \\\"home baking\\\"]}\",\"reasoning_content\":\"We need answer JSON only tags 3 English. Need label video clip about sourdough bread at home: feed starter, mix, fold, shape, bake. Tags concise. Could be [\\\"sourdough\\\",\\\"baking\\\",\\\"home cooking\\\"] or [\\\"bread baking\\\",\\\"sourdough starter\\\",\\\"home baking\\\"]. Need 3 tags. JSON only.\"},\"logprobs\":null,\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":73,\"completion_tokens\":88,\"total_tokens\":161,\"prompt_tokens_details\":{\"cached_tokens\":0},\"completion_tokens_details\":{\"reasoning_tokens\":70},\"prompt_cache_hit_tokens\":0,\"prompt_cache_miss_tokens\":73},\"system_fingerprint\":\"bc19ba97cbe016479903222bb1578db6\"}"
+}

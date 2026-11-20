@@ -1,0 +1,8 @@
+{
+ "source": "ollama-lan",
+ "path": "/v1/chat/completions",
+ "status": 404,
+ "contentType": "application/json",
+ "retryAfter": null,
+ "body": "{\"error\":{\"message\":\"model 'llama-not-pulled:1b' not found\",\"type\":\"not_found_error\",\"param\":null,\"code\":null}}\n"
+}

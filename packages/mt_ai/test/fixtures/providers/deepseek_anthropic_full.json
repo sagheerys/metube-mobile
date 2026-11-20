@@ -1,0 +1,8 @@
+{
+ "source": "https://api.deepseek.com",
+ "path": "/anthropic/v1/messages",
+ "status": 200,
+ "contentType": "application/json",
+ "retryAfter": null,
+ "body": "{\"id\":\"81c0d4ea-9cbf-41cd-8547-96c14a573458\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-flash\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"We need answer JSON only tags 3 English. Need label video clips maybe content sourdough baking. Tags likely [\\\"sourdough\\\",\\\"baking\\\",\\\"bread\\\"] or [\\\"cooking\\\",\\\"baking\\\",\\\"sourdough\\\"]. Need exactly JSON.\",\"signature\":\"81c0d4ea-9cbf-41cd-8547-96c14a573458\"},{\"type\":\"text\",\"text\":\"{\\\"tags\\\": [\\\"sourdough\\\", \\\"baking\\\", \\\"bread\\\"]}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":73,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":66,\"service_tier\":\"standard\",\"output_tokens_details\":{\"thinking_tokens\":49}}}"
+}

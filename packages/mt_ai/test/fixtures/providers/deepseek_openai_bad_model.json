@@ -1,0 +1,8 @@
+{
+ "source": "https://api.deepseek.com",
+ "path": "/v1/chat/completions",
+ "status": 400,
+ "contentType": "application/json",
+ "retryAfter": null,
+ "body": "{\"error\":{\"message\":\"The supported API model names are deepseek-flash, deepseek-v4-pro, but you passed no-such-model. (request_id: 79153dad-665b-4894-8f3d-c370595645a7)\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_request_error\"}}"
+}
