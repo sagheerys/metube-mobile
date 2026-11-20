@@ -210,7 +210,15 @@ void main() {
         ],
       ),
     );
-    await writePrepared(f.dir, backups, sheets: 1);
+    // The server reads the real clock, so the frames must still be within
+    // their day by it; a fixed date made this test fail the morning it
+    // was reached.
+    await writePrepared(
+      f.dir,
+      backups,
+      sheets: 1,
+      expiresAt: DateTime.now().toUtc().add(const Duration(hours: 23)),
+    );
     final w = await Wire.connect(LibraryTools(LinkedLibrary(f.dir)), log);
     final r =
         (await w.call('tools/call', {
