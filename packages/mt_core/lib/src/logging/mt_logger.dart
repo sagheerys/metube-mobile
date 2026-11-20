@@ -11,11 +11,13 @@ enum LogLevel { debug, info, warn, error }
 /// Cloudflare Access pair) and storage paths. The app supplies the path from
 /// path_provider.
 ///
-/// **One thing is removed earlier, when a line is written**: the value of a
-/// `CF-Access-Client-Id` or `CF-Access-Client-Secret` header. The logs screen
-/// shows the file as it is, so a service token that reached it would be
-/// readable by anyone holding the phone. Everything else is kept readable on
-/// the device and removed only when shared.
+/// **Keys are removed earlier, when a line is written**: the value of a
+/// `CF-Access-Client-Id` or `CF-Access-Client-Secret` header, and an AI
+/// provider's key in any of its forms (a bearer token, an `x-api-key`
+/// header, a key in an address, the key patterns of the known providers).
+/// The logs screen shows the file as it is, so a key that reached it would
+/// be readable by anyone holding the device. Everything else is kept
+/// readable on the device and removed only when shared.
 class MTLogger {
   MTLogger({required this.filePath, this.maxLines = 1000});
 
@@ -42,6 +44,20 @@ class MTLogger {
   static final RegExp _cloudflarePattern = RegExp(
     r'''(CF-Access-Client-(?:Id|Secret)["']?\s*[:=]\s*["']?)[^\s,;}"')\]]+''',
     caseSensitive: false,
+  );
+  // An AI provider's key, by the header that carries it, by where it sits
+  // in an address, and by the shapes the known providers give their keys.
+  static final RegExp _keyHeaderPattern = RegExp(
+    r'''((?:x-api-key|x-goog-api-key|api-key)["']?\s*[:=]\s*["']?)[^\s,;}"')\]]+'''
+    r'''|(bearer\s+)[A-Za-z0-9+/=._\-]+''',
+    caseSensitive: false,
+  );
+  static final RegExp _keyQueryPattern = RegExp(
+    r'([?&](?:key|api_key|apikey|access_token)=)[^&\s#"]+',
+    caseSensitive: false,
+  );
+  static final RegExp _keyShapePattern = RegExp(
+    r'\bsk-[A-Za-z0-9_\-]{12,}|\bAIza[0-9A-Za-z_\-]{30,}|\bgsk_[A-Za-z0-9]{20,}',
   );
   static final RegExp _urlPattern = RegExp(
     r'(?:https?|content|file)://[^\s<>"]+',
@@ -140,8 +156,11 @@ class MTLogger {
     }
   }
 
-  static String _hideAccess(String text) =>
-      text.replaceAllMapped(_cloudflarePattern, (m) => '${m[1]}[AUTH]');
+  static String _hideAccess(String text) => text
+      .replaceAllMapped(_cloudflarePattern, (m) => '${m[1]}[AUTH]')
+      .replaceAllMapped(_keyHeaderPattern, (m) => '${m[1] ?? m[2]}[AUTH]')
+      .replaceAllMapped(_keyQueryPattern, (m) => '${m[1]}[AUTH]')
+      .replaceAll(_keyShapePattern, '[AUTH]');
 
   /// Replaces credentials, URLs, paths and IP addresses with opaque
   /// markers. **Order matters**: authentication before URLs.

@@ -55,7 +55,13 @@ final class AiCancel {
 /// Sends requests to one provider. The adapters only see this, so tests
 /// give them replies without a network.
 abstract interface class AiTransport {
-  Future<AiHttpResponse> send(AiHttpRequest request, {AiCancel? cancel});
+  /// With [onLine], a reply that streams (server-sent events) is handed
+  /// over line by line as it arrives, and still returned whole at the end.
+  Future<AiHttpResponse> send(
+    AiHttpRequest request, {
+    AiCancel? cancel,
+    void Function(String line)? onLine,
+  });
 }
 
 typedef AddressLookup = Future<List<InternetAddress>> Function(String host);
@@ -89,7 +95,11 @@ final class AiHttp implements AiTransport {
   final AddressLookup _lookup;
 
   @override
-  Future<AiHttpResponse> send(AiHttpRequest request, {AiCancel? cancel}) async {
+  Future<AiHttpResponse> send(
+    AiHttpRequest request, {
+    AiCancel? cancel,
+    void Function(String line)? onLine,
+  }) async {
     _checkTarget(request);
     final plain = request.uri.isScheme('http');
     if (plain && !looksLikeHomeName(request.uri.host)) {
@@ -116,7 +126,15 @@ final class AiHttp implements AiTransport {
       if (body != null) open.add(utf8.encode(body));
       sent = true;
       final reply = await open.close().timeout(endpoint.replyTimeout);
-      final text = await _read(reply).timeout(endpoint.replyTimeout);
+      final streams =
+          onLine != null &&
+          reply.statusCode == 200 &&
+          reply.headers.contentType?.mimeType == 'text/event-stream';
+      // A stream may run long; what must not run long is the silence
+      // between two of its events.
+      final text = streams
+          ? await _readLines(reply, endpoint.replyTimeout, onLine)
+          : await _read(reply).timeout(endpoint.replyTimeout);
       if (reply.isRedirect || reply.statusCode ~/ 100 == 3) {
         throw AiFailure(AiFailureKind.notAProvider, status: reply.statusCode);
       }
@@ -210,6 +228,31 @@ final class AiHttp implements AiTransport {
       }
     }
     return utf8.decode(bytes.takeBytes(), allowMalformed: true);
+  }
+
+  static Future<String> _readLines(
+    HttpClientResponse reply,
+    Duration silence,
+    void Function(String) onLine,
+  ) async {
+    final all = StringBuffer();
+    final lines = reply
+        .timeout(silence)
+        .transform(const Utf8Decoder(allowMalformed: true))
+        .transform(const LineSplitter());
+    await for (final line in lines) {
+      all.writeln(line);
+      if (all.length > _maxReply) {
+        throw AiFailure(
+          AiFailureKind.malformed,
+          status: reply.statusCode,
+          code: 'reply_too_large',
+          sent: true,
+        );
+      }
+      onLine(line);
+    }
+    return all.toString();
   }
 
   static Duration? _retryAfter(String? value) {

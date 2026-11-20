@@ -7,6 +7,7 @@ import 'ai_http.dart';
 import 'ai_output.dart';
 import 'ai_reply.dart';
 import 'ai_secret.dart';
+import 'ai_stream.dart';
 
 /// Requests in the OpenAI shape (`/chat/completions`), which most services
 /// and every local program accept.
@@ -25,28 +26,51 @@ final class OpenAiAdapter {
   };
 
   Future<AiReply> complete(AiRequest request, {AiCancel? cancel}) async {
-    final body = <String, Object?>{
-      'model': request.model,
-      'messages': [
-        if (request.system case final s?) {'role': 'system', 'content': s},
-        {'role': 'user', 'content': request.user},
-      ],
-      'max_tokens': request.maxOutputTokens,
-      'stream': false,
-      ...?_format(request),
-      ...endpoint.extraBody,
-    };
     final r = await transport.send(
       AiHttpRequest(
         'POST',
         endpoint.chatUri,
         headers: _headers,
-        body: jsonEncode(body),
+        body: jsonEncode(_body(request, stream: false)),
       ),
       cancel: cancel,
     );
     return read(r, request.model);
   }
+
+  /// The same request, its answer streamed: for long answers, which would
+  /// otherwise outlast the wait for a reply.
+  Future<AiReply> stream(
+    AiRequest request, {
+    AiCancel? cancel,
+    void Function(String text)? onText,
+  }) async {
+    final s = OpenAiStream(onText);
+    final r = await transport.send(
+      AiHttpRequest(
+        'POST',
+        endpoint.chatUri,
+        headers: _headers,
+        body: jsonEncode(_body(request, stream: true)),
+      ),
+      cancel: cancel,
+      onLine: s.add,
+    );
+    return finishStream(r, s, request.model, read);
+  }
+
+  Map<String, Object?> _body(AiRequest request, {required bool stream}) => {
+    'model': request.model,
+    'messages': [
+      if (request.system case final s?) {'role': 'system', 'content': s},
+      {'role': 'user', 'content': request.user},
+    ],
+    'max_tokens': request.maxOutputTokens,
+    'stream': stream,
+    if (stream) 'stream_options': {'include_usage': true},
+    ...?_format(request),
+    ...endpoint.extraBody,
+  };
 
   Map<String, Object?>? _format(AiRequest request) {
     final schema = request.schema;

@@ -7,6 +7,7 @@ import 'ai_http.dart';
 import 'ai_output.dart';
 import 'ai_reply.dart';
 import 'ai_secret.dart';
+import 'ai_stream.dart';
 
 /// The API version every request names. The request shape below is the
 /// one this version accepts: no sampling parameters, structured output
@@ -30,6 +31,39 @@ final class AnthropicAdapter {
   };
 
   Future<AiReply> complete(AiRequest request, {AiCancel? cancel}) async {
+    final r = await transport.send(
+      AiHttpRequest(
+        'POST',
+        endpoint.chatUri,
+        headers: _headers,
+        body: jsonEncode(_body(request, stream: false)),
+      ),
+      cancel: cancel,
+    );
+    return read(r, request.model);
+  }
+
+  /// The same request, its answer streamed, for long answers.
+  Future<AiReply> stream(
+    AiRequest request, {
+    AiCancel? cancel,
+    void Function(String text)? onText,
+  }) async {
+    final s = AnthropicStream(onText);
+    final r = await transport.send(
+      AiHttpRequest(
+        'POST',
+        endpoint.chatUri,
+        headers: _headers,
+        body: jsonEncode(_body(request, stream: true)),
+      ),
+      cancel: cancel,
+      onLine: s.add,
+    );
+    return finishStream(r, s, request.model, read);
+  }
+
+  Map<String, Object?> _body(AiRequest request, {required bool stream}) {
     final body = <String, Object?>{
       'model': request.model,
       'max_tokens': request.maxOutputTokens,
@@ -44,17 +78,9 @@ final class AnthropicAdapter {
         'format': {'type': 'json_schema', 'schema': schema},
       };
     }
+    if (stream) body['stream'] = true;
     _merge(body, endpoint.extraBody);
-    final r = await transport.send(
-      AiHttpRequest(
-        'POST',
-        endpoint.chatUri,
-        headers: _headers,
-        body: jsonEncode(body),
-      ),
-      cancel: cancel,
-    );
-    return read(r, request.model);
+    return body;
   }
 
   /// A reply, checked in a fixed order: JSON, no error, the stop reason

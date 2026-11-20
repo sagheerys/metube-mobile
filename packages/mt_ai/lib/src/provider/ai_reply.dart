@@ -8,6 +8,7 @@ final class AiRequest {
     this.maxOutputTokens = 1024,
     this.schema,
     this.schemaName = 'answer',
+    this.estimatedInputTokens,
   });
 
   final String model;
@@ -20,6 +21,10 @@ final class AiRequest {
   /// leniently.
   final Map<String, Object?>? schema;
   final String schemaName;
+
+  /// What the sender estimated the input at. A local program that reads
+  /// far less than this cut the text to its context without saying so.
+  final int? estimatedInputTokens;
 }
 
 /// Tokens, as the provider counted them. The truth the ledger keeps; an

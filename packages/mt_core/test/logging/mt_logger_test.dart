@@ -187,4 +187,41 @@ void main() {
       },
     );
   });
+
+  /// An AI provider's key spends the user's money, and the logs screen
+  /// shows the file as written: every form of one is removed before it is.
+  group("an AI provider's key in the log", () {
+    const key = 'sk-test0000aaaa1111bbbb2222';
+
+    test('every form is gone from the file the log screen shows', () async {
+      for (final line in [
+        'x-api-key: $key',
+        '{"x-api-key": "$key"}',
+        'Authorization: Bearer $key',
+        'Authentication Fails, Your api key: $key is invalid',
+        'GET https://generativelanguage.googleapis.com/v1/models?key=AIzaSyA1234567890abcdefghijklmnopqrst',
+        'groq said gsk_ABCDEFGHIJKLMNOPQRSTUV',
+      ]) {
+        await logger.clear();
+        await logger.log(line, tag: 'ai');
+        final shown = await logger.readAll();
+        for (final secret in ['aaaa1111', 'AIzaSy', 'gsk_ABC']) {
+          expect(shown, isNot(contains(secret)), reason: line);
+        }
+        expect(shown, contains('[AUTH]'), reason: line);
+      }
+      await logger.clear();
+      await logger.log('x-api-key: $key');
+      expect(
+        await logger.readAll(),
+        contains('x-api-key: [AUTH]'),
+        reason: 'the header name stays',
+      );
+    });
+
+    test('ordinary words that start the same stay', () async {
+      await logger.log('task-runner and desk-lamp: bearer of news');
+      expect(await logger.readAll(), contains('task-runner and desk-lamp'));
+    });
+  });
 }

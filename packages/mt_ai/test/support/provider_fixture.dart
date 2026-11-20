@@ -39,9 +39,17 @@ final class FakeTransport implements AiTransport {
   final sent = <AiHttpRequest>[];
 
   @override
-  Future<AiHttpResponse> send(AiHttpRequest request, {AiCancel? cancel}) async {
+  Future<AiHttpResponse> send(
+    AiHttpRequest request, {
+    AiCancel? cancel,
+    void Function(String line)? onLine,
+  }) async {
     sent.add(request);
-    return replies.removeAt(0);
+    final r = replies.removeAt(0);
+    if (onLine != null && r.contentType == 'text/event-stream') {
+      r.body.split('\n').forEach(onLine);
+    }
+    return r;
   }
 
   Map<String, Object?> get lastBody =>
