@@ -206,6 +206,1134 @@ abstract class MTLocalizations {
   /// **'Sending to the server…'**
   String get addingToServer;
 
+  /// No description provided for @aiCapField.
+  ///
+  /// In en, this message translates to:
+  /// **'Tokens a month'**
+  String get aiCapField;
+
+  /// No description provided for @aiCapRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'No cap'**
+  String get aiCapRemove;
+
+  /// No description provided for @aiCapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly cap'**
+  String get aiCapTitle;
+
+  /// No description provided for @aiChangeProviderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The key is bound to its provider\'s address, so it is never sent to another. You paste the new provider\'s key in the setup.'**
+  String get aiChangeProviderBody;
+
+  /// No description provided for @aiChangeProviderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'What was written before stays and is not computed again.'**
+  String get aiChangeProviderNote;
+
+  /// No description provided for @aiChangeProviderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing the provider clears the saved key'**
+  String get aiChangeProviderTitle;
+
+  /// No description provided for @aiCheckKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Key accepted'**
+  String get aiCheckKey;
+
+  /// No description provided for @aiCheckKeyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Key not accepted'**
+  String get aiCheckKeyFailed;
+
+  /// No description provided for @aiCheckKeyLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'No key needed'**
+  String get aiCheckKeyLocal;
+
+  /// No description provided for @aiCheckModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Model list read'**
+  String get aiCheckModels;
+
+  /// No description provided for @aiCheckModelsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'No models listed'**
+  String get aiCheckModelsFailed;
+
+  /// No description provided for @aiCheckReach.
+  ///
+  /// In en, this message translates to:
+  /// **'Reached {host}'**
+  String aiCheckReach(String host);
+
+  /// No description provided for @aiCheckReachFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach {host}'**
+  String aiCheckReachFailed(String host);
+
+  /// No description provided for @aiCheckStructured.
+  ///
+  /// In en, this message translates to:
+  /// **'Structured output works'**
+  String get aiCheckStructured;
+
+  /// No description provided for @aiCheckStructuredFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer in the required shape'**
+  String get aiCheckStructuredFailed;
+
+  /// No description provided for @aiContextField.
+  ///
+  /// In en, this message translates to:
+  /// **'Tokens'**
+  String get aiContextField;
+
+  /// No description provided for @aiContextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Model context'**
+  String get aiContextTitle;
+
+  /// No description provided for @aiCopyErrorDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy error details'**
+  String get aiCopyErrorDetails;
+
+  /// No description provided for @aiDeleteKeyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Summaries, tags and translations from the app’s buttons stop; what was written stays.'**
+  String get aiDeleteKeyBody;
+
+  /// No description provided for @aiDeleteKeyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting it here does not cancel it at the provider. If you think it leaked, cancel it on the provider\'s keys page.'**
+  String get aiDeleteKeyNote;
+
+  /// No description provided for @aiDeleteKeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the key from this device?'**
+  String get aiDeleteKeyTitle;
+
+  /// No description provided for @aiErrorDetailsCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Error details copied'**
+  String get aiErrorDetailsCopied;
+
+  /// No description provided for @aiFailCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled.'**
+  String get aiFailCancelled;
+
+  /// No description provided for @aiFailCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'The provider\'s certificate could not be checked. Check this device\'s date and time.'**
+  String get aiFailCertificate;
+
+  /// No description provided for @aiFailCutAfterSend.
+  ///
+  /// In en, this message translates to:
+  /// **'The answer was cut off. The provider may have counted this request.'**
+  String get aiFailCutAfterSend;
+
+  /// No description provided for @aiFailDailyQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s free requests are used up. It resumes tomorrow.'**
+  String get aiFailDailyQuota;
+
+  /// No description provided for @aiFailInputTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The clip is longer than this model can take.'**
+  String get aiFailInputTooLong;
+
+  /// No description provided for @aiFailKeyRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The provider refused the key. Check it on the provider page.'**
+  String get aiFailKeyRejected;
+
+  /// No description provided for @aiFailLocalInputCut.
+  ///
+  /// In en, this message translates to:
+  /// **'The model read only part of the text. Set the model context to what the program uses.'**
+  String get aiFailLocalInputCut;
+
+  /// No description provided for @aiFailLocalModelMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No model is pulled in your local program. Pull one from it, then test again.'**
+  String get aiFailLocalModelMissing;
+
+  /// No description provided for @aiFailLocalModelTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'The model did not load in time. It may not fit this machine; choose a smaller one.'**
+  String get aiFailLocalModelTooBig;
+
+  /// No description provided for @aiFailLocalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Local only\" is on, and this address is outside your network.'**
+  String get aiFailLocalOnly;
+
+  /// No description provided for @aiFailMalformed.
+  ///
+  /// In en, this message translates to:
+  /// **'The model\'s answer did not come in the expected shape.'**
+  String get aiFailMalformed;
+
+  /// No description provided for @aiFailModelUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The model {model} is not available. Choose another.'**
+  String aiFailModelUnavailable(String model);
+
+  /// No description provided for @aiFailNotAProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'This address does not answer as an AI provider. Check it.'**
+  String get aiFailNotAProvider;
+
+  /// No description provided for @aiFailOtherHost.
+  ///
+  /// In en, this message translates to:
+  /// **'The request was not sent: it pointed to another address than the provider’s.'**
+  String get aiFailOtherHost;
+
+  /// No description provided for @aiFailOutOfCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Your balance at the provider ran out or reached its limit.'**
+  String get aiFailOutOfCredit;
+
+  /// No description provided for @aiFailPlainHttp.
+  ///
+  /// In en, this message translates to:
+  /// **'An http address outside your network would send the text unencrypted. Use https.'**
+  String get aiFailPlainHttp;
+
+  /// No description provided for @aiFailProviderDown.
+  ///
+  /// In en, this message translates to:
+  /// **'The provider is not answering right now.'**
+  String get aiFailProviderDown;
+
+  /// No description provided for @aiFailRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'The provider asks to slow down. It resumes in {seconds} seconds.'**
+  String aiFailRateLimited(int seconds);
+
+  /// No description provided for @aiFailRateLimitedSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'The provider asks to slow down. It resumes shortly.'**
+  String get aiFailRateLimitedSoon;
+
+  /// No description provided for @aiFailRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The model declined this clip.'**
+  String get aiFailRefused;
+
+  /// No description provided for @aiFailThinkingSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'The model spent its whole limit thinking and wrote no answer. Choose a model that does not think first.'**
+  String get aiFailThinkingSpent;
+
+  /// No description provided for @aiFailTruncated.
+  ///
+  /// In en, this message translates to:
+  /// **'The answer stopped before it was complete.'**
+  String get aiFailTruncated;
+
+  /// No description provided for @aiFailUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The provider returned an error ({code}).'**
+  String aiFailUnknown(String code);
+
+  /// No description provided for @aiFailUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'The provider could not be reached.'**
+  String get aiFailUnreachable;
+
+  /// No description provided for @aiFailUnreachableLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'The machine running the model is off or outside your network.'**
+  String get aiFailUnreachableLocal;
+
+  /// No description provided for @aiModelPickerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The provider listed no models; type the name.'**
+  String get aiModelPickerEmpty;
+
+  /// No description provided for @aiModelPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a model'**
+  String get aiModelPickerTitle;
+
+  /// No description provided for @aiPolicyDependsOnRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens to it depends on the provider a request is sent on to; those that keep it are not chosen.'**
+  String get aiPolicyDependsOnRoute;
+
+  /// No description provided for @aiPolicyFreeKeyTrains.
+  ///
+  /// In en, this message translates to:
+  /// **'With a free key, what you send trains its models and people may read it. A paid key does not.'**
+  String get aiPolicyFreeKeyTrains;
+
+  /// No description provided for @aiPolicyNoTraining30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'This provider\'s policy: no training on what is sent; kept for 30 days.'**
+  String get aiPolicyNoTraining30Days;
+
+  /// No description provided for @aiPolicyNoTrainingAbuse.
+  ///
+  /// In en, this message translates to:
+  /// **'This provider\'s policy: no training on what is sent; kept up to 30 days to check for abuse.'**
+  String get aiPolicyNoTrainingAbuse;
+
+  /// No description provided for @aiPolicyUnchecked.
+  ///
+  /// In en, this message translates to:
+  /// **'We have not checked this provider\'s policy. Read it on its own site before sending anything private.'**
+  String get aiPolicyUnchecked;
+
+  /// No description provided for @aiPricesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Per million tokens, as the provider lists them. Prices change, so the app keeps none of its own.'**
+  String get aiPricesHint;
+
+  /// No description provided for @aiPricesInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Input'**
+  String get aiPricesInput;
+
+  /// No description provided for @aiPricesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a model for a job first.'**
+  String get aiPricesNone;
+
+  /// No description provided for @aiPricesOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get aiPricesOutput;
+
+  /// No description provided for @aiPricesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Price table'**
+  String get aiPricesTitle;
+
+  /// No description provided for @aiProviderAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a provider'**
+  String get aiProviderAdd;
+
+  /// No description provided for @aiProviderAddKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a key'**
+  String get aiProviderAddKey;
+
+  /// No description provided for @aiProviderCap.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly cap'**
+  String get aiProviderCap;
+
+  /// No description provided for @aiProviderCapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A warning at 80%; at the cap the queue stops until you raise it.'**
+  String get aiProviderCapHint;
+
+  /// No description provided for @aiProviderCapNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No cap'**
+  String get aiProviderCapNone;
+
+  /// No description provided for @aiProviderChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change provider'**
+  String get aiProviderChange;
+
+  /// No description provided for @aiProviderChangeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get aiProviderChangeShort;
+
+  /// No description provided for @aiProviderCheckSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Key accepted · structured output works · {count, plural, =1{1 model} other{{count} models}}'**
+  String aiProviderCheckSummary(int count);
+
+  /// No description provided for @aiProviderCheckSummaryLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Structured output works · {count, plural, =1{1 model} other{{count} models}} on the program'**
+  String aiProviderCheckSummaryLocal(int count);
+
+  /// No description provided for @aiProviderContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Model context'**
+  String get aiProviderContext;
+
+  /// No description provided for @aiProviderContextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Longer text is cut at its chapters and put back together. If you raise the context in the program, raise it here too.'**
+  String get aiProviderContextHint;
+
+  /// No description provided for @aiProviderContextValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tokens'**
+  String aiProviderContextValue(int count);
+
+  /// No description provided for @aiProviderDeleteKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get aiProviderDeleteKey;
+
+  /// No description provided for @aiProviderDisclosure.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to the provider: the text of a clip you ask about, its title and its channel name. Never the video or the audio.'**
+  String get aiProviderDisclosure;
+
+  /// No description provided for @aiProviderDisclosureLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'The text does not leave your network. Requests travel inside it unencrypted, so anyone watching the network sees them.'**
+  String get aiProviderDisclosureLocal;
+
+  /// No description provided for @aiProviderEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get aiProviderEdit;
+
+  /// No description provided for @aiProviderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The service that writes summaries, tags and translations when you ask from the app\'s own buttons. You pay it by use with an API key, or run a model on your network at no cost. Linking an assistant (MCP) is another route and needs no provider.'**
+  String get aiProviderHint;
+
+  /// No description provided for @aiProviderHintPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'The service that writes summaries, tags and translations when you ask from the app\'s buttons. You pay it by use with an API key, or connect to a model on your network at no cost.'**
+  String get aiProviderHintPhone;
+
+  /// No description provided for @aiProviderKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Never shown after saving. Not part of backups or sync.'**
+  String get aiProviderKeyHint;
+
+  /// No description provided for @aiProviderKeyMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No key here: paste it again'**
+  String get aiProviderKeyMissing;
+
+  /// No description provided for @aiProviderKeyMissingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A key is not restored from a backup or carried by sync.'**
+  String get aiProviderKeyMissingHint;
+
+  /// No description provided for @aiProviderKeyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No key'**
+  String get aiProviderKeyNone;
+
+  /// No description provided for @aiProviderKeyNoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This program asks for no key. If you put a proxy with a key in front of it, add it here.'**
+  String get aiProviderKeyNoneHint;
+
+  /// No description provided for @aiProviderKeySavedComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this computer · added {date}'**
+  String aiProviderKeySavedComputer(String date);
+
+  /// No description provided for @aiProviderKeySavedPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone · added {date}'**
+  String aiProviderKeySavedPhone(String date);
+
+  /// No description provided for @aiProviderLocalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Local only'**
+  String get aiProviderLocalOnly;
+
+  /// No description provided for @aiProviderLocalOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is sent except to an address on your network, judged by the address actually reached. Turning it on stops this provider, which is on the internet.'**
+  String get aiProviderLocalOnlyHint;
+
+  /// No description provided for @aiProviderLocalOnlyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On: nothing is sent outside your network.'**
+  String get aiProviderLocalOnlyOn;
+
+  /// No description provided for @aiProviderNoModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a model'**
+  String get aiProviderNoModel;
+
+  /// No description provided for @aiProviderNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a provider and the Summarize and Translate buttons and the automatic tags work. The setup takes you step by step, creating the key included.'**
+  String get aiProviderNoneBody;
+
+  /// No description provided for @aiProviderNoneBodyPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a provider and the Summarize and Translate buttons work here. The setup takes you step by step.'**
+  String get aiProviderNoneBodyPhone;
+
+  /// No description provided for @aiProviderNoneKey.
+  ///
+  /// In en, this message translates to:
+  /// **'The key does not travel from the computer: paste it here too if you want the phone to write by itself.'**
+  String get aiProviderNoneKey;
+
+  /// No description provided for @aiProviderNoneSync.
+  ///
+  /// In en, this message translates to:
+  /// **'What the computer writes reaches this phone by sync, and is read here without a provider.'**
+  String get aiProviderNoneSync;
+
+  /// No description provided for @aiProviderNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No provider yet'**
+  String get aiProviderNoneTitle;
+
+  /// No description provided for @aiProviderNoneTitlePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'No provider on this phone'**
+  String get aiProviderNoneTitlePhone;
+
+  /// No description provided for @aiProviderPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'Price table'**
+  String get aiProviderPrices;
+
+  /// No description provided for @aiProviderReplaceKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get aiProviderReplaceKey;
+
+  /// No description provided for @aiProviderRowKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Key'**
+  String get aiProviderRowKey;
+
+  /// No description provided for @aiProviderRowProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider'**
+  String get aiProviderRowProvider;
+
+  /// No description provided for @aiProviderRowTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection test'**
+  String get aiProviderRowTest;
+
+  /// No description provided for @aiProviderSectionTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'What it writes'**
+  String get aiProviderSectionTasks;
+
+  /// No description provided for @aiProviderSectionUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage and limits'**
+  String get aiProviderSectionUsage;
+
+  /// No description provided for @aiProviderSentEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing sent yet.'**
+  String get aiProviderSentEmpty;
+
+  /// No description provided for @aiProviderSentLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{task} · {count} tokens'**
+  String aiProviderSentLine(String task, int count);
+
+  /// No description provided for @aiProviderSentLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent log'**
+  String get aiProviderSentLog;
+
+  /// No description provided for @aiProviderSubscriptionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only have a Claude or ChatGPT subscription? A subscription does not include an API key. Use it through \"Link an assistant (MCP)\", with no key and no extra cost.'**
+  String get aiProviderSubscriptionNote;
+
+  /// No description provided for @aiProviderTasksNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A model for each job. Each feature is switched on from its own settings once it arrives.'**
+  String get aiProviderTasksNote;
+
+  /// No description provided for @aiProviderTestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed {when}'**
+  String aiProviderTestFailed(String when);
+
+  /// No description provided for @aiProviderTesting.
+  ///
+  /// In en, this message translates to:
+  /// **'Testing…'**
+  String get aiProviderTesting;
+
+  /// No description provided for @aiProviderTestLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'A local model can take a minute to load the first time.'**
+  String get aiProviderTestLoading;
+
+  /// No description provided for @aiProviderTestNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Not tested yet'**
+  String get aiProviderTestNever;
+
+  /// No description provided for @aiProviderTestNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Test now'**
+  String get aiProviderTestNow;
+
+  /// No description provided for @aiProviderTestPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed {when}'**
+  String aiProviderTestPassed(String when);
+
+  /// No description provided for @aiProviderTestShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get aiProviderTestShort;
+
+  /// No description provided for @aiProviderThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get aiProviderThisMonth;
+
+  /// No description provided for @aiProviderThisMonthPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This month on this phone'**
+  String get aiProviderThisMonthPhone;
+
+  /// No description provided for @aiProviderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider'**
+  String get aiProviderTitle;
+
+  /// No description provided for @aiProviderUsageAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'About {amount} by your price table.'**
+  String aiProviderUsageAmount(String amount);
+
+  /// No description provided for @aiProviderUsageLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'No cost, so no cap.'**
+  String get aiProviderUsageLocal;
+
+  /// No description provided for @aiProviderUsageNoPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Add prices to see an amount.'**
+  String get aiProviderUsageNoPrice;
+
+  /// No description provided for @aiProviderUsedOfCap.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {cap} tokens'**
+  String aiProviderUsedOfCap(String used, String cap);
+
+  /// No description provided for @aiProviderUsedTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} tokens'**
+  String aiProviderUsedTokens(String used);
+
+  /// No description provided for @aiSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get aiSave;
+
+  /// No description provided for @aiTaskSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get aiTaskSummary;
+
+  /// No description provided for @aiTaskSummaryCost.
+  ///
+  /// In en, this message translates to:
+  /// **'An hour-long clip: about 9 thousand tokens'**
+  String get aiTaskSummaryCost;
+
+  /// No description provided for @aiTaskTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic tags'**
+  String get aiTaskTags;
+
+  /// No description provided for @aiTaskTagsCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Many light jobs: the smaller model is enough'**
+  String get aiTaskTagsCost;
+
+  /// No description provided for @aiTaskTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation'**
+  String get aiTaskTranslation;
+
+  /// No description provided for @aiTaskTranslationCost.
+  ///
+  /// In en, this message translates to:
+  /// **'The dearest job: its output is as long as its input'**
+  String get aiTaskTranslationCost;
+
+  /// No description provided for @aiTemplateAnthropic.
+  ///
+  /// In en, this message translates to:
+  /// **'Claude models'**
+  String get aiTemplateAnthropic;
+
+  /// No description provided for @aiTemplateDeepSeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Low cost, and both request shapes'**
+  String get aiTemplateDeepSeek;
+
+  /// No description provided for @aiTemplateGemini.
+  ///
+  /// In en, this message translates to:
+  /// **'A free key makes your texts training material that people read'**
+  String get aiTemplateGemini;
+
+  /// No description provided for @aiTemplateGroq.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast, with open models'**
+  String get aiTemplateGroq;
+
+  /// No description provided for @aiTemplateLmStudio.
+  ///
+  /// In en, this message translates to:
+  /// **'The same, with a window of its own'**
+  String get aiTemplateLmStudio;
+
+  /// No description provided for @aiTemplateOllama.
+  ///
+  /// In en, this message translates to:
+  /// **'You install it and pull its model; the app only connects to it'**
+  String get aiTemplateOllama;
+
+  /// No description provided for @aiTemplateOpenAi.
+  ///
+  /// In en, this message translates to:
+  /// **'GPT models'**
+  String get aiTemplateOpenAi;
+
+  /// No description provided for @aiTemplateOpenRouter.
+  ///
+  /// In en, this message translates to:
+  /// **'One key for many providers'**
+  String get aiTemplateOpenRouter;
+
+  /// No description provided for @aiTemplateOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Another address…'**
+  String get aiTemplateOther;
+
+  /// No description provided for @aiTemplateOtherHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Any server that speaks the OpenAI shape'**
+  String get aiTemplateOtherHint;
+
+  /// No description provided for @aiWizardAddLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the provider'**
+  String get aiWizardAddLocal;
+
+  /// No description provided for @aiWizardAddressBad.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not an address a provider can use.'**
+  String get aiWizardAddressBad;
+
+  /// No description provided for @aiWizardAddressField.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get aiWizardAddressField;
+
+  /// No description provided for @aiWizardAddressFieldPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'The program\'s address on your network'**
+  String get aiWizardAddressFieldPhone;
+
+  /// No description provided for @aiWizardAddressQuery.
+  ///
+  /// In en, this message translates to:
+  /// **'The key goes in its own field, not in the address.'**
+  String get aiWizardAddressQuery;
+
+  /// No description provided for @aiWizardAddressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The address'**
+  String get aiWizardAddressTitle;
+
+  /// No description provided for @aiWizardAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree and add the provider'**
+  String get aiWizardAgree;
+
+  /// No description provided for @aiWizardBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get aiWizardBack;
+
+  /// No description provided for @aiWizardBeforePaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you paste it'**
+  String get aiWizardBeforePaste;
+
+  /// No description provided for @aiWizardChooseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the provider'**
+  String get aiWizardChooseTitle;
+
+  /// No description provided for @aiWizardCloudGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'On the internet, with a key'**
+  String get aiWizardCloudGroup;
+
+  /// No description provided for @aiWizardDisclosureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What leaves your device'**
+  String get aiWizardDisclosureTitle;
+
+  /// No description provided for @aiWizardFeaturesOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The features stay off after this step. You switch each one on from its own settings.'**
+  String get aiWizardFeaturesOff;
+
+  /// No description provided for @aiWizardKeyCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a key on the provider\'s keys page.'**
+  String get aiWizardKeyCreate;
+
+  /// No description provided for @aiWizardKeyField.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the key'**
+  String get aiWizardKeyField;
+
+  /// No description provided for @aiWizardKeyForeign.
+  ///
+  /// In en, this message translates to:
+  /// **'This looks like another provider\'s key.'**
+  String get aiWizardKeyForeign;
+
+  /// No description provided for @aiWizardKeyNoteComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept encrypted on this computer alone, and never shown after saving. Clear the clipboard after pasting.'**
+  String get aiWizardKeyNoteComputer;
+
+  /// No description provided for @aiWizardKeyNotePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept encrypted on this phone alone, and never shown after saving. The keyboard does not learn it.'**
+  String get aiWizardKeyNotePhone;
+
+  /// No description provided for @aiWizardKeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The key'**
+  String get aiWizardKeyTitle;
+
+  /// No description provided for @aiWizardLocalAlwaysOn.
+  ///
+  /// In en, this message translates to:
+  /// **'For your phone to reach it too, run it on a machine that is always on and open it to the network.'**
+  String get aiWizardLocalAlwaysOn;
+
+  /// No description provided for @aiWizardLocalGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'On my network, no key'**
+  String get aiWizardLocalGroup;
+
+  /// No description provided for @aiWizardLocalInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'The app does not install the program or pull its models. Install it and pull a model from it first.'**
+  String get aiWizardLocalInstall;
+
+  /// No description provided for @aiWizardLocalListens.
+  ///
+  /// In en, this message translates to:
+  /// **'The program listens on its own machine only until you open it to the network in its settings.'**
+  String get aiWizardLocalListens;
+
+  /// No description provided for @aiWizardLocalOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'The program has no password: everyone on your network reaches it once it is opened to it.'**
+  String get aiWizardLocalOpen;
+
+  /// No description provided for @aiWizardLocalPhoneAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the address of the machine the program runs on. localhost means the phone itself, so it does not work here.'**
+  String get aiWizardLocalPhoneAddress;
+
+  /// No description provided for @aiWizardModelsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A model for each job'**
+  String get aiWizardModelsTitle;
+
+  /// No description provided for @aiWizardNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get aiWizardNext;
+
+  /// No description provided for @aiWizardNoCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is charged now. Every job starts when you ask, and its cost is shown first.'**
+  String get aiWizardNoCharge;
+
+  /// No description provided for @aiWizardNotSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The video, the audio, your server\'s address, and anything in your library you did not ask about.'**
+  String get aiWizardNotSentBody;
+
+  /// No description provided for @aiWizardNotSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get aiWizardNotSentTitle;
+
+  /// No description provided for @aiWizardOpenKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the keys page'**
+  String get aiWizardOpenKeys;
+
+  /// No description provided for @aiWizardPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s policy'**
+  String aiWizardPolicyTitle(String name);
+
+  /// No description provided for @aiWizardProxyKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Key (only if you put a proxy in front of it)'**
+  String get aiWizardProxyKey;
+
+  /// No description provided for @aiWizardProxyKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it empty'**
+  String get aiWizardProxyKeyHint;
+
+  /// No description provided for @aiWizardRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get aiWizardRecommended;
+
+  /// No description provided for @aiWizardRetest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test again'**
+  String get aiWizardRetest;
+
+  /// No description provided for @aiWizardSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The text of a clip you ask about, packed small, with its title, channel name and length.'**
+  String get aiWizardSentBody;
+
+  /// No description provided for @aiWizardSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to the provider'**
+  String get aiWizardSentTitle;
+
+  /// No description provided for @aiWizardStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String aiWizardStep(int step, int total);
+
+  /// No description provided for @aiWizardSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'A Claude or ChatGPT subscription does not include an API key. A key is created and paid for on the provider’s developer pages, and billed by use.'**
+  String get aiWizardSubscription;
+
+  /// No description provided for @aiWizardSubscriptionOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'I only have a subscription'**
+  String get aiWizardSubscriptionOnly;
+
+  /// No description provided for @aiWizardTestButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Test the connection'**
+  String get aiWizardTestButton;
+
+  /// No description provided for @aiWizardTestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection test'**
+  String get aiWizardTestTitle;
+
+  /// No description provided for @aiWizardTipLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'A spending limit at the provider itself. The app\'s cap is the second line of defence, not the first.'**
+  String get aiWizardTipLimit;
+
+  /// No description provided for @aiWizardTipOwnKey.
+  ///
+  /// In en, this message translates to:
+  /// **'A key for this app alone, not one other tools share: cancelling it stops nothing else.'**
+  String get aiWizardTipOwnKey;
+
+  /// No description provided for @aiWizardTipScope.
+  ///
+  /// In en, this message translates to:
+  /// **'The narrowest permission the provider allows for the key.'**
+  String get aiWizardTipScope;
+
+  /// No description provided for @aiWizardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a provider'**
+  String get aiWizardTitle;
+
+  /// No description provided for @aiWizardTypeModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model name'**
+  String get aiWizardTypeModel;
+
+  /// No description provided for @aiWizardYouSeeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every send is listed in the sent log: the time, the clip and the tokens, never the content.'**
+  String get aiWizardYouSeeBody;
+
+  /// No description provided for @aiWizardYouSeeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You see it'**
+  String get aiWizardYouSeeTitle;
+
   /// No description provided for @allDownloadsFinished.
   ///
   /// In en, this message translates to:

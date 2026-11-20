@@ -35,6 +35,7 @@ import 'data/taskbar_data.dart';
 import 'data/volume.dart';
 import 'di.dart';
 import 'identity.dart';
+import 'platform/ai_wiring.dart';
 import 'platform/clip_drag.dart';
 import 'platform/clipboard_windows.dart';
 import 'platform/roaming_data.dart';
@@ -277,6 +278,7 @@ Future<void> main(List<String> args) async {
         initialAddressesProvider.overrideWithValue(addresses),
         desktopFoldersProvider.overrideWithValue(const WindowsFolders()),
         ...await roamingDataOverrides(store, roaming),
+        ...aiProviderOverrides(roaming),
         artworkCacheProvider.overrideWithValue(
           artworkCacheIn('${local.path}/cache'),
         ),

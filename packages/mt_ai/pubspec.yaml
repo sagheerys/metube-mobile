@@ -11,6 +11,10 @@ dependencies:
   # Pinned: the server answers both MCP eras through this package, and an
   # upgrade is measured against real clients before it is taken.
   mcp_dart: 2.4.3
+  # The stores the provider settings are kept in. The companion reaches
+  # none of it: a guard walks its imports.
+  mt_core:
+    path: ../mt_core
   mt_transcripts:
     path: ../mt_transcripts
 

@@ -25,6 +25,7 @@ MTIconData _paneIcon(EmberSettingsPane pane) => switch (pane) {
   EmberSettingsPane.logs => MTIcons.list,
   EmberSettingsPane.about => MTIcons.info,
   EmberSettingsPane.assistant => MTIcons.link,
+  EmberSettingsPane.provider => MTIcons.sparkle,
   EmberSettingsPane.speech => MTIcons.mic,
   EmberSettingsPane.screen => MTIcons.screenText,
 };

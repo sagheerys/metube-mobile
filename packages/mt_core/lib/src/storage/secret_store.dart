@@ -18,4 +18,9 @@ abstract final class SecretKeys {
   /// Settings → Server and never restored from a backup.
   static const String cfAccessClientId = 'cf_access_client_id';
   static const String cfAccessClientSecret = 'cf_access_client_secret';
+
+  /// An AI provider's API key, stored with the host it was pasted for so
+  /// it is never sent anywhere else. Never in a backup, the sync folder or
+  /// a log.
+  static const String aiProviderKey = 'ai_provider_key';
 }

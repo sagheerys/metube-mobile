@@ -16,6 +16,7 @@ import 'folders_pane.dart';
 import 'keep_in_view.dart';
 import 'logs_pane.dart';
 import 'pane_entry.dart';
+import 'provider/provider_pane.dart';
 import 'simple_panes.dart';
 import 'sync_pane.dart';
 import 'transcripts_pane.dart';
@@ -75,6 +76,7 @@ class SettingsPlace extends StatelessWidget {
         l.settingsGroupAi,
         const [
           EmberSettingsPane.assistant,
+          EmberSettingsPane.provider,
           EmberSettingsPane.speech,
           EmberSettingsPane.screen,
         ],
@@ -185,6 +187,7 @@ class SettingsPlace extends StatelessWidget {
                           EmberSettingsPane.logs => const LogsPane(),
                           EmberSettingsPane.about => const AboutPane(),
                           EmberSettingsPane.assistant => const AssistantPane(),
+                          EmberSettingsPane.provider => const ProviderPane(),
                           EmberSettingsPane.speech => const SpeechPane(),
                           EmberSettingsPane.screen => const ScreenPane(),
                         },
@@ -217,6 +220,7 @@ String paneTitle(MTLocalizations l, EmberSettingsPane pane) => switch (pane) {
   EmberSettingsPane.logs => l.diagnosticLogs,
   EmberSettingsPane.about => l.about,
   EmberSettingsPane.assistant => l.desktopAssistantTitle,
+  EmberSettingsPane.provider => l.aiProviderTitle,
   EmberSettingsPane.speech => l.desktopSpeechTitle,
   EmberSettingsPane.screen => l.desktopScreenTitle,
 };

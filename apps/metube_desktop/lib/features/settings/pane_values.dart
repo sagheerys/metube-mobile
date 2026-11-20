@@ -4,6 +4,7 @@ import 'package:mt_ai/mt_ai.dart' show LinkState;
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../../data/ai/provider_data.dart';
 import '../../data/appearance_data.dart';
 import '../../data/channels_data.dart';
 import '../../data/choices_data.dart';
@@ -90,6 +91,15 @@ String? paneValue(BuildContext context, WidgetRef ref, EmberSettingsPane pane) {
       return mtMetaLine([
         for (final code in screenReadLanguages)
           if (installed.contains(code)) mtLanguageName(code),
+      ]);
+    case EmberSettingsPane.provider:
+      final state = ref.watch(aiProviderStateProvider).valueOrNull;
+      if (state == null) return null;
+      final s = state.settings;
+      if (s == null) return l.settingsValueNotSet;
+      return mtMetaLine([
+        if (s.template.custom) s.endpoint.host else s.template.name,
+        if (state.missingKey) l.aiProviderKeyMissing,
       ]);
     case EmberSettingsPane.about:
       final version = ref.watch(installedVersionProvider).valueOrNull;

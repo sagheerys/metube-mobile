@@ -20,6 +20,7 @@ enum EmberSettingsPane {
   logs,
   about,
   assistant,
+  provider,
   speech,
   screen;
 

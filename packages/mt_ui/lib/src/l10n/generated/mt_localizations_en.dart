@@ -78,6 +78,686 @@ class MTLocalizationsEn extends MTLocalizations {
   String get addingToServer => 'Sending to the server…';
 
   @override
+  String get aiCapField => 'Tokens a month';
+
+  @override
+  String get aiCapRemove => 'No cap';
+
+  @override
+  String get aiCapTitle => 'Monthly cap';
+
+  @override
+  String get aiChangeProviderBody =>
+      'The key is bound to its provider\'s address, so it is never sent to another. You paste the new provider\'s key in the setup.';
+
+  @override
+  String get aiChangeProviderNote =>
+      'What was written before stays and is not computed again.';
+
+  @override
+  String get aiChangeProviderTitle =>
+      'Changing the provider clears the saved key';
+
+  @override
+  String get aiCheckKey => 'Key accepted';
+
+  @override
+  String get aiCheckKeyFailed => 'Key not accepted';
+
+  @override
+  String get aiCheckKeyLocal => 'No key needed';
+
+  @override
+  String get aiCheckModels => 'Model list read';
+
+  @override
+  String get aiCheckModelsFailed => 'No models listed';
+
+  @override
+  String aiCheckReach(String host) {
+    return 'Reached $host';
+  }
+
+  @override
+  String aiCheckReachFailed(String host) {
+    return 'Could not reach $host';
+  }
+
+  @override
+  String get aiCheckStructured => 'Structured output works';
+
+  @override
+  String get aiCheckStructuredFailed => 'No answer in the required shape';
+
+  @override
+  String get aiContextField => 'Tokens';
+
+  @override
+  String get aiContextTitle => 'Model context';
+
+  @override
+  String get aiCopyErrorDetails => 'Copy error details';
+
+  @override
+  String get aiDeleteKeyBody =>
+      'Summaries, tags and translations from the app’s buttons stop; what was written stays.';
+
+  @override
+  String get aiDeleteKeyNote =>
+      'Deleting it here does not cancel it at the provider. If you think it leaked, cancel it on the provider\'s keys page.';
+
+  @override
+  String get aiDeleteKeyTitle => 'Delete the key from this device?';
+
+  @override
+  String get aiErrorDetailsCopied => 'Error details copied';
+
+  @override
+  String get aiFailCancelled => 'Cancelled.';
+
+  @override
+  String get aiFailCertificate =>
+      'The provider\'s certificate could not be checked. Check this device\'s date and time.';
+
+  @override
+  String get aiFailCutAfterSend =>
+      'The answer was cut off. The provider may have counted this request.';
+
+  @override
+  String get aiFailDailyQuota =>
+      'Today\'s free requests are used up. It resumes tomorrow.';
+
+  @override
+  String get aiFailInputTooLong =>
+      'The clip is longer than this model can take.';
+
+  @override
+  String get aiFailKeyRejected =>
+      'The provider refused the key. Check it on the provider page.';
+
+  @override
+  String get aiFailLocalInputCut =>
+      'The model read only part of the text. Set the model context to what the program uses.';
+
+  @override
+  String get aiFailLocalModelMissing =>
+      'No model is pulled in your local program. Pull one from it, then test again.';
+
+  @override
+  String get aiFailLocalModelTooBig =>
+      'The model did not load in time. It may not fit this machine; choose a smaller one.';
+
+  @override
+  String get aiFailLocalOnly =>
+      '\"Local only\" is on, and this address is outside your network.';
+
+  @override
+  String get aiFailMalformed =>
+      'The model\'s answer did not come in the expected shape.';
+
+  @override
+  String aiFailModelUnavailable(String model) {
+    return 'The model $model is not available. Choose another.';
+  }
+
+  @override
+  String get aiFailNotAProvider =>
+      'This address does not answer as an AI provider. Check it.';
+
+  @override
+  String get aiFailOtherHost =>
+      'The request was not sent: it pointed to another address than the provider’s.';
+
+  @override
+  String get aiFailOutOfCredit =>
+      'Your balance at the provider ran out or reached its limit.';
+
+  @override
+  String get aiFailPlainHttp =>
+      'An http address outside your network would send the text unencrypted. Use https.';
+
+  @override
+  String get aiFailProviderDown => 'The provider is not answering right now.';
+
+  @override
+  String aiFailRateLimited(int seconds) {
+    return 'The provider asks to slow down. It resumes in $seconds seconds.';
+  }
+
+  @override
+  String get aiFailRateLimitedSoon =>
+      'The provider asks to slow down. It resumes shortly.';
+
+  @override
+  String get aiFailRefused => 'The model declined this clip.';
+
+  @override
+  String get aiFailThinkingSpent =>
+      'The model spent its whole limit thinking and wrote no answer. Choose a model that does not think first.';
+
+  @override
+  String get aiFailTruncated => 'The answer stopped before it was complete.';
+
+  @override
+  String aiFailUnknown(String code) {
+    return 'The provider returned an error ($code).';
+  }
+
+  @override
+  String get aiFailUnreachable => 'The provider could not be reached.';
+
+  @override
+  String get aiFailUnreachableLocal =>
+      'The machine running the model is off or outside your network.';
+
+  @override
+  String get aiModelPickerEmpty =>
+      'The provider listed no models; type the name.';
+
+  @override
+  String get aiModelPickerTitle => 'Choose a model';
+
+  @override
+  String get aiPolicyDependsOnRoute =>
+      'What happens to it depends on the provider a request is sent on to; those that keep it are not chosen.';
+
+  @override
+  String get aiPolicyFreeKeyTrains =>
+      'With a free key, what you send trains its models and people may read it. A paid key does not.';
+
+  @override
+  String get aiPolicyNoTraining30Days =>
+      'This provider\'s policy: no training on what is sent; kept for 30 days.';
+
+  @override
+  String get aiPolicyNoTrainingAbuse =>
+      'This provider\'s policy: no training on what is sent; kept up to 30 days to check for abuse.';
+
+  @override
+  String get aiPolicyUnchecked =>
+      'We have not checked this provider\'s policy. Read it on its own site before sending anything private.';
+
+  @override
+  String get aiPricesHint =>
+      'Per million tokens, as the provider lists them. Prices change, so the app keeps none of its own.';
+
+  @override
+  String get aiPricesInput => 'Input';
+
+  @override
+  String get aiPricesNone => 'Choose a model for a job first.';
+
+  @override
+  String get aiPricesOutput => 'Output';
+
+  @override
+  String get aiPricesTitle => 'Price table';
+
+  @override
+  String get aiProviderAdd => 'Add a provider';
+
+  @override
+  String get aiProviderAddKey => 'Add a key';
+
+  @override
+  String get aiProviderCap => 'Monthly cap';
+
+  @override
+  String get aiProviderCapHint =>
+      'A warning at 80%; at the cap the queue stops until you raise it.';
+
+  @override
+  String get aiProviderCapNone => 'No cap';
+
+  @override
+  String get aiProviderChange => 'Change provider';
+
+  @override
+  String get aiProviderChangeShort => 'Change';
+
+  @override
+  String aiProviderCheckSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count models',
+      one: '1 model',
+    );
+    return 'Key accepted · structured output works · $_temp0';
+  }
+
+  @override
+  String aiProviderCheckSummaryLocal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count models',
+      one: '1 model',
+    );
+    return 'Structured output works · $_temp0 on the program';
+  }
+
+  @override
+  String get aiProviderContext => 'Model context';
+
+  @override
+  String get aiProviderContextHint =>
+      'Longer text is cut at its chapters and put back together. If you raise the context in the program, raise it here too.';
+
+  @override
+  String aiProviderContextValue(int count) {
+    return '$count tokens';
+  }
+
+  @override
+  String get aiProviderDeleteKey => 'Delete';
+
+  @override
+  String get aiProviderDisclosure =>
+      'Sent to the provider: the text of a clip you ask about, its title and its channel name. Never the video or the audio.';
+
+  @override
+  String get aiProviderDisclosureLocal =>
+      'The text does not leave your network. Requests travel inside it unencrypted, so anyone watching the network sees them.';
+
+  @override
+  String get aiProviderEdit => 'Change';
+
+  @override
+  String get aiProviderHint =>
+      'The service that writes summaries, tags and translations when you ask from the app\'s own buttons. You pay it by use with an API key, or run a model on your network at no cost. Linking an assistant (MCP) is another route and needs no provider.';
+
+  @override
+  String get aiProviderHintPhone =>
+      'The service that writes summaries, tags and translations when you ask from the app\'s buttons. You pay it by use with an API key, or connect to a model on your network at no cost.';
+
+  @override
+  String get aiProviderKeyHint =>
+      'Never shown after saving. Not part of backups or sync.';
+
+  @override
+  String get aiProviderKeyMissing => 'No key here: paste it again';
+
+  @override
+  String get aiProviderKeyMissingHint =>
+      'A key is not restored from a backup or carried by sync.';
+
+  @override
+  String get aiProviderKeyNone => 'No key';
+
+  @override
+  String get aiProviderKeyNoneHint =>
+      'This program asks for no key. If you put a proxy with a key in front of it, add it here.';
+
+  @override
+  String aiProviderKeySavedComputer(String date) {
+    return 'Saved on this computer · added $date';
+  }
+
+  @override
+  String aiProviderKeySavedPhone(String date) {
+    return 'Saved on this phone · added $date';
+  }
+
+  @override
+  String get aiProviderLocalOnly => 'Local only';
+
+  @override
+  String get aiProviderLocalOnlyHint =>
+      'Nothing is sent except to an address on your network, judged by the address actually reached. Turning it on stops this provider, which is on the internet.';
+
+  @override
+  String get aiProviderLocalOnlyOn =>
+      'On: nothing is sent outside your network.';
+
+  @override
+  String get aiProviderNoModel => 'Choose a model';
+
+  @override
+  String get aiProviderNoneBody =>
+      'Add a provider and the Summarize and Translate buttons and the automatic tags work. The setup takes you step by step, creating the key included.';
+
+  @override
+  String get aiProviderNoneBodyPhone =>
+      'Add a provider and the Summarize and Translate buttons work here. The setup takes you step by step.';
+
+  @override
+  String get aiProviderNoneKey =>
+      'The key does not travel from the computer: paste it here too if you want the phone to write by itself.';
+
+  @override
+  String get aiProviderNoneSync =>
+      'What the computer writes reaches this phone by sync, and is read here without a provider.';
+
+  @override
+  String get aiProviderNoneTitle => 'No provider yet';
+
+  @override
+  String get aiProviderNoneTitlePhone => 'No provider on this phone';
+
+  @override
+  String get aiProviderPrices => 'Price table';
+
+  @override
+  String get aiProviderReplaceKey => 'Replace';
+
+  @override
+  String get aiProviderRowKey => 'Key';
+
+  @override
+  String get aiProviderRowProvider => 'Provider';
+
+  @override
+  String get aiProviderRowTest => 'Connection test';
+
+  @override
+  String get aiProviderSectionTasks => 'What it writes';
+
+  @override
+  String get aiProviderSectionUsage => 'Usage and limits';
+
+  @override
+  String get aiProviderSentEmpty => 'Nothing sent yet.';
+
+  @override
+  String aiProviderSentLine(String task, int count) {
+    return '$task · $count tokens';
+  }
+
+  @override
+  String get aiProviderSentLog => 'Sent log';
+
+  @override
+  String get aiProviderSubscriptionNote =>
+      'Only have a Claude or ChatGPT subscription? A subscription does not include an API key. Use it through \"Link an assistant (MCP)\", with no key and no extra cost.';
+
+  @override
+  String get aiProviderTasksNote =>
+      'A model for each job. Each feature is switched on from its own settings once it arrives.';
+
+  @override
+  String aiProviderTestFailed(String when) {
+    return 'Failed $when';
+  }
+
+  @override
+  String get aiProviderTesting => 'Testing…';
+
+  @override
+  String get aiProviderTestLoading =>
+      'A local model can take a minute to load the first time.';
+
+  @override
+  String get aiProviderTestNever => 'Not tested yet';
+
+  @override
+  String get aiProviderTestNow => 'Test now';
+
+  @override
+  String aiProviderTestPassed(String when) {
+    return 'Passed $when';
+  }
+
+  @override
+  String get aiProviderTestShort => 'Test';
+
+  @override
+  String get aiProviderThisMonth => 'This month';
+
+  @override
+  String get aiProviderThisMonthPhone => 'This month on this phone';
+
+  @override
+  String get aiProviderTitle => 'Provider';
+
+  @override
+  String aiProviderUsageAmount(String amount) {
+    return 'About $amount by your price table.';
+  }
+
+  @override
+  String get aiProviderUsageLocal => 'No cost, so no cap.';
+
+  @override
+  String get aiProviderUsageNoPrice => 'Add prices to see an amount.';
+
+  @override
+  String aiProviderUsedOfCap(String used, String cap) {
+    return '$used of $cap tokens';
+  }
+
+  @override
+  String aiProviderUsedTokens(String used) {
+    return '$used tokens';
+  }
+
+  @override
+  String get aiSave => 'Save';
+
+  @override
+  String get aiTaskSummary => 'Summary';
+
+  @override
+  String get aiTaskSummaryCost => 'An hour-long clip: about 9 thousand tokens';
+
+  @override
+  String get aiTaskTags => 'Automatic tags';
+
+  @override
+  String get aiTaskTagsCost => 'Many light jobs: the smaller model is enough';
+
+  @override
+  String get aiTaskTranslation => 'Translation';
+
+  @override
+  String get aiTaskTranslationCost =>
+      'The dearest job: its output is as long as its input';
+
+  @override
+  String get aiTemplateAnthropic => 'Claude models';
+
+  @override
+  String get aiTemplateDeepSeek => 'Low cost, and both request shapes';
+
+  @override
+  String get aiTemplateGemini =>
+      'A free key makes your texts training material that people read';
+
+  @override
+  String get aiTemplateGroq => 'Fast, with open models';
+
+  @override
+  String get aiTemplateLmStudio => 'The same, with a window of its own';
+
+  @override
+  String get aiTemplateOllama =>
+      'You install it and pull its model; the app only connects to it';
+
+  @override
+  String get aiTemplateOpenAi => 'GPT models';
+
+  @override
+  String get aiTemplateOpenRouter => 'One key for many providers';
+
+  @override
+  String get aiTemplateOther => 'Another address…';
+
+  @override
+  String get aiTemplateOtherHint => 'Any server that speaks the OpenAI shape';
+
+  @override
+  String get aiWizardAddLocal => 'Add the provider';
+
+  @override
+  String get aiWizardAddressBad => 'This is not an address a provider can use.';
+
+  @override
+  String get aiWizardAddressField => 'Address';
+
+  @override
+  String get aiWizardAddressFieldPhone =>
+      'The program\'s address on your network';
+
+  @override
+  String get aiWizardAddressQuery =>
+      'The key goes in its own field, not in the address.';
+
+  @override
+  String get aiWizardAddressTitle => 'The address';
+
+  @override
+  String get aiWizardAgree => 'Agree and add the provider';
+
+  @override
+  String get aiWizardBack => 'Back';
+
+  @override
+  String get aiWizardBeforePaste => 'Before you paste it';
+
+  @override
+  String get aiWizardChooseTitle => 'Choose the provider';
+
+  @override
+  String get aiWizardCloudGroup => 'On the internet, with a key';
+
+  @override
+  String get aiWizardDisclosureTitle => 'What leaves your device';
+
+  @override
+  String get aiWizardFeaturesOff =>
+      'The features stay off after this step. You switch each one on from its own settings.';
+
+  @override
+  String get aiWizardKeyCreate => 'Create a key on the provider\'s keys page.';
+
+  @override
+  String get aiWizardKeyField => 'Paste the key';
+
+  @override
+  String get aiWizardKeyForeign => 'This looks like another provider\'s key.';
+
+  @override
+  String get aiWizardKeyNoteComputer =>
+      'Kept encrypted on this computer alone, and never shown after saving. Clear the clipboard after pasting.';
+
+  @override
+  String get aiWizardKeyNotePhone =>
+      'Kept encrypted on this phone alone, and never shown after saving. The keyboard does not learn it.';
+
+  @override
+  String get aiWizardKeyTitle => 'The key';
+
+  @override
+  String get aiWizardLocalAlwaysOn =>
+      'For your phone to reach it too, run it on a machine that is always on and open it to the network.';
+
+  @override
+  String get aiWizardLocalGroup => 'On my network, no key';
+
+  @override
+  String get aiWizardLocalInstall =>
+      'The app does not install the program or pull its models. Install it and pull a model from it first.';
+
+  @override
+  String get aiWizardLocalListens =>
+      'The program listens on its own machine only until you open it to the network in its settings.';
+
+  @override
+  String get aiWizardLocalOpen =>
+      'The program has no password: everyone on your network reaches it once it is opened to it.';
+
+  @override
+  String get aiWizardLocalPhoneAddress =>
+      'Type the address of the machine the program runs on. localhost means the phone itself, so it does not work here.';
+
+  @override
+  String get aiWizardModelsTitle => 'A model for each job';
+
+  @override
+  String get aiWizardNext => 'Next';
+
+  @override
+  String get aiWizardNoCharge =>
+      'Nothing is charged now. Every job starts when you ask, and its cost is shown first.';
+
+  @override
+  String get aiWizardNotSentBody =>
+      'The video, the audio, your server\'s address, and anything in your library you did not ask about.';
+
+  @override
+  String get aiWizardNotSentTitle => 'Not sent';
+
+  @override
+  String get aiWizardOpenKeys => 'Open the keys page';
+
+  @override
+  String aiWizardPolicyTitle(String name) {
+    return '$name\'s policy';
+  }
+
+  @override
+  String get aiWizardProxyKey => 'Key (only if you put a proxy in front of it)';
+
+  @override
+  String get aiWizardProxyKeyHint => 'Leave it empty';
+
+  @override
+  String get aiWizardRecommended => 'Recommended';
+
+  @override
+  String get aiWizardRetest => 'Test again';
+
+  @override
+  String get aiWizardSentBody =>
+      'The text of a clip you ask about, packed small, with its title, channel name and length.';
+
+  @override
+  String get aiWizardSentTitle => 'Sent to the provider';
+
+  @override
+  String aiWizardStep(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get aiWizardSubscription =>
+      'A Claude or ChatGPT subscription does not include an API key. A key is created and paid for on the provider’s developer pages, and billed by use.';
+
+  @override
+  String get aiWizardSubscriptionOnly => 'I only have a subscription';
+
+  @override
+  String get aiWizardTestButton => 'Test the connection';
+
+  @override
+  String get aiWizardTestTitle => 'Connection test';
+
+  @override
+  String get aiWizardTipLimit =>
+      'A spending limit at the provider itself. The app\'s cap is the second line of defence, not the first.';
+
+  @override
+  String get aiWizardTipOwnKey =>
+      'A key for this app alone, not one other tools share: cancelling it stops nothing else.';
+
+  @override
+  String get aiWizardTipScope =>
+      'The narrowest permission the provider allows for the key.';
+
+  @override
+  String get aiWizardTitle => 'Add a provider';
+
+  @override
+  String get aiWizardTypeModel => 'Model name';
+
+  @override
+  String get aiWizardYouSeeBody =>
+      'Every send is listed in the sent log: the time, the clip and the tokens, never the content.';
+
+  @override
+  String get aiWizardYouSeeTitle => 'You see it';
+
+  @override
   String get allDownloadsFinished => 'All downloads finished.';
 
   @override

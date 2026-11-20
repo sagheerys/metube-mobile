@@ -4,6 +4,7 @@ import 'package:mt_core/mt_core.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../di.dart';
+import '../ai/provider_data.dart';
 import '../library/library_providers.dart';
 import '../subscriptions/subscriptions_providers.dart';
 import '../transcripts/subtitles.dart';
@@ -30,7 +31,8 @@ enum SettingsPane {
   sync,
   updates,
   logs,
-  about;
+  about,
+  provider;
 
   /// **Each section has its own address**, so a message about a problem
   /// can open the very page that fixes it rather than the settings home.
@@ -154,6 +156,17 @@ List<(String, List<SettingsEntry>)> settingsGroups(
           MTIcons.info,
           l10n.aboutApp,
           v.about(),
+        ),
+      ],
+    ),
+    (
+      l10n.settingsGroupAi,
+      [
+        SettingsEntry(
+          SettingsPane.provider,
+          MTIcons.sparkle,
+          l10n.aiProviderTitle,
+          v.provider(),
         ),
       ],
     ),
@@ -283,6 +296,17 @@ class _Values {
     return mtMetaLine([
       ref.watch(installedVersionProvider).valueOrNull?.$1,
       if (state.autoCheck) l10n.autoCheckUpdates,
+    ]);
+  }
+
+  String provider() {
+    final state = ref.watch(aiProviderStateProvider).valueOrNull;
+    final s = state?.settings;
+    if (state == null) return l10n.aiProviderHintPhone;
+    if (s == null) return l10n.settingsValueNotSet;
+    return mtMetaLine([
+      if (s.template.custom) s.endpoint.host else s.template.name,
+      if (state.missingKey) l10n.aiProviderKeyMissing,
     ]);
   }
 

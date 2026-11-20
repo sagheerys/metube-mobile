@@ -1,0 +1,155 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mt_ai/mt_ai.dart';
+
+import '../../di.dart';
+
+/// The provider's settings in Super's preferences and its key in the
+/// phone's encrypted store. The same rules as Ember's.
+final aiProviderStoreProvider = Provider<AiProviderStore>(
+  (ref) => AiProviderStore(
+    store: ref.watch(keyValueStoreProvider),
+    secrets: ref.watch(secretStoreProvider),
+    mutex: ref.watch(prefsMutexProvider),
+  ),
+);
+
+/// What was spent on this phone; overridden in main. Null (tests) keeps
+/// no count.
+final aiLedgerProvider = Provider<AiLedger?>((ref) => null);
+
+/// How requests leave; tests hand in replies here.
+final aiTransportProvider = Provider<AiTransport Function(AiEndpoint)?>(
+  (ref) => null,
+);
+
+/// The provider page as it stands.
+final class AiProviderState {
+  const AiProviderState({
+    this.settings,
+    this.keySaved = false,
+    this.budget = const AiBudget(),
+    this.prices = const {},
+  });
+
+  final AiProviderSettings? settings;
+  final bool keySaved;
+  final AiBudget budget;
+  final Map<String, AiPrice> prices;
+
+  bool get missingKey =>
+      settings != null && settings!.template.needsKey && !keySaved;
+}
+
+final aiProviderStateProvider =
+    AsyncNotifierProvider<AiProviderController, AiProviderState>(
+      AiProviderController.new,
+    );
+
+/// Every change the provider page makes, each saved at once.
+class AiProviderController extends AsyncNotifier<AiProviderState> {
+  AiProviderStore get _store => ref.read(aiProviderStoreProvider);
+
+  @override
+  Future<AiProviderState> build() => _read();
+
+  Future<AiProviderState> _read() async {
+    final s = await _store.read();
+    return AiProviderState(
+      settings: s,
+      keySaved: s != null && await _store.readKey(s) != null,
+      budget: await _store.budget(),
+      prices: await _store.prices(),
+    );
+  }
+
+  Future<void> _change(Future<void> Function() write) async {
+    await write();
+    state = AsyncData(await _read());
+  }
+
+  /// The provider ready for a request, with [key] in place of the saved
+  /// one when the setup tests a key not yet saved.
+  Future<AiProvider?> provider({
+    AiProviderSettings? settings,
+    AiSecret? key,
+  }) async {
+    final s = settings ?? state.valueOrNull?.settings;
+    if (s == null) return null;
+    final saved = key == null ? await _store.readKey(s) : null;
+    final endpoint = s.endpoint;
+    return AiProvider(
+      endpoint,
+      key: key != null && !key.isEmpty ? AiKey(endpoint.host, key) : saved,
+      transport: ref.read(aiTransportProvider)?.call(endpoint),
+    );
+  }
+
+  Future<void> add(AiProviderSettings settings, {AiSecret? key}) =>
+      _change(() => _store.save(settings, key: key));
+
+  Future<void> change(AiProviderSettings Function(AiProviderSettings) f) =>
+      _change(() async {
+        final s = await _store.read();
+        if (s != null) await _store.save(f(s));
+      });
+
+  Future<void> replaceKey(AiSecret key) => _change(() async {
+    final s = await _store.read();
+    if (s != null) await _store.save(s, key: key);
+  });
+
+  Future<void> deleteKey() => _change(_store.deleteKey);
+
+  Future<void> remove() => _change(_store.remove);
+
+  Future<void> setBudget(int? tokens) =>
+      _change(() => _store.setBudget(tokens));
+
+  Future<void> setPrices(Map<String, AiPrice> prices) =>
+      _change(() => _store.setPrices(prices));
+
+  /// Tests the saved provider and keeps what it found.
+  Future<AiConnectionReport?> test() async {
+    final s = state.valueOrNull?.settings;
+    final p = await provider();
+    if (s == null || p == null) return null;
+    final report = await testConnection(p, model: s.modelFor(AiTask.summary));
+    await change(
+      (now) => now.copyWith(
+        check: AiCheck(
+          at: DateTime.now(),
+          passed: report.passed,
+          models: report.models.length,
+          structured: report.passed,
+          failure: report.failure?.kind.name,
+        ),
+      ),
+    );
+    return report;
+  }
+}
+
+final aiUsageProvider = FutureProvider<AiMonth?>((ref) async {
+  ref.watch(aiProviderStateProvider);
+  return ref.watch(aiLedgerProvider)?.month();
+});
+
+final aiSentProvider = FutureProvider<List<AiSent>>(
+  (ref) async => await ref.watch(aiLedgerProvider)?.sent() ?? const [],
+);
+
+final aiModelsProvider = FutureProvider.autoDispose<List<AiModel>>((ref) async {
+  final p = await ref.read(aiProviderStateProvider.notifier).provider();
+  return p == null ? const [] : p.models();
+});
+
+/// The ledger in the app's own folder, kept off Google's cloud backup with
+/// the rest of `ai/`.
+List<Override> aiProviderOverrides(Directory support) => [
+  aiLedgerProvider.overrideWithValue(
+    AiLedger(File('${support.path}/ai/ledger.json')),
+  ),
+];

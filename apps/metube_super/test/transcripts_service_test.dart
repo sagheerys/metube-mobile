@@ -246,14 +246,16 @@ void main() {
     final modern = File(
       'android/app/src/main/res/xml/data_extraction_rules.xml',
     ).readAsStringSync();
-    const rule = '<exclude domain="file" path="transcripts/"/>';
-
-    expect(legacy, contains(rule));
     final cloud = modern.substring(
       modern.indexOf('<cloud-backup>'),
       modern.indexOf('</cloud-backup>'),
     );
-    expect(cloud, contains(rule));
+    // The AI results and their ledger, under the same ceiling.
+    for (final folder in ['transcripts/', 'ai/']) {
+      final rule = '<exclude domain="file" path="$folder"/>';
+      expect(legacy, contains(rule), reason: folder);
+      expect(cloud, contains(rule), reason: folder);
+    }
   });
 }
 

@@ -1,0 +1,110 @@
+import 'package:mt_ai/mt_ai.dart';
+import 'package:mt_core/mt_core.dart';
+import 'package:test/test.dart';
+
+void main() {
+  late MemoryKeyValueStore prefs;
+  late MemorySecretStore secrets;
+  late AiProviderStore store;
+
+  setUp(() {
+    prefs = MemoryKeyValueStore();
+    secrets = MemorySecretStore();
+    store = AiProviderStore(
+      store: prefs,
+      secrets: secrets,
+      mutex: PrefsMutex(),
+      prefix: 'ember_',
+    );
+  });
+
+  AiProviderSettings deepseek() => AiProviderSettings(
+    templateId: 'deepseek',
+    address: AiTemplates.deepSeek.address,
+    addedAt: DateTime.utc(2026, 11, 20),
+  );
+
+  const raw = 'sk-test0000aaaa1111bbbb';
+
+  test('nothing saved: no provider, nothing to send with', () async {
+    expect(await store.read(), isNull);
+    expect(await store.provider(), isNull);
+  });
+
+  test('saved with its key, read back for its own host', () async {
+    await store.save(deepseek(), key: AiSecret(raw));
+    final s = (await store.read())!;
+    expect(s.templateId, 'deepseek');
+    expect((await store.readKey(s))!.secret.reveal(), raw);
+    expect((await store.provider())!.endpoint.host, 'api.deepseek.com');
+    expect(await prefs.keys(), {'ember_ai_provider'});
+    expect(
+      '${await prefs.get('ember_ai_provider')}',
+      isNot(contains(raw)),
+      reason: 'the key never goes into the preferences',
+    );
+  });
+
+  test('a cloud provider without its key is not ready to send', () async {
+    await store.save(deepseek());
+    expect(await store.provider(), isNull);
+  });
+
+  test('a local one needs none', () async {
+    await store.save(
+      AiProviderSettings(
+        templateId: 'ollama',
+        address: 'http://192.168.2.87:11434',
+        addedAt: DateTime.utc(2026, 11, 20),
+      ),
+    );
+    expect((await store.provider())!.endpoint.local, isTrue);
+  });
+
+  test('another host drops the key: it never follows the address', () async {
+    await store.save(deepseek(), key: AiSecret(raw));
+    await store.save(
+      AiProviderSettings(
+        templateId: 'other',
+        address: 'https://api.elsewhere.example/v1',
+        addedAt: DateTime.utc(2026, 11, 20),
+      ),
+    );
+    expect(await secrets.read(SecretKeys.aiProviderKey), isNull);
+    // Another address may need no key; it goes without the old one.
+    expect((await store.provider())!.key, isNull);
+  });
+
+  test('the same host keeps its key when settings change', () async {
+    await store.save(deepseek(), key: AiSecret(raw));
+    await store.save(
+      deepseek().copyWith(models: const {AiTask.summary: 'deepseek-flash'}),
+    );
+    expect(await store.provider(), isNotNull);
+  });
+
+  test('removing forgets settings and key', () async {
+    await store.save(deepseek(), key: AiSecret(raw));
+    await store.remove();
+    expect(await store.read(), isNull);
+    expect(await secrets.read(SecretKeys.aiProviderKey), isNull);
+  });
+
+  test('cap and prices', () async {
+    expect((await store.budget()).tokens, isNull);
+    await store.setBudget(2000000);
+    expect((await store.budget()).tokens, 2000000);
+    await store.setBudget(0);
+    expect((await store.budget()).tokens, isNull);
+    await store.setPrices({
+      'deepseek-flash': const AiPrice(
+        input: 0.1,
+        output: 0.4,
+        cachedInput: 0.01,
+      ),
+    });
+    final p = (await store.prices())['deepseek-flash']!;
+    expect(p.output, 0.4);
+    expect(p.cachedInput, 0.01);
+  });
+}

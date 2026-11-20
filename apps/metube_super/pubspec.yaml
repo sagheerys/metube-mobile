@@ -10,6 +10,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # The AI provider: Super and Ember only; Lite never depends on it.
+  mt_ai:
+    path: ../../packages/mt_ai
   mt_core:
     path: ../../packages/mt_core
   mt_media:

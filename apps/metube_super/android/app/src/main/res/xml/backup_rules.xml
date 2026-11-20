@@ -17,9 +17,11 @@
 <!--
   Transcripts are excluded too: Google stops backing up an app whose data
   passes 25MB, and a large library's transcripts would take every setting
-  down with them. They can be exported by hand, and fetched again.
+  down with them. They can be exported by hand, and fetched again. The
+  AI results and their ledger (`ai/`) are left out for the same reason.
 -->
 <full-backup-content>
     <exclude domain="sharedpref" path="FlutterSecureStorage.xml"/>
     <exclude domain="file" path="transcripts/"/>
+    <exclude domain="file" path="ai/"/>
 </full-backup-content>

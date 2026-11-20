@@ -112,6 +112,7 @@ void main() {
       SettingsPane.updates: l10n.updates,
       SettingsPane.logs: l10n.diagnosticLogs,
       SettingsPane.about: l10n.aboutApp,
+      SettingsPane.provider: l10n.aiProviderTitle,
     };
     expect(titles.keys, SettingsPane.values, reason: 'a section without a row');
     expect(

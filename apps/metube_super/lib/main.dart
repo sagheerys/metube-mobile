@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'di.dart';
+import 'features/ai/provider_data.dart';
 import 'features/library/library_actions.dart';
 import 'features/library/share_flow.dart';
 import 'features/settings/auto_switch.dart';
@@ -130,6 +131,7 @@ Future<void> main() async {
         playbackResolverProvider.overrideWithValue(resolver),
         audioHandlerProvider.overrideWithValue(handler),
         loggerProvider.overrideWithValue(logger),
+        ...aiProviderOverrides(logsDir),
       ],
       child: const SuperApp(),
     ),

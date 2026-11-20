@@ -107,7 +107,7 @@ final class AiFailure implements Exception {
     if (status != null) 'HTTP $status',
     ?code,
     if (requestId != null) 'request $requestId',
-    if (model != null) 'model $model',
+    if (model case final m? when m.isNotEmpty) 'model $m',
     ?message,
   ].join(' · ');
 

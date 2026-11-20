@@ -80,6 +80,678 @@ class MTLocalizationsAr extends MTLocalizations {
   String get addingToServer => 'جارٍ الإرسال إلى السيرفر…';
 
   @override
+  String get aiCapField => 'توكن في الشهر';
+
+  @override
+  String get aiCapRemove => 'بلا سقف';
+
+  @override
+  String get aiCapTitle => 'السقف الشهري';
+
+  @override
+  String get aiChangeProviderBody =>
+      'المفتاح مربوط بعنوان مزوّده، فلا يُرسل إلى عنوان آخر. ستلصق مفتاح المزوّد الجديد في المعالج.';
+
+  @override
+  String get aiChangeProviderNote => 'ما وُلِّد سابقاً يبقى ولا يُعاد حسابه.';
+
+  @override
+  String get aiChangeProviderTitle => 'تغيير المزوّد يمسح المفتاح المحفوظ';
+
+  @override
+  String get aiCheckKey => 'المفتاح مقبول';
+
+  @override
+  String get aiCheckKeyFailed => 'المفتاح لم يُقبل';
+
+  @override
+  String get aiCheckKeyLocal => 'لا يلزم مفتاح';
+
+  @override
+  String get aiCheckModels => 'قائمة النماذج قُرئت';
+
+  @override
+  String get aiCheckModelsFailed => 'لا نماذج في القائمة';
+
+  @override
+  String aiCheckReach(String host) {
+    return 'وصلنا إلى $host';
+  }
+
+  @override
+  String aiCheckReachFailed(String host) {
+    return 'تعذّر الوصول إلى $host';
+  }
+
+  @override
+  String get aiCheckStructured => 'المخرج المقيّد يعمل';
+
+  @override
+  String get aiCheckStructuredFailed => 'لم يأتِ جواب بالشكل المطلوب';
+
+  @override
+  String get aiContextField => 'توكن';
+
+  @override
+  String get aiContextTitle => 'سياق النموذج';
+
+  @override
+  String get aiCopyErrorDetails => 'انسخ تفاصيل الخطأ';
+
+  @override
+  String get aiDeleteKeyBody =>
+      'يتوقف التلخيص والوسوم والترجمة من أزرار التطبيق، وما وُلِّد يبقى.';
+
+  @override
+  String get aiDeleteKeyNote =>
+      'حذفه هنا لا يلغيه عند المزوّد. إن شككت أنه تسرّب فألغِه من صفحة المفاتيح عنده.';
+
+  @override
+  String get aiDeleteKeyTitle => 'حذف المفتاح من هذا الجهاز؟';
+
+  @override
+  String get aiErrorDetailsCopied => 'نُسخت تفاصيل الخطأ';
+
+  @override
+  String get aiFailCancelled => 'أُلغي.';
+
+  @override
+  String get aiFailCertificate =>
+      'تعذّر التحقق من شهادة المزوّد. راجع تاريخ هذا الجهاز ووقته.';
+
+  @override
+  String get aiFailCutAfterSend =>
+      'انقطع الرد. قد يكون المزوّد احتسب هذا الطلب.';
+
+  @override
+  String get aiFailDailyQuota => 'حصة اليوم انتهت. يُستأنف غداً.';
+
+  @override
+  String get aiFailInputTooLong => 'المقطع أطول مما يتّسع له هذا النموذج.';
+
+  @override
+  String get aiFailKeyRejected => 'المزوّد رفض المفتاح. راجعه في صفحة المزوّد.';
+
+  @override
+  String get aiFailLocalInputCut =>
+      'النموذج قرأ جزءاً من النص. اضبط سياق النموذج على ما يستعمله البرنامج.';
+
+  @override
+  String get aiFailLocalModelMissing =>
+      'لا نموذج منزَّل في برنامجك المحلي. نزّل نموذجاً منه، ثم أعد الاختبار.';
+
+  @override
+  String get aiFailLocalModelTooBig =>
+      'النموذج لم يُحمَّل في المهلة. قد لا يتّسع له جهازك، فاختر أصغر.';
+
+  @override
+  String get aiFailLocalOnly => '«محلي فقط» مفعّل، وهذا العنوان خارج شبكتك.';
+
+  @override
+  String get aiFailMalformed => 'رد النموذج لم يأتِ بالشكل المطلوب.';
+
+  @override
+  String aiFailModelUnavailable(String model) {
+    return 'النموذج $model غير متاح. اختر غيره.';
+  }
+
+  @override
+  String get aiFailNotAProvider => 'هذا العنوان لا يجيب كمزوّد ذكاء. راجعه.';
+
+  @override
+  String get aiFailOtherHost =>
+      'لم يُرسل الطلب: كان يشير إلى عنوان غير عنوان المزوّد.';
+
+  @override
+  String get aiFailOutOfCredit => 'رصيدك عند المزوّد انتهى أو بلغ حدّه.';
+
+  @override
+  String get aiFailPlainHttp =>
+      'عنوان http خارج شبكتك يرسل النص بلا تشفير. استعمل https.';
+
+  @override
+  String get aiFailProviderDown => 'المزوّد لا يستجيب الآن.';
+
+  @override
+  String aiFailRateLimited(int seconds) {
+    return 'المزوّد يطلب التمهّل. يُستأنف بعد $seconds ثانية.';
+  }
+
+  @override
+  String get aiFailRateLimitedSoon => 'المزوّد يطلب التمهّل. يُستأنف بعد قليل.';
+
+  @override
+  String get aiFailRefused => 'النموذج امتنع عن هذا المقطع.';
+
+  @override
+  String get aiFailThinkingSpent =>
+      'النموذج صرف حدّه كله في التفكير ولم يكتب جواباً. اختر نموذجاً لا يفكّر قبل الجواب.';
+
+  @override
+  String get aiFailTruncated => 'الرد انقطع قبل تمامه.';
+
+  @override
+  String aiFailUnknown(String code) {
+    return 'خطأ من المزوّد ($code).';
+  }
+
+  @override
+  String get aiFailUnreachable => 'تعذّر الوصول إلى المزوّد.';
+
+  @override
+  String get aiFailUnreachableLocal =>
+      'الجهاز الذي يشغّل النموذج مطفأ أو خارج شبكتك.';
+
+  @override
+  String get aiModelPickerEmpty => 'المزوّد لم يسرد نماذج، فاكتب الاسم.';
+
+  @override
+  String get aiModelPickerTitle => 'اختر نموذجاً';
+
+  @override
+  String get aiPolicyDependsOnRoute =>
+      'ما يحدث له بحسب المزوّد الذي يُوجَّه إليه الطلب، ولا يُختار منهم من يحتفظ به.';
+
+  @override
+  String get aiPolicyFreeKeyTrains =>
+      'بالمفتاح المجاني تصير نصوصك مادة تدريب لنماذجه وقد يقرؤها بشر. والمفتاح المدفوع لا.';
+
+  @override
+  String get aiPolicyNoTraining30Days =>
+      'سياسة هذا المزوّد: لا يدرّب على ما يُرسل، ويحفظه 30 يوماً.';
+
+  @override
+  String get aiPolicyNoTrainingAbuse =>
+      'سياسة هذا المزوّد: لا يدرّب على ما يُرسل، ويحفظه حتى 30 يوماً لكشف الإساءة.';
+
+  @override
+  String get aiPolicyUnchecked =>
+      'لم نتحقق من سياسة هذا المزوّد. اقرأها في موقعه قبل أن ترسل شيئاً خاصاً.';
+
+  @override
+  String get aiPricesHint =>
+      'لكل مليون توكن، كما يكتبها المزوّد. الأسعار تتغيّر، فلا يحفظ التطبيق أسعاراً من عنده.';
+
+  @override
+  String get aiPricesInput => 'المدخل';
+
+  @override
+  String get aiPricesNone => 'اختر نموذجاً لعمل أولاً.';
+
+  @override
+  String get aiPricesOutput => 'المخرج';
+
+  @override
+  String get aiPricesTitle => 'جدول الأسعار';
+
+  @override
+  String get aiProviderAdd => 'أضف مزوّداً';
+
+  @override
+  String get aiProviderAddKey => 'أضف مفتاحاً';
+
+  @override
+  String get aiProviderCap => 'سقف شهري';
+
+  @override
+  String get aiProviderCapHint =>
+      'عند 80% تنبيه، وعند السقف يقف الطابور حتى ترفعه.';
+
+  @override
+  String get aiProviderCapNone => 'بلا سقف';
+
+  @override
+  String get aiProviderChange => 'غيّر المزوّد';
+
+  @override
+  String get aiProviderChangeShort => 'غيّر';
+
+  @override
+  String aiProviderCheckSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نموذج',
+      many: '$count نموذجاً',
+      few: '$count نماذج',
+      two: 'نموذجان',
+      one: 'نموذج واحد',
+      zero: 'لا نماذج',
+    );
+    return 'المفتاح مقبول · المخرج المقيّد يعمل · $_temp0';
+  }
+
+  @override
+  String aiProviderCheckSummaryLocal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نموذج',
+      many: '$count نموذجاً',
+      few: '$count نماذج',
+      two: 'نموذجان',
+      one: 'نموذج واحد',
+      zero: 'لا نماذج',
+    );
+    return 'المخرج المقيّد يعمل · $_temp0 في البرنامج';
+  }
+
+  @override
+  String get aiProviderContext => 'سياق النموذج';
+
+  @override
+  String get aiProviderContextHint =>
+      'النص الأطول يُقطَّع على الفصول ثم يُجمع. إن رفعت السياق في البرنامج فارفعه هنا أيضاً.';
+
+  @override
+  String aiProviderContextValue(int count) {
+    return '$count توكن';
+  }
+
+  @override
+  String get aiProviderDeleteKey => 'احذف';
+
+  @override
+  String get aiProviderDisclosure =>
+      'يُرسل إلى المزوّد نص المقطع الذي تطلبه وعنوانه واسم قناته. لا يُرسل الفيديو ولا الصوت.';
+
+  @override
+  String get aiProviderDisclosureLocal =>
+      'النص لا يغادر شبكتك. والطلبات تمرّ داخلها بلا تشفير، فيراها من يراقب الشبكة.';
+
+  @override
+  String get aiProviderEdit => 'غيّر';
+
+  @override
+  String get aiProviderHint =>
+      'الخدمة التي تولّد الملخص والوسوم والترجمة حين تطلبها من أزرار التطبيق. تدفع لها بالاستهلاك بمفتاح API، أو تشغّل نموذجاً في شبكتك بلا كلفة. وربط المساعد (MCP) طريق آخر لا يحتاج مزوّداً.';
+
+  @override
+  String get aiProviderHintPhone =>
+      'الخدمة التي تولّد الملخص والوسوم والترجمة حين تطلبها من أزرار التطبيق. تدفع لها بالاستهلاك بمفتاح API، أو تتصل بنموذج يعمل في شبكتك بلا كلفة.';
+
+  @override
+  String get aiProviderKeyHint =>
+      'لا يُعرض بعد حفظه، ولا يدخل النسخة الاحتياطية ولا المزامنة.';
+
+  @override
+  String get aiProviderKeyMissing => 'لا مفتاح هنا: الصقه من جديد';
+
+  @override
+  String get aiProviderKeyMissingHint =>
+      'المفتاح لا يُستعاد من نسخة احتياطية ولا تنقله المزامنة.';
+
+  @override
+  String get aiProviderKeyNone => 'بلا مفتاح';
+
+  @override
+  String get aiProviderKeyNoneHint =>
+      'هذا البرنامج لا يطلب مفتاحاً. إن وضعت أمامه وكيلاً بمفتاح فأضفه هنا.';
+
+  @override
+  String aiProviderKeySavedComputer(String date) {
+    return 'محفوظ على هذا الكمبيوتر · أُضيف $date';
+  }
+
+  @override
+  String aiProviderKeySavedPhone(String date) {
+    return 'محفوظ على هذا الجوال · أُضيف $date';
+  }
+
+  @override
+  String get aiProviderLocalOnly => 'محلي فقط';
+
+  @override
+  String get aiProviderLocalOnlyHint =>
+      'لا يُرسل شيء إلا إلى عنوان في شبكتك، بحكم العنوان الذي يُتصل به فعلاً. تفعيله يوقف هذا المزوّد لأنه على الإنترنت.';
+
+  @override
+  String get aiProviderLocalOnlyOn => 'مفعّل: لا يُرسل شيء خارج شبكتك.';
+
+  @override
+  String get aiProviderNoModel => 'اختر نموذجاً';
+
+  @override
+  String get aiProviderNoneBody =>
+      'أضف مزوّداً لتعمل أزرار «لخّص» و«ترجم» والوسوم التلقائية. المعالج يأخذك خطوة خطوة، ومنها إنشاء المفتاح.';
+
+  @override
+  String get aiProviderNoneBodyPhone =>
+      'أضف مزوّداً لتعمل أزرار «لخّص» و«ترجم» هنا. المعالج يأخذك خطوة خطوة.';
+
+  @override
+  String get aiProviderNoneKey =>
+      'المفتاح لا ينتقل من الكمبيوتر: يُلصق هنا أيضاً إن أردت أن يلخّص الجوال بنفسه.';
+
+  @override
+  String get aiProviderNoneSync =>
+      'ما يولّده الكمبيوتر يصل هنا بالمزامنة، ويُقرأ بلا مزوّد على الجوال.';
+
+  @override
+  String get aiProviderNoneTitle => 'لا مزوّد بعد';
+
+  @override
+  String get aiProviderNoneTitlePhone => 'لا مزوّد على هذا الجوال';
+
+  @override
+  String get aiProviderPrices => 'جدول الأسعار';
+
+  @override
+  String get aiProviderReplaceKey => 'استبدل';
+
+  @override
+  String get aiProviderRowKey => 'المفتاح';
+
+  @override
+  String get aiProviderRowProvider => 'المزوّد';
+
+  @override
+  String get aiProviderRowTest => 'اختبار الاتصال';
+
+  @override
+  String get aiProviderSectionTasks => 'ما يولّده';
+
+  @override
+  String get aiProviderSectionUsage => 'الاستهلاك والحدود';
+
+  @override
+  String get aiProviderSentEmpty => 'لم يُرسل شيء بعد.';
+
+  @override
+  String aiProviderSentLine(String task, int count) {
+    return '$task · $count توكن';
+  }
+
+  @override
+  String get aiProviderSentLog => 'سجل ما أُرسل';
+
+  @override
+  String get aiProviderSubscriptionNote =>
+      'عندك اشتراك Claude أو ChatGPT فقط؟ الاشتراك لا يشمل مفتاح API. استعمله من «ربط مساعد (MCP)» بلا مفتاح ولا كلفة إضافية.';
+
+  @override
+  String get aiProviderTasksNote =>
+      'نموذج لكل عمل. وكل ميزة تُفعَّل من إعداداتها حين تصل.';
+
+  @override
+  String aiProviderTestFailed(String when) {
+    return 'لم ينجح $when';
+  }
+
+  @override
+  String get aiProviderTesting => 'يُختبر…';
+
+  @override
+  String get aiProviderTestLoading =>
+      'النموذج المحلي قد يأخذ دقيقة ليُحمَّل أول مرة.';
+
+  @override
+  String get aiProviderTestNever => 'لم يُختبر بعد';
+
+  @override
+  String get aiProviderTestNow => 'اختبر الآن';
+
+  @override
+  String aiProviderTestPassed(String when) {
+    return 'نجح $when';
+  }
+
+  @override
+  String get aiProviderTestShort => 'اختبر';
+
+  @override
+  String get aiProviderThisMonth => 'هذا الشهر';
+
+  @override
+  String get aiProviderThisMonthPhone => 'هذا الشهر على هذا الجوال';
+
+  @override
+  String get aiProviderTitle => 'المزوّد';
+
+  @override
+  String aiProviderUsageAmount(String amount) {
+    return 'نحو $amount بجدول أسعارك.';
+  }
+
+  @override
+  String get aiProviderUsageLocal => 'بلا كلفة، فلا سقف له.';
+
+  @override
+  String get aiProviderUsageNoPrice => 'أضف الأسعار لترى مبلغاً.';
+
+  @override
+  String aiProviderUsedOfCap(String used, String cap) {
+    return '$used من $cap توكن';
+  }
+
+  @override
+  String aiProviderUsedTokens(String used) {
+    return '$used توكن';
+  }
+
+  @override
+  String get aiSave => 'احفظ';
+
+  @override
+  String get aiTaskSummary => 'الملخص';
+
+  @override
+  String get aiTaskSummaryCost => 'مقطع ساعة: نحو 9 آلاف توكن';
+
+  @override
+  String get aiTaskTags => 'الوسوم التلقائية';
+
+  @override
+  String get aiTaskTagsCost => 'عمل كثير وخفيف، يكفيه النموذج الأصغر';
+
+  @override
+  String get aiTaskTranslation => 'الترجمة';
+
+  @override
+  String get aiTaskTranslationCost => 'أغلى الأعمال: مخرجها بحجم مدخلها';
+
+  @override
+  String get aiTemplateAnthropic => 'نماذج Claude';
+
+  @override
+  String get aiTemplateDeepSeek => 'كلفة منخفضة، ويتكلم الصيغتين';
+
+  @override
+  String get aiTemplateGemini =>
+      'المفتاح المجاني يجعل نصوصك مادة تدريب يراها بشر';
+
+  @override
+  String get aiTemplateGroq => 'سريع، ونماذج مفتوحة';
+
+  @override
+  String get aiTemplateLmStudio => 'مثله، بواجهة';
+
+  @override
+  String get aiTemplateOllama =>
+      'أنت تثبّته وتنزّل نموذجه، والتطبيق يتصل به فقط';
+
+  @override
+  String get aiTemplateOpenAi => 'نماذج GPT';
+
+  @override
+  String get aiTemplateOpenRouter => 'مفتاح واحد يوصل إلى مزوّدين كثر';
+
+  @override
+  String get aiTemplateOther => 'عنوان آخر…';
+
+  @override
+  String get aiTemplateOtherHint => 'أي خادم يتكلم صيغة OpenAI';
+
+  @override
+  String get aiWizardAddLocal => 'أضف المزوّد';
+
+  @override
+  String get aiWizardAddressBad => 'هذا ليس عنواناً يصلح لمزوّد.';
+
+  @override
+  String get aiWizardAddressField => 'العنوان';
+
+  @override
+  String get aiWizardAddressFieldPhone => 'عنوان البرنامج في شبكتك';
+
+  @override
+  String get aiWizardAddressQuery => 'المفتاح مكانه حقله، لا داخل العنوان.';
+
+  @override
+  String get aiWizardAddressTitle => 'العنوان';
+
+  @override
+  String get aiWizardAgree => 'أوافق وأضف المزوّد';
+
+  @override
+  String get aiWizardBack => 'السابق';
+
+  @override
+  String get aiWizardBeforePaste => 'قبل أن تلصقه';
+
+  @override
+  String get aiWizardChooseTitle => 'اختر المزوّد';
+
+  @override
+  String get aiWizardCloudGroup => 'على الإنترنت، بمفتاح';
+
+  @override
+  String get aiWizardDisclosureTitle => 'ما يغادر جهازك';
+
+  @override
+  String get aiWizardFeaturesOff =>
+      'الميزات تبقى متوقفة بعد هذه الخطوة. تفعّل كل واحدة من إعداداتها.';
+
+  @override
+  String get aiWizardKeyCreate => 'أنشئ مفتاحاً من صفحة المفاتيح عند المزوّد.';
+
+  @override
+  String get aiWizardKeyField => 'الصق المفتاح';
+
+  @override
+  String get aiWizardKeyForeign => 'يبدو مفتاح مزوّد آخر.';
+
+  @override
+  String get aiWizardKeyNoteComputer =>
+      'يُحفظ مشفَّراً على هذا الكمبيوتر وحده، ولا يُعرض بعد الحفظ. امسح الحافظة بعد اللصق.';
+
+  @override
+  String get aiWizardKeyNotePhone =>
+      'يُحفظ مشفَّراً على هذا الجوال وحده، ولا يُعرض بعد الحفظ. ولوحة المفاتيح لا تتعلّمه.';
+
+  @override
+  String get aiWizardKeyTitle => 'المفتاح';
+
+  @override
+  String get aiWizardLocalAlwaysOn =>
+      'ليصله جوالك أيضاً، شغّله على جهاز يعمل دائماً وافتحه للشبكة.';
+
+  @override
+  String get aiWizardLocalGroup => 'في شبكتي، بلا مفتاح';
+
+  @override
+  String get aiWizardLocalInstall =>
+      'التطبيق لا يثبّت البرنامج ولا ينزّل نماذجه. ثبّته ونزّل نموذجاً منه أولاً.';
+
+  @override
+  String get aiWizardLocalListens =>
+      'البرنامج يسمع على جهازه فقط حتى تفتحه للشبكة من إعداده.';
+
+  @override
+  String get aiWizardLocalOpen =>
+      'البرنامج بلا كلمة مرور: كل من في شبكتك يصله حين يُفتح لها.';
+
+  @override
+  String get aiWizardLocalPhoneAddress =>
+      'اكتب عنوان الجهاز الذي يعمل عليه البرنامج. كلمة localhost تعني الجوال نفسه، فلا تصلح هنا.';
+
+  @override
+  String get aiWizardModelsTitle => 'نموذج لكل عمل';
+
+  @override
+  String get aiWizardNext => 'التالي';
+
+  @override
+  String get aiWizardNoCharge =>
+      'لا شيء يُحسب الآن. كل عمل يبدأ بطلبك، وقبله سطر بكلفته.';
+
+  @override
+  String get aiWizardNotSentBody =>
+      'الفيديو، والصوت، وعنوان سيرفرك، وما لم تطلبه من مكتبتك.';
+
+  @override
+  String get aiWizardNotSentTitle => 'لا يُرسل';
+
+  @override
+  String get aiWizardOpenKeys => 'افتح صفحة المفاتيح';
+
+  @override
+  String aiWizardPolicyTitle(String name) {
+    return 'سياسة $name';
+  }
+
+  @override
+  String get aiWizardProxyKey => 'مفتاح (فقط إن وضعت وكيلاً أمامه)';
+
+  @override
+  String get aiWizardProxyKeyHint => 'اتركه فارغاً';
+
+  @override
+  String get aiWizardRecommended => 'موصى به';
+
+  @override
+  String get aiWizardRetest => 'أعد الاختبار';
+
+  @override
+  String get aiWizardSentBody =>
+      'نص المقطع الذي تطلبه مضغوطاً، وعنوانه، واسم قناته ومدته.';
+
+  @override
+  String get aiWizardSentTitle => 'يُرسل إلى المزوّد';
+
+  @override
+  String aiWizardStep(int step, int total) {
+    return 'الخطوة $step من $total';
+  }
+
+  @override
+  String get aiWizardSubscription =>
+      'اشتراك Claude أو ChatGPT لا يشمل مفتاح API. المفتاح يُنشأ ويُدفع من صفحة المطوّرين عند المزوّد، وحسابه بالاستهلاك.';
+
+  @override
+  String get aiWizardSubscriptionOnly => 'عندي اشتراك فقط';
+
+  @override
+  String get aiWizardTestButton => 'اختبر الاتصال';
+
+  @override
+  String get aiWizardTestTitle => 'اختبار الاتصال';
+
+  @override
+  String get aiWizardTipLimit =>
+      'حدّ صرف عند المزوّد نفسه. سقف التطبيق خط دفاع ثانٍ لا أول.';
+
+  @override
+  String get aiWizardTipOwnKey =>
+      'مفتاح خاص بهذا التطبيق، لا مفتاحاً تشاركه أدوات أخرى: إلغاؤه لا يعطّل غيره.';
+
+  @override
+  String get aiWizardTipScope => 'أضيق صلاحية يتيحها المزوّد للمفتاح.';
+
+  @override
+  String get aiWizardTitle => 'إضافة مزوّد';
+
+  @override
+  String get aiWizardTypeModel => 'اسم النموذج';
+
+  @override
+  String get aiWizardYouSeeBody =>
+      'كل إرسال يُسجَّل في «سجل ما أُرسل»: الوقت والمقطع وعدد التوكن، بلا محتوى.';
+
+  @override
+  String get aiWizardYouSeeTitle => 'تراه أنت';
+
+  @override
   String get allDownloadsFinished => 'اكتملت جميع التحميلات';
 
   @override
