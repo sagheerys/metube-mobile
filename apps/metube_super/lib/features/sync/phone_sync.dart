@@ -7,6 +7,7 @@ import 'package:mt_core/mt_core.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 
 import '../../di.dart';
+import '../ai/privacy_data.dart';
 import '../library/library_providers.dart';
 import '../playlists/playlists_providers.dart';
 import '../transcripts/transcripts_state.dart';
@@ -185,7 +186,7 @@ class PhoneSync {
         );
         _written = data;
       }
-      await _transcripts(folder, myId, others);
+      await _transcripts(folder, myId, others, outcome.snapshot.aiErasedAt);
       await store.setInt(
         PhoneSyncSettingsNotifier.lastKey,
         now.millisecondsSinceEpoch,
@@ -206,18 +207,20 @@ class PhoneSync {
     SyncFolder folder,
     String myId,
     List<SyncDevice> others,
+    int aiErasedAt,
   ) async {
     final sync = SyncTranscripts(
       folder: folder,
       myId: myId,
       local: await _ref.read(transcriptStoreProvider.future),
     );
+    await _ref.read(aiEraserProvider).catchUp(sync, aiErasedAt);
     final store = _ref.read(keyValueStoreProvider);
     if (await store.getBool(PhoneSyncSettingsNotifier.publishedKey) != true) {
       await sync.publishMissing(others);
       await store.setBool(PhoneSyncSettingsNotifier.publishedKey, true);
     }
-    final added = await sync.collect(others);
+    final added = await sync.collect(others, aiErasedAt: aiErasedAt);
     if (added.isEmpty) return;
     final index = await _ref.read(transcriptIndexProvider.future);
     added.forEach(index.add);

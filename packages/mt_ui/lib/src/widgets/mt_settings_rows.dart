@@ -19,11 +19,16 @@ class MTSettingsGroup extends StatelessWidget {
     required this.title,
     required this.rows,
     this.divided = true,
+    this.trailing,
   });
 
   final String title;
   final List<Widget> rows;
   final bool divided;
+
+  /// A control beside the heading that acts on the whole group, such as
+  /// the switch that stops all of it.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -51,10 +56,17 @@ class MTSettingsGroup extends StatelessWidget {
                   MTSpace.md,
                   MTSpace.xxs,
                 ),
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.labelSmall!
-                      .copyWith(color: p.ink3),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: Theme.of(context).textTheme.labelSmall!
+                            .copyWith(color: p.ink3),
+                      ),
+                    ),
+                    ?trailing,
+                  ],
                 ),
               ),
               for (var i = 0; i < rows.length; i++) ...[

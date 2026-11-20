@@ -6,6 +6,8 @@ import 'dart:math';
 import '../provider/ai_failure.dart';
 import 'ai_job.dart';
 
+part 'ai_queue_auto.dart';
+
 /// A running job that has said nothing for this long was cut short.
 const staleAfter = Duration(minutes: 2);
 
@@ -28,6 +30,8 @@ final class AiQueue {
   List<AiJob>? _jobs;
   AiQueueStop? _stop;
   int _droppedProblems = 0;
+  String? _autoDay;
+  int _autoCount = 0;
   Future<void> _writes = Future.value();
 
   DateTime get now => _clock();
@@ -54,6 +58,7 @@ final class AiQueue {
     required String host,
     required String model,
     String? source,
+    bool automatic = false,
   }) async {
     final jobs = await _load();
     final fresh = AiJob(
@@ -67,6 +72,7 @@ final class AiQueue {
       host: host,
       model: model,
       createdAt: now,
+      automatic: automatic,
     );
     for (final j in jobs) {
       if (j.active && j.key == fresh.key) return j;
@@ -95,7 +101,7 @@ final class AiQueue {
   Future<AiJob?> next() async {
     if (await stopped() != null) return null;
     for (final j in await _load()) {
-      if (j.state != AiJobState.waiting) continue;
+      if (j.state != AiJobState.waiting || j.held) continue;
       if (j.nextAt == null || !now.isBefore(j.nextAt!)) return j;
     }
     return null;
@@ -200,6 +206,13 @@ final class AiQueue {
           _droppedProblems = json['dropped'] is int
               ? json['dropped'] as int
               : 0;
+          if (json['auto'] case {
+            'day': final String day,
+            'count': final int count,
+          }) {
+            _autoDay = day;
+            _autoCount = count;
+          }
         }
       } on FormatException {
         await file.rename('${file.path}.damaged');
@@ -241,6 +254,7 @@ final class AiQueue {
           'until': ?stop.until?.toUtc().toIso8601String(),
         },
       if (_droppedProblems > 0) 'dropped': _droppedProblems,
+      if (_autoDay case final day?) 'auto': {'day': day, 'count': _autoCount},
     });
     final write = _writes.then((_) async {
       await file.parent.create(recursive: true);

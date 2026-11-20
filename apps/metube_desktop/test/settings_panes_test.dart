@@ -163,7 +163,7 @@ void main() {
       'is one click away', (tester) async {
     final h = await open(tester, '/settings/subscriptions');
     expect(find.text('No channels yet'), findsWidgets);
-    await tester.tap(find.byType(MTSwitch));
+    await tester.tap(paneSwitches());
     await tester.pumpAndSettle();
     expect(await h.store.getBool(NotifyArrivalsNotifier.key), isFalse);
     await tester.tap(find.text('Open channels'));

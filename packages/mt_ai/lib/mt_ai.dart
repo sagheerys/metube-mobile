@@ -30,5 +30,6 @@ export 'src/settings/ai_provider_settings.dart';
 export 'src/settings/ai_provider_store.dart';
 export 'src/settings/ai_templates.dart';
 export 'src/store/ai_ledger.dart';
+export 'src/store/ai_made.dart';
 export 'src/store/artifact_store.dart';
 export 'src/text/text_pack.dart';

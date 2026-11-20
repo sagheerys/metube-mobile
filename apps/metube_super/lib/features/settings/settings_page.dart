@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../ai/privacy_screen.dart';
 import '../ai/provider_screen.dart';
 import '../stats/library_stats_screen.dart';
 import '../subscriptions/subscriptions_screen.dart';
@@ -70,6 +71,7 @@ class SettingsPage extends StatelessWidget {
       SettingsPane.logs => const LogsScreen(),
       SettingsPane.about => const AboutScreen(),
       SettingsPane.provider => const ProviderScreen(),
+      SettingsPane.privacy => const PrivacyScreen(),
     };
   }
 }

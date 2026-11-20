@@ -78,6 +78,38 @@ class MTLocalizationsEn extends MTLocalizations {
   String get addingToServer => 'Sending to the server…';
 
   @override
+  String get aiAllStopped => 'All stopped';
+
+  @override
+  String get aiAllStoppedBody =>
+      'All AI is stopped: nothing is sent to a provider, a linked assistant reads nothing, and the work on this device waits. What was made stays.';
+
+  @override
+  String get aiAllStoppedBodyPhone =>
+      'All AI is stopped: nothing is sent to a provider. What was made stays.';
+
+  @override
+  String get aiAutoPerDay => 'Automatic work per day';
+
+  @override
+  String get aiAutoPerDayField => 'Clips a day';
+
+  @override
+  String get aiAutoPerDayHint =>
+      'Anything beyond waits for your approval. Guards against a subscription downloading hundreds of clips at once.';
+
+  @override
+  String aiAutoPerDayValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Up to $count clips',
+      one: 'Up to 1 clip',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get aiCapField => 'Tokens a month';
 
   @override
@@ -150,7 +182,41 @@ class MTLocalizationsEn extends MTLocalizations {
   String get aiDeleteKeyTitle => 'Delete the key from this device?';
 
   @override
+  String get aiEraseButton => 'Erase…';
+
+  @override
+  String get aiErased => 'What AI made was erased.';
+
+  @override
+  String get aiEraseEverywhere =>
+      'Erased from this device and from your other devices; sync does not bring it back.';
+
+  @override
+  String get aiEraseGo => 'Erase all';
+
+  @override
+  String get aiEraseHint =>
+      'Platform transcripts and the tags you added by hand are not touched.';
+
+  @override
+  String get aiEraseRow => 'Erase everything it made';
+
+  @override
+  String get aiEraseStays =>
+      'Stays: the clips themselves, the platform transcripts, and the tags you added by hand. Making what was erased again costs again.';
+
+  @override
+  String get aiEraseTitle => 'Erase everything AI made?';
+
+  @override
+  String get aiEraseWhat => 'Erased:';
+
+  @override
   String get aiErrorDetailsCopied => 'Error details copied';
+
+  @override
+  String get aiFailAiOff =>
+      'All AI is stopped. Turn it back on at the top of the AI settings.';
 
   @override
   String get aiFailCancelled => 'Cancelled.';
@@ -162,6 +228,10 @@ class MTLocalizationsEn extends MTLocalizations {
   @override
   String get aiFailCutAfterSend =>
       'The answer was cut off. The provider may have counted this request.';
+
+  @override
+  String get aiFailDailyCap =>
+      'Today\'s automatic work reached its cap. The rest waits for your approval.';
 
   @override
   String get aiFailDailyQuota =>
@@ -217,6 +287,10 @@ class MTLocalizationsEn extends MTLocalizations {
       'An http address outside your network would send the text unencrypted. Use https.';
 
   @override
+  String get aiFailPrivateClip =>
+      'This clip is in a private folder or has a private tag, so it is not sent to a provider on the internet.';
+
+  @override
   String get aiFailProviderDown => 'The provider is not answering right now.';
 
   @override
@@ -249,6 +323,56 @@ class MTLocalizationsEn extends MTLocalizations {
   @override
   String get aiFailUnreachableLocal =>
       'The machine running the model is off or outside your network.';
+
+  @override
+  String get aiMadeNothing => 'Nothing made yet.';
+
+  @override
+  String aiMadeScreenTexts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count on-screen texts',
+      one: '1 on-screen text',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiMadeSummaries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count summaries',
+      one: '1 summary',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiMadeTitle => 'What AI made';
+
+  @override
+  String aiMadeTranscriptions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transcriptions',
+      one: '1 transcription',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiMadeTranslations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count machine translations',
+      one: '1 machine translation',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get aiModelPickerEmpty =>
@@ -292,6 +416,111 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get aiPricesTitle => 'Price table';
+
+  @override
+  String aiPrivacyBoth(String folders, String tags) {
+    return '$folders and $tags';
+  }
+
+  @override
+  String aiPrivacyFolders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count folders',
+      one: '1 folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiPrivacyHint =>
+      'What is sent to a provider, and what a linked assistant sees, is in your hands. Here you set aside what must not leave, see what left, and erase what was made.';
+
+  @override
+  String get aiPrivacyHintPhone =>
+      'Here you set aside what must not leave, see what left your phone, and erase what was made.';
+
+  @override
+  String get aiPrivacyLinkLine =>
+      'What a linked assistant sees is set on the \"Link an assistant (MCP)\" page.';
+
+  @override
+  String aiPrivacyTags(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tags',
+      one: '1 tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiPrivacyTitle => 'Privacy';
+
+  @override
+  String get aiPrivateAdd => 'Add';
+
+  @override
+  String aiPrivateCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clips set aside.',
+      one: '1 clip set aside.',
+      zero: 'No clip set aside yet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiPrivateEmptyLibrary => 'No folders or tags in the library yet.';
+
+  @override
+  String get aiPrivateFolders => 'Folders';
+
+  @override
+  String get aiPrivateHint =>
+      'Nothing in them is sent to a provider on the internet, and a linked assistant never sees them, even when you ask for everything. A provider on your own network still works on them.';
+
+  @override
+  String get aiPrivateHintPhone =>
+      'Nothing in them is sent to a provider on the internet. A provider on your own network still works on them.';
+
+  @override
+  String get aiPrivateNone =>
+      'Nothing set aside: each clip\'s text is sent when you ask for its work.';
+
+  @override
+  String get aiPrivateNoneShort => 'Nothing set aside';
+
+  @override
+  String aiPrivatePickSum(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clips will be set aside',
+      one: '1 clip will be set aside',
+      zero: 'No clip will be set aside',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiPrivateRemove(String name) {
+    return 'Take $name out of the private list';
+  }
+
+  @override
+  String get aiPrivateSyncs =>
+      'The list travels with sync, so it holds on your other devices too.';
+
+  @override
+  String get aiPrivateTags => 'Tags';
+
+  @override
+  String get aiPrivateTitle => 'Private folders and tags';
 
   @override
   String get aiProviderAdd => 'Add a provider';
@@ -535,6 +764,54 @@ class MTLocalizationsEn extends MTLocalizations {
   String get aiSave => 'Save';
 
   @override
+  String get aiSentAll => 'Full log';
+
+  @override
+  String get aiSentCancelled => 'Cancelled';
+
+  @override
+  String get aiSentClip => 'Clip';
+
+  @override
+  String get aiSentConnectionTest => 'Connection test';
+
+  @override
+  String get aiSentDone => 'Done';
+
+  @override
+  String get aiSentFailed => 'Sent, then failed';
+
+  @override
+  String get aiSentFoot =>
+      '\"Sent, then failed\" did leave this device, and the provider may have charged for it.';
+
+  @override
+  String get aiSentHint =>
+      'Every send to a provider and its outcome. No content.';
+
+  @override
+  String get aiSentHintPhone => 'From this phone · no content';
+
+  @override
+  String get aiSentHost => 'To';
+
+  @override
+  String get aiSentJob => 'Job';
+
+  @override
+  String get aiSentLead =>
+      'Everything that left this device for a provider: the time, the job, the clip, the host, the tokens and the outcome. No clip text and no reply text.';
+
+  @override
+  String get aiSentOutcome => 'Outcome';
+
+  @override
+  String get aiSentTime => 'Time';
+
+  @override
+  String get aiSentTokens => 'Tokens';
+
+  @override
   String get aiTaskSummary => 'Summary';
 
   @override
@@ -584,6 +861,29 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get aiTemplateOtherHint => 'Any server that speaks the OpenAI shape';
+
+  @override
+  String get aiUnprotectedHolder =>
+      'Whoever holds your unlocked device can spend the key through the app\'s buttons, but cannot read it.';
+
+  @override
+  String get aiUnprotectedNetwork =>
+      'A provider on your own network is reached without encryption, so anyone watching the network sees its requests.';
+
+  @override
+  String get aiUnprotectedProgram =>
+      'A program running under your account on this computer can read the key. A spending limit at the provider, and a key used by this app alone, limit the damage.';
+
+  @override
+  String get aiUnprotectedProvider =>
+      'What the provider does with what it received, and what a linked assistant does with what it read.';
+
+  @override
+  String get aiUnprotectedProviderPhone =>
+      'What the provider does with what it received.';
+
+  @override
+  String get aiUnprotectedTitle => 'What the app cannot protect';
 
   @override
   String get aiWizardAddLocal => 'Add the provider';

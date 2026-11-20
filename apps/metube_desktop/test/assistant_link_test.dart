@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:metube_desktop/data/ai/privacy_data.dart';
 import 'package:metube_desktop/data/channels_data.dart';
 import 'package:metube_desktop/data/incoming_links.dart';
 import 'package:metube_desktop/data/library_data.dart';
@@ -21,7 +22,6 @@ import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
-import 'package:mt_ui/mt_ui.dart' show MTSwitch;
 
 import 'desktop_matrix.dart';
 import 'support/shell_harness.dart';
@@ -192,6 +192,40 @@ void main() {
       expect(snap.clips, hasLength(3));
     });
 
+    test('**the guard**: a private folder or tag never reaches the '
+        'snapshot, even when the whole library is shared', () async {
+      final c = container(const LinkSettings(on: true, whole: true));
+      await wait();
+      expect((await LinkedLibrary(data).snapshot()).clips, hasLength(3));
+      await c
+          .read(aiPrivateProvider.notifier)
+          .set(const PrivateList(folders: {'Kids'}));
+      await wait();
+      var snap = await LinkedLibrary(data).snapshot();
+      expect(snap.clips.map((x) => x.url), isNot(contains(_kids)));
+      expect(snap.clips, hasLength(2));
+      await c
+          .read(aiPrivateProvider.notifier)
+          .set(const PrivateList(tags: {'music'}));
+      await wait();
+      snap = await LinkedLibrary(data).snapshot();
+      expect(snap.clips.map((x) => x.url), isNot(contains(_kids)));
+    });
+
+    test('**the guard**: "stop all AI" removes the snapshot, and turning AI '
+        'back on writes it again', () async {
+      final c = container(const LinkSettings(on: true, whole: true));
+      await wait();
+      expect(LinkFiles(data).snapshot.existsSync(), isTrue);
+      await c.read(aiOffProvider.notifier).set(true);
+      await wait();
+      expect(LinkFiles(data).snapshot.existsSync(), isFalse);
+      expect(c.read(linkAllowsPrepareProvider), isFalse);
+      await c.read(aiOffProvider.notifier).set(false);
+      await wait();
+      expect(LinkFiles(data).snapshot.existsSync(), isTrue);
+    });
+
     test('an empty choice shares nothing; off removes the snapshot', () async {
       final c = container(const LinkSettings(on: true));
       await wait();
@@ -308,7 +342,7 @@ void main() {
       expect(find.text('Off. No assistant can read anything.'), findsOneWidget);
       expect(find.text('What the assistant sees'), findsNothing);
       expect(find.text('Assistants on this computer'), findsNothing);
-      await tester.tap(find.byType(MTSwitch));
+      await tester.tap(paneSwitches());
       await tester.pumpAndSettle();
       expect(find.text('What the assistant sees'), findsOneWidget);
       // Turned on, nothing is chosen yet: the assistant sees no clip.

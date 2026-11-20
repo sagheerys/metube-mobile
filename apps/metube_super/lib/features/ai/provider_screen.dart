@@ -6,8 +6,10 @@ import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import 'ai_failure_text.dart';
+import 'privacy_screen.dart' show AiOffBanner;
 import 'provider_data.dart';
 import 'provider_dialogs.dart';
+import 'provider_limits.dart';
 import 'provider_parts.dart';
 import 'provider_wizard.dart';
 
@@ -117,6 +119,7 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
           l.aiProviderHintPhone,
           style: text.bodyMedium?.copyWith(color: p.ink2),
         ),
+        const AiOffBanner(),
         ProviderCard(
           children: [
             ProviderRow(
@@ -264,6 +267,7 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
             save: _c.setBudget,
           ),
         ),
+        const DailyCapCard(),
         Padding(
           padding: const EdgeInsets.only(top: MTSpace.md),
           child: Text(

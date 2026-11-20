@@ -28,6 +28,7 @@ MTIconData _paneIcon(EmberSettingsPane pane) => switch (pane) {
   EmberSettingsPane.provider => MTIcons.sparkle,
   EmberSettingsPane.speech => MTIcons.mic,
   EmberSettingsPane.screen => MTIcons.screenText,
+  EmberSettingsPane.privacy => MTIcons.lock,
 };
 
 class PaneEntry extends ConsumerWidget {

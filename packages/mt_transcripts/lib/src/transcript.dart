@@ -109,6 +109,14 @@ class Transcript {
   /// reader is owed that warning.
   static const speech = 'asr';
 
+  /// [source] of a translation a model wrote from another transcript.
+  static const translation = 'translation';
+
+  /// Whether a model wrote it rather than the platform or a person: what
+  /// "erase everything AI made" removes, and the platform's text it never
+  /// touches.
+  bool get machineMade => source == speech || source == translation;
+
   /// The key of every piece of app data, as `/history` reports it.
   final String canonicalUrl;
 

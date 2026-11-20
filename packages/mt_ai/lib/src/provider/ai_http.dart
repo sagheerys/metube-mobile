@@ -14,12 +14,16 @@ final class AiHttpRequest {
     this.uri, {
     this.headers = const {},
     this.body,
+    this.homeOnly = false,
   });
 
   final String method;
   final Uri uri;
   final Map<String, String> headers;
   final String? body;
+
+  /// Connect only to an address inside the home: a private clip's content.
+  final bool homeOnly;
 }
 
 /// What came back, as far as the adapters need it.
@@ -108,12 +112,18 @@ final class AiHttp implements AiTransport {
         blockedBy: AiBlockedBy.plainHttpOutsideHome,
       );
     }
-    final mustStayHome = plain || endpoint.localOnly;
+    final stay = endpoint.localOnly
+        ? AiBlockedBy.localOnly
+        : request.homeOnly
+        ? AiBlockedBy.privateClip
+        : plain
+        ? AiBlockedBy.plainHttpOutsideHome
+        : null;
     final client = HttpClient()
       ..findProxy = ((_) => 'DIRECT')
       ..connectionTimeout = endpoint.connectTimeout
       ..userAgent = 'MeTube-AI'
-      ..connectionFactory = (uri, _, _) => _connect(uri, mustStayHome);
+      ..connectionFactory = (uri, _, _) => _connect(uri, stay);
     var sent = false;
     HttpClientRequest? open;
     final cancelled = cancel?.whenCancelled.then((_) => open?.abort());
@@ -188,18 +198,18 @@ final class AiHttp implements AiTransport {
   /// Resolves the host itself and connects to an address it checked, so a
   /// name cannot be resolved to one address for the check and another for
   /// the connection.
-  Future<ConnectionTask<Socket>> _connect(Uri uri, bool mustStayHome) async {
+  ///
+  /// With [stayHome], only an address inside the home is used, and none
+  /// found stops the request for that reason before anything is sent.
+  Future<ConnectionTask<Socket>> _connect(
+    Uri uri,
+    AiBlockedBy? stayHome,
+  ) async {
     final literal = InternetAddress.tryParse(uri.host);
     var candidates = literal != null ? [literal] : await _lookup(uri.host);
-    if (mustStayHome) {
+    if (stayHome != null) {
       candidates = candidates.where(isHomeAddress).toList();
-      if (candidates.isEmpty) {
-        throw _Blocked(
-          endpoint.localOnly
-              ? AiBlockedBy.localOnly
-              : AiBlockedBy.plainHttpOutsideHome,
-        );
-      }
+      if (candidates.isEmpty) throw _Blocked(stayHome);
     }
     if (candidates.isEmpty) {
       throw SocketException('No address for ${uri.host}');

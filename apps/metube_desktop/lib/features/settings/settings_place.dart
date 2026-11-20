@@ -16,6 +16,8 @@ import 'folders_pane.dart';
 import 'keep_in_view.dart';
 import 'logs_pane.dart';
 import 'pane_entry.dart';
+import 'privacy/ai_off_line.dart';
+import 'privacy/privacy_pane.dart';
 import 'provider/provider_pane.dart';
 import 'simple_panes.dart';
 import 'sync_pane.dart';
@@ -79,6 +81,7 @@ class SettingsPlace extends StatelessWidget {
           EmberSettingsPane.provider,
           EmberSettingsPane.speech,
           EmberSettingsPane.screen,
+          EmberSettingsPane.privacy,
         ],
       ),
     ];
@@ -105,9 +108,19 @@ class SettingsPlace extends StatelessWidget {
                       MTSpace.sm,
                       MTSpace.xs,
                     ),
-                    child: Text(
-                      title,
-                      style: text.labelMedium?.copyWith(color: p.ink3),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: text.labelMedium?.copyWith(color: p.ink3),
+                          ),
+                        ),
+                        // The AI group carries its own switch: one place
+                        // stops it all.
+                        if (panes.contains(EmberSettingsPane.privacy))
+                          const AiGroupSwitch(),
+                      ],
                     ),
                   ),
                   for (final entry in panes)
@@ -190,6 +203,7 @@ class SettingsPlace extends StatelessWidget {
                           EmberSettingsPane.provider => const ProviderPane(),
                           EmberSettingsPane.speech => const SpeechPane(),
                           EmberSettingsPane.screen => const ScreenPane(),
+                          EmberSettingsPane.privacy => const PrivacyPane(),
                         },
                       ],
                     ),
@@ -223,4 +237,5 @@ String paneTitle(MTLocalizations l, EmberSettingsPane pane) => switch (pane) {
   EmberSettingsPane.provider => l.aiProviderTitle,
   EmberSettingsPane.speech => l.desktopSpeechTitle,
   EmberSettingsPane.screen => l.desktopScreenTitle,
+  EmberSettingsPane.privacy => l.aiPrivacyTitle,
 };

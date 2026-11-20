@@ -229,6 +229,9 @@ class SyncFolder {
   Future<void> writeTranscript(String deviceId, String name, String text) =>
       storage.write([deviceId, transcriptsFolder, name], text);
 
+  Future<void> removeTranscript(String deviceId, String name) =>
+      storage.remove([deviceId, transcriptsFolder, name]);
+
   /// Removes a device's folder, for "forget this device".
   Future<void> removeDevice(String deviceId) => storage.remove([deviceId]);
 }

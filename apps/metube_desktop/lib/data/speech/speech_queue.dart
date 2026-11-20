@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_media/library.dart';
 
 import '../../di.dart';
+import '../ai/privacy_data.dart';
 import '../library_data.dart';
 import '../shapes/shapes_data.dart';
 import '../transcripts_data.dart';
@@ -39,17 +40,23 @@ class SpeechQueue extends Notifier<SpeechQueueState> {
   SpeechClip? _current;
   bool _pumping = false;
 
+  /// Paused, turned off, or all AI stopped: a clip waits rather than runs.
+  bool get _held =>
+      state.paused ||
+      !ref.read(speechSettingsProvider).on ||
+      ref.read(aiOffProvider);
+
   @override
   SpeechQueueState build() {
-    // Turned off, the clip under way stops and waits again; turned on,
-    // the queue goes on.
-    ref.listen(speechSettingsProvider.select((s) => s.on), (_, on) {
-      if (on) {
-        unawaited(pump());
-      } else {
-        _current?.stop();
-      }
-    });
+    // Turned off, or all AI stopped, the clip under way stops and waits
+    // again; turned back on, the queue goes on.
+    void follow(bool go) => go ? unawaited(pump()) : _current?.stop();
+    ref
+      ..listen(
+        speechSettingsProvider.select((s) => s.on),
+        (_, on) => follow(on),
+      )
+      ..listen(aiOffProvider, (_, off) => follow(!off));
     ref.onDispose(() => _current?.stop());
     final restored = ref.read(initialSpeechQueueProvider);
     if (restored.tasks.isNotEmpty) Future.microtask(pump);
@@ -112,7 +119,7 @@ class SpeechQueue extends Notifier<SpeechQueueState> {
     var audioFailures = 0;
     try {
       while (true) {
-        if (state.paused || !ref.read(speechSettingsProvider).on) return;
+        if (_held) return;
         final files = ref.read(speechFilesProvider);
         final extract = ref.read(audioExtractorProvider);
         final start = ref.read(speechRunStarterProvider);
@@ -210,8 +217,7 @@ class SpeechQueue extends Notifier<SpeechQueueState> {
           );
         case SpeechFailed(:final failure):
           await _fail(url, failure);
-        case SpeechStopped()
-            when state.paused || !ref.read(speechSettingsProvider).on:
+        case SpeechStopped() when _held:
           await _setTask(
             url,
             (t) => t.copyWith(phase: SpeechTaskPhase.waiting),

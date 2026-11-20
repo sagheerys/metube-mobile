@@ -278,7 +278,7 @@ Future<void> main(List<String> args) async {
         initialAddressesProvider.overrideWithValue(addresses),
         desktopFoldersProvider.overrideWithValue(const WindowsFolders()),
         ...await roamingDataOverrides(store, roaming),
-        ...aiProviderOverrides(roaming),
+        ...await aiProviderOverrides(store, roaming),
         artworkCacheProvider.overrideWithValue(
           artworkCacheIn('${local.path}/cache'),
         ),

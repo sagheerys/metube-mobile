@@ -6,6 +6,7 @@ import 'package:mt_core/mt_core.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 
 import '../di.dart';
+import 'ai/privacy_data.dart';
 import 'library_data.dart';
 import 'lists_data.dart';
 import 'saved_searches.dart';
@@ -163,7 +164,7 @@ class EmberSync {
         );
         _written = data;
       }
-      await _transcripts(folder, myId, others);
+      await _transcripts(folder, myId, others, outcome.snapshot.aiErasedAt);
       await store.setInt(
         SyncSettingsNotifier.lastKey,
         now.millisecondsSinceEpoch,
@@ -179,16 +180,21 @@ class EmberSync {
     SyncFolder folder,
     String myId,
     List<SyncDevice> others,
+    int aiErasedAt,
   ) async {
     final store = _ref.read(transcriptStoreProvider);
     if (store == null) return;
     final sync = SyncTranscripts(folder: folder, myId: myId, local: store);
+    await _ref.read(aiEraserProvider).catchUp(sync, aiErasedAt);
     final keys = _ref.read(keyValueStoreProvider);
     if (await keys.getBool(SyncSettingsNotifier.publishedKey) != true) {
       await sync.publishMissing(others);
       await keys.setBool(SyncSettingsNotifier.publishedKey, true);
     }
-    for (final transcript in await sync.collect(others)) {
+    for (final transcript in await sync.collect(
+      others,
+      aiErasedAt: aiErasedAt,
+    )) {
       noteTranscript(_ref, transcript);
     }
   }

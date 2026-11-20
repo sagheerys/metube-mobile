@@ -240,7 +240,7 @@ void main() {
           .go('/settings/desktop');
       await tester.pumpAndSettle();
       // The tray line is the first of the section.
-      final toggle = find.byType(MTSwitch).first;
+      final toggle = paneSwitches().first;
       expect(
         find.text('Keep playing in the tray when the window closes'),
         findsOneWidget,

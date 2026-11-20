@@ -3,6 +3,7 @@ import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 
 import '../../di.dart';
+import '../ai/privacy_data.dart';
 
 /// What the user set on the "Link an assistant (MCP)" page.
 ///
@@ -73,6 +74,14 @@ class LinkSettings {
     );
   }
 }
+
+/// Whether an assistant may have clips prepared now: reading on, preparing
+/// allowed, and AI not stopped as a whole.
+final linkAllowsPrepareProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(linkSettingsProvider.select((s) => s.on && s.prepare)) &&
+      !ref.watch(aiOffProvider),
+);
 
 /// Read in main before the first frame, so the snapshot writer never sees
 /// "off" for a moment at start-up and removes a snapshot it should keep.

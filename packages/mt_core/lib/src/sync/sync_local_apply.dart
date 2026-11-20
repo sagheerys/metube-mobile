@@ -48,6 +48,16 @@ Future<bool> _apply(SyncLocal l, SyncSnapshot merged) => l.mutex.run(() async {
   if (l.searchesKey case final key?) {
     await _applySearches(l, merged, key, put);
   }
+  // Written only once there is a list, so a device that never had one
+  // does not count a sync as a change.
+  if (merged.private.isNotEmpty ||
+      await l.store.getString(PrivateList.prefsKey) != null) {
+    await put(PrivateList.prefsKey, PrivateList.encode(merged.private));
+  }
+  if (merged.aiErasedAt > (await l.store.getInt(SyncLocal.aiErasedKey) ?? 0)) {
+    await l.store.setInt(SyncLocal.aiErasedKey, merged.aiErasedAt);
+    changed = true;
+  }
   return changed;
 });
 

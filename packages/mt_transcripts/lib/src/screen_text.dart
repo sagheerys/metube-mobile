@@ -107,4 +107,32 @@ class ScreenTextStore {
     final file = _file(canonicalUrl);
     if (await file.exists()) await file.delete();
   }
+
+  /// How many clips have their screen read.
+  Future<int> count() async => (await _files()).length;
+
+  /// Removes every reading, or every one read before [before], and says
+  /// how many went.
+  Future<int> clear({DateTime? before}) async {
+    var count = 0;
+    for (final f in await _files()) {
+      if (before != null) {
+        try {
+          final t = ScreenText.fromJson(jsonDecode(await f.readAsString()));
+          if (t != null && t.readAt.isAfter(before)) continue;
+        } on FormatException {
+          // Unreadable is not worth keeping.
+        }
+      }
+      await f.delete();
+      count++;
+    }
+    return count;
+  }
+
+  Future<List<File>> _files() async => [
+    if (await root.exists())
+      await for (final e in root.list())
+        if (e is File && e.path.endsWith('.json')) e,
+  ];
 }

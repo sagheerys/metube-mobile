@@ -11,6 +11,7 @@ import 'package:metube_desktop/data/library_data.dart';
 import 'package:metube_desktop/data/transcripts_data.dart';
 import 'package:metube_desktop/features/library/artwork.dart';
 import 'package:metube_desktop/features/library/selection.dart';
+import 'package:metube_desktop/features/settings/privacy/ai_off_line.dart';
 import 'package:metube_desktop/di.dart';
 import 'package:metube_desktop/features/downloads/download_glyph.dart';
 import 'package:metube_desktop/shell/shell_layout.dart';
@@ -272,3 +273,12 @@ Future<void> doubleClick(WidgetTester tester, Finder target) async {
   await tester.pump(const Duration(milliseconds: 50));
   await tester.tap(target, kind: PointerDeviceKind.mouse);
 }
+
+/// The switches on the open settings page, leaving out the one at the head
+/// of the AI group in the list beside it, which every settings page shows.
+Finder paneSwitches() => find.byElementPredicate(
+  (e) =>
+      e.widget is MTSwitch &&
+      e.findAncestorWidgetOfExactType<AiGroupSwitch>() == null,
+  description: 'the switches of the open settings page',
+);

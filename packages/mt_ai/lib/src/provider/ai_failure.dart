@@ -62,7 +62,21 @@ enum AiFailureKind {
 }
 
 /// Which setting of the user's own stopped a request.
-enum AiBlockedBy { localOnly, plainHttpOutsideHome, otherHost }
+enum AiBlockedBy {
+  localOnly,
+  plainHttpOutsideHome,
+  otherHost,
+
+  /// The clip is in a private folder or has a private tag, and the
+  /// provider is outside the home.
+  privateClip,
+
+  /// "Stop all AI" is on.
+  aiOff,
+
+  /// Automatic work reached its daily cap and waits for the user's yes.
+  dailyCap,
+}
 
 /// A request that did not give an answer, and why.
 final class AiFailure implements Exception {

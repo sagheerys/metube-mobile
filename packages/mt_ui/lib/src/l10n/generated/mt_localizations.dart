@@ -206,6 +206,48 @@ abstract class MTLocalizations {
   /// **'Sending to the server…'**
   String get addingToServer;
 
+  /// No description provided for @aiAllStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'All stopped'**
+  String get aiAllStopped;
+
+  /// No description provided for @aiAllStoppedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All AI is stopped: nothing is sent to a provider, a linked assistant reads nothing, and the work on this device waits. What was made stays.'**
+  String get aiAllStoppedBody;
+
+  /// No description provided for @aiAllStoppedBodyPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'All AI is stopped: nothing is sent to a provider. What was made stays.'**
+  String get aiAllStoppedBodyPhone;
+
+  /// No description provided for @aiAutoPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic work per day'**
+  String get aiAutoPerDay;
+
+  /// No description provided for @aiAutoPerDayField.
+  ///
+  /// In en, this message translates to:
+  /// **'Clips a day'**
+  String get aiAutoPerDayField;
+
+  /// No description provided for @aiAutoPerDayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything beyond waits for your approval. Guards against a subscription downloading hundreds of clips at once.'**
+  String get aiAutoPerDayHint;
+
+  /// No description provided for @aiAutoPerDayValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Up to 1 clip} other{Up to {count} clips}}'**
+  String aiAutoPerDayValue(int count);
+
   /// No description provided for @aiCapField.
   ///
   /// In en, this message translates to:
@@ -332,11 +374,71 @@ abstract class MTLocalizations {
   /// **'Delete the key from this device?'**
   String get aiDeleteKeyTitle;
 
+  /// No description provided for @aiEraseButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase…'**
+  String get aiEraseButton;
+
+  /// No description provided for @aiErased.
+  ///
+  /// In en, this message translates to:
+  /// **'What AI made was erased.'**
+  String get aiErased;
+
+  /// No description provided for @aiEraseEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Erased from this device and from your other devices; sync does not bring it back.'**
+  String get aiEraseEverywhere;
+
+  /// No description provided for @aiEraseGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase all'**
+  String get aiEraseGo;
+
+  /// No description provided for @aiEraseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform transcripts and the tags you added by hand are not touched.'**
+  String get aiEraseHint;
+
+  /// No description provided for @aiEraseRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase everything it made'**
+  String get aiEraseRow;
+
+  /// No description provided for @aiEraseStays.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays: the clips themselves, the platform transcripts, and the tags you added by hand. Making what was erased again costs again.'**
+  String get aiEraseStays;
+
+  /// No description provided for @aiEraseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase everything AI made?'**
+  String get aiEraseTitle;
+
+  /// No description provided for @aiEraseWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Erased:'**
+  String get aiEraseWhat;
+
   /// No description provided for @aiErrorDetailsCopied.
   ///
   /// In en, this message translates to:
   /// **'Error details copied'**
   String get aiErrorDetailsCopied;
+
+  /// No description provided for @aiFailAiOff.
+  ///
+  /// In en, this message translates to:
+  /// **'All AI is stopped. Turn it back on at the top of the AI settings.'**
+  String get aiFailAiOff;
 
   /// No description provided for @aiFailCancelled.
   ///
@@ -355,6 +457,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'The answer was cut off. The provider may have counted this request.'**
   String get aiFailCutAfterSend;
+
+  /// No description provided for @aiFailDailyCap.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s automatic work reached its cap. The rest waits for your approval.'**
+  String get aiFailDailyCap;
 
   /// No description provided for @aiFailDailyQuota.
   ///
@@ -434,6 +542,12 @@ abstract class MTLocalizations {
   /// **'An http address outside your network would send the text unencrypted. Use https.'**
   String get aiFailPlainHttp;
 
+  /// No description provided for @aiFailPrivateClip.
+  ///
+  /// In en, this message translates to:
+  /// **'This clip is in a private folder or has a private tag, so it is not sent to a provider on the internet.'**
+  String get aiFailPrivateClip;
+
   /// No description provided for @aiFailProviderDown.
   ///
   /// In en, this message translates to:
@@ -487,6 +601,42 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'The machine running the model is off or outside your network.'**
   String get aiFailUnreachableLocal;
+
+  /// No description provided for @aiMadeNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing made yet.'**
+  String get aiMadeNothing;
+
+  /// No description provided for @aiMadeScreenTexts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 on-screen text} other{{count} on-screen texts}}'**
+  String aiMadeScreenTexts(int count);
+
+  /// No description provided for @aiMadeSummaries.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 summary} other{{count} summaries}}'**
+  String aiMadeSummaries(int count);
+
+  /// No description provided for @aiMadeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What AI made'**
+  String get aiMadeTitle;
+
+  /// No description provided for @aiMadeTranscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transcription} other{{count} transcriptions}}'**
+  String aiMadeTranscriptions(int count);
+
+  /// No description provided for @aiMadeTranslations.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 machine translation} other{{count} machine translations}}'**
+  String aiMadeTranslations(int count);
 
   /// No description provided for @aiModelPickerEmpty.
   ///
@@ -559,6 +709,126 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Price table'**
   String get aiPricesTitle;
+
+  /// No description provided for @aiPrivacyBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'{folders} and {tags}'**
+  String aiPrivacyBoth(String folders, String tags);
+
+  /// No description provided for @aiPrivacyFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 folder} other{{count} folders}}'**
+  String aiPrivacyFolders(int count);
+
+  /// No description provided for @aiPrivacyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What is sent to a provider, and what a linked assistant sees, is in your hands. Here you set aside what must not leave, see what left, and erase what was made.'**
+  String get aiPrivacyHint;
+
+  /// No description provided for @aiPrivacyHintPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Here you set aside what must not leave, see what left your phone, and erase what was made.'**
+  String get aiPrivacyHintPhone;
+
+  /// No description provided for @aiPrivacyLinkLine.
+  ///
+  /// In en, this message translates to:
+  /// **'What a linked assistant sees is set on the \"Link an assistant (MCP)\" page.'**
+  String get aiPrivacyLinkLine;
+
+  /// No description provided for @aiPrivacyTags.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 tag} other{{count} tags}}'**
+  String aiPrivacyTags(int count);
+
+  /// No description provided for @aiPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get aiPrivacyTitle;
+
+  /// No description provided for @aiPrivateAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get aiPrivateAdd;
+
+  /// No description provided for @aiPrivateCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No clip set aside yet.} =1{1 clip set aside.} other{{count} clips set aside.}}'**
+  String aiPrivateCount(int count);
+
+  /// No description provided for @aiPrivateEmptyLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'No folders or tags in the library yet.'**
+  String get aiPrivateEmptyLibrary;
+
+  /// No description provided for @aiPrivateFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get aiPrivateFolders;
+
+  /// No description provided for @aiPrivateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in them is sent to a provider on the internet, and a linked assistant never sees them, even when you ask for everything. A provider on your own network still works on them.'**
+  String get aiPrivateHint;
+
+  /// No description provided for @aiPrivateHintPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in them is sent to a provider on the internet. A provider on your own network still works on them.'**
+  String get aiPrivateHintPhone;
+
+  /// No description provided for @aiPrivateNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing set aside: each clip\'s text is sent when you ask for its work.'**
+  String get aiPrivateNone;
+
+  /// No description provided for @aiPrivateNoneShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing set aside'**
+  String get aiPrivateNoneShort;
+
+  /// No description provided for @aiPrivatePickSum.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No clip will be set aside} =1{1 clip will be set aside} other{{count} clips will be set aside}}'**
+  String aiPrivatePickSum(int count);
+
+  /// No description provided for @aiPrivateRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Take {name} out of the private list'**
+  String aiPrivateRemove(String name);
+
+  /// No description provided for @aiPrivateSyncs.
+  ///
+  /// In en, this message translates to:
+  /// **'The list travels with sync, so it holds on your other devices too.'**
+  String get aiPrivateSyncs;
+
+  /// No description provided for @aiPrivateTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get aiPrivateTags;
+
+  /// No description provided for @aiPrivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Private folders and tags'**
+  String get aiPrivateTitle;
 
   /// No description provided for @aiProviderAdd.
   ///
@@ -938,6 +1208,96 @@ abstract class MTLocalizations {
   /// **'Save'**
   String get aiSave;
 
+  /// No description provided for @aiSentAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Full log'**
+  String get aiSentAll;
+
+  /// No description provided for @aiSentCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get aiSentCancelled;
+
+  /// No description provided for @aiSentClip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clip'**
+  String get aiSentClip;
+
+  /// No description provided for @aiSentConnectionTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection test'**
+  String get aiSentConnectionTest;
+
+  /// No description provided for @aiSentDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get aiSentDone;
+
+  /// No description provided for @aiSentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent, then failed'**
+  String get aiSentFailed;
+
+  /// No description provided for @aiSentFoot.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Sent, then failed\" did leave this device, and the provider may have charged for it.'**
+  String get aiSentFoot;
+
+  /// No description provided for @aiSentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every send to a provider and its outcome. No content.'**
+  String get aiSentHint;
+
+  /// No description provided for @aiSentHintPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'From this phone · no content'**
+  String get aiSentHintPhone;
+
+  /// No description provided for @aiSentHost.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get aiSentHost;
+
+  /// No description provided for @aiSentJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Job'**
+  String get aiSentJob;
+
+  /// No description provided for @aiSentLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything that left this device for a provider: the time, the job, the clip, the host, the tokens and the outcome. No clip text and no reply text.'**
+  String get aiSentLead;
+
+  /// No description provided for @aiSentOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome'**
+  String get aiSentOutcome;
+
+  /// No description provided for @aiSentTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get aiSentTime;
+
+  /// No description provided for @aiSentTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'Tokens'**
+  String get aiSentTokens;
+
   /// No description provided for @aiTaskSummary.
   ///
   /// In en, this message translates to:
@@ -1033,6 +1393,42 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Any server that speaks the OpenAI shape'**
   String get aiTemplateOtherHint;
+
+  /// No description provided for @aiUnprotectedHolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever holds your unlocked device can spend the key through the app\'s buttons, but cannot read it.'**
+  String get aiUnprotectedHolder;
+
+  /// No description provided for @aiUnprotectedNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'A provider on your own network is reached without encryption, so anyone watching the network sees its requests.'**
+  String get aiUnprotectedNetwork;
+
+  /// No description provided for @aiUnprotectedProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'A program running under your account on this computer can read the key. A spending limit at the provider, and a key used by this app alone, limit the damage.'**
+  String get aiUnprotectedProgram;
+
+  /// No description provided for @aiUnprotectedProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'What the provider does with what it received, and what a linked assistant does with what it read.'**
+  String get aiUnprotectedProvider;
+
+  /// No description provided for @aiUnprotectedProviderPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'What the provider does with what it received.'**
+  String get aiUnprotectedProviderPhone;
+
+  /// No description provided for @aiUnprotectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What the app cannot protect'**
+  String get aiUnprotectedTitle;
 
   /// No description provided for @aiWizardAddLocal.
   ///

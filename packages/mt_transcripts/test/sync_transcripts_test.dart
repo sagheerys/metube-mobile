@@ -77,6 +77,44 @@ void main() {
     expect(_files(folder, 'phone-a1b2'), hasLength(1));
   });
 
+  test('**the guard**: what a model wrote before an erase is not handed '
+      'back by a device that has not erased it yet', () async {
+    final erasedAt = DateTime.utc(2026, 11, 1).millisecondsSinceEpoch;
+    final heard = Transcript(
+      canonicalUrl: 'https://www.youtube.com/watch?v=heard000000',
+      language: 'ar',
+      source: Transcript.speech,
+      fetchedAt: DateTime.utc(2026, 10, 25),
+      segments: _t('x', 'heard').segments,
+    );
+    final later = Transcript(
+      canonicalUrl: 'https://www.youtube.com/watch?v=later000000',
+      language: 'ar',
+      source: Transcript.speech,
+      fetchedAt: DateTime.utc(2026, 11, 2),
+      segments: _t('x', 'later').segments,
+    );
+    final platform = _t('talk0000000', 'captions stay');
+    for (final t in [heard, later, platform]) {
+      await phone.publish(t);
+    }
+
+    final added = await ember.collect(
+      await othersOf('ember-c3d4'),
+      aiErasedAt: erasedAt,
+    );
+    expect(
+      added.map((t) => t.canonicalUrl),
+      unorderedEquals([later.canonicalUrl, platform.canonicalUrl]),
+    );
+    expect(heard.machineMade, isTrue);
+    expect(platform.machineMade, isFalse);
+
+    // The device that erased takes its own copy out of the folder.
+    expect(await phone.unpublishErased(erasedAt), 1);
+    expect(_files(folder, 'phone-a1b2'), hasLength(2));
+  });
+
   test('a transcript already here is never replaced', () async {
     await emberLocal.write(_t('talk0000000', 'mine'));
     await phone.publish(_t('talk0000000', 'theirs'));

@@ -53,9 +53,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             children: [
               const ServerStatusCard(),
-              for (final (title, entries) in settingsGroups(context, ref))
+              for (final (title, entries, :trailing) in settingsGroups(
+                context,
+                ref,
+              ))
                 MTSettingsGroup(
                   title: title,
+                  trailing: trailing,
                   rows: [
                     for (final e in entries)
                       MTSettingsRow(

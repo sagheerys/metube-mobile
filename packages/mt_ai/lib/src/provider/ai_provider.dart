@@ -1,3 +1,5 @@
+import 'package:mt_core/mt_core.dart' show PrivateList;
+
 import 'ai_endpoint.dart';
 import 'ai_failure.dart';
 import 'ai_http.dart';
@@ -23,10 +25,25 @@ final class AiKey {
   String toString() => 'AiKey($host, ****)';
 }
 
+/// What the user's privacy settings say at the moment of sending.
+final class AiSendRules {
+  const AiSendRules({this.off = false, this.private = PrivateList.empty});
+
+  static const open = AiSendRules();
+
+  /// "Stop all AI": nothing is sent, not even a connection test.
+  final bool off;
+  final PrivateList private;
+}
+
+/// Reads [AiSendRules] afresh. Called at every send, so a switch turned or
+/// a folder set aside after the work was queued still holds.
+typedef AiRulesReader = Future<AiSendRules> Function();
+
 /// The one way the apps reach a model: an endpoint, an optional key bound
 /// to it, and the adapter for its request shape.
 final class AiProvider {
-  AiProvider(this.endpoint, {this.key, AiTransport? transport})
+  AiProvider(this.endpoint, {this.key, AiTransport? transport, this.rules})
     : _transport = transport ?? AiHttp(endpoint);
 
   final AiEndpoint endpoint;
@@ -34,6 +51,34 @@ final class AiProvider {
   /// Prints as stars, like the secret inside it.
   final AiKey? key;
   final AiTransport _transport;
+
+  /// The user's privacy settings; none read as all allowed.
+  final AiRulesReader? rules;
+
+  /// [request] as the user's settings let it go: refused when all AI is
+  /// stopped, held inside the home when it is about a private clip. The
+  /// home check is made on the address connected to, so a private clip
+  /// still reaches a program on the home network and nothing else.
+  Future<AiRequest> _admit(AiRequest request) async {
+    final now = await _checkOn();
+    final clip = request.clip;
+    if (clip != null &&
+        now.private.covers(folder: clip.folder, tags: clip.tags)) {
+      return request.staysHome();
+    }
+    return request;
+  }
+
+  Future<AiSendRules> _checkOn() async {
+    final now = await rules?.call() ?? AiSendRules.open;
+    if (now.off) {
+      throw AiFailure(
+        AiFailureKind.blockedBySetting,
+        blockedBy: AiBlockedBy.aiOff,
+      );
+    }
+    return now;
+  }
 
   /// The key for this endpoint. A key saved for another host is refused
   /// before anything is sent.
@@ -52,17 +97,18 @@ final class AiProvider {
   Future<AiReply> complete(AiRequest request, {AiCancel? cancel}) =>
       _guard(() async {
         final s = _secret;
+        final admitted = await _admit(request);
         final reply = await switch (endpoint.protocol) {
           AiProtocol.openAiCompatible => OpenAiAdapter(
             endpoint,
             _transport,
             s,
-          ).complete(request, cancel: cancel),
+          ).complete(admitted, cancel: cancel),
           AiProtocol.anthropic => AnthropicAdapter(
             endpoint,
             _transport,
             s,
-          ).complete(request, cancel: cancel),
+          ).complete(admitted, cancel: cancel),
         };
         _checkInputRead(request, reply);
         return reply;
@@ -93,17 +139,18 @@ final class AiProvider {
     void Function(String text)? onText,
   }) => _guard(() async {
     final s = _secret;
+    final admitted = await _admit(request);
     final reply = await switch (endpoint.protocol) {
       AiProtocol.openAiCompatible => OpenAiAdapter(
         endpoint,
         _transport,
         s,
-      ).stream(request, cancel: cancel, onText: onText),
+      ).stream(admitted, cancel: cancel, onText: onText),
       AiProtocol.anthropic => AnthropicAdapter(
         endpoint,
         _transport,
         s,
-      ).stream(request, cancel: cancel, onText: onText),
+      ).stream(admitted, cancel: cancel, onText: onText),
     };
     _checkInputRead(request, reply);
     return reply;
@@ -113,6 +160,7 @@ final class AiProvider {
   /// name that may have changed.
   Future<List<AiModel>> models({AiCancel? cancel}) => _guard(() async {
     final s = _secret;
+    await _checkOn();
     return switch (endpoint.protocol) {
       AiProtocol.openAiCompatible => OpenAiAdapter(
         endpoint,

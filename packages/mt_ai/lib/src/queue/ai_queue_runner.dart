@@ -22,10 +22,15 @@ final class AiQueueRunner {
     this.work, {
     this.heartbeat = const Duration(seconds: 30),
     this.baseDelay = const Duration(seconds: 5),
+    this.autoPerDay,
   });
 
   final AiQueue queue;
   final AiJobWork work;
+
+  /// The daily cap on automatic work, read at each automatic job; null
+  /// (or none) for no cap, as for a provider at home, which costs nothing.
+  final Future<int?> Function()? autoPerDay;
   final Duration heartbeat;
   final Duration baseDelay;
 
@@ -44,6 +49,18 @@ final class AiQueueRunner {
   Future<bool> runOnce() async {
     final job = await queue.next();
     if (job == null) return false;
+    if (await _overCap(job)) {
+      await queue.put(
+        job.copyWith(
+          held: true,
+          failure: AiFailureKind.blockedBySetting,
+          failureDetails:
+              '${AiFailureKind.blockedBySetting.name} · '
+              '${AiBlockedBy.dailyCap.name}',
+        ),
+      );
+      return true;
+    }
     final cancel = AiCancel();
     _running = cancel;
     _runningId = job.id;
@@ -74,6 +91,16 @@ final class AiQueueRunner {
       _runningId = null;
     }
     return true;
+  }
+
+  /// A subscription that brings in hundreds of clips must not spend
+  /// without the user knowing: past the cap, automatic work waits for a
+  /// yes. A job tried before has its slot already.
+  Future<bool> _overCap(AiJob job) async {
+    if (!job.automatic || job.approved || job.attempts > 0) return false;
+    final cap = await autoPerDay?.call();
+    if (cap == null) return false;
+    return !await queue.takeAutoSlot(cap);
   }
 
   /// Cancels the running job now, for a privacy switch ("local only",

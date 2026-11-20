@@ -4,6 +4,7 @@ import 'package:mt_ai/mt_ai.dart' show LinkState;
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../../data/ai/privacy_data.dart';
 import '../../data/ai/provider_data.dart';
 import '../../data/appearance_data.dart';
 import '../../data/channels_data.dart';
@@ -101,10 +102,23 @@ String? paneValue(BuildContext context, WidgetRef ref, EmberSettingsPane pane) {
         if (s.template.custom) s.endpoint.host else s.template.name,
         if (state.missingKey) l.aiProviderKeyMissing,
       ]);
+    case EmberSettingsPane.privacy:
+      final list = ref.watch(aiPrivateProvider).valueOrNull;
+      if (list == null) return null;
+      return privacyValue(l, list);
     case EmberSettingsPane.about:
       final version = ref.watch(installedVersionProvider).valueOrNull;
       return version == null ? null : '${l.version} $version';
     default:
       return null;
   }
+}
+
+/// "2 folders and 1 tag", or that nothing is set aside.
+String privacyValue(MTLocalizations l, PrivateList list) {
+  final f = list.folders.length, t = list.tags.length;
+  if (f == 0 && t == 0) return l.aiPrivateNoneShort;
+  if (t == 0) return l.aiPrivacyFolders(f);
+  if (f == 0) return l.aiPrivacyTags(t);
+  return l.aiPrivacyBoth(l.aiPrivacyFolders(f), l.aiPrivacyTags(t));
 }

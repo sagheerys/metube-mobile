@@ -192,7 +192,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text(r'C:\Users\me\Downloads\MeTube Ember'), findsOneWidget);
-      await tester.tap(find.byType(MTSwitch).first);
+      await tester.tap(paneSwitches().first);
       await tester.pumpAndSettle();
       // The download folder now reads "ask me every time", beside the
       // switch's own name.

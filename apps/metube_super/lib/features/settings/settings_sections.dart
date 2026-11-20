@@ -4,6 +4,8 @@ import 'package:mt_core/mt_core.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../di.dart';
+import '../ai/privacy_data.dart';
+import '../ai/privacy_screen.dart' show AiGroupSwitch;
 import '../ai/provider_data.dart';
 import '../library/library_providers.dart';
 import '../subscriptions/subscriptions_providers.dart';
@@ -15,6 +17,8 @@ import '../sync/phone_sync.dart';
 import 'auto_backup.dart';
 import 'cookies_screen.dart';
 import 'settings_state.dart';
+
+part 'settings_values.dart';
 
 /// The settings sections, in the order both shapes list them.
 enum SettingsPane {
@@ -32,7 +36,8 @@ enum SettingsPane {
   updates,
   logs,
   about,
-  provider;
+  provider,
+  privacy;
 
   /// **Each section has its own address**, so a message about a problem
   /// can open the very page that fixes it rather than the settings home.
@@ -51,12 +56,13 @@ class SettingsEntry {
   final String value;
 }
 
-/// The three groups the phone's home page and the tablet's list share, so
-/// one order is learnt once on either device.
-List<(String, List<SettingsEntry>)> settingsGroups(
-  BuildContext context,
-  WidgetRef ref,
-) {
+/// One group of the settings home: its heading, its rows, and a control
+/// beside the heading that acts on the whole group.
+typedef SettingsGroupOf = (String, List<SettingsEntry>, {Widget? trailing});
+
+/// The groups the phone's home page and the tablet's list share, so one
+/// order is learnt once on either device.
+List<SettingsGroupOf> settingsGroups(BuildContext context, WidgetRef ref) {
   final l10n = context.mtl;
   final v = _Values(context, ref);
   return [
@@ -88,6 +94,7 @@ List<(String, List<SettingsEntry>)> settingsGroups(
           v.cookies(),
         ),
       ],
+      trailing: null,
     ),
     (
       l10n.settingsGroupApp,
@@ -117,6 +124,7 @@ List<(String, List<SettingsEntry>)> settingsGroups(
           v.transcripts(),
         ),
       ],
+      trailing: null,
     ),
     (
       l10n.settingsGroupData,
@@ -158,6 +166,7 @@ List<(String, List<SettingsEntry>)> settingsGroups(
           v.about(),
         ),
       ],
+      trailing: null,
     ),
     (
       l10n.settingsGroupAi,
@@ -168,150 +177,15 @@ List<(String, List<SettingsEntry>)> settingsGroups(
           l10n.aiProviderTitle,
           v.provider(),
         ),
+        SettingsEntry(
+          SettingsPane.privacy,
+          MTIcons.lock,
+          l10n.aiPrivacyTitle,
+          v.privacy(),
+        ),
       ],
+      // One place stops it all.
+      trailing: const AiGroupSwitch(),
     ),
   ];
-}
-
-/// Each row's line. Something not known yet (the server not answered, a
-/// folder not read) falls back to what the section is for, never to a
-/// blank or a guess.
-class _Values {
-  _Values(this.context, this.ref)
-    : l10n = context.mtl,
-      s = ref.watch(settingsProvider);
-
-  final BuildContext context;
-  final WidgetRef ref;
-  final MTLocalizations l10n;
-  final SuperSettings s;
-
-  String server() {
-    if (!s.isConfigured) return l10n.settingsValueNotSet;
-    final user = s.username?.trim() ?? '';
-    // A server locked by a service token alone is not "no password".
-    final access = s.cloudflareAccess != null;
-    return mtMetaLine([
-      ServerConfig.hostLabel(s.activeUrl!),
-      if (user.isNotEmpty) user,
-      if (access) l10n.settingsValueCloudflare,
-      if (user.isEmpty && !access) l10n.settingsValueNoPassword,
-    ]);
-  }
-
-  String network() {
-    if (s.externalUrls.isEmpty) return l10n.networkSettingsSubtitle;
-    return mtMetaLine([
-      s.autoSwitch ? l10n.settingsValueAuto : l10n.settingsValueManual,
-      s.activeUrl == s.localUrl
-          ? l10n.settingsValueLocalNow
-          : l10n.settingsValueExternalNow,
-    ]);
-  }
-
-  String subscriptions() {
-    final state = ref.watch(subscriptionsProvider).valueOrNull;
-    if (state == null || !state.supported) return l10n.subscriptionsSubtitle;
-    return mtMetaLine([
-      l10n.settingsValueChannels(state.sorted.length),
-      if (s.notifyArrivals) l10n.settingsValueArrivals,
-    ]);
-  }
-
-  String cookies() => switch (ref.watch(cookieStatusProvider).valueOrNull) {
-    true => l10n.cookiesPresent,
-    false => l10n.cookiesAbsent,
-    null => l10n.cookiesSubtitle,
-  };
-
-  String downloads() => mtMetaLine([
-    switch (s.quality) {
-      Quality.best => l10n.qualityBest,
-      Quality.q1080 => l10n.quality1080,
-      Quality.q720 => l10n.quality720,
-      Quality.q480 => l10n.quality480,
-      Quality.q360 => l10n.quality360,
-      Quality.audio => l10n.audioOnly,
-    },
-    if (s.wifiOnly) l10n.settingsValueWifiOnly,
-    if (s.quickDownload) l10n.settingsValueQuick,
-  ]);
-
-  String playback() => s.compatiblePlayback
-      ? l10n.settingsValueCompatOn
-      : l10n.settingsValueCompatOff;
-
-  String appearance() => mtMetaLine([
-    switch (s.themeMode) {
-      ThemeMode.system => l10n.themeSystem,
-      ThemeMode.light => l10n.themeLight,
-      ThemeMode.dark => l10n.themeDark,
-    },
-    // Following the phone, it names the language in use: "System" twice
-    // over said nothing.
-    mtLanguageName(
-      s.localeCode ?? Localizations.localeOf(context).languageCode,
-    ),
-  ]);
-
-  String transcripts() {
-    if (!(ref.watch(transcriptsEnabledProvider).valueOrNull ?? false)) {
-      return l10n.settingsValueOff;
-    }
-    final stats = ref.watch(transcriptStatsProvider).valueOrNull;
-    return mtMetaLine([
-      l10n.settingsValueOn,
-      if (stats != null) l10n.transcriptsClips(stats.clips),
-      if (ref.watch(subtitlePrefsProvider).shown.value)
-        l10n.settingsValueSubtitlesShown,
-    ]);
-  }
-
-  String sync() => ref.watch(phoneSyncSettingsProvider).valueOrNull?.on ?? false
-      ? l10n.settingsValueOn
-      // What "off" means here, not a bare word another row also says.
-      : l10n.syncPhoneOff;
-
-  /// How many clips, and the room they take: what the page counts in full.
-  String library() {
-    final items = ref.watch(libraryItemsProvider).valueOrNull;
-    if (items == null) return l10n.desktopStatsHint;
-    final bytes = items.fold(0, (sum, i) => sum + (i.sizeBytes ?? 0));
-    return mtMetaLine([
-      l10n.transcriptsClips(items.length),
-      if (bytes > 0) mtFormatSize(bytes),
-    ]);
-  }
-
-  String backup() => switch (ref.watch(latestBackupProvider).valueOrNull) {
-    final at? => l10n.lastBackup(mtTimeAgo(context, at)),
-    null => l10n.backupSettingsSubtitle,
-  };
-
-  String updates() {
-    final state = ref.watch(updateControllerProvider);
-    if (state.release case final release?) {
-      return l10n.updateVersionAvailable(release.version.toString());
-    }
-    return mtMetaLine([
-      ref.watch(installedVersionProvider).valueOrNull?.$1,
-      if (state.autoCheck) l10n.autoCheckUpdates,
-    ]);
-  }
-
-  String provider() {
-    final state = ref.watch(aiProviderStateProvider).valueOrNull;
-    final s = state?.settings;
-    if (state == null) return l10n.aiProviderHintPhone;
-    if (s == null) return l10n.settingsValueNotSet;
-    return mtMetaLine([
-      if (s.template.custom) s.endpoint.host else s.template.name,
-      if (state.missingKey) l10n.aiProviderKeyMissing,
-    ]);
-  }
-
-  String about() => switch (ref.watch(installedVersionProvider).valueOrNull) {
-    (final version, _) => '${l10n.version} $version',
-    null => l10n.aboutDescriptionSuper,
-  };
 }

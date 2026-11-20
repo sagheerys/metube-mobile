@@ -110,6 +110,22 @@ class TranscriptStore {
     }
   }
 
+  /// Removes every transcript [test] picks, whatever its clip and
+  /// language, and says how many went.
+  Future<int> removeWhere(bool Function(Transcript t) test) async {
+    if (!await root.exists()) return 0;
+    var count = 0;
+    await for (final entry in root.list()) {
+      if (entry is! File || !entry.path.endsWith('.json')) continue;
+      final transcript = _decode(await entry.readAsString());
+      if (transcript != null && test(transcript)) {
+        await entry.delete();
+        count++;
+      }
+    }
+    return count;
+  }
+
   Future<bool> has(String canonicalUrl) async =>
       (await readFor(canonicalUrl)).isNotEmpty;
 

@@ -128,6 +128,8 @@ class SyncSnapshot {
     this.lists = const {},
     this.members = const {},
     this.searches = const {},
+    this.private = const {},
+    this.aiErasedAt = 0,
   });
 
   /// The format this version writes. A file with a higher number is still
@@ -156,6 +158,16 @@ class SyncSnapshot {
   /// By saved search id.
   final Map<String, Stamped<SyncSearch>> searches;
 
+  /// The folders and tags kept away from services outside the home, by
+  /// [PrivateList] key. One list for every device, so what is set aside on
+  /// the computer is set aside on the phone too.
+  final Map<String, Stamped<bool>> private;
+
+  /// When "erase everything AI made" last ran on any device, in epoch
+  /// milliseconds; 0 when never. Every device erases what was made before
+  /// it, and no device copies such a thing back from another.
+  final int aiErasedAt;
+
   SyncSnapshot copyWith({
     String? deviceId,
     String? deviceKind,
@@ -166,6 +178,8 @@ class SyncSnapshot {
     Map<String, Stamped<SyncList>>? lists,
     Map<String, Map<String, Stamped<SyncMember>>>? members,
     Map<String, Stamped<SyncSearch>>? searches,
+    Map<String, Stamped<bool>>? private,
+    int? aiErasedAt,
   }) => SyncSnapshot(
     deviceId: deviceId ?? this.deviceId,
     deviceKind: deviceKind ?? this.deviceKind,
@@ -176,6 +190,8 @@ class SyncSnapshot {
     lists: lists ?? this.lists,
     members: members ?? this.members,
     searches: searches ?? this.searches,
+    private: private ?? this.private,
+    aiErasedAt: aiErasedAt ?? this.aiErasedAt,
   );
 
   String encode() => const JsonEncoder.withIndent(' ').convert({
@@ -187,6 +203,9 @@ class SyncSnapshot {
     'lists': _flat(lists, (v) => v.toJson()),
     'members': _nested(members, (v) => v.toJson()),
     'searches': _flat(searches, (v) => v.toJson()),
+    // New and optional: an older app skips both keys.
+    if (private.isNotEmpty) 'private': _flat(private, (v) => v),
+    if (aiErasedAt > 0) 'aiErasedAt': aiErasedAt,
   });
 
   /// Whether [id] can be a device's name: letters, digits, `-` and `_`,
@@ -221,6 +240,11 @@ class SyncSnapshot {
       lists: _readFlat(json['lists'], SyncList.fromJson),
       members: _readNested(json['members'], SyncMember.fromJson),
       searches: _readFlat(json['searches'], SyncSearch.fromJson),
+      private: _readFlat(json['private'], (v) => v == true ? true : null),
+      aiErasedAt: switch (_int(json['aiErasedAt'])) {
+        final at? when at > 0 => at,
+        _ => 0,
+      },
     );
   }
 }

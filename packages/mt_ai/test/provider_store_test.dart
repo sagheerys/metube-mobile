@@ -107,4 +107,53 @@ void main() {
     expect(p.output, 0.4);
     expect(p.cachedInput, 0.01);
   });
+
+  group('the privacy settings', () {
+    test('"stop all AI" holds the provider it made, at once', () async {
+      await store.save(deepseek(), key: AiSecret(raw));
+      final p = (await store.provider())!;
+      expect((await p.rules!()).off, isFalse);
+      await store.setOff(true);
+      expect((await p.rules!()).off, isTrue);
+      await store.setOff(false);
+      expect(await prefs.get('ember_ai_off'), isNull);
+    });
+
+    test('the private list goes under the key sync reads, stamped', () async {
+      await store.setPrivate(
+        const PrivateList(folders: {'Talks'}),
+        at: DateTime.fromMillisecondsSinceEpoch(10),
+      );
+      await store.setPrivate(
+        const PrivateList(tags: {'Work'}),
+        at: DateTime.fromMillisecondsSinceEpoch(20),
+      );
+      expect((await store.private()).tags, {'Work'});
+      expect((await store.private()).folders, isEmpty);
+      final entries = PrivateList.decode(
+        await prefs.getString(PrivateList.prefsKey),
+      );
+      expect(entries['folder:Talks']!.removed, isTrue);
+      expect(entries['folder:Talks']!.at, 20);
+    });
+
+    test(
+      'the daily cap: 50 until changed, none for a provider at home',
+      () async {
+        expect(await store.autoPerDay(), isNull, reason: 'no provider yet');
+        await store.save(deepseek(), key: AiSecret(raw));
+        expect(await store.autoPerDay(), AiProviderStore.defaultAutoPerDay);
+        await store.setAutoPerDay(20);
+        expect(await store.autoPerDay(), 20);
+        await store.save(
+          AiProviderSettings(
+            templateId: 'ollama',
+            address: AiTemplates.ollama.address,
+            addedAt: DateTime.utc(2026, 11, 20),
+          ),
+        );
+        expect(await store.autoPerDay(), isNull);
+      },
+    );
+  });
 }

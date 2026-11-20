@@ -41,7 +41,14 @@ class SyncTranscripts {
 
   /// Adds what [others] hold and this device lacks, and returns what was
   /// added, for the search index.
-  Future<List<Transcript>> collect(Iterable<SyncDevice> others) async {
+  ///
+  /// What a model wrote before [aiErasedAt] (epoch milliseconds) is left
+  /// where it is: the user erased it, and a device that has not caught up
+  /// yet must not hand it back.
+  Future<List<Transcript>> collect(
+    Iterable<SyncDevice> others, {
+    int aiErasedAt = 0,
+  }) async {
     final local = this.local;
     if (local == null) return const [];
     final added = <Transcript>[];
@@ -50,7 +57,7 @@ class SyncTranscripts {
       for (final name in await folder.transcriptFiles(device.id)) {
         if (!seen.add(name)) continue;
         final transcript = await _read(device.id, name);
-        if (transcript == null) continue;
+        if (transcript == null || erased(transcript, aiErasedAt)) continue;
         if (await local.read(transcript.canonicalUrl, transcript.language) !=
             null) {
           continue;
@@ -60,6 +67,25 @@ class SyncTranscripts {
       }
     }
     return added;
+  }
+
+  /// Whether [t] was made by a model before the erase at [aiErasedAt].
+  static bool erased(Transcript t, int aiErasedAt) =>
+      t.machineMade && t.fetchedAt.millisecondsSinceEpoch <= aiErasedAt;
+
+  /// Takes out of this device's own folder what a model wrote before
+  /// [aiErasedAt], so the folder holds what this device holds. Returns how
+  /// many went.
+  Future<int> unpublishErased(int aiErasedAt) async {
+    var count = 0;
+    for (final name in await folder.transcriptFiles(myId)) {
+      final t = await _read(myId, name);
+      if (t != null && erased(t, aiErasedAt)) {
+        await folder.removeTranscript(myId, name);
+        count++;
+      }
+    }
+    return count;
   }
 
   /// Publishes, once, the transcripts this device had before sync was

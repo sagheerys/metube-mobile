@@ -251,4 +251,73 @@ void main() {
       }
     }
   });
+
+  group('the daily cap on automatic work', () {
+    Future<void> addAuto(AiQueue q, int n) async {
+      for (var i = 0; i < n; i++) {
+        await q.add(
+          task: 'tags',
+          canonicalUrl: 'new$i',
+          language: 'ar',
+          host: 'api.deepseek.com',
+          model: 'deepseek-flash',
+          automatic: true,
+        );
+      }
+    }
+
+    AiQueueRunner capped(AiQueue q, List<AiJob> seen, {int? cap = 3}) =>
+        AiQueueRunner(
+          q,
+          (job, _) async => seen.add(job),
+          autoPerDay: () async => cap,
+        );
+
+    test('**the guard**: past the cap, automatic jobs wait for a yes; what '
+        'the user asked for runs regardless', () async {
+      final q = open();
+      await addAuto(q, 5);
+      await add(q, 'asked');
+      final seen = <AiJob>[];
+      await capped(q, seen).drain();
+      expect(seen.where((j) => j.automatic), hasLength(3));
+      expect(seen.map((j) => j.canonicalUrl), contains('asked'));
+      final held = await q.held();
+      expect(held, hasLength(2));
+      expect(held.first.failure, AiFailureKind.blockedBySetting);
+      expect(held.first.failureDetails, contains('dailyCap'));
+    });
+
+    test('the yes runs them beyond the cap', () async {
+      final q = open();
+      await addAuto(q, 5);
+      final seen = <AiJob>[];
+      await capped(q, seen).drain();
+      expect(await q.approveHeld(), 2);
+      await capped(q, seen).drain();
+      expect(seen, hasLength(5));
+      expect(await q.held(), isEmpty);
+    });
+
+    test('a new day starts a new count, and it outlives the app', () async {
+      final q = open();
+      await addAuto(q, 3);
+      await capped(q, []).drain();
+      expect(await open().autoToday(), 3);
+      now = now.add(const Duration(days: 1));
+      expect(await open().autoToday(), 0);
+      await addAuto(q, 1);
+      final seen = <AiJob>[];
+      await capped(open(), seen).drain();
+      expect(seen, hasLength(1));
+    });
+
+    test('no cap, as for a provider at home: nothing is held', () async {
+      final q = open();
+      await addAuto(q, 5);
+      final seen = <AiJob>[];
+      await capped(q, seen, cap: null).drain();
+      expect(seen, hasLength(5));
+    });
+  });
 }

@@ -80,6 +80,41 @@ class MTLocalizationsAr extends MTLocalizations {
   String get addingToServer => 'جارٍ الإرسال إلى السيرفر…';
 
   @override
+  String get aiAllStopped => 'متوقف كله';
+
+  @override
+  String get aiAllStoppedBody =>
+      'الذكاء الاصطناعي متوقف كله: لا يُرسل شيء إلى مزوّد، ولا يقرأ المساعد المربوط شيئاً، والعمل على هذا الجهاز ينتظر. وما أُنتج يبقى.';
+
+  @override
+  String get aiAllStoppedBodyPhone =>
+      'الذكاء الاصطناعي متوقف كله: لا يُرسل شيء إلى مزوّد. وما أُنتج يبقى.';
+
+  @override
+  String get aiAutoPerDay => 'العمل التلقائي في اليوم';
+
+  @override
+  String get aiAutoPerDayField => 'مقاطع في اليوم';
+
+  @override
+  String get aiAutoPerDayHint =>
+      'ما زاد ينتظر موافقتك. يحمي من اشتراك ينزّل مئات المقاطع دفعة.';
+
+  @override
+  String aiAutoPerDayValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حتى $count مقطع',
+      many: 'حتى $count مقطعاً',
+      few: 'حتى $count مقاطع',
+      two: 'حتى مقطعين',
+      one: 'حتى مقطع واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get aiCapField => 'توكن في الشهر';
 
   @override
@@ -150,7 +185,40 @@ class MTLocalizationsAr extends MTLocalizations {
   String get aiDeleteKeyTitle => 'حذف المفتاح من هذا الجهاز؟';
 
   @override
+  String get aiEraseButton => 'احذف…';
+
+  @override
+  String get aiErased => 'حُذف ما أنتجه الذكاء الاصطناعي.';
+
+  @override
+  String get aiEraseEverywhere =>
+      'يُحذف من هذا الجهاز ومن أجهزتك الأخرى، ولا تعيده المزامنة.';
+
+  @override
+  String get aiEraseGo => 'احذف الكل';
+
+  @override
+  String get aiEraseHint => 'لا يمسّ نصوص المنصة، ولا الوسوم التي وضعتها بيدك.';
+
+  @override
+  String get aiEraseRow => 'احذف كل ما أنتجه';
+
+  @override
+  String get aiEraseStays =>
+      'يبقى: المقاطع نفسها، ونصوص المنصة، والوسوم التي وضعتها بيدك. وإعادة توليد ما حُذف تعيد كلفته.';
+
+  @override
+  String get aiEraseTitle => 'حذف كل ما أنتجه الذكاء الاصطناعي؟';
+
+  @override
+  String get aiEraseWhat => 'يُحذف:';
+
+  @override
   String get aiErrorDetailsCopied => 'نُسخت تفاصيل الخطأ';
+
+  @override
+  String get aiFailAiOff =>
+      'الذكاء الاصطناعي متوقف كله. أعد تشغيله من رأس إعدادات الذكاء الاصطناعي.';
 
   @override
   String get aiFailCancelled => 'أُلغي.';
@@ -162,6 +230,10 @@ class MTLocalizationsAr extends MTLocalizations {
   @override
   String get aiFailCutAfterSend =>
       'انقطع الرد. قد يكون المزوّد احتسب هذا الطلب.';
+
+  @override
+  String get aiFailDailyCap =>
+      'بلغ العمل التلقائي اليوم سقفه، والباقي ينتظر موافقتك.';
 
   @override
   String get aiFailDailyQuota => 'حصة اليوم انتهت. يُستأنف غداً.';
@@ -210,6 +282,10 @@ class MTLocalizationsAr extends MTLocalizations {
       'عنوان http خارج شبكتك يرسل النص بلا تشفير. استعمل https.';
 
   @override
+  String get aiFailPrivateClip =>
+      'هذا المقطع في مجلد خاص أو عليه وسم خاص، فلا يُرسل إلى مزوّد على الإنترنت.';
+
+  @override
   String get aiFailProviderDown => 'المزوّد لا يستجيب الآن.';
 
   @override
@@ -241,6 +317,68 @@ class MTLocalizationsAr extends MTLocalizations {
   @override
   String get aiFailUnreachableLocal =>
       'الجهاز الذي يشغّل النموذج مطفأ أو خارج شبكتك.';
+
+  @override
+  String get aiMadeNothing => 'لم يُنتج شيء بعد.';
+
+  @override
+  String aiMadeScreenTexts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نص شاشة',
+      many: '$count نصَّ شاشة',
+      few: '$count نصوص شاشة',
+      two: 'نصّا شاشة',
+      one: 'نص شاشة واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiMadeSummaries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملخص',
+      many: '$count ملخصاً',
+      few: '$count ملخصات',
+      two: 'ملخصان',
+      one: 'ملخص واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiMadeTitle => 'ما أنتجه الذكاء الاصطناعي';
+
+  @override
+  String aiMadeTranscriptions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تفريغ آلي',
+      many: '$count تفريغاً آلياً',
+      few: '$count تفريغات آلية',
+      two: 'تفريغان آليان',
+      one: 'تفريغ آلي واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiMadeTranslations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ترجمة آلية',
+      many: '$count ترجمةً آلية',
+      few: '$count ترجمات آلية',
+      two: 'ترجمتان آليتان',
+      one: 'ترجمة آلية واحدة',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get aiModelPickerEmpty => 'المزوّد لم يسرد نماذج، فاكتب الاسم.';
@@ -283,6 +421,122 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiPricesTitle => 'جدول الأسعار';
+
+  @override
+  String aiPrivacyBoth(String folders, String tags) {
+    return '$folders و$tags';
+  }
+
+  @override
+  String aiPrivacyFolders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مجلد',
+      many: '$count مجلداً',
+      few: '$count مجلدات',
+      two: 'مجلدان',
+      one: 'مجلد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiPrivacyHint =>
+      'ما يُرسل إلى مزوّد وما يراه مساعد مربوط بيدك أنت. هنا تستثني ما لا تريد أن يغادر، وترى ما غادر، وتمحو ما أُنتج.';
+
+  @override
+  String get aiPrivacyHintPhone =>
+      'هنا تستثني ما لا تريد أن يغادر، وترى ما غادر جوالك، وتمحو ما أُنتج.';
+
+  @override
+  String get aiPrivacyLinkLine =>
+      'ما يراه المساعد المربوط يُضبط من صفحة «ربط مساعد (MCP)».';
+
+  @override
+  String aiPrivacyTags(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count وسم',
+      many: '$count وسماً',
+      few: '$count وسوم',
+      two: 'وسمان',
+      one: 'وسم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiPrivacyTitle => 'الخصوصية';
+
+  @override
+  String get aiPrivateAdd => 'أضف';
+
+  @override
+  String aiPrivateCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مقطع مستثنى.',
+      many: '$count مقطعاً مستثنى.',
+      few: '$count مقاطع مستثناة.',
+      two: 'مقطعان مستثنيان.',
+      one: 'مقطع واحد مستثنى.',
+      zero: 'لا مقطع مستثنى بعد.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiPrivateEmptyLibrary => 'لا مجلدات ولا وسوم في المكتبة بعد.';
+
+  @override
+  String get aiPrivateFolders => 'المجلدات';
+
+  @override
+  String get aiPrivateHint =>
+      'لا يُرسل منها شيء إلى مزوّد على الإنترنت، ولا يراها المساعد المربوط، ولو طلبت «الكل». والمزوّد الذي في شبكتك يعمل عليها.';
+
+  @override
+  String get aiPrivateHintPhone =>
+      'لا يُرسل منها شيء إلى مزوّد على الإنترنت. والمزوّد الذي في شبكتك يعمل عليها.';
+
+  @override
+  String get aiPrivateNone => 'لا شيء مستثنى: كل مقطع يُرسل نصه حين تطلب عمله.';
+
+  @override
+  String get aiPrivateNoneShort => 'لا شيء مستثنى';
+
+  @override
+  String aiPrivatePickSum(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سيُستثنى $count مقطع',
+      many: 'سيُستثنى $count مقطعاً',
+      few: 'سيُستثنى $count مقاطع',
+      two: 'سيُستثنى مقطعان',
+      one: 'سيُستثنى مقطع واحد',
+      zero: 'لن يُستثنى أي مقطع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiPrivateRemove(String name) {
+    return 'أخرج $name من القائمة الخاصة';
+  }
+
+  @override
+  String get aiPrivateSyncs =>
+      'القائمة تسير مع المزامنة، فما استثنيته هنا مستثنى على أجهزتك الأخرى.';
+
+  @override
+  String get aiPrivateTags => 'الوسوم';
+
+  @override
+  String get aiPrivateTitle => 'مجلدات ووسوم خاصة';
 
   @override
   String get aiProviderAdd => 'أضف مزوّداً';
@@ -533,6 +787,53 @@ class MTLocalizationsAr extends MTLocalizations {
   String get aiSave => 'احفظ';
 
   @override
+  String get aiSentAll => 'السجل كله';
+
+  @override
+  String get aiSentCancelled => 'أُلغي';
+
+  @override
+  String get aiSentClip => 'المقطع';
+
+  @override
+  String get aiSentConnectionTest => 'اختبار الاتصال';
+
+  @override
+  String get aiSentDone => 'تمّ';
+
+  @override
+  String get aiSentFailed => 'أُرسل ثم فشل';
+
+  @override
+  String get aiSentFoot =>
+      '«أُرسل ثم فشل» غادر هذا الجهاز، وقد يكون احتُسب عند المزوّد.';
+
+  @override
+  String get aiSentHint => 'كل إرسال إلى مزوّد ونتيجته. بلا محتوى.';
+
+  @override
+  String get aiSentHintPhone => 'من هذا الجوال · بلا محتوى';
+
+  @override
+  String get aiSentHost => 'إلى';
+
+  @override
+  String get aiSentJob => 'العمل';
+
+  @override
+  String get aiSentLead =>
+      'كل ما غادر هذا الجهاز إلى مزوّد: الوقت والعمل والمقطع والمضيف وعدد التوكن والنتيجة. لا نص مقطع فيه ولا نص رد.';
+
+  @override
+  String get aiSentOutcome => 'النتيجة';
+
+  @override
+  String get aiSentTime => 'الوقت';
+
+  @override
+  String get aiSentTokens => 'التوكن';
+
+  @override
   String get aiTaskSummary => 'الملخص';
 
   @override
@@ -581,6 +882,28 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiTemplateOtherHint => 'أي خادم يتكلم صيغة OpenAI';
+
+  @override
+  String get aiUnprotectedHolder =>
+      'من بيده جهازك مفتوحاً يصرف من المفتاح بأزرار التطبيق، ولا يقرؤه.';
+
+  @override
+  String get aiUnprotectedNetwork =>
+      'المزوّد الذي في شبكتك يُخاطَب بلا تشفير، فيرى طلباته من يراقب الشبكة.';
+
+  @override
+  String get aiUnprotectedProgram =>
+      'برنامج يعمل بحسابك على هذا الكمبيوتر يستطيع قراءة المفتاح. يخفّف أثره حدّ صرف عند المزوّد، ومفتاح خاص بهذا التطبيق.';
+
+  @override
+  String get aiUnprotectedProvider =>
+      'ما يفعله المزوّد بما وصله، وما يفعله المساعد المربوط بما قرأه.';
+
+  @override
+  String get aiUnprotectedProviderPhone => 'ما يفعله المزوّد بما وصله.';
+
+  @override
+  String get aiUnprotectedTitle => 'ما لا يحميه التطبيق';
 
   @override
   String get aiWizardAddLocal => 'أضف المزوّد';

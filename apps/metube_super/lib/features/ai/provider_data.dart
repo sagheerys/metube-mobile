@@ -84,6 +84,7 @@ class AiProviderController extends AsyncNotifier<AiProviderState> {
       endpoint,
       key: key != null && !key.isEmpty ? AiKey(endpoint.host, key) : saved,
       transport: ref.read(aiTransportProvider)?.call(endpoint),
+      rules: _store.rules,
     );
   }
 

@@ -24,6 +24,9 @@ final class AiJob {
     this.nextAt,
     this.heartbeatAt,
     this.interrupted = false,
+    this.automatic = false,
+    this.held = false,
+    this.approved = false,
   });
 
   final String id;
@@ -55,6 +58,17 @@ final class AiJob {
   /// It was running when the app went away, and was put back to wait.
   final bool interrupted;
 
+  /// Added by a rule (a new clip arrived), not by a tap: counted against
+  /// the daily cap on automatic work.
+  final bool automatic;
+
+  /// Over the daily cap, waiting for the user's yes. Never picked to run
+  /// until [approved].
+  final bool held;
+
+  /// The user said yes to it beyond the cap.
+  final bool approved;
+
   /// Two jobs with one key never run side by side: a second request joins
   /// the first.
   String get key => '$task|$canonicalUrl|$language|${source ?? ''}';
@@ -69,6 +83,8 @@ final class AiJob {
     DateTime? nextAt,
     DateTime? heartbeatAt,
     bool? interrupted,
+    bool? held,
+    bool? approved,
     bool clearFailure = false,
   }) => AiJob(
     id: id,
@@ -86,6 +102,9 @@ final class AiJob {
     nextAt: nextAt ?? this.nextAt,
     heartbeatAt: heartbeatAt ?? this.heartbeatAt,
     interrupted: interrupted ?? this.interrupted,
+    automatic: automatic,
+    held: held ?? this.held,
+    approved: approved ?? this.approved,
   );
 
   Map<String, Object?> toJson() => {
@@ -104,6 +123,9 @@ final class AiJob {
     'next': ?nextAt?.toUtc().toIso8601String(),
     'beat': ?heartbeatAt?.toUtc().toIso8601String(),
     if (interrupted) 'interrupted': true,
+    if (automatic) 'auto': true,
+    if (held) 'held': true,
+    if (approved) 'approved': true,
   };
 
   static AiJob? fromJson(Object? raw) {
@@ -130,6 +152,9 @@ final class AiJob {
       nextAt: DateTime.tryParse(s('next') ?? ''),
       heartbeatAt: DateTime.tryParse(s('beat') ?? ''),
       interrupted: raw['interrupted'] == true,
+      automatic: raw['auto'] == true,
+      held: raw['held'] == true,
+      approved: raw['approved'] == true,
     );
   }
 }

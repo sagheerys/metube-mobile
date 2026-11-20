@@ -54,6 +54,7 @@ export 'src/storage/memory_key_value_store.dart';
 export 'src/storage/offline_index.dart';
 export 'src/storage/playlist_removals.dart';
 export 'src/storage/playlists_store.dart';
+export 'src/storage/private_list.dart';
 export 'src/storage/probe_failure_index.dart';
 export 'src/storage/secret_store.dart';
 export 'src/storage/tags_index.dart';

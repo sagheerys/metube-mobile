@@ -4,6 +4,7 @@ import '../models/saved_playlist.dart';
 import '../storage/key_value_store.dart';
 import '../storage/playlist_removals.dart';
 import '../storage/playlists_store.dart';
+import '../storage/private_list.dart';
 import '../storage/tags_index.dart';
 import 'sync_snapshot.dart';
 
@@ -16,6 +17,8 @@ part 'sync_local_apply.dart';
 /// - Tags and favourites: `tags_index` and its pair stamps.
 /// - Positions: `playback_pos_<url>` and `playback_stamp_<url>`.
 /// - Lists: `saved_playlists` and [PlaylistRemovals].
+/// - The private folders and tags: [PrivateList.prefsKey]; and when "erase
+///   everything AI made" last ran: [aiErasedKey].
 /// - Saved searches, when [searchesKey] is given: a list of
 ///   `{id, name, query, at}` under it, and `{id: ms}` of removals under
 ///   `<searchesKey>_removed`.
@@ -29,6 +32,7 @@ class SyncLocal {
   final PrefsMutex mutex;
   final String? searchesKey;
 
+  static const aiErasedKey = 'ai_erased_at';
   static const _tags = 'tags_index';
   static const _position = 'playback_pos_';
   static const _positionStamp = 'playback_stamp_';
@@ -94,6 +98,8 @@ class SyncLocal {
           },
       },
       searches: searchesKey == null ? const {} : await _searches(),
+      private: PrivateList.decode(await store.getString(PrivateList.prefsKey)),
+      aiErasedAt: await store.getInt(aiErasedKey) ?? 0,
     );
   }
 

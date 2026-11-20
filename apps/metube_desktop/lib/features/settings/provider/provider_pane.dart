@@ -10,9 +10,11 @@ import '../../../data/ai/provider_data.dart';
 import '../../../router.dart';
 import '../../ai/ai_failure_text.dart';
 import '../assistant/assistant_pane.dart' show LinkHeading;
+import '../privacy/ai_off_line.dart';
 import '../simple_panes.dart';
 import 'provider_dialogs.dart';
 import 'provider_disclosure.dart';
+import 'provider_limits.dart';
 import 'provider_pickers.dart';
 import 'provider_usage.dart';
 import 'provider_wizard.dart';
@@ -105,6 +107,7 @@ class _ProviderPaneState extends ConsumerState<ProviderPane> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const AiOffBanner(),
         Text(l.aiProviderHint, style: text.bodyMedium?.copyWith(color: p.ink2)),
         SettingLine(
           title: l.aiProviderRowProvider,
@@ -215,6 +218,7 @@ class _ProviderPaneState extends ConsumerState<ProviderPane> {
             ),
           ),
         ProviderUsage(state: state),
+        const DailyCapLine(),
         ProviderDisclosure(settings: s),
       ],
     );

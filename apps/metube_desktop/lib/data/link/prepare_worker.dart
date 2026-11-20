@@ -65,10 +65,7 @@ class PrepareWorker extends Notifier<Map<String, PrepareStatus>> {
     });
     if (files == null) return const {};
     // Turned off, the clip under way stops and the rest are dropped.
-    ref.listen(linkSettingsProvider.select((s) => s.on && s.prepare), (
-      _,
-      allowed,
-    ) {
+    ref.listen(linkAllowsPrepareProvider, (_, allowed) {
       if (allowed) return;
       for (final id in [..._queue]) {
         stop(id);
@@ -129,8 +126,7 @@ class PrepareWorker extends Notifier<Map<String, PrepareStatus>> {
           for (final s in kept) s.clip: s,
         };
       }
-      final settings = ref.read(linkSettingsProvider);
-      final allowed = settings.on && settings.prepare;
+      final allowed = ref.read(linkAllowsPrepareProvider);
       if (allowed &&
           (_aliveAt == null || now.difference(_aliveAt!) >= _renewAlive)) {
         _aliveAt = now;

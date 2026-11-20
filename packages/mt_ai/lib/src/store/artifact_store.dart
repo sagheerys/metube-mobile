@@ -226,6 +226,22 @@ final class ArtifactStore {
     return count;
   }
 
+  /// Removes every result [test] picks, with its previous version and
+  /// reply. Returns how many went.
+  Future<int> removeWhere(bool Function(Artifact a) test) async {
+    final gone = [
+      await for (final a in readAll())
+        if (test(a)) a,
+    ];
+    for (final a in gone) {
+      for (final suffix in const ['', '.prev', '.raw']) {
+        final f = _file(a.id, suffix);
+        if (await f.exists()) await f.delete();
+      }
+    }
+    return gone.length;
+  }
+
   /// Removes everything, and says how many results there were.
   Future<int> clear() async {
     final count = await readAll().length;

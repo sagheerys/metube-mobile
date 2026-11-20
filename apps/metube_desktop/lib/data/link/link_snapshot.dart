@@ -8,6 +8,7 @@ import 'package:mt_media/library.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 
 import '../../di.dart';
+import '../ai/privacy_data.dart';
 import '../library_data.dart';
 import '../lists_data.dart';
 import '../screen/screen_data.dart';
@@ -126,9 +127,12 @@ class LinkReach {
 final linkReachProvider = Provider<LinkReach?>((ref) {
   final entries = ref.watch(linkEntriesProvider).valueOrNull;
   if (entries == null) return null;
+  final private = ref.watch(aiPrivateProvider).valueOrNull;
   final snapshot = buildSnapshot(
     entries: entries,
     scope: ref.watch(linkSettingsProvider.select((s) => s.scope)),
+    privateFolders: private?.folders ?? const {},
+    privateTags: private?.tags ?? const {},
     now: DateTime.now(),
   );
   return LinkReach(
@@ -147,17 +151,22 @@ final linkSnapshotWriterProvider = Provider<void>((ref) {
   final files = LinkFiles(folder);
   final settings = ref.watch(linkSettingsProvider);
   final last = ref.read(_lastWrittenProvider);
-  if (!settings.on) {
+  // "Stop all AI" stops the assistant's reading too.
+  if (!settings.on || ref.watch(aiOffProvider)) {
     last.text = null;
     unawaited(files.remove());
     return;
   }
   final entries = ref.watch(linkEntriesProvider).valueOrNull;
-  // Until the library has loaded, the last snapshot stands.
-  if (entries == null) return;
+  final private = ref.watch(aiPrivateProvider);
+  // Until the library and the private list have loaded, the last snapshot
+  // stands: written early, it could hold a clip that is private.
+  if (entries == null || !private.hasValue) return;
   final snapshot = buildSnapshot(
     entries: entries,
     scope: settings.scope,
+    privateFolders: private.requireValue.folders,
+    privateTags: private.requireValue.tags,
     now: DateTime.now().toUtc(),
     prepare: settings.prepare,
     save: settings.save,

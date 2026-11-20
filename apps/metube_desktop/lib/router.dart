@@ -22,7 +22,8 @@ enum EmberSettingsPane {
   assistant,
   provider,
   speech,
-  screen;
+  screen,
+  privacy;
 
   /// **Each section has its own address**, so a message about a problem
   /// can open the very page that fixes it.

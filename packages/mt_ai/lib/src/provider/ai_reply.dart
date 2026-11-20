@@ -9,6 +9,8 @@ final class AiRequest {
     this.schema,
     this.schemaName = 'answer',
     this.estimatedInputTokens,
+    this.clip,
+    this.homeOnly = false,
   });
 
   final String model;
@@ -25,6 +27,43 @@ final class AiRequest {
   /// What the sender estimated the input at. A local program that reads
   /// far less than this cut the text to its context without saying so.
   final int? estimatedInputTokens;
+
+  /// The clip the content comes from, when it comes from one: checked
+  /// against the private list at the moment of sending.
+  final AiClipRef? clip;
+
+  /// Sent only to an address inside the home, judged by the address the
+  /// name resolves to. Set by the provider for a private clip, never by
+  /// the caller.
+  final bool homeOnly;
+
+  /// This request, to be sent inside the home only.
+  AiRequest staysHome() => AiRequest(
+    model: model,
+    user: user,
+    system: system,
+    maxOutputTokens: maxOutputTokens,
+    schema: schema,
+    schemaName: schemaName,
+    estimatedInputTokens: estimatedInputTokens,
+    clip: clip,
+    homeOnly: true,
+  );
+}
+
+/// Which clip a request is about: enough to tell whether it is private.
+final class AiClipRef {
+  const AiClipRef({
+    required this.canonicalUrl,
+    this.folder,
+    this.tags = const [],
+  });
+
+  final String canonicalUrl;
+
+  /// The clip's top-level folder on the server.
+  final String? folder;
+  final List<String> tags;
 }
 
 /// Tokens, as the provider counted them. The truth the ledger keeps; an

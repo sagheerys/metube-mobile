@@ -38,9 +38,13 @@ class SettingsHub extends ConsumerWidget {
               ),
               children: [
                 const ServerStatusCard(),
-                for (final (title, entries) in settingsGroups(context, ref))
+                for (final (title, entries, :trailing) in settingsGroups(
+                  context,
+                  ref,
+                ))
                   MTSettingsGroup(
                     title: title,
+                    trailing: trailing,
                     divided: false,
                     rows: [
                       for (final e in entries)

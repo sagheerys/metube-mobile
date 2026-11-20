@@ -29,6 +29,15 @@ final class AiProviderStore {
   String get _settings => '${prefix}ai_provider';
   String get _budget => '${prefix}ai_budget_tokens';
   String get _prices => '${prefix}ai_prices';
+  String get _off => offKey(prefix);
+
+  /// Where "stop all AI" is kept, for an app that reads it before its
+  /// first frame.
+  static String offKey(String prefix) => '${prefix}ai_off';
+  String get _autoPerDay => '${prefix}ai_auto_per_day';
+
+  /// The daily cap on automatic work until the user changes it.
+  static const defaultAutoPerDay = 50;
 
   Future<AiProviderSettings?> read() async {
     final raw = await store.get(_settings);
@@ -79,8 +88,49 @@ final class AiProviderStore {
     if (s == null) return null;
     final key = await readKey(s);
     if (key == null && s.template.needsKey) return null;
-    return AiProvider(s.endpoint, key: key);
+    return AiProvider(s.endpoint, key: key, rules: rules);
   }
+
+  /// The privacy settings as they are now, read again at every send.
+  Future<AiSendRules> rules() async =>
+      AiSendRules(off: await isOff(), private: await private());
+
+  /// "Stop all AI".
+  Future<bool> isOff() async => await store.getBool(_off) ?? false;
+
+  Future<void> setOff(bool off) =>
+      mutex.run(() => off ? store.setBool(_off, true) : store.remove(_off));
+
+  /// The private folders and tags. Kept under the key sync reads, so the
+  /// list is one for every device.
+  Future<PrivateList> private() async => PrivateList.of(
+    PrivateList.decode(await store.getString(PrivateList.prefsKey)),
+  );
+
+  Future<void> setPrivate(PrivateList next, {DateTime? at}) => mutex.run(
+    () async => store.setString(
+      PrivateList.prefsKey,
+      PrivateList.encode(
+        PrivateList.change(
+          PrivateList.decode(await store.getString(PrivateList.prefsKey)),
+          next,
+          (at ?? DateTime.now()).millisecondsSinceEpoch,
+        ),
+      ),
+    ),
+  );
+
+  /// How many automatic jobs may start in a day before the rest wait for
+  /// a yes; null for a provider at home, which costs nothing.
+  Future<int?> autoPerDay() async {
+    final s = await read();
+    if (s == null || s.endpoint.local) return null;
+    final v = await store.get(_autoPerDay);
+    return v is int && v > 0 ? v : defaultAutoPerDay;
+  }
+
+  Future<void> setAutoPerDay(int perDay) =>
+      mutex.run(() => store.setInt(_autoPerDay, perDay));
 
   Future<AiBudget> budget() async {
     final v = await store.get(_budget);

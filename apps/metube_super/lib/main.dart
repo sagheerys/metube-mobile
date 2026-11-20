@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'di.dart';
+import 'features/ai/privacy_data.dart';
 import 'features/ai/provider_data.dart';
 import 'features/library/library_actions.dart';
 import 'features/library/share_flow.dart';
@@ -132,6 +133,7 @@ Future<void> main() async {
         audioHandlerProvider.overrideWithValue(handler),
         loggerProvider.overrideWithValue(logger),
         ...aiProviderOverrides(logsDir),
+        ...await aiPrivacyOverrides(store, logsDir),
       ],
       child: const SuperApp(),
     ),

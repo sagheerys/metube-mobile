@@ -8,6 +8,7 @@ import 'package:mt_media/library.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 
 import '../../di.dart';
+import '../ai/privacy_data.dart';
 import '../library_data.dart';
 import '../shapes/shapes_data.dart';
 import 'screen_engine.dart';
@@ -79,9 +80,21 @@ class ScreenReader extends Notifier<Map<String, ScreenJob>> {
   File? _stop;
 
   @override
-  Map<String, ScreenJob> build() => const {};
+  Map<String, ScreenJob> build() {
+    // "Stop all AI" stops the clip under way and the ones waiting.
+    ref.listen(aiOffProvider, (_, off) {
+      if (!off) return;
+      for (final i in [..._waiting]) {
+        cancel(i.canonicalUrl);
+      }
+      final stop = _stop;
+      if (stop != null && !stop.existsSync()) stop.createSync(recursive: true);
+    });
+    return const {};
+  }
 
   Future<void> read(LibraryItem item) async {
+    if (ref.read(aiOffProvider)) return;
     final url = item.canonicalUrl;
     if (state[url]?.phase case ScreenPhase.taking || ScreenPhase.reading) {
       return;
