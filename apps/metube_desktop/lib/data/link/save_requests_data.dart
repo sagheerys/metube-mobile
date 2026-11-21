@@ -1,16 +1,20 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show setEquals;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
 
 import '../../di.dart';
+import '../ai/card_data.dart';
 import '../library_data.dart';
 import '../lists_data.dart';
 import 'link_settings.dart';
 import 'link_snapshot.dart';
 import 'save_pending.dart';
+import 'save_summary_data.dart';
 
 /// The folder the companion writes save requests into.
 final saveRequestsProvider = Provider<SaveRequests?>((ref) {
@@ -51,6 +55,10 @@ class PendingSaves extends Notifier<List<PendingSave>> {
   bool _polling = false;
   List<SaveRequest> _read = const [];
 
+  /// Counts each look at the requests: a summary is checked against files,
+  /// and a look that finishes after a newer one must not undo it.
+  int _looks = 0;
+
   @override
   List<PendingSave> build() {
     final files = ref.watch(saveRequestsProvider);
@@ -65,10 +73,25 @@ class PendingSaves extends Notifier<List<PendingSave>> {
       state = const [];
       unawaited(files.removeAll());
     });
-    // The library, the lists and the scope decide what a request shows.
-    ref.listen(libraryItemsProvider, (_, _) => _show());
-    ref.listen(playlistsProvider, (_, _) => _show());
-    ref.listen(linkScopeIdsProvider, (_, _) => _show());
+    // The library, the lists and the scope decide what a request shows;
+    // the cards and the summaries being made, what a summary request does.
+    void again() => unawaited(_show());
+    ref.listen(libraryItemsProvider, (_, _) => again());
+    ref.listen(playlistsProvider, (_, _) => again());
+    ref.listen(linkScopeIdsProvider, (_, _) => again());
+    ref.listen(cardUrlsProvider, (_, _) => again());
+    ref.listen(cardLanguageProvider, (_, _) => again());
+    ref.listen(
+      cardJobsProvider.select(
+        (jobs) => {
+          for (final e in jobs.entries)
+            if (e.value.busy) e.key,
+        },
+      ),
+      (before, now) {
+        if (!setEquals(before, now)) again();
+      },
+    );
     _timer = Timer.periodic(_tick, (_) => unawaited(_poll(files)));
     Future.microtask(() => _poll(files));
     return const [];
@@ -92,7 +115,7 @@ class PendingSaves extends Notifier<List<PendingSave>> {
       final read = await files.list();
       if (!_same(read, _read)) {
         _read = read;
-        _show();
+        await _show();
       }
     } finally {
       _polling = false;
@@ -103,20 +126,38 @@ class PendingSaves extends Notifier<List<PendingSave>> {
       a.length == b.length &&
       [for (var i = 0; i < a.length; i++) a[i].id == b[i].id].every((x) => x);
 
-  void _show() {
+  Future<void> _show() async {
+    final look = ++_looks;
     final items = ref.read(libraryItemsProvider).valueOrNull;
     final lists = ref.read(playlistsProvider).valueOrNull;
     final scope = ref.read(linkScopeIdsProvider);
     if (items == null || lists == null || scope == null) return;
+    final read = _read;
+    final byId = {for (final i in items) clipIdFor(i.canonicalUrl): i};
+    final summaries = <String, SummaryCheck>{};
+    for (final r in read) {
+      if (r.kind != SaveKind.summary) continue;
+      final item = byId[r.clips.single];
+      if (item == null || !scope.contains(r.clips.single)) continue;
+      if (await checkSummary(ref, r, item) case final check?) {
+        summaries[r.id] = check;
+      }
+    }
+    if (look != _looks) return;
     final shown = resolveSaves(
-      _read,
+      read,
       items: items,
       playlists: lists,
       inScope: scope,
+      summaries: summaries,
+      busy: {
+        for (final e in ref.read(cardJobsProvider).entries)
+          if (e.value.busy) e.key,
+      },
     );
     // A request with no clip left in the scope has nothing to show.
     final files = ref.read(saveRequestsProvider);
-    for (final r in _read) {
+    for (final r in read) {
       if (!shown.any((s) => s.id == r.id)) unawaited(files?.remove(r.id));
     }
     state = shown;
@@ -128,11 +169,31 @@ class PendingSaves extends Notifier<List<PendingSave>> {
     _drop(id);
   }
 
-  /// Saves [id], or only the clips of it in [only] when given.
-  Future<SaveOutcome> accept(String id, {Set<String>? only}) async {
+  /// Saves [id], or only the clips of it in [only] when given. A summary
+  /// that would stand in for the clip's own is saved only with [replace].
+  Future<SaveOutcome> accept(
+    String id, {
+    Set<String>? only,
+    bool replace = false,
+  }) async {
     final files = ref.read(saveRequestsProvider);
     final p = state.where((s) => s.id == id).firstOrNull;
     if (files == null || p == null || !_allowed) return const SaveGone();
+    if (p.isSummary) {
+      final outcome = await saveSummary(ref, p, replace: replace);
+      switch (outcome) {
+        case SaveBusy():
+          return outcome;
+        case SaveChanged():
+          await _show();
+          return outcome;
+        default:
+          await files.remove(id);
+          _drop(id);
+          if (outcome is SaveDone) _logAccepted(p, 1);
+          return outcome;
+      }
+    }
     final adds = [
       for (final i in p.adds)
         if (only == null || only.contains(i.canonicalUrl)) i,
@@ -171,21 +232,24 @@ class PendingSaves extends Notifier<List<PendingSave>> {
     }
     await files.remove(id);
     _drop(id);
-    unawaited(
-      ref
-          .read(loggerProvider)
-          .log(
-            'save request accepted: ${p.request.kind.name}, '
-            '${adds.length} clips',
-            tag: 'link',
-          ),
-    );
+    _logAccepted(p, adds.length);
     return done;
   }
 
-  /// Accepts every request, each whole: none replaces anything.
+  void _logAccepted(PendingSave p, int clips) => unawaited(
+    ref
+        .read(loggerProvider)
+        .log(
+          'save request accepted: ${p.request.kind.name}, $clips clips',
+          tag: 'link',
+        ),
+  );
+
+  /// Accepts every request that replaces nothing, each whole; a summary
+  /// that would stand in for another is looked at on its own.
   Future<List<SaveOutcome>> acceptAll() async => [
-    for (final p in [...state]) await accept(p.id),
+    for (final p in [...state])
+      if (!p.replaces && !p.busy) await accept(p.id),
   ];
 
   void _drop(String id) {

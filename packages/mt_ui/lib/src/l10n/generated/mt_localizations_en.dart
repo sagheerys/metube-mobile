@@ -852,7 +852,15 @@ class MTLocalizationsEn extends MTLocalizations {
       'All AI is stopped. Turn it back on in Settings to summarize.';
 
   @override
+  String get aiSummaryAssistantMark => 'From the assistant';
+
+  @override
   String get aiSummaryBusy => 'Summarizing the clip';
+
+  @override
+  String aiSummaryByAssistant(String name, String date) {
+    return 'Saved by your assistant · $name · $date';
+  }
 
   @override
   String get aiSummaryCopyAddress => 'Copy the address';
@@ -1844,6 +1852,9 @@ class MTLocalizationsEn extends MTLocalizations {
       'Lets an assistant installed on this computer, such as Claude, search your library and read the transcripts of its clips, and save into it what you permit. What the assistant reads reaches the company that runs it.';
 
   @override
+  String get desktopAssistantKeep => 'Keep the current one';
+
+  @override
   String desktopAssistantLastContact(String time) {
     return 'Last contact $time';
   }
@@ -1980,6 +1991,22 @@ class MTLocalizationsEn extends MTLocalizations {
   }
 
   @override
+  String desktopAssistantPendingSummary(String title) {
+    return 'Summary of “$title”';
+  }
+
+  @override
+  String get desktopAssistantPendingSummaryBusy =>
+      'Being summarized here · waits until it is done';
+
+  @override
+  String get desktopAssistantPendingSummaryNew => 'No summary yet';
+
+  @override
+  String get desktopAssistantPendingSummaryReplaces =>
+      'Has a summary · this one would replace it';
+
+  @override
   String desktopAssistantPendingTag(String name) {
     return 'Tag “$name”';
   }
@@ -2024,6 +2051,11 @@ class MTLocalizationsEn extends MTLocalizations {
       'The assistant’s settings file is damaged, so nothing was written to it.';
 
   @override
+  String desktopAssistantReplacedSummary(String title) {
+    return 'Summary of “$title” replaced';
+  }
+
+  @override
   String get desktopAssistantRestart =>
       'Restart the assistant after linking it. Phone and browser apps cannot reach this link.';
 
@@ -2054,7 +2086,15 @@ class MTLocalizationsEn extends MTLocalizations {
       'The assistant wants to add clips to a playlist';
 
   @override
+  String get desktopAssistantSaveBusy =>
+      'This clip is being summarized here. The request waits until that is done.';
+
+  @override
   String get desktopAssistantSaveButton => 'Save';
+
+  @override
+  String get desktopAssistantSaveChanged =>
+      'This clip has a summary now. Look at the request again.';
 
   @override
   String get desktopAssistantSaveGone => 'That request was already decided.';
@@ -2098,7 +2138,16 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopAssistantSaveOn =>
-      'The assistant asks to add a tag to clips, or to make a playlist of them. Each request waits for your approval here.';
+      'The assistant asks to save a summary it wrote, to add a tag to clips, or to make a playlist of them. Each request waits for your approval here.';
+
+  @override
+  String get desktopAssistantSaveSummaryTitle =>
+      'The assistant wants to save a summary';
+
+  @override
+  String desktopAssistantSaveSummaryWarn(String date) {
+    return 'This clip has a summary from $date. If you replace it, that one is kept as the previous version, and Undo brings it back.';
+  }
 
   @override
   String desktopAssistantSaveTagCount(int count, int total) {
@@ -2136,6 +2185,11 @@ class MTLocalizationsEn extends MTLocalizations {
       one: 'Playlist “$name” made · 1 clip',
     );
     return '$_temp0';
+  }
+
+  @override
+  String desktopAssistantSavedSummary(String title) {
+    return 'Summary of “$title” saved';
   }
 
   @override
@@ -2189,6 +2243,9 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopAssistantToolSpoken => 'Searched what was said';
+
+  @override
+  String get desktopAssistantToolSummary => 'Asked to save a summary';
 
   @override
   String get desktopAssistantPrepare =>

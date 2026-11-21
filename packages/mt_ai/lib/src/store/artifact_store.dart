@@ -46,6 +46,7 @@ final class Artifact {
     this.edited = false,
     this.textPrint,
     this.promptVersion = 1,
+    this.assistant,
   });
 
   /// The format written by this code; a reader meeting a higher one skips
@@ -67,6 +68,11 @@ final class Artifact {
 
   /// The version of the instructions that produced it.
   final int promptVersion;
+
+  /// The linked assistant that wrote it, by the name the user knows it by,
+  /// when the user accepted one it asked to save; null for the provider's.
+  /// Shown with the result, so it is never taken for the provider's work.
+  final String? assistant;
   final Map<String, Object?> data;
 
   Map<String, Object?> toJson() => {
@@ -79,6 +85,7 @@ final class Artifact {
     if (edited) 'edited': true,
     'textPrint': ?textPrint,
     'promptVersion': promptVersion,
+    'assistant': ?assistant,
     'data': data,
   };
 
@@ -104,6 +111,11 @@ final class Artifact {
       promptVersion: raw['promptVersion'] is int
           ? raw['promptVersion'] as int
           : 1,
+      assistant: switch (raw['assistant']) {
+        // It may come through the sync folder: a name, not a page of text.
+        final String a when a.isNotEmpty && a.length <= 40 => a,
+        _ => null,
+      },
     );
   }
 }

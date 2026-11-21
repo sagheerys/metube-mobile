@@ -231,6 +231,7 @@ Future<void> saveEditedCard(WidgetRef ref, Artifact card, ClipCard edited) =>
               edited: true,
               textPrint: card.textPrint,
               promptVersion: card.promptVersion,
+              assistant: card.assistant,
             ),
           ),
     );

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:mt_transcripts/offline.dart';
 
+import '../card/clip_card.dart';
 import 'library_snapshot.dart';
 
 /// Why the library cannot be read right now, in words an assistant can pass
@@ -12,6 +13,33 @@ class LinkUnavailable implements Exception {
   final String message;
   @override
   String toString() => message;
+}
+
+/// A clip's card as the companion reads it from Ember's results folder:
+/// what it says, and who wrote it.
+class LinkedCard {
+  const LinkedCard({
+    required this.card,
+    required this.language,
+    required this.model,
+    required this.madeAt,
+    this.edited = false,
+    this.assistant,
+  });
+
+  final ClipCard card;
+  final String language;
+
+  /// The model that wrote it, or the assistant's name for one it saved.
+  final String model;
+  final DateTime madeAt;
+
+  /// Changed by the user by hand: nothing written by a model or an
+  /// assistant replaces it.
+  final bool edited;
+
+  /// The linked assistant that wrote it, when one did.
+  final String? assistant;
 }
 
 /// The library as the companion sees it: the snapshot Ember wrote, and the
@@ -36,6 +64,12 @@ class LinkedLibrary {
   Directory get _transcripts => Directory(_join([dataDir.path, 'transcripts']));
 
   Directory get _screen => Directory(_join([dataDir.path, 'ai', 'screen']));
+
+  Directory get _cards =>
+      Directory(_join([dataDir.path, 'ai', 'results', 'card']));
+
+  /// Larger than any card; the results store refuses the same.
+  static const maxCardBytes = 2 * 1024 * 1024;
 
   LibrarySnapshot? _snapshot;
   DateTime? _snapshotStamp;
@@ -100,6 +134,45 @@ class LinkedLibrary {
     try {
       if (await file.length() > maxTranscriptBytes) return null;
       return ScreenText.fromJson(jsonDecode(await file.readAsString()));
+    } on FileSystemException {
+      return null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// [clip]'s card, when it has one in the language summaries are shown
+  /// in. Opened by the name the snapshot lists, like a transcript, and read
+  /// field by field: the companion does not load the results store, which
+  /// lives beside the server client.
+  Future<LinkedCard?> cardOf(SnapshotClip clip) async {
+    final name = clip.card;
+    if (name == null || !SnapshotTranscript.isTranscriptFile(name)) {
+      return null;
+    }
+    final file = File(_join([_cards.path, name]));
+    try {
+      if (await file.length() > maxCardBytes) return null;
+      final raw = jsonDecode(await file.readAsString());
+      if (raw is! Map || raw['kind'] != ClipCard.kind) return null;
+      final schema = raw['schema'], data = raw['data'], model = raw['model'];
+      final language = raw['language'];
+      final made = DateTime.tryParse('${raw['createdAt']}');
+      if (schema is! int || schema > 1 || data is! Map || made == null) {
+        return null;
+      }
+      if (model is! String || language is! String) return null;
+      final card = ClipCard.fromJson(data.cast<String, Object?>());
+      if (card == null) return null;
+      final who = raw['assistant'];
+      return LinkedCard(
+        card: card,
+        language: language,
+        model: model,
+        madeAt: made,
+        edited: raw['edited'] == true,
+        assistant: who is String && who.isNotEmpty ? who : null,
+      );
     } on FileSystemException {
       return null;
     } on FormatException {

@@ -2,17 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:mt_core/mt_core.dart' show MTConstants;
+import 'package:mt_ai/mt_ai.dart' show shownAssistant;
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../../data/link/link_settings.dart';
 import '../../../data/link/save_pending.dart';
 import '../../../data/link/save_requests_data.dart';
-import '../../../router.dart';
 import '../simple_panes.dart';
 import 'assistant_pane.dart' show LinkHeading, LinkRowLayout;
+import 'assistant_accept.dart';
 import 'assistant_save_dialog.dart';
+import 'assistant_summary_dialog.dart';
 
 /// "Allow saving": the third switch of the page, after reading and
 /// preparing. On, a linked assistant may ask to add a tag or make a
@@ -59,6 +59,8 @@ class PendingSavesSection extends ConsumerWidget {
     final p = MTThemeX.of(context).palette;
     final pending = ref.watch(pendingSavesProvider);
     if (pending.isEmpty) return const SizedBox.shrink();
+    // A summary that would replace one is looked at on its own.
+    final safe = pending.where((s) => !s.replaces && !s.busy).length;
     return Padding(
       padding: const EdgeInsets.only(top: MTSpace.lg),
       child: Column(
@@ -66,12 +68,13 @@ class PendingSavesSection extends ConsumerWidget {
         children: [
           LinkHeading(
             l.desktopAssistantPending,
-            // A tag or a playlist replaces nothing, so all of them qualify.
-            trailing: MTLinkButton(
-              label: l.desktopAssistantAcceptAll(pending.length),
-              icon: MTIcons.check,
-              onPressed: () => unawaited(_acceptAll(context, ref)),
-            ),
+            trailing: safe == 0
+                ? null
+                : MTLinkButton(
+                    label: l.desktopAssistantAcceptAll(safe),
+                    icon: MTIcons.check,
+                    onPressed: () => unawaited(_acceptAll(context, ref)),
+                  ),
           ),
           const SizedBox(height: MTSpace.xs),
           for (final save in pending) _PendingRow(save: save),
@@ -87,7 +90,10 @@ class PendingSavesSection extends ConsumerWidget {
   }
 
   static Future<void> _acceptAll(BuildContext context, WidgetRef ref) async {
-    final pending = [...ref.read(pendingSavesProvider)];
+    final pending = [
+      for (final s in ref.read(pendingSavesProvider))
+        if (!s.replaces && !s.busy) s,
+    ];
     for (final save in pending) {
       if (!context.mounted) return;
       await acceptSave(context, ref, save);
@@ -99,6 +105,9 @@ class PendingSavesSection extends ConsumerWidget {
 /// The name is isolated: an Arabic name inside English quotes, or the
 /// other way round, would carry the quote marks to the wrong ends.
 String pendingTitle(MTLocalizations l, PendingSave s) {
+  if (s.isSummary) {
+    return l.desktopAssistantPendingSummary(mtName(s.items.single.title));
+  }
   final name = mtName(s.request.name);
   return s.isTag
       ? l.desktopAssistantPendingTag(name)
@@ -108,6 +117,13 @@ String pendingTitle(MTLocalizations l, PendingSave s) {
 }
 
 String pendingLine(MTLocalizations l, PendingSave s) {
+  if (s.isSummary) {
+    return s.busy
+        ? l.desktopAssistantPendingSummaryBusy
+        : s.replaces
+        ? l.desktopAssistantPendingSummaryReplaces
+        : l.desktopAssistantPendingSummaryNew;
+  }
   final adds = s.adds.length;
   if (s.isTag) {
     return s.tagExists
@@ -121,15 +137,6 @@ String pendingLine(MTLocalizations l, PendingSave s) {
     if (adds > 0 && already > 0) l.desktopAssistantPendingAlready(already),
   ]);
 }
-
-/// The names some MCP clients give themselves, as their users know them.
-const _clientNames = {
-  'claude-ai': 'Claude Desktop',
-  'claude-code': 'Claude Code',
-};
-
-/// [raw], the name the assistant sent, as the user knows that assistant.
-String shownAssistant(String raw) => _clientNames[raw.toLowerCase()] ?? raw;
 
 /// Who asked and when, after the request's own line.
 String pendingWho(BuildContext context, PendingSave s) => mtMetaLine([
@@ -152,7 +159,11 @@ class _PendingRow extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     return InkWell(
       borderRadius: BorderRadius.circular(MTCorners.desktop.card),
-      onTap: () => unawaited(showSaveRequestDialog(context, save)),
+      onTap: () => unawaited(
+        save.isSummary
+            ? showSummaryRequestDialog(context, save)
+            : showSaveRequestDialog(context, save),
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: MTSpace.xs),
         child: LinkRowLayout(
@@ -163,7 +174,15 @@ class _PendingRow extends ConsumerWidget {
               MTLinkButton(
                 label: l.desktopAssistantAccept,
                 icon: MTIcons.check,
-                onPressed: () => unawaited(acceptSave(context, ref, save)),
+                // A replacement is accepted from its dialog, where the
+                // summary and the one it replaces are named.
+                onPressed: save.busy
+                    ? null
+                    : () => unawaited(
+                        save.replaces
+                            ? showSummaryRequestDialog(context, save)
+                            : acceptSave(context, ref, save),
+                      ),
               ),
               MTLinkButton(
                 label: l.desktopAssistantDecline,
@@ -182,7 +201,11 @@ class _PendingRow extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.all(MTSpace.xs),
                 child: MTIcon(
-                  save.isTag ? MTIcons.tags : MTIcons.queue,
+                  save.isSummary
+                      ? MTIcons.summary
+                      : save.isTag
+                      ? MTIcons.tags
+                      : MTIcons.queue,
                   size: 18,
                   color: p.ink2,
                 ),
@@ -211,46 +234,5 @@ class _PendingRow extends ConsumerWidget {
         ),
       ),
     );
-  }
-}
-
-/// Saves [save] (only the clips in [only] when given) and says what was
-/// done, with "Open it" for a playlist.
-Future<void> acceptSave(
-  BuildContext context,
-  WidgetRef ref,
-  PendingSave save, {
-  Set<String>? only,
-}) async {
-  final l = context.mtl;
-  final router = GoRouter.of(context);
-  final outcome = await ref
-      .read(pendingSavesProvider.notifier)
-      .accept(save.id, only: only);
-  if (!context.mounted) return;
-  final name = mtName(save.request.name);
-  switch (outcome) {
-    case SaveTagLimit():
-      showMTNotice(
-        context,
-        message: l.tagLimitReached(MTConstants.maxTags),
-        kind: MTNoticeKind.failed,
-      );
-    case SaveGone():
-      showMTNotice(context, message: l.desktopAssistantSaveGone);
-    case SaveDone(:final added, :final playlistId):
-      showMTNotice(
-        context,
-        kind: MTNoticeKind.done,
-        message: save.isTag
-            ? l.desktopAssistantSavedTag(name, added)
-            : save.playlist == null
-            ? l.desktopAssistantSavedList(name, added)
-            : l.desktopAssistantSavedAdded(name, added),
-        actionLabel: playlistId == null ? null : l.desktopAssistantOpenList,
-        onAction: playlistId == null
-            ? null
-            : () => router.go(EmberRoutes.playlist(playlistId)),
-      );
   }
 }

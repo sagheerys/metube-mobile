@@ -8,6 +8,7 @@ import 'package:mt_media/library.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 
 import '../../di.dart';
+import '../ai/card_data.dart';
 import '../ai/privacy_data.dart';
 import '../library_data.dart';
 import '../lists_data.dart';
@@ -36,6 +37,9 @@ final linkEntriesProvider = FutureProvider<List<LibraryEntry>?>((ref) async {
       ? const <String>{}
       : await _transcriptFiles(Directory('${folder.path}/transcripts'));
   final screenDir = ref.watch(screenStoreProvider)?.root;
+  // Until the cards are read, the clips go without them: a summary is
+  // extra, unlike the library itself.
+  final cards = ref.watch(cardUrlsProvider).valueOrNull ?? const {};
   return linkEntries(
     items: items,
     playlists: playlists,
@@ -44,18 +48,23 @@ final linkEntriesProvider = FutureProvider<List<LibraryEntry>?>((ref) async {
     screenFilesOnDisk: screenDir == null
         ? const {}
         : await _transcriptFiles(screenDir),
+    cardUrls: cards,
+    cardLanguage: ref.watch(cardLanguageProvider),
   );
 });
 
 /// Builds the link's view of [items]. A transcript is listed under the name
 /// its file really has, so the companion opens it without ever listing the
-/// folder; one whose file is gone is left out. Screen text likewise.
+/// folder; one whose file is gone is left out. Screen text likewise, and
+/// the card in [cardLanguage] of each clip in [cardUrls].
 List<LibraryEntry> linkEntries({
   required List<LibraryItem> items,
   required List<SavedPlaylist> playlists,
   required List<Transcript> Function(String canonicalUrl) transcriptsOf,
   required Set<String> filesOnDisk,
   Set<String> screenFilesOnDisk = const {},
+  Set<String> cardUrls = const {},
+  String cardLanguage = 'en',
 }) {
   final listsOf = <String, List<String>>{};
   for (final list in playlists) {
@@ -95,6 +104,13 @@ List<LibraryEntry> linkEntries({
           final name when screenFilesOnDisk.contains(name) => name,
           _ => null,
         },
+        cardFile: cardUrls.contains(item.canonicalUrl)
+            ? ArtifactId(
+                ClipCard.kind,
+                item.canonicalUrl,
+                cardLanguage,
+              ).fileName
+            : null,
       ),
   ];
 }
@@ -170,6 +186,7 @@ final linkSnapshotWriterProvider = Provider<void>((ref) {
     now: DateTime.now().toUtc(),
     prepare: settings.prepare,
     save: settings.save,
+    summaryLanguage: ref.watch(cardLanguageProvider),
   );
   // The library is polled; most changes touch nothing the link shows.
   final text = LibrarySnapshot(
@@ -177,6 +194,7 @@ final linkSnapshotWriterProvider = Provider<void>((ref) {
     clips: snapshot.clips,
     prepare: snapshot.prepare,
     save: snapshot.save,
+    summaryLanguage: snapshot.summaryLanguage,
   ).encode();
   if (text == last.text) return;
   // A burst of changes (a sync, a tag edit) writes once.

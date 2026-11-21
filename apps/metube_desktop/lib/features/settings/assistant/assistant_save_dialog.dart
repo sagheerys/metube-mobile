@@ -11,6 +11,7 @@ import '../../../data/link/save_requests_data.dart';
 import '../../../shell/ember_dialog.dart';
 import '../../../shell/shell_metrics.dart';
 import '../../palette/palette_rows.dart' show PaletteCover;
+import 'assistant_accept.dart';
 import 'assistant_save.dart';
 
 /// A request opened from its row: the clips themselves, each with a tick

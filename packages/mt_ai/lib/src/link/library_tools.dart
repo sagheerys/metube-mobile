@@ -102,20 +102,64 @@ class LibraryTools {
     return pageOf(matches.map(clipBrief).toList(), from, limit, 'clips');
   }
 
-  /// The facts about one clip. Summaries arrive in a later version; until
-  /// then the answer says so and points at the transcript.
+  /// The facts about one clip, and its summary when MeTube has one: who
+  /// wrote it, so an assistant does not take a summary for the clip's own
+  /// words, and whether the user edited it, which nothing replaces.
   Future<ToolAnswer> card(String id) async {
-    final clip = await library.clip(id);
+    final snap = await library.snapshot();
+    final clip = snap.clip(id);
     if (clip == null) return ToolAnswer.notInScope;
-    return ToolAnswer.data(ToolAnswer.sourceLibrary, {
-      ...clipBrief(clip),
-      if (clip.playlists.isNotEmpty) 'playlists': clip.playlists,
-      if (clip.addedAt case final a?) 'added_at': a.toUtc().toIso8601String(),
-      'summary': null,
-      'summary_note':
-          'This clip has no summary in MeTube. Read what was said with '
-          'metube_get_transcript.',
-    });
+    final linked = await library.cardOf(clip);
+    final language = snap.summaryLanguage;
+    ToolAnswer answer({required bool mentions}) => ToolAnswer.data(
+      ToolAnswer.sourceLibrary,
+      {
+        ...clipBrief(clip),
+        if (clip.playlists.isNotEmpty) 'playlists': clip.playlists,
+        if (clip.addedAt case final a?) 'added_at': a.toUtc().toIso8601String(),
+        if (linked == null) ...{
+          'summary': null,
+          'summary_note': snap.save && language != null
+              ? 'This clip has no summary in MeTube. Read what was said with '
+                    'metube_get_transcript; the user may ask you to write one '
+                    'and save it with metube_save_summary, in "$language".'
+              : 'This clip has no summary in MeTube. Read what was said with '
+                    'metube_get_transcript.',
+        } else ...{
+          'summary': linked.card.summary,
+          'summary_language': linked.language,
+          'summary_by': linked.edited
+              ? 'the user, by hand'
+              : linked.assistant != null
+              ? 'an assistant (${linked.assistant})'
+              : 'the AI model ${linked.model}',
+          'summary_made_at': linked.madeAt.toUtc().toIso8601String(),
+          if (linked.card.points.isNotEmpty)
+            'points': [
+              for (final p in linked.card.points)
+                {'at_sec': p.at.inSeconds, 'text': p.text},
+            ],
+          if (mentions && linked.card.mentions.isNotEmpty)
+            'mentions': [
+              for (final m in linked.card.mentions)
+                {
+                  'name': m.name,
+                  'kind': m.kind.name,
+                  'at_sec': ?m.at?.inSeconds,
+                  'url': ?m.url,
+                },
+            ],
+          if (linked.edited)
+            'summary_note':
+                'The user edited this summary by hand. MeTube never replaces '
+                'it with another.',
+        },
+      },
+    );
+    // A card at every ceiling at once would pass the answer's size; what it
+    // names is the part to let go.
+    final full = answer(mentions: true);
+    return full.length <= ToolAnswer.maxChars ? full : answer(mentions: false);
   }
 
   /// Plays one shared clip in MeTube Ember from [atSec]. Assistants show

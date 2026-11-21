@@ -91,7 +91,12 @@ final class CardBasis {
     this.parts = 1,
   });
 
-  /// The transcript's own source name (`youtube`, `asr`, `screen`, …).
+  /// The source of a card a linked assistant wrote for a clip with no text
+  /// on this computer: nothing to name under it but the assistant.
+  static const fromAssistant = 'assistant';
+
+  /// The transcript's own source name (`youtube`, `asr`, `screen`, …), or
+  /// [fromAssistant].
   final String source;
   final String language;
 

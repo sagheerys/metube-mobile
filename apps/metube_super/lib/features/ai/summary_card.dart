@@ -55,6 +55,13 @@ class SummaryCard extends StatelessWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: _Mark(label: l.aiSummaryEditedMark, icon: MTIcons.edit),
+          )
+        // Saved by an assistant linked to the computer, reaching this phone
+        // with the rest of the library.
+        else if (artifact.assistant != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _Mark(label: l.aiSummaryAssistantMark, icon: MTIcons.link),
           ),
         if (stale) ...[
           Text(l.aiSummaryStale, style: text.bodySmall?.copyWith(color: p.err)),
@@ -146,11 +153,18 @@ class _Source extends StatelessWidget {
     final language = mtLanguageName(
       Transcript.baseLanguage(card.basis.language),
     );
+    final assistant = artifact.assistant;
     final lines = artifact.edited
         ? [l.aiSummaryEditedLine(day), l.aiSummaryEditedKeep]
         : [
-            l.aiSummaryMade(mtName(artifact.model), day),
-            switch (card.basis.source) {
+            if (assistant != null)
+              l.aiSummaryByAssistant(mtName(assistant), day)
+            else
+              l.aiSummaryMade(mtName(artifact.model), day),
+            // An assistant's summary of a clip with no text names no text:
+            // what it read is not known.
+            ?switch (card.basis.source) {
+              CardBasis.fromAssistant => null,
               Transcript.speech => l.aiSummaryFromSpeech(language),
               Transcript.translation => l.aiSummaryFromTranslation(language),
               _ => l.aiSummaryFromCaptions(language),
@@ -202,10 +216,13 @@ class _Mark extends StatelessWidget {
         children: [
           MTIcon(icon, size: MTSpace.md, color: p.ink2),
           const SizedBox(width: MTSpace.xs),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelMedium
-                ?.copyWith(color: p.ink2, fontWeight: FontWeight.w700),
+          // At the largest text a phone allows, a label can pass the width.
+          Flexible(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: p.ink2, fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),

@@ -3,10 +3,12 @@ import 'dart:io';
 import 'dart:math';
 
 import 'library_snapshot.dart';
+import 'summary_draft.dart';
 
-/// What a linked assistant may ask to save. Each kind adds to the library
-/// and never takes anything away.
-enum SaveKind { tag, playlist }
+/// What a linked assistant may ask to save. A tag or a playlist only adds;
+/// a summary may stand in for one the clip has, and only once the user
+/// says so.
+enum SaveKind { tag, playlist, summary }
 
 abstract final class SaveLimits {
   /// Clips in one request: enough for a real list, few enough to review.
@@ -23,13 +25,16 @@ abstract final class SaveLimits {
   static const maxPlaylistName = 80;
   static const maxAssistantName = 40;
 
-  /// Far above any request written here; past it the file is not one.
-  static const maxFileBytes = 16 * 1024;
+  /// Far above any request written here, a summary at its longest
+  /// included; past it the file is not one.
+  static const maxFileBytes = 64 * 1024;
 }
 
-/// One request: add [name] as a tag to [clips], or make a playlist of them
-/// (or add them to the playlist of that name). Written by the companion,
-/// shown and applied by Ember only after the user accepts it.
+/// One request: add [name] as a tag to [clips], make a playlist of them (or
+/// add them to the playlist of that name), or save [summary] as the card
+/// of the one clip in [clips], written in the language [name]. Written by
+/// the companion, shown and applied by Ember only after the user accepts
+/// it.
 class SaveRequest {
   SaveRequest({
     required this.id,
@@ -38,6 +43,7 @@ class SaveRequest {
     required List<String> clips,
     required this.askedAt,
     this.assistant,
+    this.summary,
   }) : clips = List.unmodifiable(clips);
 
   final String id;
@@ -49,7 +55,11 @@ class SaveRequest {
   /// The name the assistant gave when it connected, when it gave one.
   final String? assistant;
 
+  /// The summary of a request of kind [SaveKind.summary]; null otherwise.
+  final SummaryDraft? summary;
+
   static final _id = RegExp(r'^r_[0-9a-f]{16}$');
+  static final _language = RegExp(r'^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$');
   static final _control = RegExp(r'[\u0000-\u001f\u007f-\u009f  ]');
 
   static bool isRequestId(String s) => _id.hasMatch(s);
@@ -57,6 +67,9 @@ class SaveRequest {
   /// [raw] as a name of this [kind]: trimmed, spaces folded, and null when
   /// empty, too long or holding control characters.
   static String? cleanName(SaveKind kind, String raw) {
+    if (kind == SaveKind.summary) {
+      return _language.hasMatch(raw) ? raw : null;
+    }
     final name = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
     final max = kind == SaveKind.tag
         ? SaveLimits.maxTagLength
@@ -82,6 +95,7 @@ class SaveRequest {
     'clips': clips,
     'at': askedAt.toUtc().toIso8601String(),
     'assistant': ?assistant,
+    if (summary case final s?) 'summary': s.toJson(),
   };
 
   /// Null for anything this version would not have written: any program on
@@ -109,6 +123,13 @@ class SaveRequest {
         clips.length > SaveLimits.maxClips) {
       return null;
     }
+    // A summary belongs to one clip, and is nothing without its text.
+    final summary = kind == SaveKind.summary
+        ? SummaryDraft.fromJson(raw['summary'])
+        : null;
+    if (kind == SaveKind.summary && (clips.length != 1 || summary == null)) {
+      return null;
+    }
     final who = raw['assistant'];
     return SaveRequest(
       id: id,
@@ -117,6 +138,7 @@ class SaveRequest {
       clips: clips,
       askedAt: at,
       assistant: who is String && who.isNotEmpty ? _assistantName(who) : null,
+      summary: summary,
     );
   }
 
@@ -132,6 +154,16 @@ class SaveRequest {
   static String? assistantName(String? raw) =>
       raw == null ? null : _assistantName(raw);
 }
+
+/// The names some MCP clients give themselves, as their users know them.
+const _clientNames = {
+  'claude-ai': 'Claude Desktop',
+  'claude-code': 'Claude Code',
+};
+
+/// [raw], the name an assistant sent when it connected, as the user knows
+/// that assistant.
+String shownAssistant(String raw) => _clientNames[raw.toLowerCase()] ?? raw;
 
 /// The folder of save requests, `link/requests` in Ember's data folder. The
 /// companion writes; Ember reads, applies what the user accepts, and

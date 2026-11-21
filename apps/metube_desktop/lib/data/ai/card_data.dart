@@ -198,9 +198,17 @@ Future<void> saveEditedCard(WidgetRef ref, Artifact card, ClipCard edited) =>
               edited: true,
               textPrint: card.textPrint,
               promptVersion: card.promptVersion,
+              assistant: card.assistant,
             ),
           ),
     );
+
+/// Puts back the card [id] replaced, as it was before.
+Future<void> undoCard(WidgetRef ref, ArtifactId id) => _write(
+  ref,
+  id.canonicalUrl,
+  () async => ref.read(aiArtifactStoreProvider)?.undo(id),
+);
 
 /// Removes a clip's card in every language, with its earlier versions.
 Future<void> removeCard(WidgetRef ref, String canonicalUrl) => _write(

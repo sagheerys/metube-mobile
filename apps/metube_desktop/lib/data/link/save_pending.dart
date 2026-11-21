@@ -2,6 +2,22 @@ import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
 
+/// What a summary request would save, checked as the app checks a card a
+/// model wrote, and the card it would stand in for.
+class SummaryCheck {
+  const SummaryCheck({required this.card, this.textPrint, this.existing});
+
+  final ClipCard card;
+
+  /// A print of the clip's text as it is now, so a later change of the
+  /// text marks the summary as made from an older one.
+  final String? textPrint;
+
+  /// The clip's card in the same language, which accepting replaces. Never
+  /// one the user edited: such a request is not shown at all.
+  final Artifact? existing;
+}
+
 /// A save request as the link page shows it: the clips it names that are
 /// still in the link scope, in the assistant's order, and what accepting
 /// it would change.
@@ -12,6 +28,8 @@ class PendingSave {
     this.already = const {},
     this.playlist,
     this.tagExists = false,
+    this.summary,
+    this.busy = false,
   });
 
   final SaveRequest request;
@@ -28,8 +46,20 @@ class PendingSave {
   /// Whether some clip already carries the tag, so it is not a new one.
   final bool tagExists;
 
+  /// For a summary request, what it would save.
+  final SummaryCheck? summary;
+
+  /// For a summary request: the app is summarising the clip itself right
+  /// now, and the request waits until that is done.
+  final bool busy;
+
   String get id => request.id;
   bool get isTag => request.kind == SaveKind.tag;
+  bool get isSummary => request.kind == SaveKind.summary;
+
+  /// Accepting it would replace something: looked at one by one, never by
+  /// "accept all".
+  bool get replaces => summary?.existing != null;
 
   /// What accepting it would add.
   List<LibraryItem> get adds => [
@@ -40,12 +70,17 @@ class PendingSave {
 
 /// The requests the page shows. A clip that left the scope, or the
 /// library, since the request was written is left out; a request with no
-/// clip left is not shown at all, and the caller removes its file.
+/// clip left is not shown at all, and the caller removes its file. So is a
+/// summary request with no entry in [summaries]: one that did not pass the
+/// checks, or would replace a summary the user edited. [busy] holds the
+/// clips being summarised in the app.
 List<PendingSave> resolveSaves(
   List<SaveRequest> requests, {
   required List<LibraryItem> items,
   required List<SavedPlaylist> playlists,
   required Set<String> inScope,
+  Map<String, SummaryCheck> summaries = const {},
+  Set<String> busy = const {},
 }) {
   final byId = {
     for (final i in items)
@@ -56,6 +91,19 @@ List<PendingSave> resolveSaves(
   for (final r in requests) {
     final clips = [for (final id in r.clips) ?byId[id]];
     if (clips.isEmpty) continue;
+    if (r.kind == SaveKind.summary) {
+      final check = summaries[r.id];
+      if (check == null) continue;
+      shown.add(
+        PendingSave(
+          request: r,
+          items: clips,
+          summary: check,
+          busy: busy.contains(clips.single.canonicalUrl),
+        ),
+      );
+      continue;
+    }
     if (r.kind == SaveKind.tag) {
       shown.add(
         PendingSave(
@@ -93,12 +141,27 @@ sealed class SaveOutcome {
 }
 
 class SaveDone extends SaveOutcome {
-  const SaveDone({required this.added, this.playlistId});
+  const SaveDone({required this.added, this.playlistId, this.replaced});
 
   final int added;
 
   /// The playlist made or added to, so the notice can open it.
   final String? playlistId;
+
+  /// The card a saved summary replaced, kept as its previous version, so
+  /// the notice can put it back.
+  final ArtifactId? replaced;
+}
+
+/// The app is summarising the clip itself; the request still waits.
+class SaveBusy extends SaveOutcome {
+  const SaveBusy();
+}
+
+/// The clip gained a summary since the request was shown, so accepting it
+/// would now replace one; it still waits, to be looked at again.
+class SaveChanged extends SaveOutcome {
+  const SaveChanged();
 }
 
 /// A new tag would pass [MTConstants.maxTags]; nothing was saved and the

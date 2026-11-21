@@ -1376,11 +1376,23 @@ abstract class MTLocalizations {
   /// **'All AI is stopped. Turn it back on in Settings to summarize.'**
   String get aiSummaryAiOff;
 
+  /// No description provided for @aiSummaryAssistantMark.
+  ///
+  /// In en, this message translates to:
+  /// **'From the assistant'**
+  String get aiSummaryAssistantMark;
+
   /// No description provided for @aiSummaryBusy.
   ///
   /// In en, this message translates to:
   /// **'Summarizing the clip'**
   String get aiSummaryBusy;
+
+  /// No description provided for @aiSummaryByAssistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved by your assistant · {name} · {date}'**
+  String aiSummaryByAssistant(String name, String date);
 
   /// No description provided for @aiSummaryCopyAddress.
   ///
@@ -3032,6 +3044,12 @@ abstract class MTLocalizations {
   /// **'Lets an assistant installed on this computer, such as Claude, search your library and read the transcripts of its clips, and save into it what you permit. What the assistant reads reaches the company that runs it.'**
   String get desktopAssistantHintSave;
 
+  /// No description provided for @desktopAssistantKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the current one'**
+  String get desktopAssistantKeep;
+
   /// No description provided for @desktopAssistantLastContact.
   ///
   /// In en, this message translates to:
@@ -3194,6 +3212,30 @@ abstract class MTLocalizations {
   /// **'{count, plural, =0{Existing tag · every clip has it already} =1{Existing tag · added to 1 clip} other{Existing tag · added to {count} clips}}'**
   String desktopAssistantPendingOldTag(int count);
 
+  /// No description provided for @desktopAssistantPendingSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary of “{title}”'**
+  String desktopAssistantPendingSummary(String title);
+
+  /// No description provided for @desktopAssistantPendingSummaryBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Being summarized here · waits until it is done'**
+  String get desktopAssistantPendingSummaryBusy;
+
+  /// No description provided for @desktopAssistantPendingSummaryNew.
+  ///
+  /// In en, this message translates to:
+  /// **'No summary yet'**
+  String get desktopAssistantPendingSummaryNew;
+
+  /// No description provided for @desktopAssistantPendingSummaryReplaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Has a summary · this one would replace it'**
+  String get desktopAssistantPendingSummaryReplaces;
+
   /// No description provided for @desktopAssistantPendingTag.
   ///
   /// In en, this message translates to:
@@ -3236,6 +3278,12 @@ abstract class MTLocalizations {
   /// **'The assistant’s settings file is damaged, so nothing was written to it.'**
   String get desktopAssistantRefused;
 
+  /// No description provided for @desktopAssistantReplacedSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary of “{title}” replaced'**
+  String desktopAssistantReplacedSummary(String title);
+
   /// No description provided for @desktopAssistantRestart.
   ///
   /// In en, this message translates to:
@@ -3272,11 +3320,23 @@ abstract class MTLocalizations {
   /// **'The assistant wants to add clips to a playlist'**
   String get desktopAssistantSaveAddTitle;
 
+  /// No description provided for @desktopAssistantSaveBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'This clip is being summarized here. The request waits until that is done.'**
+  String get desktopAssistantSaveBusy;
+
   /// No description provided for @desktopAssistantSaveButton.
   ///
   /// In en, this message translates to:
   /// **'Save'**
   String get desktopAssistantSaveButton;
+
+  /// No description provided for @desktopAssistantSaveChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This clip has a summary now. Look at the request again.'**
+  String get desktopAssistantSaveChanged;
 
   /// No description provided for @desktopAssistantSaveGone.
   ///
@@ -3335,8 +3395,20 @@ abstract class MTLocalizations {
   /// No description provided for @desktopAssistantSaveOn.
   ///
   /// In en, this message translates to:
-  /// **'The assistant asks to add a tag to clips, or to make a playlist of them. Each request waits for your approval here.'**
+  /// **'The assistant asks to save a summary it wrote, to add a tag to clips, or to make a playlist of them. Each request waits for your approval here.'**
   String get desktopAssistantSaveOn;
+
+  /// No description provided for @desktopAssistantSaveSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant wants to save a summary'**
+  String get desktopAssistantSaveSummaryTitle;
+
+  /// No description provided for @desktopAssistantSaveSummaryWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'This clip has a summary from {date}. If you replace it, that one is kept as the previous version, and Undo brings it back.'**
+  String desktopAssistantSaveSummaryWarn(String date);
 
   /// No description provided for @desktopAssistantSaveTagCount.
   ///
@@ -3361,6 +3433,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Playlist “{name}” made · 1 clip} other{Playlist “{name}” made · {count} clips}}'**
   String desktopAssistantSavedList(String name, int count);
+
+  /// No description provided for @desktopAssistantSavedSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary of “{title}” saved'**
+  String desktopAssistantSavedSummary(String title);
 
   /// No description provided for @desktopAssistantSavedTag.
   ///
@@ -3445,6 +3523,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Searched what was said'**
   String get desktopAssistantToolSpoken;
+
+  /// No description provided for @desktopAssistantToolSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked to save a summary'**
+  String get desktopAssistantToolSummary;
 
   /// No description provided for @desktopAssistantPrepare.
   ///

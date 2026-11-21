@@ -874,7 +874,15 @@ class MTLocalizationsAr extends MTLocalizations {
       'الذكاء الاصطناعي كله موقوف. أعِده من الإعدادات لتلخيص المقاطع.';
 
   @override
+  String get aiSummaryAssistantMark => 'من المساعد';
+
+  @override
   String get aiSummaryBusy => 'يُلخَّص المقطع';
+
+  @override
+  String aiSummaryByAssistant(String name, String date) {
+    return 'حفظه مساعدك · $name · $date';
+  }
 
   @override
   String get aiSummaryCopyAddress => 'انسخ العنوان';
@@ -1895,6 +1903,9 @@ class MTLocalizationsAr extends MTLocalizations {
       'يتيح لمساعد مثبّت على هذا الكمبيوتر، مثل Claude، أن يبحث في مكتبتك ويقرأ نصوص مقاطعها، وأن يحفظ فيها ما تأذن به. وما يقرؤه المساعد يصل إلى الشركة التي تشغّله.';
 
   @override
+  String get desktopAssistantKeep => 'أبقِ القائم';
+
+  @override
   String desktopAssistantLastContact(String time) {
     return 'آخر اتصال $time';
   }
@@ -2044,6 +2055,21 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
+  String desktopAssistantPendingSummary(String title) {
+    return 'ملخص «$title»';
+  }
+
+  @override
+  String get desktopAssistantPendingSummaryBusy =>
+      'يُلخَّص هنا الآن · ينتظر حتى ينتهي';
+
+  @override
+  String get desktopAssistantPendingSummaryNew => 'لا ملخص له بعد';
+
+  @override
+  String get desktopAssistantPendingSummaryReplaces => 'له ملخص، وسيُستبدل';
+
+  @override
   String desktopAssistantPendingTag(String name) {
     return 'وسم «$name»';
   }
@@ -2104,6 +2130,11 @@ class MTLocalizationsAr extends MTLocalizations {
       'ملف إعداد المساعد معطوب، فلم يُكتب فيه شيء.';
 
   @override
+  String desktopAssistantReplacedSummary(String title) {
+    return 'استُبدل ملخص «$title»';
+  }
+
+  @override
   String get desktopAssistantRestart =>
       'أعد تشغيل المساعد بعد ربطه. تطبيقات الجوال والمتصفح لا تصل إلى هذا الربط.';
 
@@ -2137,7 +2168,15 @@ class MTLocalizationsAr extends MTLocalizations {
       'المساعد يريد إضافة مقاطع إلى قائمة';
 
   @override
+  String get desktopAssistantSaveBusy =>
+      'يُلخَّص هذا المقطع هنا الآن، فينتظر الطلب حتى ينتهي.';
+
+  @override
   String get desktopAssistantSaveButton => 'احفظ';
+
+  @override
+  String get desktopAssistantSaveChanged =>
+      'صار لهذا المقطع ملخص، فانظر في الطلب من جديد.';
 
   @override
   String get desktopAssistantSaveGone => 'قُرّر هذا الطلب سلفاً.';
@@ -2182,7 +2221,15 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopAssistantSaveOn =>
-      'يطلب المساعد إضافة وسم إلى مقاطع، أو إنشاء قائمة منها. وكل طلب ينتظر موافقتك هنا.';
+      'يطلب المساعد حفظ ملخص كتبه، أو إضافة وسم إلى مقاطع، أو إنشاء قائمة منها. وكل طلب ينتظر موافقتك هنا.';
+
+  @override
+  String get desktopAssistantSaveSummaryTitle => 'المساعد يريد حفظ ملخص';
+
+  @override
+  String desktopAssistantSaveSummaryWarn(String date) {
+    return 'لهذا المقطع ملخص من $date. إن استبدلته بقي القائم نسخةً سابقة، و«تراجع» يعيده.';
+  }
 
   @override
   String desktopAssistantSaveTagCount(int count, int total) {
@@ -2229,6 +2276,11 @@ class MTLocalizationsAr extends MTLocalizations {
       one: 'أُنشئت قائمة «$name» · مقطع واحد',
     );
     return '$_temp0';
+  }
+
+  @override
+  String desktopAssistantSavedSummary(String title) {
+    return 'حُفظ ملخص «$title»';
   }
 
   @override
@@ -2285,6 +2337,9 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopAssistantToolSpoken => 'بحث فيما قيل';
+
+  @override
+  String get desktopAssistantToolSummary => 'طلب حفظ ملخص';
 
   @override
   String get desktopAssistantPrepare => 'السماح بتجهيز المقاطع ورؤية لقطاتها';

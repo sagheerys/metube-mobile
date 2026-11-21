@@ -16,6 +16,7 @@ abstract final class Tools {
   static const frames = 'metube_get_frames';
   static const tagClips = 'metube_tag_clips';
   static const makePlaylist = 'metube_make_playlist';
+  static const saveSummary = 'metube_save_summary';
 }
 
 /// One tool as the assistant sees it.
@@ -89,8 +90,8 @@ JsonString _filter(String what) =>
     JsonSchema.string(description: what, maxLength: 200);
 
 /// The six reading tools, cheapest first, then the one that opens a clip,
-/// then the two that prepare a clip and show its frames, then the two that
-/// ask to save (listed only when saving is allowed).
+/// then the two that prepare a clip and show its frames, then the three
+/// that ask to save (listed only when saving is allowed).
 /// The order and the wording are part of the contract with assistants,
 /// which cache tool lists.
 final List<ToolSpec> catalog = [

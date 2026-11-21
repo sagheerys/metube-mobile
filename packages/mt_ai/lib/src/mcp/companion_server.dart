@@ -169,6 +169,13 @@ Future<ToolAnswer> _answer(
         a['clips'],
         assistant: assistant,
       ),
+      Tools.saveSummary => await tools.saveSummary(
+        text('clip') ?? '',
+        a['summary'],
+        points: a['points'],
+        mentions: a['mentions'],
+        assistant: assistant,
+      ),
       _ => const ToolAnswer.error('Unknown tool.'),
     };
   } on LinkUnavailable catch (e) {

@@ -59,6 +59,7 @@ class SnapshotClip {
     this.playlists = const [],
     this.transcripts = const [],
     this.screen,
+    this.card,
   });
 
   /// Opaque and stable, see `clipIdFor`; the only handle a tool accepts.
@@ -81,6 +82,11 @@ class SnapshotClip {
   /// when it was read; checked like a transcript's name on every read.
   final String? screen;
 
+  /// The file in `ai/results/card` holding the clip's card in the language
+  /// summaries are shown in, when it has one; checked like a transcript's
+  /// name on every read.
+  final String? card;
+
   Map<String, Object> toJson() => {
     'id': id,
     'title': title,
@@ -95,6 +101,7 @@ class SnapshotClip {
     if (transcripts.isNotEmpty)
       'transcripts': [for (final t in transcripts) t.toJson()],
     'screen': ?screen,
+    'card': ?card,
   };
 
   static SnapshotClip? fromJson(Object? raw) {
@@ -125,6 +132,10 @@ class SnapshotClip {
         final String f when SnapshotTranscript.isTranscriptFile(f) => f,
         _ => null,
       },
+      card: switch (raw['card']) {
+        final String f when SnapshotTranscript.isTranscriptFile(f) => f,
+        _ => null,
+      },
     );
   }
 
@@ -149,6 +160,8 @@ class SnapshotClip {
   ];
 }
 
+final _language = RegExp(r'^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$');
+
 /// What Ember writes for the companion: the clips in the link scope and
 /// nothing else — no server address, no paths, no settings, no history.
 class LibrarySnapshot {
@@ -157,6 +170,7 @@ class LibrarySnapshot {
     required List<SnapshotClip> clips,
     this.prepare = false,
     this.save = false,
+    this.summaryLanguage,
   }) : clips = List.unmodifiable(clips),
        _byId = {for (final c in clips) c.id: c};
 
@@ -179,6 +193,10 @@ class LibrarySnapshot {
   /// before showing a request.
   final bool save;
 
+  /// The language MeTube shows summaries in, the app's own: the one an
+  /// assistant writes a summary in for it to show.
+  final String? summaryLanguage;
+
   SnapshotClip? clip(String id) => _byId[id];
 
   String encode() => jsonEncode({
@@ -186,6 +204,7 @@ class LibrarySnapshot {
     'writtenAt': writtenAt.toUtc().toIso8601String(),
     if (prepare) 'prepare': true,
     if (save) 'save': true,
+    'summaryLanguage': ?summaryLanguage,
     'clips': [for (final c in clips) c.toJson()],
   });
 
@@ -210,6 +229,10 @@ class LibrarySnapshot {
       writtenAt: written,
       prepare: raw['prepare'] == true,
       save: raw['save'] == true,
+      summaryLanguage: switch (raw['summaryLanguage']) {
+        final String l when _language.hasMatch(l) => l,
+        _ => null,
+      },
       clips: [
         for (final c in list)
           if (SnapshotClip.fromJson(c) case final clip?)

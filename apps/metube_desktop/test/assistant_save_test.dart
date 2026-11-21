@@ -15,8 +15,6 @@ import 'package:metube_desktop/data/lists_data.dart';
 import 'package:metube_desktop/data/transcripts_data.dart';
 import 'package:metube_desktop/data/update_data.dart';
 import 'package:metube_desktop/di.dart';
-import 'package:metube_desktop/features/settings/assistant/assistant_save.dart'
-    show shownAssistant;
 import 'package:metube_desktop/shell/sidebar.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
@@ -380,13 +378,19 @@ class _HeldSaves extends PendingSaves {
   final List<PendingSave> saves;
   final accepted = <(String, Set<String>?)>[];
   final declined = <String>[];
+  final replaced = <String>[];
 
   @override
   List<PendingSave> build() => saves;
 
   @override
-  Future<SaveOutcome> accept(String id, {Set<String>? only}) async {
+  Future<SaveOutcome> accept(
+    String id, {
+    Set<String>? only,
+    bool replace = false,
+  }) async {
     accepted.add((id, only));
+    if (replace) replaced.add(id);
     final s = state.firstWhere((x) => x.id == id);
     state = [...state.where((x) => x.id != id)];
     return SaveDone(

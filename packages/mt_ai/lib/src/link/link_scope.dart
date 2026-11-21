@@ -18,6 +18,7 @@ class LibraryEntry {
     this.playlists = const [],
     this.transcripts = const [],
     this.screenFile,
+    this.cardFile,
   });
 
   /// The library's key for the clip. Never written to the snapshot as
@@ -35,6 +36,9 @@ class LibraryEntry {
 
   /// The name of its screen text's file, when its screen was read.
   final String? screenFile;
+
+  /// The name of its card's file in the language summaries show in.
+  final String? cardFile;
 }
 
 /// What the user lets the linked assistant see.
@@ -72,6 +76,7 @@ LibrarySnapshot buildSnapshot({
   required DateTime now,
   bool prepare = false,
   bool save = false,
+  String? summaryLanguage,
 }) {
   final clips = <SnapshotClip>[];
   for (final e in entries) {
@@ -102,6 +107,10 @@ LibrarySnapshot buildSnapshot({
           final String f when SnapshotTranscript.isTranscriptFile(f) => f,
           _ => null,
         },
+        card: switch (e.cardFile) {
+          final String f when SnapshotTranscript.isTranscriptFile(f) => f,
+          _ => null,
+        },
       ),
     );
   }
@@ -110,6 +119,7 @@ LibrarySnapshot buildSnapshot({
     clips: clips,
     prepare: prepare,
     save: save,
+    summaryLanguage: summaryLanguage,
   );
 }
 

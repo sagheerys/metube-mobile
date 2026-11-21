@@ -160,6 +160,7 @@ class _LogLine extends StatelessWidget {
             'metube_get_frames' => l.desktopAssistantToolFrames,
             'metube_tag_clips' => l.desktopAssistantToolTag,
             'metube_make_playlist' => l.desktopAssistantToolPlaylist,
+            'metube_save_summary' => l.desktopAssistantToolSummary,
             _ => l.desktopAssistantToolOther,
           };
     final detail = outside

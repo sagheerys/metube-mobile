@@ -173,9 +173,10 @@ void main() {
 
     expect(await listed(saving: false), isNot(contains(Tools.tagClips)));
     expect(await listed(saving: false), isNot(contains(Tools.makePlaylist)));
+    expect(await listed(saving: false), isNot(contains(Tools.saveSummary)));
     expect(
       await listed(saving: true),
-      containsAll([Tools.tagClips, Tools.makePlaylist]),
+      containsAll([Tools.tagClips, Tools.makePlaylist, Tools.saveSummary]),
     );
   });
 
@@ -189,7 +190,11 @@ void main() {
       );
       final tools = (await w.call('tools/list'))['result']['tools'] as List;
       for (final t in tools) {
-        final saving = {Tools.tagClips, Tools.makePlaylist}.contains(t['name']);
+        final saving = {
+          Tools.tagClips,
+          Tools.makePlaylist,
+          Tools.saveSummary,
+        }.contains(t['name']);
         final notes = t['annotations'] as Map;
         expect(notes['idempotentHint'], !saving, reason: '${t['name']}');
         if (saving) expect(notes['readOnlyHint'], false);
@@ -258,7 +263,7 @@ void main() {
     await w.close();
   });
 
-  test('the catalog is fixed: eleven tools, prefixed, closed schemas', () {
+  test('the catalog is fixed: twelve tools, prefixed, closed schemas', () {
     expect(catalog.map((t) => t.name), [
       Tools.overview,
       Tools.findClips,
@@ -271,11 +276,13 @@ void main() {
       Tools.frames,
       Tools.tagClips,
       Tools.makePlaylist,
+      Tools.saveSummary,
     ]);
-    // Only the last two ask to save, and only they say so.
+    // Only the last three ask to save, and only they say so.
     expect(catalog.where((t) => t.saving).map((t) => t.name), [
       Tools.tagClips,
       Tools.makePlaylist,
+      Tools.saveSummary,
     ]);
     for (final t in catalog) {
       expect(t.name, startsWith('metube_'));
