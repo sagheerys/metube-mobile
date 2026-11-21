@@ -227,13 +227,21 @@ void main() {
       expect(await files.isAlive(now.add(PrepareLimits.aliveFor)), isFalse);
     });
 
-    test('a long clip is looked at less often, never past 90 frames', () {
+    test('a long clip gives at most 270 frames to pick 90 from', () {
       expect(
         PrepareLimits.step(const Duration(seconds: 60)),
         PrepareLimits.finest,
       );
+      // Up to four and a half minutes, every three seconds, as before.
+      expect(
+        PrepareLimits.step(const Duration(seconds: 270)),
+        PrepareLimits.finest,
+      );
       final hour = PrepareLimits.step(const Duration(hours: 1));
-      expect(const Duration(hours: 1).inMilliseconds / hour.inMilliseconds, 90);
+      expect(
+        (const Duration(hours: 1).inMilliseconds / hour.inMilliseconds).ceil(),
+        PrepareLimits.maxCandidates,
+      );
     });
 
     test('the snapshot keeps the switch and the screen text file', () {

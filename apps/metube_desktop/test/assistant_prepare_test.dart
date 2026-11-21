@@ -285,6 +285,29 @@ void main() {
     expect(sheet.width, greaterThan(sheet.height));
   });
 
+  test('**the guard**: in a long clip, a scene too short for frames spread '
+      'evenly still reaches the sheets', () async {
+    final raw = Directory('${dir.path}/raw')..createSync();
+    for (var i = 0; i < 270; i++) {
+      // One scene that keeps moving a little, and a page shown for two
+      // frames where an even ninety, or filling the widest stretches,
+      // would not look.
+      final shade = i == 103 || i == 104 ? 230 : (i.isEven ? 40 : 46);
+      File('${raw.path}/${'${i * 3000}'.padLeft(9, '0')}.jpg')
+          .writeAsBytesSync(_frame(shade, width: 64, height: 36));
+    }
+    final files = PrepareFiles(Directory('${dir.path}/d'));
+    await files.folderOf(clipIdFor(_kids)).create(recursive: true);
+    final made = await composeFrames(
+      raw: raw,
+      files: files,
+      clip: clipIdFor(_kids),
+    );
+    expect(made.frames, hasLength(PrepareLimits.maxFrames));
+    expect(made.frames, contains(103 * 3000));
+    expect(made.frames.first, 0);
+  });
+
   group('the page', () {
     ShellHarness harness(
       LinkSettings settings, {

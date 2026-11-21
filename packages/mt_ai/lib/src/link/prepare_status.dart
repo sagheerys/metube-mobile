@@ -193,8 +193,12 @@ abstract final class PrepareLimits {
   /// measured on two reels from the owner's library on 2026-11-13.
   static const finest = Duration(seconds: 3);
 
-  /// The most frames of one clip; a long clip is looked at less often.
+  /// The most frames of one clip an assistant is shown.
   static const maxFrames = 90;
+
+  /// The most frames taken from one clip to pick [maxFrames] from: three
+  /// times as many, so a long clip's short scenes are there to be picked.
+  static const maxCandidates = 270;
 
   static const perSheet = 9;
   static const maxSheets = 10;
@@ -209,10 +213,11 @@ abstract final class PrepareLimits {
   static const maxStatusBytes = 64 * 1024;
   static const maxPictureBytes = 4 * 1024 * 1024;
 
-  /// The time between two frames for a clip of [length].
+  /// The time between two frames taken from a clip of [length]: every
+  /// [finest] up to four and a half minutes, then spread to [maxCandidates].
   static Duration step(Duration length) {
     final spread = Duration(
-      milliseconds: (length.inMilliseconds / maxFrames).ceil(),
+      milliseconds: (length.inMilliseconds / maxCandidates).ceil(),
     );
     return spread > finest ? spread : finest;
   }

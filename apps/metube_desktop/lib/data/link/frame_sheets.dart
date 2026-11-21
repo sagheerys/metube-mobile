@@ -14,9 +14,9 @@ import 'package:mt_ai/mt_ai.dart';
 typedef ComposedFrames = ({List<int> frames, List<List<int>> sheets});
 
 /// Composes the frames in [raw] (each named by its millisecond) into
-/// [files]' folder for [clip], away from the window's thread. A frame
-/// nearly the same as the one kept before it is left out, so a slide held
-/// for a minute is one frame, not twenty.
+/// [files]' folder for [clip], away from the window's thread. Which of
+/// them are kept is [pickFrames]' choice: a frame the same as the one
+/// before it goes, and a long clip keeps its scene changes first.
 Future<ComposedFrames> composeFrames({
   required Directory raw,
   required PrepareFiles files,
@@ -35,24 +35,42 @@ const _largest = 1280;
 const _tileSide = 426;
 const _gap = 4;
 
-/// How different two frames must be, on average out of 255 over a
-/// 16-by-16 grey copy, to both be kept.
-const _sameBelow = 3.0;
-
 ComposedFrames _compose(String rawPath, PrepareFiles files, String clip) {
-  final pictures = Directory(rawPath).listSync().whereType<File>().toList()
-    ..sort((a, b) => a.path.compareTo(b.path));
+  final pictures = <int, File>{};
+  for (final file in Directory(rawPath).listSync().whereType<File>()) {
+    final ms = int.tryParse(file.uri.pathSegments.last.split('.').first);
+    if (ms != null) pictures[ms] = file;
+  }
+  final order = pictures.keys.toList()..sort();
+  // A clip with no more frames than are shown keeps every one that differs
+  // from the last, read once. A longer one is read twice: up to 270 frames
+  // held at once would take gigabytes, so the first pass keeps only the
+  // small grey copy [pickFrames] chooses by.
+  final whole = order.length <= PrepareLimits.maxFrames;
+  final Iterable<int> chosen;
+  if (whole) {
+    chosen = order;
+  } else {
+    final samples = <FrameSample>[];
+    for (final ms in order) {
+      final picture = img.decodeJpg(pictures[ms]!.readAsBytesSync());
+      if (picture != null) samples.add((ms: ms, grey: _greyOf(picture)));
+    }
+    chosen = pickFrames(samples);
+  }
   final kept = <(int, img.Image)>[];
-  img.Image? lastGrey;
-  for (final file in pictures) {
-    final name = file.uri.pathSegments.last.split('.').first;
-    final ms = int.tryParse(name);
-    if (ms == null) continue;
-    final picture = img.decodeJpg(file.readAsBytesSync());
+  List<int>? lastGrey;
+  for (final ms in chosen) {
+    final picture = img.decodeJpg(pictures[ms]!.readAsBytesSync());
     if (picture == null) continue;
-    final grey = img.grayscale(img.copyResize(picture, width: 16, height: 16));
-    if (lastGrey != null && _difference(grey, lastGrey) < _sameBelow) continue;
-    lastGrey = grey;
+    if (whole) {
+      final grey = _greyOf(picture);
+      if (lastGrey != null &&
+          frameDifference(grey, lastGrey) < frameSameBelow) {
+        continue;
+      }
+      lastGrey = grey;
+    }
     final long = picture.width > picture.height
         ? picture.width
         : picture.height;
@@ -83,14 +101,14 @@ ComposedFrames _compose(String rawPath, PrepareFiles files, String clip) {
   );
 }
 
-double _difference(img.Image a, img.Image b) {
-  var sum = 0;
-  for (var y = 0; y < a.height; y++) {
-    for (var x = 0; x < a.width; x++) {
-      sum += (a.getPixel(x, y).r - b.getPixel(x, y).r).abs().toInt();
-    }
-  }
-  return sum / (a.width * a.height);
+List<int> _greyOf(img.Image picture) {
+  final small = img.grayscale(
+    img.copyResize(picture, width: frameGreySide, height: frameGreySide),
+  );
+  return [
+    for (var y = 0; y < frameGreySide; y++)
+      for (var x = 0; x < frameGreySide; x++) small.getPixel(x, y).r.toInt(),
+  ];
 }
 
 img.Image _sheet(List<(int, img.Image)> group) {

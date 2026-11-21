@@ -23,6 +23,7 @@ export 'src/card/card_prompt.dart';
 export 'src/card/clip_card.dart';
 export 'src/link/assistant_setup.dart';
 export 'src/link/library_snapshot.dart';
+export 'src/link/frame_pick.dart';
 export 'src/link/link_files.dart';
 export 'src/link/link_log.dart';
 export 'src/link/link_scope.dart';
