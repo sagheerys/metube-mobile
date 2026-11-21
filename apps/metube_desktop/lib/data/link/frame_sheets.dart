@@ -4,6 +4,8 @@ import 'dart:isolate';
 import 'package:image/image.dart' as img;
 import 'package:mt_ai/mt_ai.dart';
 
+import '../../platform/cores.dart';
+
 /// What an assistant is shown of a clip: its frames, each at most
 /// [_largest] pixels on its long side, and sheets of up to nine of them,
 /// each frame labelled with its time.
@@ -17,14 +19,81 @@ typedef ComposedFrames = ({List<int> frames, List<List<int>> sheets});
 /// [files]' folder for [clip], away from the window's thread. Which of
 /// them are kept is [pickFrames]' choice: a frame the same as the one
 /// before it goes, and a long clip keeps its scene changes first.
+///
+/// The work is spread over the computer's cores: each frame costs close to
+/// a second to read, shrink and write, and a long clip has up to 270 of
+/// them. [onProgress] hears the share done, from 0 to 100, as it goes, so
+/// an assistant waiting on it does not take a long clip for a stuck one.
 Future<ComposedFrames> composeFrames({
   required Directory raw,
   required PrepareFiles files,
   required String clip,
-}) {
-  final rawPath = raw.path, data = files.dataDir.path;
-  return Isolate.run(
-    () => _compose(rawPath, PrepareFiles(Directory(data)), clip),
+  void Function(int percent)? onProgress,
+}) async {
+  final paths = <int, String>{};
+  for (final file in raw.listSync().whereType<File>()) {
+    final ms = int.tryParse(file.uri.pathSegments.last.split('.').first);
+    if (ms != null) paths[ms] = file.path;
+  }
+  final order = paths.keys.toList()..sort();
+  final data = files.dataDir.path;
+  // A clip with no more frames than are shown keeps every one that differs
+  // from the last, read once. A longer one is read twice: up to 270 frames
+  // held at once would take gigabytes, so the first pass keeps only the
+  // small grey copy [pickFrames] chooses by.
+  final whole = order.length <= PrepareLimits.maxFrames;
+  final firstShare = whole ? 0 : 40;
+  void report(int from, int share, int done, int of) =>
+      onProgress?.call(from + share * done ~/ (of == 0 ? 1 : of));
+
+  final List<int> chosen;
+  if (whole) {
+    chosen = order;
+  } else {
+    final samples = await _pool(
+      order,
+      (chunk) => _greysOf(chunk, paths),
+      (done) => report(0, firstShare, done, order.length),
+    );
+    chosen = pickFrames(samples);
+  }
+
+  final written = await _pool(
+    chosen,
+    (chunk) => _writeFrames(chunk, paths, data, clip),
+    (done) => report(firstShare, 90 - firstShare, done, chosen.length),
+  );
+  final kept = <int>[];
+  List<int>? lastGrey;
+  for (final (ms, grey) in written) {
+    // Only a short clip's frames are compared here: a long clip's were
+    // when they were picked.
+    if (whole &&
+        lastGrey != null &&
+        frameDifference(grey, lastGrey) < frameSameBelow) {
+      File(files.frameOf(clip, ms).path).deleteSync();
+      continue;
+    }
+    lastGrey = grey;
+    kept.add(ms);
+  }
+
+  final groups = [
+    for (var i = 0; i < kept.length; i += PrepareLimits.perSheet)
+      kept.skip(i).take(PrepareLimits.perSheet).toList(),
+  ].take(PrepareLimits.maxSheets).toList();
+  await _pool(
+    [for (var i = 0; i < groups.length; i++) i],
+    (chunk) => _writeSheets(chunk, groups, data, clip),
+    (done) => report(90, 10, done, groups.length),
+  );
+  final shown = {for (final g in groups) ...g};
+  return (
+    frames: [
+      for (final ms in kept)
+        if (shown.contains(ms)) ms,
+    ],
+    sheets: groups,
   );
 }
 
@@ -35,70 +104,96 @@ const _largest = 1280;
 const _tileSide = 426;
 const _gap = 4;
 
-ComposedFrames _compose(String rawPath, PrepareFiles files, String clip) {
-  final pictures = <int, File>{};
-  for (final file in Directory(rawPath).listSync().whereType<File>()) {
-    final ms = int.tryParse(file.uri.pathSegments.last.split('.').first);
-    if (ms != null) pictures[ms] = file;
-  }
-  final order = pictures.keys.toList()..sort();
-  // A clip with no more frames than are shown keeps every one that differs
-  // from the last, read once. A longer one is read twice: up to 270 frames
-  // held at once would take gigabytes, so the first pass keeps only the
-  // small grey copy [pickFrames] chooses by.
-  final whole = order.length <= PrepareLimits.maxFrames;
-  final Iterable<int> chosen;
-  if (whole) {
-    chosen = order;
-  } else {
-    final samples = <FrameSample>[];
-    for (final ms in order) {
-      final picture = img.decodeJpg(pictures[ms]!.readAsBytesSync());
-      if (picture != null) samples.add((ms: ms, grey: _greyOf(picture)));
+/// Runs [work] over [items] in small chunks, [workerCores] at a time, and
+/// tells [done] how many items are finished after each chunk.
+Future<List<R>> _pool<R>(
+  List<int> items,
+  Future<List<R>> Function(List<int> chunk) work,
+  void Function(int done) done,
+) async {
+  const size = 4;
+  final chunks = [
+    for (var i = 0; i < items.length; i += size)
+      items.sublist(i, i + size > items.length ? items.length : i + size),
+  ];
+  final results = List<List<R>>.filled(chunks.length, const []);
+  var next = 0, finished = 0;
+  Future<void> lane() async {
+    while (next < chunks.length) {
+      final i = next++;
+      results[i] = await work(chunks[i]);
+      finished += chunks[i].length;
+      done(finished);
     }
-    chosen = pickFrames(samples);
   }
-  final kept = <(int, img.Image)>[];
-  List<int>? lastGrey;
-  for (final ms in chosen) {
-    final picture = img.decodeJpg(pictures[ms]!.readAsBytesSync());
-    if (picture == null) continue;
-    if (whole) {
-      final grey = _greyOf(picture);
-      if (lastGrey != null &&
-          frameDifference(grey, lastGrey) < frameSameBelow) {
-        continue;
-      }
-      lastGrey = grey;
-    }
-    final long = picture.width > picture.height
-        ? picture.width
-        : picture.height;
-    final frame = long <= _largest
-        ? picture
-        : picture.width >= picture.height
-        ? img.copyResize(picture, width: _largest)
-        : img.copyResize(picture, height: _largest);
-    files.frameOf(clip, ms).writeAsBytesSync(img.encodeJpg(frame, quality: 82));
-    kept.add((ms, frame));
+
+  await Future.wait([for (var w = 0; w < workerCores; w++) lane()]);
+  return [for (final r in results) ...r];
+}
+
+// Each isolate is started from a function of its own, so what it is sent
+// is its arguments alone: a closure started inside [composeFrames] would
+// carry that scope's progress callback along, which cannot cross.
+Future<List<FrameSample>> _greysOf(List<int> chunk, Map<int, String> paths) =>
+    Isolate.run(
+      () => [
+        for (final ms in chunk)
+          if (_read(paths[ms]!) case final picture?)
+            (ms: ms, grey: _greyOf(picture)),
+      ],
+    );
+
+Future<List<(int, List<int>)>> _writeFrames(
+  List<int> chunk,
+  Map<int, String> paths,
+  String data,
+  String clip,
+) => Isolate.run(
+  () => [for (final ms in chunk) ?_writeFrame(paths[ms]!, data, clip, ms)],
+);
+
+Future<List<int>> _writeSheets(
+  List<int> chunk,
+  List<List<int>> groups,
+  String data,
+  String clip,
+) => Isolate.run(() {
+  for (final i in chunk) {
+    _writeSheet(groups[i], data, clip, i);
   }
-  final sheets = <List<int>>[];
-  for (var i = 0; i < kept.length; i += PrepareLimits.perSheet) {
-    final group = kept.skip(i).take(PrepareLimits.perSheet).toList();
-    files
-        .sheetOf(clip, sheets.length)
-        .writeAsBytesSync(img.encodeJpg(_sheet(group), quality: 80));
-    sheets.add([for (final (ms, _) in group) ms]);
-    if (sheets.length == PrepareLimits.maxSheets) break;
-  }
-  final shown = {for (final s in sheets) ...s};
-  return (
-    frames: [
-      for (final (ms, _) in kept)
-        if (shown.contains(ms)) ms,
-    ],
-    sheets: sheets,
-  );
+  return const <int>[];
+});
+
+img.Image? _read(String path) => img.decodeJpg(File(path).readAsBytesSync());
+
+/// Writes the frame at [path] at most [_largest] pixels on its long side,
+/// and returns its grey copy; null when it cannot be read.
+(int, List<int>)? _writeFrame(String path, String data, String clip, int ms) {
+  final picture = _read(path);
+  if (picture == null) return null;
+  final long = picture.width > picture.height ? picture.width : picture.height;
+  final frame = long <= _largest
+      ? picture
+      : picture.width >= picture.height
+      ? img.copyResize(picture, width: _largest)
+      : img.copyResize(picture, height: _largest);
+  PrepareFiles(Directory(data))
+      .frameOf(clip, ms)
+      .writeAsBytesSync(img.encodeJpg(frame, quality: 82));
+  return (ms, _greyOf(picture));
+}
+
+/// Writes sheet [index] from the frames of [group], already written.
+void _writeSheet(List<int> group, String data, String clip, int index) {
+  final files = PrepareFiles(Directory(data));
+  final frames = [
+    for (final ms in group)
+      if (_read(files.frameOf(clip, ms).path) case final f?) (ms, f),
+  ];
+  if (frames.isEmpty) return;
+  files
+      .sheetOf(clip, index)
+      .writeAsBytesSync(img.encodeJpg(_sheet(frames), quality: 80));
 }
 
 List<int> _greyOf(img.Image picture) {

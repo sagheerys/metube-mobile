@@ -44,7 +44,8 @@ Future<PrepareStatus> runPrepare(
   if (source == null) return failed(PrepareFailure.noSource);
   if (take == null) return failed(PrepareFailure.frames);
 
-  // Frames.
+  // Frames: taking them is the first half of the step, choosing and
+  // writing them the second, so its share keeps rising to the end.
   update(s.copyWith(step: PrepareStep.frames, percent: 0));
   final raw = Directory('${files.folderOf(status.clip).path}\\raw');
   try {
@@ -56,7 +57,7 @@ Future<PrepareStatus> runPrepare(
       stop: stop,
       spacing: FrameSpacing.assistant,
       onProgress: (got, total) =>
-          update(s.copyWith(percent: got * 100 ~/ total.clamp(1, 1 << 30))),
+          update(s.copyWith(percent: got * 50 ~/ total.clamp(1, 1 << 30))),
     );
     switch (outcome) {
       case FrameOutcome.stopped:
@@ -70,6 +71,7 @@ Future<PrepareStatus> runPrepare(
           raw: raw,
           files: files,
           clip: status.clip,
+          onProgress: (p) => update(s.copyWith(percent: 50 + p ~/ 2)),
         );
         update(
           s.copyWith(

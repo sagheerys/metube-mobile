@@ -298,13 +298,19 @@ void main() {
     }
     final files = PrepareFiles(Directory('${dir.path}/d'));
     await files.folderOf(clipIdFor(_kids)).create(recursive: true);
+    final heard = <int>[];
     final made = await composeFrames(
       raw: raw,
       files: files,
       clip: clipIdFor(_kids),
+      onProgress: heard.add,
     );
     expect(made.frames, hasLength(PrepareLimits.maxFrames));
     expect(made.frames, contains(103 * 3000));
+    // The share keeps rising to the end, so a long clip never looks stuck.
+    expect(heard, orderedEquals([...heard]..sort()));
+    expect(heard.last, 100);
+    expect(heard.length, greaterThan(20));
     expect(made.frames.first, 0);
   });
 
