@@ -137,6 +137,14 @@ abstract final class MTIcons {
     'transcript',
     r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle fill="{ember}" stroke="none" cx="5" cy="7" r="1.25"/><circle fill="{ink}" stroke="none" cx="5" cy="12" r="1.05"/><circle fill="{ink}" stroke="none" cx="5" cy="17" r="1.05"/><path d="M8.6 7h11"/><path d="M8.6 12h8.6"/><path d="M8.6 17h5.8"/></svg>''',
   );
+  static const summary = MTIconData(
+    'summary',
+    r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M7.8 9.4h8.4"/><path d="M9.3 12.2h5.4"/><path d="M10.9 15h2.2"/></svg>''',
+  );
+  static const summaryOn = MTIconData(
+    'summary_on',
+    r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="{ink}" stroke="none" fill-rule="evenodd" d="M12 3.1a8.9 8.9 0 1 0 0 17.8a8.9 8.9 0 1 0 0-17.8zM7.8 8.6h8.4a.8.8 0 0 1 0 1.6h-8.4a.8.8 0 0 1 0-1.6zM9.3 11.4h5.4a.8.8 0 0 1 0 1.6h-5.4a.8.8 0 0 1 0-1.6zM10.9 14.2h2.2a.8.8 0 0 1 0 1.6h-2.2a.8.8 0 0 1 0-1.6z"/></svg>''',
+  );
   static const pip = MTIconData(
     'pip',
     r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.6"/><rect fill="{ember}" stroke="none" x="12" y="11.6" width="6" height="4.6" rx="1.1"/></svg>''',
@@ -451,6 +459,8 @@ abstract final class MTIcons {
     volume,
     queue,
     transcript,
+    summary,
+    summaryOn,
     pip,
     theater,
     fullscreen,

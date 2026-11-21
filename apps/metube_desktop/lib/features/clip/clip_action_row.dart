@@ -7,8 +7,10 @@ import 'package:mt_media/library.dart';
 import 'package:mt_media/mt_media.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../../data/ai/card_data.dart';
 import '../../data/local_copies.dart';
 import '../../router.dart';
+import '../../shell/panel/summary_view.dart';
 import '../../shell/pill.dart';
 import '../lists/list_dialogs.dart';
 import 'clip_actions.dart';
@@ -72,6 +74,16 @@ class ClipActionRow extends ConsumerWidget {
           icon: MTIcons.queue,
           onTap: () => unawaited(showAddToPlaylistDialog(context, item)),
         ),
+        // Filled once the clip has a summary, which it then opens at no
+        // cost; hollow, it opens the offer to make one.
+        if (ref.watch(summaryShownProvider(url)))
+          RoundAction(
+            label: l.aiSummary,
+            icon: ref.watch(clipCardProvider(url)).valueOrNull == null
+                ? MTIcons.summary
+                : MTIcons.summaryOn,
+            onTap: () => unawaited(showSummary(ref, item)),
+          ),
         WatchGroup(
           children: [
             if (isCurrent && !item.isAudio)

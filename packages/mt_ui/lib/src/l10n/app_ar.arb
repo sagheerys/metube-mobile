@@ -14,6 +14,13 @@
       }
     }
   },
+  "@aiSummaryCost": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "@audioChannels": {
     "placeholders": {
       "count": {
@@ -270,6 +277,15 @@
   "@aiMadeTranscriptions": {"placeholders": {"count": {"type": "int"}}},
   "aiMadeTranslations": "{count, plural, =1{ترجمة آلية واحدة} =2{ترجمتان آليتان} few{{count} ترجمات آلية} many{{count} ترجمةً آلية} other{{count} ترجمة آلية}}",
   "@aiMadeTranslations": {"placeholders": {"count": {"type": "int"}}},
+  "aiMentionBook": "كتاب",
+  "aiMentionOther": "أخرى",
+  "aiMentionPerson": "شخص",
+  "aiMentionProgram": "برنامج",
+  "aiMentionRepository": "مستودع",
+  "aiMentionService": "خدمة",
+  "aiMentionSystem": "نظام",
+  "aiMentionTool": "أداة",
+  "aiMentionWebsite": "موقع",
   "aiModelPickerEmpty": "المزوّد لم يسرد نماذج، فاكتب الاسم.",
   "aiModelPickerTitle": "اختر نموذجاً",
   "aiPolicyDependsOnRoute": "ما يحدث له بحسب المزوّد الذي يُوجَّه إليه الطلب، ولا يُختار منهم من يحتفظ به.",
@@ -386,6 +402,43 @@
   "aiSentOutcome": "النتيجة",
   "aiSentTime": "الوقت",
   "aiSentTokens": "التوكن",
+  "aiSummarize": "لخّص",
+  "aiSummary": "الملخص",
+  "aiSummaryAddressCopied": "نُسخ العنوان",
+  "aiSummaryAiOff": "الذكاء الاصطناعي كله موقوف. أعِده من الإعدادات لتلخيص المقاطع.",
+  "aiSummaryBusy": "يُلخَّص المقطع",
+  "aiSummaryCopyAddress": "انسخ العنوان",
+  "aiSummaryCost": "{count, plural, =1{تلخيصه: نحو ألف توكن} =2{تلخيصه: نحو ألفَي توكن} few{تلخيصه: نحو {count} آلاف توكن} many{تلخيصه: نحو {count} ألف توكن} other{تلخيصه: نحو {count} ألف توكن}}",
+  "aiSummaryCostUnder": "تلخيصه: أقل من ألف توكن",
+  "aiSummaryDeleteMessage": "يُحذف من هذا الكمبيوتر، ويبقى المقطع ونصه.",
+  "aiSummaryDeleteTitle": "أتحذف هذا الملخص؟",
+  "aiSummaryEdit": "عدّل",
+  "aiSummaryEditTitle": "عدّل الملخص",
+  "aiSummaryEditedKeep": "لا يُكتب فوقه إلا بإذنك",
+  "aiSummaryEditedLine": "عدّلته بيدك · {date}",
+  "aiSummaryEditedMark": "معدَّل باليد",
+  "aiSummaryFailed": "لم يتمّ التلخيص",
+  "aiSummaryFromCaptions": "من نص المنصة ({language})",
+  "aiSummaryFromSpeech": "من تفريغ آلي ({language})",
+  "aiSummaryFromTranslation": "من ترجمة آلية ({language})",
+  "aiSummaryHas": "له ملخص",
+  "aiSummaryJump": "شغّل من {time}",
+  "aiSummaryMade": "مولَّد بالذكاء الاصطناعي · {model} · {date}",
+  "aiSummaryMentions": "ما ذُكر في المقطع",
+  "aiSummaryNoProvider": "أضف مزوّداً في الإعدادات لتلخيص المقاطع هنا.",
+  "aiSummaryNoText": "الملخص يُبنى من نص المقطع. فرّغه أولاً.",
+  "aiSummaryNoTextAction": "فرّغه",
+  "aiSummaryNone": "لا ملخص لهذا المقطع",
+  "aiSummaryNoneYet": "لا ملخص لهذا المقطع بعد",
+  "aiSummaryPart": "الجزء {step} من {steps}",
+  "aiSummaryPoints": "أهم ما فيه",
+  "aiSummaryProviderPage": "صفحة المزوّد",
+  "aiSummaryRegenerate": "أعد التوليد",
+  "aiSummaryReplace": "استبدل",
+  "aiSummaryReplaceMessage": "يُكتب ملخص جديد فوق الذي عدّلته.",
+  "aiSummaryReplaceTitle": "أتستبدل تعديلك؟",
+  "aiSummaryStale": "تغيّر نص المقطع بعد هذا الملخص.",
+  "aiSummaryStaleAction": "أعد التلخيص من النص الحالي",
   "aiTaskSummary": "الملخص",
   "aiTaskSummaryCost": "مقطع ساعة: نحو 9 آلاف توكن",
   "aiTaskTags": "الوسوم التلقائية",

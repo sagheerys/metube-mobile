@@ -9,6 +9,7 @@ import '../tokens/tokens.dart';
 import 'mt_desktop_app.dart';
 import 'mt_equalizer.dart';
 import 'mt_favorite.dart';
+import 'mt_summary_mark.dart';
 import 'mt_highlight_surface.dart';
 import 'mt_platform_chip.dart';
 import 'mt_location_badge.dart';
@@ -32,6 +33,7 @@ class MTMediaCard extends StatelessWidget {
     this.duration,
     this.platform = MTPlatformKind.other,
     this.subtitle,
+    this.summary = false,
     this.location = MTMediaLocation.none,
     this.locationLabel,
     this.compact = false,
@@ -55,6 +57,9 @@ class MTMediaCard extends StatelessWidget {
   final String? duration;
   final MTPlatformKind platform;
   final String? subtitle;
+
+  /// The clip has a summary: its small glyph in the line under the title.
+  final bool summary;
   final MTMediaLocation location;
   final String? locationLabel;
   final bool compact;
@@ -97,6 +102,7 @@ class MTMediaCard extends StatelessWidget {
     ?locationLabel,
     if (audio) l10n.filterAudio,
     if (favorite) l10n.favorites,
+    if (summary) l10n.aiSummaryHas,
     if (playing) l10n.nowPlaying,
   ].join(l10n.listSeparator);
 
@@ -189,6 +195,7 @@ class MTMediaCard extends StatelessWidget {
                             // The separator travels with the text it
                             // introduces, so on a narrow card or a large font
                             // it gives way with it instead of overflowing.
+                            if (summary) const MTSummaryMark(),
                             if (subtitle != null)
                               Flexible(
                                 child: Text(

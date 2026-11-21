@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
 import 'package:mt_media/mt_media.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
@@ -18,11 +17,11 @@ import '../../shell/pill.dart';
 import '../../shell/shell_metrics.dart';
 import '../../shell/video_surface.dart';
 import '../clip/clip_state.dart';
-import '../library/platform_label.dart';
 import '../speech/speech_empty.dart';
 import 'reading_article.dart';
 import 'reading_export_menu.dart';
 import 'reading_find.dart';
+import 'reading_header.dart';
 import 'reading_text.dart';
 
 /// Where Ctrl+F goes while the reading room is open: its own find bar,
@@ -191,7 +190,7 @@ class _ReadingRoomState extends ConsumerState<ReadingRoom> {
             box.maxWidth >=
             _narrowest + EmberShellSize.readingVideo + 3 * MTSpace.xl;
         final video = picture ? _Video(ref: ref) : null;
-        final header = _Header(
+        final header = ReadingHeader(
           item: item,
           video: corner ? null : video,
           // A choice only where this computer keeps more than one.
@@ -215,7 +214,7 @@ class _ReadingRoomState extends ConsumerState<ReadingRoom> {
               ? null
               : ReadingExportPill(
                   item: item,
-                  meta: _metaOf(l, item),
+                  meta: readingMetaOf(l, item),
                   transcript: transcript,
                   paragraphs: _paragraphs,
                 ),
@@ -315,86 +314,3 @@ class _Video extends StatelessWidget {
     ),
   );
 }
-
-/// The way back to the clip, its title and source, and what the room does.
-class _Header extends StatelessWidget {
-  const _Header({
-    required this.item,
-    required this.video,
-    required this.export,
-    required this.onBack,
-    this.languages = const [],
-  });
-
-  final PlaylistItem item;
-
-  /// The transcript's languages to choose between.
-  final List<Widget> languages;
-
-  /// The export button, once there is a transcript to export.
-  final Widget? export;
-
-  /// The picture above the title, when the window has no room beside.
-  final Widget? video;
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.mtl;
-    final p = MTThemeX.of(context).palette;
-    final text = Theme.of(context).textTheme;
-    final meta = _metaOf(l, item);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: MTSpace.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: MTSpace.sm,
-            runSpacing: MTSpace.sm,
-            children: [
-              EmberPill(
-                label: l.desktopReadingBack,
-                icon: MTIcons.back,
-                mirrored: true,
-                selected: false,
-                onTap: onBack,
-              ),
-              ?export,
-              ...languages,
-            ],
-          ),
-          const SizedBox(height: MTSpace.lg),
-          if (video case final video?) ...[
-            Center(
-              child: SizedBox(width: EmberShellSize.readingVideo, child: video),
-            ),
-            const SizedBox(height: MTSpace.lg),
-          ],
-          Text(
-            item.title,
-            textDirection: mtTextDirectionOf(
-              item.title,
-              Directionality.of(context),
-            ),
-            style: text.headlineSmall?.copyWith(color: p.ink),
-          ),
-          const SizedBox(height: MTSpace.xxs),
-          Text(meta, style: text.bodySmall?.copyWith(color: p.ink3)),
-          const SizedBox(height: MTSpace.sm),
-          Text(
-            l.desktopReadingHint,
-            style: text.labelSmall?.copyWith(color: p.ink3),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The line under the title: channel, site and length.
-String _metaOf(MTLocalizations l, PlaylistItem item) => mtMetaLine([
-  ?item.uploader,
-  platformLabel(l, MediaPlatform.detect(item.canonicalUrl)),
-  if (item.duration case final d?) mtFormatDuration(d),
-]);

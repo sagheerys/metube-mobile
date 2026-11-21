@@ -1,19 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_media/mt_media.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../data/ai/card_data.dart';
 import 'panel/details_view.dart';
 import 'panel/queue_view.dart';
+import 'panel/summary_view.dart';
 import 'panel/transcript_view.dart';
 import 'shell_metrics.dart';
 import 'panel/panel_tabs.dart';
 
-/// The panel's three faces.
-enum PanelTab { transcript, upNext, details }
+/// The panel's faces, in the order their tabs stand.
+enum PanelTab { transcript, summary, upNext, details }
 
-/// The side panel: the transcript following playback, what comes next,
-/// and the clip's details.
-class EmberRightPanel extends StatelessWidget {
+/// Asks the shell to show one of the panel's faces, from anywhere: a new
+/// request each time, so asking for the same face twice still reaches it.
+final panelTabRequestProvider = StateProvider<PanelTabRequest?>((ref) => null);
+
+final class PanelTabRequest {
+  PanelTabRequest(this.tab);
+
+  final PanelTab tab;
+}
+
+/// The side panel: the transcript following playback, the clip's summary,
+/// what comes next, and the clip's details.
+class EmberRightPanel extends ConsumerWidget {
   const EmberRightPanel({
     super.key,
     required this.tab,
@@ -28,10 +41,18 @@ class EmberRightPanel extends StatelessWidget {
   final MTPlayer player;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final p = MTThemeX.of(context).palette;
     final l = context.mtl;
     final current = state.current;
+    final summary =
+        current != null &&
+        ref.watch(summaryShownProvider(current.canonicalUrl));
+    // The summary hidden again (its provider removed), the transcript stands
+    // in rather than an empty face.
+    final shown = tab == PanelTab.summary && !summary
+        ? PanelTab.transcript
+        : tab;
     return Container(
       width: EmberShellSize.panel,
       decoration: BoxDecoration(
@@ -50,10 +71,11 @@ class EmberRightPanel extends StatelessWidget {
           PanelTabs<PanelTab>(
             faces: [
               (PanelTab.transcript, l.transcript),
+              if (summary) (PanelTab.summary, l.aiSummary),
               (PanelTab.upNext, l.upNext),
               (PanelTab.details, l.details),
             ],
-            chosen: tab,
+            chosen: shown,
             onChoose: onTab,
           ),
           const SizedBox(height: MTSpace.lg),
@@ -106,11 +128,16 @@ class EmberRightPanel extends StatelessWidget {
                   ),
                 ),
                 child: KeyedSubtree(
-                  key: ValueKey(tab),
-                  child: switch (tab) {
+                  key: ValueKey(shown),
+                  child: switch (shown) {
                     PanelTab.transcript => TranscriptView(
                       item: current,
                       player: player,
+                    ),
+                    PanelTab.summary => SummaryView(
+                      item: current,
+                      player: player,
+                      onTranscript: () => onTab(PanelTab.transcript),
                     ),
                     PanelTab.upNext => QueueView(state: state, player: player),
                     PanelTab.details => DetailsView(item: current),

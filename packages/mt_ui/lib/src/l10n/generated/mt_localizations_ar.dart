@@ -381,6 +381,33 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
+  String get aiMentionBook => 'كتاب';
+
+  @override
+  String get aiMentionOther => 'أخرى';
+
+  @override
+  String get aiMentionPerson => 'شخص';
+
+  @override
+  String get aiMentionProgram => 'برنامج';
+
+  @override
+  String get aiMentionRepository => 'مستودع';
+
+  @override
+  String get aiMentionService => 'خدمة';
+
+  @override
+  String get aiMentionSystem => 'نظام';
+
+  @override
+  String get aiMentionTool => 'أداة';
+
+  @override
+  String get aiMentionWebsite => 'موقع';
+
+  @override
   String get aiModelPickerEmpty => 'المزوّد لم يسرد نماذج، فاكتب الاسم.';
 
   @override
@@ -832,6 +859,145 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiSentTokens => 'التوكن';
+
+  @override
+  String get aiSummarize => 'لخّص';
+
+  @override
+  String get aiSummary => 'الملخص';
+
+  @override
+  String get aiSummaryAddressCopied => 'نُسخ العنوان';
+
+  @override
+  String get aiSummaryAiOff =>
+      'الذكاء الاصطناعي كله موقوف. أعِده من الإعدادات لتلخيص المقاطع.';
+
+  @override
+  String get aiSummaryBusy => 'يُلخَّص المقطع';
+
+  @override
+  String get aiSummaryCopyAddress => 'انسخ العنوان';
+
+  @override
+  String aiSummaryCost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تلخيصه: نحو $count ألف توكن',
+      many: 'تلخيصه: نحو $count ألف توكن',
+      few: 'تلخيصه: نحو $count آلاف توكن',
+      two: 'تلخيصه: نحو ألفَي توكن',
+      one: 'تلخيصه: نحو ألف توكن',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiSummaryCostUnder => 'تلخيصه: أقل من ألف توكن';
+
+  @override
+  String get aiSummaryDeleteMessage =>
+      'يُحذف من هذا الكمبيوتر، ويبقى المقطع ونصه.';
+
+  @override
+  String get aiSummaryDeleteTitle => 'أتحذف هذا الملخص؟';
+
+  @override
+  String get aiSummaryEdit => 'عدّل';
+
+  @override
+  String get aiSummaryEditTitle => 'عدّل الملخص';
+
+  @override
+  String get aiSummaryEditedKeep => 'لا يُكتب فوقه إلا بإذنك';
+
+  @override
+  String aiSummaryEditedLine(String date) {
+    return 'عدّلته بيدك · $date';
+  }
+
+  @override
+  String get aiSummaryEditedMark => 'معدَّل باليد';
+
+  @override
+  String get aiSummaryFailed => 'لم يتمّ التلخيص';
+
+  @override
+  String aiSummaryFromCaptions(String language) {
+    return 'من نص المنصة ($language)';
+  }
+
+  @override
+  String aiSummaryFromSpeech(String language) {
+    return 'من تفريغ آلي ($language)';
+  }
+
+  @override
+  String aiSummaryFromTranslation(String language) {
+    return 'من ترجمة آلية ($language)';
+  }
+
+  @override
+  String get aiSummaryHas => 'له ملخص';
+
+  @override
+  String aiSummaryJump(String time) {
+    return 'شغّل من $time';
+  }
+
+  @override
+  String aiSummaryMade(String model, String date) {
+    return 'مولَّد بالذكاء الاصطناعي · $model · $date';
+  }
+
+  @override
+  String get aiSummaryMentions => 'ما ذُكر في المقطع';
+
+  @override
+  String get aiSummaryNoProvider =>
+      'أضف مزوّداً في الإعدادات لتلخيص المقاطع هنا.';
+
+  @override
+  String get aiSummaryNoText => 'الملخص يُبنى من نص المقطع. فرّغه أولاً.';
+
+  @override
+  String get aiSummaryNoTextAction => 'فرّغه';
+
+  @override
+  String get aiSummaryNone => 'لا ملخص لهذا المقطع';
+
+  @override
+  String get aiSummaryNoneYet => 'لا ملخص لهذا المقطع بعد';
+
+  @override
+  String aiSummaryPart(int step, int steps) {
+    return 'الجزء $step من $steps';
+  }
+
+  @override
+  String get aiSummaryPoints => 'أهم ما فيه';
+
+  @override
+  String get aiSummaryProviderPage => 'صفحة المزوّد';
+
+  @override
+  String get aiSummaryRegenerate => 'أعد التوليد';
+
+  @override
+  String get aiSummaryReplace => 'استبدل';
+
+  @override
+  String get aiSummaryReplaceMessage => 'يُكتب ملخص جديد فوق الذي عدّلته.';
+
+  @override
+  String get aiSummaryReplaceTitle => 'أتستبدل تعديلك؟';
+
+  @override
+  String get aiSummaryStale => 'تغيّر نص المقطع بعد هذا الملخص.';
+
+  @override
+  String get aiSummaryStaleAction => 'أعد التلخيص من النص الحالي';
 
   @override
   String get aiTaskSummary => 'الملخص';

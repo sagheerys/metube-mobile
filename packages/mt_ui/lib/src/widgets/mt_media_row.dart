@@ -9,6 +9,7 @@ import '../theme/mt_theme.dart';
 import '../tokens/tokens.dart';
 import 'mt_desktop_app.dart';
 import 'mt_favorite.dart';
+import 'mt_summary_mark.dart';
 import 'mt_highlight_surface.dart';
 import 'mt_location_badge.dart';
 import 'mt_media_card.dart' show MTMediaLocation;
@@ -33,6 +34,7 @@ class MTMediaRow extends StatelessWidget {
     this.added,
     this.platform = MTPlatformKind.other,
     this.subtitle,
+    this.summary = false,
     this.tags = const [],
     this.location = MTMediaLocation.none,
     this.locationLabel,
@@ -59,6 +61,9 @@ class MTMediaRow extends StatelessWidget {
   final String? added;
   final MTPlatformKind platform;
   final String? subtitle;
+
+  /// The clip has a summary: its small glyph in the line under the title.
+  final bool summary;
 
   /// Shown under the title only on the widest table, beside the date.
   final List<String> tags;
@@ -95,6 +100,7 @@ class MTMediaRow extends StatelessWidget {
     ?locationLabel,
     if (audio) l10n.filterAudio,
     if (favorite) l10n.favorites,
+    if (summary) l10n.aiSummaryHas,
   ].join(l10n.listSeparator);
 
   @override
@@ -183,6 +189,7 @@ class MTMediaRow extends StatelessWidget {
                               MTPlatformChip(kind: platform),
                               const SizedBox(width: MTSpace.xxs),
                             ],
+                            if (summary) const MTSummaryMark(),
                             if (subtitle case final subtitle?
                                 when subtitle.isNotEmpty)
                               Flexible(

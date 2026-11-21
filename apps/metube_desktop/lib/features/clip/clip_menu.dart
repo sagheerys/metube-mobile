@@ -7,16 +7,25 @@ import 'package:go_router/go_router.dart';
 import 'package:mt_media/mt_media.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../../data/ai/card_data.dart';
 import '../../data/library_data.dart';
 import '../../router.dart';
 import '../../shell/context_menu.dart';
 import '../../shell/error_text.dart';
+import '../../shell/panel/summary_view.dart';
 import '../lists/list_dialogs.dart';
 import '../../data/local_copies.dart';
 import 'clip_actions.dart';
 import 'copy_pills.dart';
 
-enum _ClipChoice { download, addToList, copyLink, openOriginal, delete }
+enum _ClipChoice {
+  download,
+  addToList,
+  summary,
+  copyLink,
+  openOriginal,
+  delete,
+}
 
 /// The right-click menu of a clip's page, and its "More" button: the
 /// actions that do not earn a button, in the phone's order, **deleting from
@@ -40,6 +49,12 @@ Future<void> showClipMenu(
     if (download != null)
       EmberMenuEntry(_ClipChoice.download, MTIcons.saveTo, l.desktopDownloadTo),
     EmberMenuEntry(_ClipChoice.addToList, MTIcons.queue, l.addToPlaylist),
+    // One entry whose words follow the clip: its summary, or the offer to
+    // make one. Both open the panel, which says the cost before asking.
+    if (ref.read(summaryShownProvider(item.canonicalUrl)))
+      ref.read(clipCardProvider(item.canonicalUrl)).valueOrNull == null
+          ? EmberMenuEntry(_ClipChoice.summary, MTIcons.summary, l.aiSummarize)
+          : EmberMenuEntry(_ClipChoice.summary, MTIcons.summaryOn, l.aiSummary),
     EmberMenuEntry(_ClipChoice.copyLink, MTIcons.link, l.desktopCopyLink),
     EmberMenuEntry(
       _ClipChoice.openOriginal,
@@ -63,6 +78,8 @@ Future<void> showClipMenu(
       await downloadCopy(context, ref, download!);
     case _ClipChoice.addToList:
       await showAddToPlaylistDialog(context, item);
+    case _ClipChoice.summary:
+      await showSummary(ref, item);
     case _ClipChoice.copyLink:
       await Clipboard.setData(ClipboardData(text: item.canonicalUrl));
       if (context.mounted) showMTNotice(context, message: l.desktopLinkCopied);

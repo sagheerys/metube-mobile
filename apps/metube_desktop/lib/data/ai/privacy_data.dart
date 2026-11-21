@@ -9,6 +9,7 @@ import '../../di.dart';
 import '../screen/screen_data.dart';
 import '../sync_data.dart';
 import '../transcripts_data.dart';
+import 'card_data.dart';
 import 'provider_data.dart';
 
 /// "Stop all AI", read in main before the first frame: the link snapshot
@@ -112,5 +113,7 @@ class AiEraser {
 
   void _refresh() => _ref
     ..invalidate(transcriptIndexProvider)
-    ..invalidate(aiMadeProvider);
+    ..invalidate(aiMadeProvider)
+    ..invalidate(clipCardProvider)
+    ..invalidate(cardUrlsProvider);
 }

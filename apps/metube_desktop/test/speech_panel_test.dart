@@ -11,7 +11,7 @@ import 'package:metube_desktop/data/speech/speech_queue.dart';
 import 'package:metube_desktop/data/speech/speech_settings.dart';
 import 'package:metube_desktop/data/speech/speech_task.dart';
 import 'package:metube_desktop/features/downloads/downloads_panel.dart';
-import 'package:metube_desktop/features/speech/speech_open.dart';
+import 'package:metube_desktop/shell/right_panel.dart';
 import 'package:metube_desktop/shell/sidebar.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
@@ -251,7 +251,7 @@ void main() {
       final h = harness(queue: ended);
       await tester.pumpWidget(h.app());
       await tester.pumpAndSettle();
-      final asked = containerOf(tester).read(transcriptTabRequestProvider);
+      final before = containerOf(tester).read(panelTabRequestProvider);
       await openPanel(tester);
       await tester.tap(
         find.descendant(
@@ -261,7 +261,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(h.player.played.single.canonicalUrl, _url);
-      expect(containerOf(tester).read(transcriptTabRequestProvider), asked + 1);
+      final asked = containerOf(tester).read(panelTabRequestProvider);
+      expect(asked, isNot(same(before)));
+      expect(asked?.tab, PanelTab.transcript);
       expect(find.byType(DownloadsPanel), findsNothing);
     });
 

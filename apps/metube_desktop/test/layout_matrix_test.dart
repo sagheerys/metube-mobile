@@ -16,6 +16,7 @@ import 'package:flutter/material.dart'
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:metube_desktop/data/ai/card_data.dart';
 import 'package:metube_desktop/shell/panel/panel_tabs.dart';
 import 'package:metube_desktop/features/add/add_entry.dart';
 import 'package:metube_desktop/features/add/batch_dialog.dart';
@@ -32,6 +33,7 @@ import 'package:metube_desktop/shell/right_panel.dart';
 import 'package:metube_desktop/shell/shell_layout.dart';
 import 'package:metube_desktop/shell/sidebar.dart';
 import 'package:metube_desktop/shell/ui_zoom.dart';
+import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
 import 'package:mt_media/mt_media.dart';
@@ -53,6 +55,59 @@ const _arabicTitle =
     'تُعدّ نسخة احتياطية إلا تلك التي في جهاز آخر';
 
 final _server = ServerConfig(baseUrl: 'http://nas:8081');
+
+/// The faces shown without a provider: the summary's tab is offered only
+/// once one is set up, so it has a run of its own below.
+const _plainTabs = [PanelTab.transcript, PanelTab.upNext, PanelTab.details];
+
+/// The fullest summary the panel draws: a long paragraph, every point the
+/// medium length keeps, and mentions with a long name and an address.
+final _card = Artifact(
+  id: ArtifactId(ClipCard.kind, _url, 'en'),
+  model: 'deepseek-v4-flash-with-a-long-model-name',
+  createdAt: DateTime(2026, 11, 20),
+  data: ClipCard(
+    summary: List.filled(
+      6,
+      'An episode on backups in the home lab, the three, two, one rule, '
+      'and a nightly copy that was restored to prove it works.',
+    ).join(' '),
+    basis: const CardBasis(source: Transcript.speech, language: 'en'),
+    points: [
+      for (var i = 0; i < 8; i++)
+        (
+          at: Duration(minutes: i * 7, seconds: 12),
+          text:
+              'A key point that runs long enough to wrap onto a second '
+              'and a third line in the narrow panel.',
+        ),
+    ],
+    mentions: [
+      for (final (name, kind) in [
+        (
+          'Backblaze B2 Cloud Storage with a long product name',
+          MentionKind.service,
+        ),
+        ('restic', MentionKind.tool),
+        ('TrueNAS SCALE', MentionKind.system),
+        ('github.com/restic/restic', MentionKind.repository),
+      ])
+        CardMention(
+          name: name,
+          kind: kind,
+          evidence: MentionEvidence.spoken,
+          at: const Duration(hours: 1, minutes: 2, seconds: 3),
+          url: kind == MentionKind.tool ? 'restic.net' : null,
+        ),
+    ],
+  ).toJson(),
+);
+
+/// A provider set up and a card kept for the playing clip, without files.
+final _withCard = [
+  summaryShownProvider.overrideWith((ref, url) => true),
+  clipCardProvider.overrideWith((ref, url) async => url == _url ? _card : null),
+];
 
 final _library = [
   LibraryItem(
@@ -469,7 +524,7 @@ void main() {
     });
   }
 
-  for (final (i, tab) in PanelTab.values.indexed) {
+  for (final (i, tab) in _plainTabs.indexed) {
     testWidgets('playing, with the ${tab.name} tab open', (tester) async {
       late ShellHarness h;
       await expectNoOverflow(
@@ -496,6 +551,32 @@ void main() {
       );
     });
   }
+
+  testWidgets('playing, with the summary open', (tester) async {
+    late ShellHarness h;
+    await expectNoOverflow(
+      tester,
+      () => (h = ShellHarness(
+        library: _library,
+        server: _server,
+        transcripts: {_url: _transcript},
+        overrides: _withCard,
+      )).app(),
+      then: (tester) async {
+        h.player.showPlaying(_queue, playing: false);
+        await tester.pumpAndSettle();
+        await _openPanel(tester);
+        await tester.tap(
+          find
+              .descendant(
+                of: find.byType(PanelTabs<PanelTab>),
+                matching: find.byType(InkWell),
+              )
+              .at(PanelTab.summary.index),
+        );
+      },
+    );
+  });
 
   Future<void> readingRoom(WidgetTester tester, ShellHarness h) async {
     h.player.showPlaying(_queue, playing: false);
@@ -671,7 +752,7 @@ void main() {
       );
     });
 
-    for (final (i, tab) in PanelTab.values.indexed) {
+    for (final (i, tab) in _plainTabs.indexed) {
       testWidgets('playing, ${tab.name} open, ${window.name}', (tester) async {
         late ShellHarness h;
         await expectNoOverflow(
@@ -699,5 +780,33 @@ void main() {
         );
       });
     }
+
+    testWidgets('playing, summary open, ${window.name}', (tester) async {
+      late ShellHarness h;
+      await expectNoOverflow(
+        tester,
+        () => (h = ShellHarness(
+          library: _library,
+          server: _server,
+          transcripts: {_url: _transcript},
+          zoom: UiZoom(zoom),
+          overrides: _withCard,
+        )).app(),
+        windows: [window],
+        then: (tester) async {
+          h.player.showPlaying(_queue, playing: false);
+          await tester.pumpAndSettle();
+          await _openPanel(tester);
+          await tester.tap(
+            find
+                .descendant(
+                  of: find.byType(PanelTabs<PanelTab>),
+                  matching: find.byType(InkWell),
+                )
+                .at(PanelTab.summary.index),
+          );
+        },
+      );
+    });
   }
 }

@@ -8,6 +8,7 @@ import 'package:mt_media/library.dart';
 import 'package:mt_media/mt_media.dart' show mtFormatDuration;
 import 'package:mt_ui/mt_ui.dart';
 
+import '../../data/ai/card_data.dart';
 import '../../data/clip_handover.dart';
 import '../../data/library_data.dart';
 import '../../shell/context_menu.dart';
@@ -148,6 +149,10 @@ class LibraryItemView extends ConsumerWidget {
 
     void favorite() => unawaited(toggleFavorite());
 
+    final summary =
+        ref.watch(cardUrlsProvider).valueOrNull?.contains(item.canonicalUrl) ??
+        false;
+
     Widget? cover(double width, double height) =>
         artworkFor(ref, context, item.thumbnail, width: width, height: height);
 
@@ -156,6 +161,7 @@ class LibraryItemView extends ConsumerWidget {
         columns: columns,
         title: item.title,
         subtitle: subtitle,
+        summary: summary,
         thumbnail: cover(MTMediaColumns.thumbWidth, MTMediaColumns.thumbHeight),
         platform: platform,
         duration: duration,
@@ -179,6 +185,7 @@ class LibraryItemView extends ConsumerWidget {
       return MTMediaGridCard(
         title: item.title,
         subtitle: subtitle,
+        summary: summary,
         // The grid's widest cell, so a cover is never decoded too small.
         thumbnail: cover(_gridCell, _gridCell * 9 / 16),
         platform: platform,
@@ -197,6 +204,7 @@ class LibraryItemView extends ConsumerWidget {
       compact: true,
       title: item.title,
       subtitle: subtitle,
+      summary: summary,
       thumbnail: cover(_compactWidth, _compactWidth * 10 / 16),
       platform: platform,
       location: item.location,

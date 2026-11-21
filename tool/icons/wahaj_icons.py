@@ -110,6 +110,15 @@ ICONS = {
     "queue": '<circle cx="14" cy="17" r="3"/><path d="M17 17V4h4"/><path d="M13 5H3"/><path d="M3 9h10"/><path d="M9 13H3"/>',
     "transcript": '<circle class="e" cx="5" cy="7" r="1.25"/><circle class="f" cx="5" cy="12" r="1.05"/><circle class="f" cx="5" cy="17" r="1.05"/>'
                   '<path d="M8.6 7h11"/><path d="M8.6 12h8.6"/><path d="M8.6 17h5.8"/>',
+    # A clip's summary, as approved in the summary mockup: a circle with three
+    # shortening lines. Hollow while there is none; filled, the lines cut out
+    # of it so they show whatever is behind, once there is one.
+    "summary": '<circle cx="12" cy="12" r="8"/><path d="M7.8 9.4h8.4"/><path d="M9.3 12.2h5.4"/>'
+               '<path d="M10.9 15h2.2"/>',
+    "summary_on": '<path class="f" fill-rule="evenodd" d="M12 3.1a8.9 8.9 0 1 0 0 17.8a8.9 8.9 0 1 0 0-17.8z'
+                  'M7.8 8.6h8.4a.8.8 0 0 1 0 1.6h-8.4a.8.8 0 0 1 0-1.6z'
+                  'M9.3 11.4h5.4a.8.8 0 0 1 0 1.6h-5.4a.8.8 0 0 1 0-1.6z'
+                  'M10.9 14.2h2.2a.8.8 0 0 1 0 1.6h-2.2a.8.8 0 0 1 0-1.6z"/>',
     "pip": '<rect x="3.5" y="5" width="17" height="14" rx="2.6"/><rect class="e" x="12" y="11.6" width="6" height="4.6" rx="1.1"/>',
     "theater": '<rect x="2.8" y="7" width="18.4" height="10" rx="2.2"/>',
     "fullscreen": '<path d="M4 9V5.6A1.6 1.6 0 0 1 5.6 4H9"/><path d="M15 4h3.4A1.6 1.6 0 0 1 20 5.6V9"/>'

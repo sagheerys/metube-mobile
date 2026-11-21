@@ -638,6 +638,60 @@ abstract class MTLocalizations {
   /// **'{count, plural, =1{1 machine translation} other{{count} machine translations}}'**
   String aiMadeTranslations(int count);
 
+  /// No description provided for @aiMentionBook.
+  ///
+  /// In en, this message translates to:
+  /// **'book'**
+  String get aiMentionBook;
+
+  /// No description provided for @aiMentionOther.
+  ///
+  /// In en, this message translates to:
+  /// **'other'**
+  String get aiMentionOther;
+
+  /// No description provided for @aiMentionPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'person'**
+  String get aiMentionPerson;
+
+  /// No description provided for @aiMentionProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'program'**
+  String get aiMentionProgram;
+
+  /// No description provided for @aiMentionRepository.
+  ///
+  /// In en, this message translates to:
+  /// **'repository'**
+  String get aiMentionRepository;
+
+  /// No description provided for @aiMentionService.
+  ///
+  /// In en, this message translates to:
+  /// **'service'**
+  String get aiMentionService;
+
+  /// No description provided for @aiMentionSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'system'**
+  String get aiMentionSystem;
+
+  /// No description provided for @aiMentionTool.
+  ///
+  /// In en, this message translates to:
+  /// **'tool'**
+  String get aiMentionTool;
+
+  /// No description provided for @aiMentionWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'website'**
+  String get aiMentionWebsite;
+
   /// No description provided for @aiModelPickerEmpty.
   ///
   /// In en, this message translates to:
@@ -1297,6 +1351,228 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Tokens'**
   String get aiSentTokens;
+
+  /// No description provided for @aiSummarize.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize'**
+  String get aiSummarize;
+
+  /// No description provided for @aiSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get aiSummary;
+
+  /// No description provided for @aiSummaryAddressCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Address copied'**
+  String get aiSummaryAddressCopied;
+
+  /// No description provided for @aiSummaryAiOff.
+  ///
+  /// In en, this message translates to:
+  /// **'All AI is stopped. Turn it back on in Settings to summarize.'**
+  String get aiSummaryAiOff;
+
+  /// No description provided for @aiSummaryBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarizing the clip'**
+  String get aiSummaryBusy;
+
+  /// No description provided for @aiSummaryCopyAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the address'**
+  String get aiSummaryCopyAddress;
+
+  /// No description provided for @aiSummaryCost.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Summarizing it: about a thousand tokens} other{Summarizing it: about {count} thousand tokens}}'**
+  String aiSummaryCost(int count);
+
+  /// No description provided for @aiSummaryCostUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarizing it: under a thousand tokens'**
+  String get aiSummaryCostUnder;
+
+  /// No description provided for @aiSummaryDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It goes from this computer. The clip and its text stay.'**
+  String get aiSummaryDeleteMessage;
+
+  /// No description provided for @aiSummaryDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this summary?'**
+  String get aiSummaryDeleteTitle;
+
+  /// No description provided for @aiSummaryEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get aiSummaryEdit;
+
+  /// No description provided for @aiSummaryEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the summary'**
+  String get aiSummaryEditTitle;
+
+  /// No description provided for @aiSummaryEditedKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Never written over without your say'**
+  String get aiSummaryEditedKeep;
+
+  /// No description provided for @aiSummaryEditedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'You edited it · {date}'**
+  String aiSummaryEditedLine(String date);
+
+  /// No description provided for @aiSummaryEditedMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited by hand'**
+  String get aiSummaryEditedMark;
+
+  /// No description provided for @aiSummaryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The summary was not made'**
+  String get aiSummaryFailed;
+
+  /// No description provided for @aiSummaryFromCaptions.
+  ///
+  /// In en, this message translates to:
+  /// **'From the platform transcript ({language})'**
+  String aiSummaryFromCaptions(String language);
+
+  /// No description provided for @aiSummaryFromSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'From a machine transcription ({language})'**
+  String aiSummaryFromSpeech(String language);
+
+  /// No description provided for @aiSummaryFromTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'From a machine translation ({language})'**
+  String aiSummaryFromTranslation(String language);
+
+  /// No description provided for @aiSummaryHas.
+  ///
+  /// In en, this message translates to:
+  /// **'Has a summary'**
+  String get aiSummaryHas;
+
+  /// No description provided for @aiSummaryJump.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from {time}'**
+  String aiSummaryJump(String time);
+
+  /// No description provided for @aiSummaryMade.
+  ///
+  /// In en, this message translates to:
+  /// **'AI-generated · {model} · {date}'**
+  String aiSummaryMade(String model, String date);
+
+  /// No description provided for @aiSummaryMentions.
+  ///
+  /// In en, this message translates to:
+  /// **'Mentioned in the clip'**
+  String get aiSummaryMentions;
+
+  /// No description provided for @aiSummaryNoProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a provider in Settings to summarize clips here.'**
+  String get aiSummaryNoProvider;
+
+  /// No description provided for @aiSummaryNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'A summary is made from the clip\'s text. Transcribe it first.'**
+  String get aiSummaryNoText;
+
+  /// No description provided for @aiSummaryNoTextAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribe it'**
+  String get aiSummaryNoTextAction;
+
+  /// No description provided for @aiSummaryNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No summary for this clip'**
+  String get aiSummaryNone;
+
+  /// No description provided for @aiSummaryNoneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No summary for this clip yet'**
+  String get aiSummaryNoneYet;
+
+  /// No description provided for @aiSummaryPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Part {step} of {steps}'**
+  String aiSummaryPart(int step, int steps);
+
+  /// No description provided for @aiSummaryPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Key points'**
+  String get aiSummaryPoints;
+
+  /// No description provided for @aiSummaryProviderPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider page'**
+  String get aiSummaryProviderPage;
+
+  /// No description provided for @aiSummaryRegenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate'**
+  String get aiSummaryRegenerate;
+
+  /// No description provided for @aiSummaryReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get aiSummaryReplace;
+
+  /// No description provided for @aiSummaryReplaceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A new summary is written over the one you edited.'**
+  String get aiSummaryReplaceMessage;
+
+  /// No description provided for @aiSummaryReplaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace your edit?'**
+  String get aiSummaryReplaceTitle;
+
+  /// No description provided for @aiSummaryStale.
+  ///
+  /// In en, this message translates to:
+  /// **'The clip\'s text changed after this summary.'**
+  String get aiSummaryStale;
+
+  /// No description provided for @aiSummaryStaleAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize again from the current text'**
+  String get aiSummaryStaleAction;
 
   /// No description provided for @aiTaskSummary.
   ///

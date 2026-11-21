@@ -375,6 +375,33 @@ class MTLocalizationsEn extends MTLocalizations {
   }
 
   @override
+  String get aiMentionBook => 'book';
+
+  @override
+  String get aiMentionOther => 'other';
+
+  @override
+  String get aiMentionPerson => 'person';
+
+  @override
+  String get aiMentionProgram => 'program';
+
+  @override
+  String get aiMentionRepository => 'repository';
+
+  @override
+  String get aiMentionService => 'service';
+
+  @override
+  String get aiMentionSystem => 'system';
+
+  @override
+  String get aiMentionTool => 'tool';
+
+  @override
+  String get aiMentionWebsite => 'website';
+
+  @override
   String get aiModelPickerEmpty =>
       'The provider listed no models; type the name.';
 
@@ -810,6 +837,144 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get aiSentTokens => 'Tokens';
+
+  @override
+  String get aiSummarize => 'Summarize';
+
+  @override
+  String get aiSummary => 'Summary';
+
+  @override
+  String get aiSummaryAddressCopied => 'Address copied';
+
+  @override
+  String get aiSummaryAiOff =>
+      'All AI is stopped. Turn it back on in Settings to summarize.';
+
+  @override
+  String get aiSummaryBusy => 'Summarizing the clip';
+
+  @override
+  String get aiSummaryCopyAddress => 'Copy the address';
+
+  @override
+  String aiSummaryCost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Summarizing it: about $count thousand tokens',
+      one: 'Summarizing it: about a thousand tokens',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiSummaryCostUnder => 'Summarizing it: under a thousand tokens';
+
+  @override
+  String get aiSummaryDeleteMessage =>
+      'It goes from this computer. The clip and its text stay.';
+
+  @override
+  String get aiSummaryDeleteTitle => 'Delete this summary?';
+
+  @override
+  String get aiSummaryEdit => 'Edit';
+
+  @override
+  String get aiSummaryEditTitle => 'Edit the summary';
+
+  @override
+  String get aiSummaryEditedKeep => 'Never written over without your say';
+
+  @override
+  String aiSummaryEditedLine(String date) {
+    return 'You edited it · $date';
+  }
+
+  @override
+  String get aiSummaryEditedMark => 'Edited by hand';
+
+  @override
+  String get aiSummaryFailed => 'The summary was not made';
+
+  @override
+  String aiSummaryFromCaptions(String language) {
+    return 'From the platform transcript ($language)';
+  }
+
+  @override
+  String aiSummaryFromSpeech(String language) {
+    return 'From a machine transcription ($language)';
+  }
+
+  @override
+  String aiSummaryFromTranslation(String language) {
+    return 'From a machine translation ($language)';
+  }
+
+  @override
+  String get aiSummaryHas => 'Has a summary';
+
+  @override
+  String aiSummaryJump(String time) {
+    return 'Play from $time';
+  }
+
+  @override
+  String aiSummaryMade(String model, String date) {
+    return 'AI-generated · $model · $date';
+  }
+
+  @override
+  String get aiSummaryMentions => 'Mentioned in the clip';
+
+  @override
+  String get aiSummaryNoProvider =>
+      'Add a provider in Settings to summarize clips here.';
+
+  @override
+  String get aiSummaryNoText =>
+      'A summary is made from the clip\'s text. Transcribe it first.';
+
+  @override
+  String get aiSummaryNoTextAction => 'Transcribe it';
+
+  @override
+  String get aiSummaryNone => 'No summary for this clip';
+
+  @override
+  String get aiSummaryNoneYet => 'No summary for this clip yet';
+
+  @override
+  String aiSummaryPart(int step, int steps) {
+    return 'Part $step of $steps';
+  }
+
+  @override
+  String get aiSummaryPoints => 'Key points';
+
+  @override
+  String get aiSummaryProviderPage => 'Provider page';
+
+  @override
+  String get aiSummaryRegenerate => 'Regenerate';
+
+  @override
+  String get aiSummaryReplace => 'Replace';
+
+  @override
+  String get aiSummaryReplaceMessage =>
+      'A new summary is written over the one you edited.';
+
+  @override
+  String get aiSummaryReplaceTitle => 'Replace your edit?';
+
+  @override
+  String get aiSummaryStale => 'The clip\'s text changed after this summary.';
+
+  @override
+  String get aiSummaryStaleAction => 'Summarize again from the current text';
 
   @override
   String get aiTaskSummary => 'Summary';

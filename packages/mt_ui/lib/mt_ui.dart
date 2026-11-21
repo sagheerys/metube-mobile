@@ -48,6 +48,7 @@ export 'src/widgets/mt_square_png.dart';
 export 'src/widgets/mt_bottom_bar.dart';
 export 'src/widgets/mt_motion.dart';
 export 'src/widgets/mt_page_motion.dart';
+export 'src/widgets/mt_summary_mark.dart';
 export 'src/widgets/mt_tab_stack.dart';
 export 'src/widgets/mt_route_motion.dart';
 export 'src/widgets/mt_rows_skeleton.dart';

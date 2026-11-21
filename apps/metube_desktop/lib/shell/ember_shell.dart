@@ -34,7 +34,6 @@ import '../features/palette/palette_entry.dart';
 import '../features/palette/palette_grow.dart';
 import '../features/settings/backup_actions.dart';
 import '../features/discover/discover_once.dart';
-import '../features/speech/speech_open.dart';
 import '../router.dart';
 import 'content_bar.dart';
 import 'focus_regions.dart';
@@ -139,10 +138,11 @@ class _EmberShellState extends ConsumerState<EmberShell> {
     ref.watch(linkSnapshotWriterProvider);
     ref.listen(linkWorkersProvider, (_, _) {});
     ref.watch(speechNewClipsProvider);
-    // A transcribed clip opened from the downloads panel or a notice.
-    ref.listen(transcriptTabRequestProvider, (_, _) {
+    // A face asked for from elsewhere: a transcribed clip from the downloads
+    // panel or a notice, a clip's summary from its page.
+    ref.listen(panelTabRequestProvider, (_, asked) {
       final arranged = _arranged;
-      if (arranged != null) _showTab(PanelTab.transcript, arranged);
+      if (asked != null && arranged != null) _showTab(asked.tab, arranged);
     });
 
     // Theater widens a clip's picture over the side panel's column too.

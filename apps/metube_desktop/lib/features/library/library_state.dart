@@ -6,6 +6,7 @@ import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
 import 'package:mt_ui/mt_ui.dart' show MTTableColumn, MTTableSort;
 
+import '../../data/ai/card_data.dart';
 import '../../data/library_data.dart';
 import '../../di.dart';
 
@@ -69,26 +70,32 @@ class EmberLibraryNotifier extends Notifier<LibraryViewOptions> {
 
   /// The library through one tag alone, as a tag on the lists page opens
   /// it.
-  void showTag(String tag) => state = state.copyWith(
-    type: MediaTypeFilter.all,
-    platform: () => null,
-    folder: () => null,
-    tags: {tag},
-    excludedTags: const {},
-  );
+  void showTag(String tag) {
+    ref.read(summaryOnlyProvider.notifier).state = false;
+    state = state.copyWith(
+      type: MediaTypeFilter.all,
+      platform: () => null,
+      folder: () => null,
+      tags: {tag},
+      excludedTags: const {},
+    );
+  }
 
   /// One server folder and everything below it; null is every folder.
   void setFolder(String? folder) =>
       state = state.copyWith(folder: () => folder);
 
   /// "All": every filter off but the place itself.
-  void clearFilters() => state = state.copyWith(
-    type: MediaTypeFilter.all,
-    platform: () => null,
-    folder: () => null,
-    tags: const {},
-    excludedTags: const {},
-  );
+  void clearFilters() {
+    ref.read(summaryOnlyProvider.notifier).state = false;
+    state = state.copyWith(
+      type: MediaTypeFilter.all,
+      platform: () => null,
+      folder: () => null,
+      tags: const {},
+      excludedTags: const {},
+    );
+  }
 
   Future<void> setSort(LibrarySort sort) =>
       _save(() => state = state.copyWith(sort: sort), sortKey, sort.name);
@@ -109,6 +116,10 @@ final libraryViewProvider =
       EmberLibraryNotifier.new,
     );
 
+/// Only the clips with a summary. Beside the shared filters rather than in
+/// them: the phones' library options know nothing of summaries.
+final summaryOnlyProvider = StateProvider<bool>((ref) => false);
+
 /// The library as shown for a place: everything, favourites or offline.
 /// **A value, once there, stays on screen** while a refresh runs.
 final visibleLibraryProvider =
@@ -121,9 +132,17 @@ final visibleLibraryProvider =
             ? AsyncError(all.error!, all.stackTrace ?? StackTrace.empty)
             : const AsyncLoading();
       }
+      final summaries = ref.watch(summaryOnlyProvider)
+          ? ref.watch(cardUrlsProvider).valueOrNull ?? const <String>{}
+          : null;
       return AsyncData(
         buildLibraryView(
-          items,
+          summaries == null
+              ? items
+              : [
+                  for (final i in items)
+                    if (summaries.contains(i.canonicalUrl)) i,
+                ],
           scope: scope,
           type: options.type,
           tags: options.tags,

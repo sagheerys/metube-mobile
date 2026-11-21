@@ -7,6 +7,7 @@ import '../theme/mt_theme.dart';
 import '../tokens/tokens.dart';
 import '../wahaj/mt_hover_lift.dart';
 import 'mt_favorite.dart';
+import 'mt_summary_mark.dart';
 import 'mt_highlight_surface.dart';
 import 'mt_media_grid_cover.dart';
 import 'mt_location_badge.dart';
@@ -36,6 +37,7 @@ class MTMediaGridCard extends StatelessWidget {
     this.duration,
     this.platform = MTPlatformKind.other,
     this.subtitle,
+    this.summary = false,
     this.location = MTMediaLocation.none,
     this.locationLabel,
     this.selected = false,
@@ -56,6 +58,9 @@ class MTMediaGridCard extends StatelessWidget {
   final String? duration;
   final MTPlatformKind platform;
   final String? subtitle;
+
+  /// The clip has a summary: its small glyph in the line under the title.
+  final bool summary;
   final MTMediaLocation location;
   final String? locationLabel;
   final bool selected;
@@ -87,6 +92,7 @@ class MTMediaGridCard extends StatelessWidget {
     ?locationLabel,
     if (audio) l10n.filterAudio,
     if (favorite) l10n.favorites,
+    if (summary) l10n.aiSummaryHas,
     if (playing) l10n.nowPlaying,
   ].join(l10n.listSeparator);
 
@@ -163,6 +169,7 @@ class MTMediaGridCard extends StatelessWidget {
                         // No platform letters under the title: on a computer
                         // the pills above the grid say it, and a phone card
                         // carries one mark at most (log §4, 2026-11-01).
+                        if (summary) const MTSummaryMark(),
                         if (subtitle != null)
                           Flexible(
                             child: Text(

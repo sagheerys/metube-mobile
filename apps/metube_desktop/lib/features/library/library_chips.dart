@@ -5,6 +5,7 @@ import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../../data/ai/card_data.dart';
 import '../../router.dart';
 import '../../shell/context_menu.dart';
 import '../../shell/pill.dart';
@@ -30,7 +31,11 @@ class LibraryChips extends ConsumerWidget {
     final view = ref.read(libraryViewProvider.notifier);
     final platforms = ref.watch(platformCountsProvider(scope));
     final tags = ref.watch(libraryTagsProvider);
+    final summaryOnly = ref.watch(summaryOnlyProvider);
+    final anySummary =
+        ref.watch(cardUrlsProvider).valueOrNull?.isNotEmpty ?? false;
     final noFilter =
+        !summaryOnly &&
         options.type == MediaTypeFilter.all &&
         options.platform == null &&
         options.folder == null &&
@@ -71,6 +76,16 @@ class LibraryChips extends ConsumerWidget {
             label: label,
             selected: options.type == t,
             onTap: () => type(t),
+          ),
+        // Offered once some clip has a summary; left on, it stays to be
+        // taken off.
+        if (anySummary || summaryOnly)
+          EmberPill(
+            label: l.aiSummaryHas,
+            icon: summaryOnly ? MTIcons.summaryOn : MTIcons.summary,
+            selected: summaryOnly,
+            onTap: () =>
+                ref.read(summaryOnlyProvider.notifier).state = !summaryOnly,
           ),
         // The folder chosen in the sidebar, here too so it can be seen
         // and taken off where the clips are.
