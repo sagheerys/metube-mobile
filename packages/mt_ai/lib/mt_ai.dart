@@ -1,6 +1,8 @@
 /// AI features for MeTube Super and MeTube Ember.
 ///
-/// Four parts so far. Reaching a model, through `provider.dart`. The
+/// Five parts so far. Reaching a model, through `provider.dart`. A clip's
+/// card: its summary, key points, chapters and what it named, asked of a
+/// model and checked by the app. The
 /// library link: the app writes a snapshot of the clips the user chose to
 /// share, and a companion MCP executable lets an
 /// assistant on the same computer read them and ask for a clip to be
@@ -13,6 +15,11 @@ library;
 export 'provider.dart';
 export 'src/asr/whisper_job.dart';
 export 'src/asr/whisper_output.dart';
+export 'src/card/card_check.dart';
+export 'src/card/card_join.dart';
+export 'src/card/card_maker.dart';
+export 'src/card/card_prompt.dart';
+export 'src/card/clip_card.dart';
 export 'src/link/assistant_setup.dart';
 export 'src/link/library_snapshot.dart';
 export 'src/link/link_files.dart';

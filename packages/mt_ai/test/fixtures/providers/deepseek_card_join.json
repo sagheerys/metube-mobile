@@ -1,0 +1,8 @@
+{
+ "source": "https://api.deepseek.com",
+ "path": "/v1/chat/completions",
+ "status": 200,
+ "contentType": "application/json",
+ "retryAfter": null,
+ "body": "{\"id\":\"1f3a7bd7-11c2-480b-ae24-bf0364a34fa4\",\"object\":\"chat.completion\",\"created\":1795190746,\"model\":\"deepseek-flash\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"summary\\\": \\\"This episode of Home Lab Hour presents a practical backup strategy for home labs, beginning with the risk of a single disk and the limits of RAID before explaining the 3-2-1 rule. The host configures TrueNAS snapshots, a nightly replication task to a USB disk, and an encrypted off-site copy with restic to Backblaze B2, while noting that sync tools like Syncthing are not backups. He demonstrates real restore tests from both the local USB snapshot and the cloud, recovering a deleted photo folder in about two minutes. He concludes with a recap of the 3-2-1 rule and a reminder to schedule quarterly restore tests.\\\", \\\"type\\\": \\\"tutorial\\\", \\\"tags\\\": [\\\"home lab\\\", \\\"backups\\\", \\\"restic\\\", \\\"TrueNAS\\\", \\\"3-2-1 rule\\\"]}\"},\"logprobs\":null,\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":534,\"completion_tokens\":173,\"total_tokens\":707,\"prompt_tokens_details\":{\"cached_tokens\":0},\"prompt_cache_hit_tokens\":0,\"prompt_cache_miss_tokens\":534},\"system_fingerprint\":\"bc19ba97cbe016479903222bb1578db6\"}"
+}

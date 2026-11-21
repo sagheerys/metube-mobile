@@ -1,0 +1,210 @@
+{
+ "schema": 1,
+ "url": "https://www.youtube.com/watch?v=homelab0012",
+ "lang": "en",
+ "source": "captions",
+ "fetchedAt": "2026-11-20T00:00:00.000Z",
+ "segments": [
+  {
+   "s": 0,
+   "e": 8720,
+   "t": "Welcome back to Home Lab Hour, this is episode twelve and today it's all about backups."
+  },
+  {
+   "s": 9020,
+   "e": 19420,
+   "t": "Last month a reader lost every photo on a single disk, so let's make sure that never happens to you."
+  },
+  {
+   "s": 19720,
+   "e": 28440,
+   "t": "First, the hard truth: one disk means one point of failure, however good the disk is."
+  },
+  {
+   "s": 28740,
+   "e": 37460,
+   "t": "RAID is not a backup either, it only keeps the machine running when a disk dies."
+  },
+  {
+   "s": 37760,
+   "e": 46900,
+   "t": "If you delete a file by mistake, RAID deletes it on every disk at the same moment."
+  },
+  {
+   "s": 47200,
+   "e": 54240,
+   "t": "So what do we want? The rule people call three, two, one."
+  },
+  {
+   "s": 54540,
+   "e": 63680,
+   "t": "Three copies of your data, on two different kinds of media, and one copy outside the house."
+  },
+  {
+   "s": 63980,
+   "e": 74380,
+   "t": "The copy on your server counts as one, the second can be a USB disk, the third goes somewhere else."
+  },
+  {
+   "s": 74680,
+   "e": 83400,
+   "t": "Somewhere else can be a friend's house, your office, or a storage service in the cloud."
+  },
+  {
+   "s": 83700,
+   "e": 92000,
+   "t": "Let's start with the server. I'm running TrueNAS here, and it has snapshots built in."
+  },
+  {
+   "s": 92300,
+   "e": 101860,
+   "t": "A snapshot is a picture of the pool at one moment, and it costs almost nothing to keep."
+  },
+  {
+   "s": 102160,
+   "e": 111720,
+   "t": "I take one every hour and keep them for two days, then one a day for a month."
+  },
+  {
+   "s": 112020,
+   "e": 120740,
+   "t": "Snapshots live on the same pool though, so they protect you from mistakes, not from fire."
+  },
+  {
+   "s": 121040,
+   "e": 129340,
+   "t": "Now the nightly job. Under data protection, add a replication task to the USB disk."
+  },
+  {
+   "s": 129640,
+   "e": 138360,
+   "t": "Pick the dataset, pick the disk, and set it to run at three in the morning."
+  },
+  {
+   "s": 138660,
+   "e": 147380,
+   "t": "Tick the box that keeps the snapshots on the target too, or you lose your history."
+  },
+  {
+   "s": 147680,
+   "e": 155980,
+   "t": "The first run takes hours because it copies everything, after that it only sends changes."
+  },
+  {
+   "s": 156280,
+   "e": 165000,
+   "t": "For the copy outside the house I use restic, and you can find it at restic.net."
+  },
+  {
+   "s": 165300,
+   "e": 173600,
+   "t": "The source code is on GitHub, at github.com/restic/restic, if you want to read it first."
+  },
+  {
+   "s": 173900,
+   "e": 181780,
+   "t": "Restic encrypts everything before it leaves the house, so the storage provider sees nothing."
+  },
+  {
+   "s": 182080,
+   "e": 191220,
+   "t": "I point it at Backblaze B2, which charges a few dollars a month for my two terabytes."
+  },
+  {
+   "s": 191520,
+   "e": 198980,
+   "t": "You could use any storage that speaks S3, the commands are the same."
+  },
+  {
+   "s": 199280,
+   "e": 208840,
+   "t": "Write the password down on paper and put it in a drawer. Without it the backup is noise."
+  },
+  {
+   "s": 209140,
+   "e": 217440,
+   "t": "Some people sync their files with Syncthing and call it a backup. It is not."
+  },
+  {
+   "s": 217740,
+   "e": 225200,
+   "t": "Syncthing copies a deletion to every device within seconds, just like RAID does."
+  },
+  {
+   "s": 225500,
+   "e": 233800,
+   "t": "It is great for keeping folders the same everywhere, and terrible as your only copy."
+  },
+  {
+   "s": 234100,
+   "e": 239460,
+   "t": "Now the part everybody skips: testing the restore."
+  },
+  {
+   "s": 239760,
+   "e": 247220,
+   "t": "A backup that was never restored is not a backup, it's a hope."
+  },
+  {
+   "s": 247520,
+   "e": 256240,
+   "t": "Let's delete a folder of photos on purpose and bring it back from last night's copy."
+  },
+  {
+   "s": 256540,
+   "e": 266100,
+   "t": "On the USB disk, I open the snapshot from three in the morning and copy the folder back."
+  },
+  {
+   "s": 266400,
+   "e": 275540,
+   "t": "That took two minutes. Now the hard one, from the cloud, as if the house burned down."
+  },
+  {
+   "s": 275840,
+   "e": 282880,
+   "t": "I run restic restore with the latest snapshot into an empty folder."
+  },
+  {
+   "s": 283180,
+   "e": 292740,
+   "t": "It downloads at the speed of my line, so for two terabytes you'd wait a couple of days."
+  },
+  {
+   "s": 293040,
+   "e": 302600,
+   "t": "That's fine for a disaster, but it tells you to keep a local copy for the everyday mistakes."
+  },
+  {
+   "s": 302900,
+   "e": 311200,
+   "t": "Compare the restored files with the originals, a checksum tool does it in one line."
+  },
+  {
+   "s": 311500,
+   "e": 319800,
+   "t": "Every file matches. Put a reminder in your calendar to do this every three months."
+  },
+  {
+   "s": 320100,
+   "e": 328820,
+   "t": "Quick recap: snapshots for mistakes, a USB disk for a dead server, restic for a fire."
+  },
+  {
+   "s": 329120,
+   "e": 337840,
+   "t": "Three copies, two kinds of media, one outside the house, and a restore you actually tried."
+  },
+  {
+   "s": 338140,
+   "e": 346860,
+   "t": "Next episode we look at monitoring, so you hear about a failing disk before it fails."
+  },
+  {
+   "s": 347160,
+   "e": 354200,
+   "t": "Thanks for watching Home Lab Hour, and go test your backups tonight."
+  }
+ ],
+ "reader": 1
+}

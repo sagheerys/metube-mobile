@@ -147,6 +147,11 @@ AiFailure _classify(
     kind = AiFailureKind.notAProvider;
   } else if (status == 503 && endpoint.local) {
     kind = AiFailureKind.localModelTooBig;
+  } else if (has(['repeat limit'])) {
+    // Ollama stops a model writing the same words over and over and
+    // answers 500 (measured on 0.40, gemma3:4b): the answer failed, not
+    // the program, so it is tried once more, not three times.
+    kind = AiFailureKind.malformed;
   } else if (status >= 500 || has(['overloaded'])) {
     kind = AiFailureKind.providerDown;
   } else {
