@@ -17,6 +17,7 @@ import '../shared/membership.dart';
 import '../shared/platform_label.dart';
 import '../transcripts/clip_chapters.dart';
 import '../transcripts/transcript_openers.dart';
+import '../transcripts/transcript_panels.dart';
 import '../transcripts/transcripts_state.dart';
 import 'playback_providers.dart';
 import '../transcripts/subtitles.dart';

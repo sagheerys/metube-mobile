@@ -5,35 +5,43 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 import 'package:mt_media/library.dart';
 
+import '../ai/summary_tab.dart';
 import '../reading/reading_parts.dart';
 import '../reading/reading_screen.dart';
-import 'clip_chapters.dart';
 import 'subtitles.dart';
 import 'transcript_moment.dart';
-import 'transcript_panel_tabs.dart';
 import 'transcript_sheet.dart';
 import 'transcripts_state.dart';
 
-/// Opens a clip's whole transcript, with [query] lit wherever it was said.
+/// Opens a clip's whole transcript, with [query] lit wherever it was said,
+/// or its summary with [summaryFirst].
 ///
 /// Every line plays the clip from its second. [context] belongs to the
 /// screen underneath, which outlives the sheet: a tap closes the sheet
 /// first, then plays from there.
-void showTranscriptSheet(BuildContext context, LibraryItem item, String query) {
+void showTranscriptSheet(
+  BuildContext context,
+  LibraryItem item,
+  String query, {
+  bool summaryFirst = false,
+}) {
   final container = ProviderScope.containerOf(context, listen: false);
-  final transcripts = _transcriptsOf(container, item.canonicalUrl);
+  final transcripts = transcriptsOf(container, item.canonicalUrl);
   if (transcripts.isEmpty) return;
-  _open(
-    context,
-    (sheetContext) => TranscriptSheet(
+  _open(context, (sheetContext) {
+    void moment(Duration start) {
+      Navigator.pop(sheetContext);
+      playFromMoment(context, container.read, item, start);
+    }
+
+    return TranscriptSheet(
       title: item.title,
       query: query,
       transcripts: transcripts,
       language: container.read(subtitlePrefsProvider).language,
-      onMoment: (start) {
-        Navigator.pop(sheetContext);
-        playFromMoment(context, container.read, item, start);
-      },
+      onMoment: moment,
+      summary: summaryTab(summaryClipOfItem(item), moment),
+      summaryFirst: summaryFirst,
       onRead: (transcript) => openReading(
         context,
         title: item.title,
@@ -42,8 +50,8 @@ void showTranscriptSheet(BuildContext context, LibraryItem item, String query) {
         onMoment: (start) =>
             playFromMoment(context, container.read, item, start),
       ),
-    ),
-  );
+    );
+  });
 }
 
 /// Opens the transcript of the item [handler] is playing, following along:
@@ -53,25 +61,29 @@ void showTranscriptSheet(BuildContext context, LibraryItem item, String query) {
 void showPlayingTranscript(
   BuildContext context,
   MTAudioHandler handler,
-  PlaylistItem playing,
-) => _openFollowing(
+  PlaylistItem playing, {
+  bool summaryFirst = false,
+}) => _openFollowing(
   context,
   playing,
+  summaryFirst: summaryFirst,
   positions: () => handler.positionStream,
   stillPlaying: () => handler.currentItem?.canonicalUrl == playing.canonicalUrl,
   seek: handler.seek,
   isPlaying: handler.playbackState.map((state) => state.playing),
-  playPause: () => _audioPlayPause(handler),
+  playPause: () => audioPlayPause(handler),
 );
 
 /// The same, for the video [session] is playing.
 void showVideoTranscript(
   BuildContext context,
   MTVideoSession session,
-  PlaylistItem playing,
-) => _openFollowing(
+  PlaylistItem playing, {
+  bool summaryFirst = false,
+}) => _openFollowing(
   context,
   playing,
+  summaryFirst: summaryFirst,
   positions: () => videoPositions(session),
   stillPlaying: () => session.current?.canonicalUrl == playing.canonicalUrl,
   seek: session.seek,
@@ -84,115 +96,17 @@ void showVideoTranscript(
 void showReelTranscript(
   BuildContext context,
   MTReelsHandle reel,
-  PlaylistItem playing,
-) => _openFollowing(
+  PlaylistItem playing, {
+  bool summaryFirst = false,
+}) => _openFollowing(
   context,
   playing,
+  summaryFirst: summaryFirst,
   positions: () =>
       Stream.periodic(const Duration(milliseconds: 250), (_) => reel.position),
   stillPlaying: () => reel.current?.canonicalUrl == playing.canonicalUrl,
   seek: reel.seek,
 );
-
-/// The transcript as a panel beside a full-screen video, for the items
-/// that have one.
-MTVideoPanel? Function(PlaylistItem item) transcriptPanels(
-  BuildContext context,
-  MTVideoSession session,
-) {
-  final container = ProviderScope.containerOf(context, listen: false);
-  final label = context.mtl.transcript;
-  return (item) {
-    final transcripts = _transcriptsOf(container, item.canonicalUrl);
-    if (transcripts.isEmpty) return null;
-    final language = container.read(subtitlePrefsProvider).language;
-    final chapters = container.read(
-      clipChaptersProvider((url: item.canonicalUrl, language: language.value)),
-    );
-    return MTVideoPanel(
-      icon: MTIcons.transcript,
-      label: label,
-      builder: (context, close) {
-        final transcript = TranscriptSheet(
-          title: item.title,
-          query: '',
-          transcripts: transcripts,
-          language: language,
-          position: videoPositions(session),
-          stillPlaying: () =>
-              session.current?.canonicalUrl == item.canonicalUrl,
-          onMoment: session.seek,
-          onClose: close,
-          onRead: (shown) => openReading(
-            context,
-            title: item.title,
-            byline: item.uploader,
-            transcript: shown,
-            onMoment: session.seek,
-            playback: ReadingPlayback(
-              positions: () => videoPositions(session),
-              seek: session.seek,
-              stillPlaying: () =>
-                  session.current?.canonicalUrl == item.canonicalUrl,
-              playing: videoPlaying(session),
-              playPause: session.playPause,
-            ),
-          ),
-        );
-        if (chapters.isEmpty) return transcript;
-        return TranscriptPanelTabs(
-          transcript: transcript,
-          chapters: chapters,
-          session: session,
-          onClose: close,
-        );
-      },
-    );
-  };
-}
-
-/// The transcript as a tab beside the audio player on a tablet, for the
-/// items that have one. It never closes itself when the queue moves: the
-/// tab is rebuilt for the next item instead.
-MTVideoPanel? Function(PlaylistItem item) audioTranscriptPanels(
-  BuildContext context,
-  MTAudioHandler handler,
-) {
-  final container = ProviderScope.containerOf(context, listen: false);
-  final label = context.mtl.transcript;
-  return (item) {
-    final transcripts = _transcriptsOf(container, item.canonicalUrl);
-    if (transcripts.isEmpty) return null;
-    return MTVideoPanel(
-      icon: MTIcons.transcript,
-      label: label,
-      builder: (context, close) => TranscriptSheet(
-        title: item.title,
-        query: '',
-        transcripts: transcripts,
-        language: container.read(subtitlePrefsProvider).language,
-        position: handler.positionStream,
-        onMoment: handler.seek,
-        onClose: close,
-        onRead: (shown) => openReading(
-          context,
-          title: item.title,
-          byline: item.uploader,
-          transcript: shown,
-          onMoment: handler.seek,
-          playback: ReadingPlayback(
-            positions: () => handler.positionStream,
-            seek: handler.seek,
-            stillPlaying: () =>
-                handler.currentItem?.canonicalUrl == item.canonicalUrl,
-            playing: handler.playbackState.map((state) => state.playing),
-            playPause: () => _audioPlayPause(handler),
-          ),
-        ),
-      ),
-    );
-  };
-}
 
 /// A video's position, sampled: the session tells its listeners of much
 /// more than the time, and a quarter second is finer than any caption.
@@ -205,7 +119,8 @@ Stream<bool> videoPlaying(MTVideoSession session) => Stream.periodic(
   (_) => session.isPlaying,
 ).distinct();
 
-void _audioPlayPause(MTAudioHandler handler) =>
+/// Plays or pauses the audio, as the transcript's reading view asks.
+void audioPlayPause(MTAudioHandler handler) =>
     handler.playbackState.value.playing ? handler.pause() : handler.play();
 
 void _openFollowing(
@@ -216,9 +131,10 @@ void _openFollowing(
   required Future<void> Function(Duration) seek,
   Stream<bool>? isPlaying,
   VoidCallback? playPause,
+  bool summaryFirst = false,
 }) {
   final container = ProviderScope.containerOf(context, listen: false);
-  final transcripts = _transcriptsOf(container, playing.canonicalUrl);
+  final transcripts = transcriptsOf(container, playing.canonicalUrl);
   if (transcripts.isEmpty) return;
   _open(
     context,
@@ -230,6 +146,8 @@ void _openFollowing(
       position: positions(),
       stillPlaying: stillPlaying,
       onMoment: seek,
+      summary: summaryTab(summaryClipOf(playing), seek),
+      summaryFirst: summaryFirst,
       onRead: (shown) => openReading(
         context,
         title: playing.title,
@@ -248,7 +166,8 @@ void _openFollowing(
   );
 }
 
-List<Transcript> _transcriptsOf(ProviderContainer container, String url) =>
+/// The transcripts kept for [url]; empty while transcripts are off.
+List<Transcript> transcriptsOf(ProviderContainer container, String url) =>
     container.read(transcriptIndexProvider).valueOrNull?.transcriptsFor(url) ??
     const [];
 

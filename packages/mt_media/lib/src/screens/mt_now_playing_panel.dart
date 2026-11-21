@@ -26,7 +26,7 @@ class MTNowPlayingPanel extends StatelessWidget {
     required this.onCollapse,
     this.artwork,
     this.cover,
-    this.companion,
+    this.companions,
     this.showSourceChip = true,
   });
 
@@ -41,7 +41,7 @@ class MTNowPlayingPanel extends StatelessWidget {
 
   /// The picture for the square cover; [artwork] when null.
   final MTArtworkBuilder? cover;
-  final MTVideoPanel? Function(PlaylistItem item)? companion;
+  final List<MTVideoPanel> Function(PlaylistItem item)? companions;
   final bool showSourceChip;
 
   @override
@@ -133,7 +133,7 @@ class MTNowPlayingPanel extends StatelessWidget {
                           child: MTNowPlayingTabs(
                             handler: handler,
                             artwork: artwork,
-                            companion: companion,
+                            companions: companions,
                           ),
                         ),
                       ],

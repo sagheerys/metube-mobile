@@ -392,4 +392,39 @@ void main() {
     await tap(tester, find.text(l.filterAll));
     expect(find.text('Counting songs'), findsOneWidget);
   });
+
+  testWidgets('**the guard**: the moments of what a clip mentions line up '
+      'at the end of the row, whatever the length of the name', (tester) async {
+    // Seen in the real window: short names left their moments ragged.
+    final player = FakePlayer();
+    MentionRow row(String name) => MentionRow(
+      player: player,
+      mention: CardMention(
+        name: name,
+        kind: MentionKind.tool,
+        evidence: MentionEvidence.spoken,
+        at: const Duration(seconds: 30),
+      ),
+    );
+    await tester.pumpWidget(
+      MTDesktopApp(
+        child: MaterialApp(
+          theme: mtDesktopTheme(MTVariant.superApp, Brightness.light),
+          localizationsDelegates: MTLocalizations.localizationsDelegates,
+          home: Scaffold(
+            body: SizedBox(
+              width: 600,
+              child: Column(children: [row('ab'), row('abcdefghij')]),
+            ),
+          ),
+        ),
+      ),
+    );
+    final ends = [
+      for (final e in find.byType(StampButton).evaluate())
+        tester.getTopRight(find.byWidget(e.widget)).dx,
+    ];
+    expect(ends, hasLength(2));
+    expect(ends.first, ends.last);
+  });
 }

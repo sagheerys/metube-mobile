@@ -965,6 +965,10 @@ class MTLocalizationsAr extends MTLocalizations {
   String get aiSummaryNoTextAction => 'فرّغه';
 
   @override
+  String get aiSummaryNoTextHere =>
+      'الملخص يُبنى من نص المقطع، ولا نص له على هذا الجوال.';
+
+  @override
   String get aiSummaryNone => 'لا ملخص لهذا المقطع';
 
   @override

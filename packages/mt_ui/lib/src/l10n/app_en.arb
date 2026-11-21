@@ -727,6 +727,7 @@
   "aiSummaryNoProvider": "Add a provider in Settings to summarize clips here.",
   "aiSummaryNoText": "A summary is made from the clip's text. Transcribe it first.",
   "aiSummaryNoTextAction": "Transcribe it",
+  "aiSummaryNoTextHere": "A summary is made from the clip's text, and this phone has none for it.",
   "aiSummaryNone": "No summary for this clip",
   "aiSummaryNoneYet": "No summary for this clip yet",
   "aiSummaryPart": "Part {step} of {steps}",

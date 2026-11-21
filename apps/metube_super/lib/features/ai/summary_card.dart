@@ -1,0 +1,214 @@
+import 'package:flutter/material.dart';
+import 'package:mt_ai/mt_ai.dart';
+import 'package:mt_transcripts/mt_transcripts.dart';
+import 'package:mt_ui/mt_ui.dart';
+
+import 'summary_rows.dart';
+import 'summary_states.dart';
+
+/// A clip's card, in the order Ember shows it: the paragraph, the key
+/// points with their moments, what the clip mentions, and where the
+/// summary came from. Shown as plain text: nothing the model wrote opens
+/// or runs, and an address is copied, never followed.
+class SummaryCard extends StatelessWidget {
+  const SummaryCard({
+    super.key,
+    required this.artifact,
+    required this.card,
+    required this.onMoment,
+    required this.stale,
+    required this.onRegenerate,
+    required this.onEdit,
+    required this.onDelete,
+    this.controller,
+  });
+
+  final Artifact artifact;
+  final ClipCard card;
+  final void Function(Duration at) onMoment;
+
+  /// The text it was made from has changed since.
+  final bool stale;
+  final VoidCallback onRegenerate;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  /// The sheet's own, so dragging the list drags the sheet as the
+  /// transcript does.
+  final ScrollController? controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.mtl;
+    final p = MTThemeX.of(context).palette;
+    final text = Theme.of(context).textTheme;
+    final ambient = Directionality.of(context);
+    Widget heading(String title) => Padding(
+      padding: const EdgeInsets.only(top: MTSpace.lg, bottom: MTSpace.xs),
+      child: Text(title, style: text.titleSmall?.copyWith(color: p.ink2)),
+    );
+    return ListView(
+      controller: controller,
+      padding: const EdgeInsets.only(bottom: MTSpace.lg),
+      children: [
+        if (artifact.edited)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _Mark(label: l.aiSummaryEditedMark, icon: MTIcons.edit),
+          ),
+        if (stale) ...[
+          Text(l.aiSummaryStale, style: text.bodySmall?.copyWith(color: p.err)),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SummaryLink(
+              label: l.aiSummaryStaleAction,
+              onTap: onRegenerate,
+            ),
+          ),
+          const SizedBox(height: MTSpace.sm),
+        ],
+        Text(
+          card.summary,
+          textDirection: mtTextDirectionOf(card.summary, ambient),
+          style: text.bodyLarge?.copyWith(height: 1.8),
+        ),
+        if (card.points.isNotEmpty) ...[
+          heading(l.aiSummaryPoints),
+          for (final point in card.points)
+            SummaryMoment(
+              at: point.at,
+              onMoment: onMoment,
+              child: Text(
+                point.text,
+                textDirection: mtTextDirectionOf(point.text, ambient),
+                style: text.bodyMedium?.copyWith(color: p.ink, height: 1.6),
+              ),
+            ),
+        ],
+        if (card.mentions.isNotEmpty) ...[
+          heading(l.aiSummaryMentions),
+          for (final m in card.mentions)
+            MentionRow(mention: m, onMoment: onMoment),
+        ],
+        const SizedBox(height: MTSpace.lg),
+        Divider(height: 1, thickness: MTThemeX.of(context).hairline),
+        const SizedBox(height: MTSpace.md),
+        _Source(artifact: artifact, card: card),
+        const SizedBox(height: MTSpace.sm),
+        Wrap(
+          spacing: MTSpace.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            SummaryLink(
+              label: l.aiSummaryRegenerate,
+              icon: MTIcons.refresh,
+              dim: artifact.edited,
+              onTap: onRegenerate,
+            ),
+            SummaryLink(
+              label: l.aiSummaryEdit,
+              icon: MTIcons.edit,
+              onTap: onEdit,
+            ),
+            SummaryLink(
+              label: l.delete,
+              icon: MTIcons.trash,
+              dim: true,
+              onTap: onDelete,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// The card's foot: who wrote it and from which text. Always there, so a
+/// summary is never taken for the clip's own words.
+class _Source extends StatelessWidget {
+  const _Source({required this.artifact, required this.card});
+
+  final Artifact artifact;
+  final ClipCard card;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.mtl;
+    final p = MTThemeX.of(context).palette;
+    // Western digits, as in the moments beside it and the rest of the app:
+    // the Arabic date format would mix two numeral systems in one line.
+    final day = MaterialLocalizations.of(context)
+        .formatShortMonthDay(artifact.createdAt.toLocal())
+        .replaceAllMapped(
+          RegExp('[٠-٩]'),
+          (m) => '${m[0]!.codeUnitAt(0) - 0x0660}',
+        );
+    final language = mtLanguageName(
+      Transcript.baseLanguage(card.basis.language),
+    );
+    final lines = artifact.edited
+        ? [l.aiSummaryEditedLine(day), l.aiSummaryEditedKeep]
+        : [
+            l.aiSummaryMade(mtName(artifact.model), day),
+            switch (card.basis.source) {
+              Transcript.speech => l.aiSummaryFromSpeech(language),
+              Transcript.translation => l.aiSummaryFromTranslation(language),
+              _ => l.aiSummaryFromCaptions(language),
+            },
+          ];
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: MTSpace.xxs / 2),
+          child: MTIcon(MTIcons.summary, size: MTSpace.lg, color: p.ink3),
+        ),
+        const SizedBox(width: MTSpace.sm),
+        Expanded(
+          child: Text(
+            lines.join('\n'),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: p.ink3, height: 1.7),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A small label at the head of the card, for one not made by the
+/// provider as it stands: edited by hand.
+class _Mark extends StatelessWidget {
+  const _Mark({required this.label, required this.icon});
+
+  final String label;
+  final MTIconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = MTThemeX.of(context).palette;
+    return Container(
+      margin: const EdgeInsets.only(bottom: MTSpace.sm),
+      padding: const EdgeInsets.symmetric(
+        horizontal: MTSpace.sm,
+        vertical: MTSpace.xxs,
+      ),
+      decoration: BoxDecoration(
+        color: p.cardAlt,
+        borderRadius: BorderRadius.circular(MTRadius.chip),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          MTIcon(icon, size: MTSpace.md, color: p.ink2),
+          const SizedBox(width: MTSpace.xs),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: p.ink2, fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+    );
+  }
+}

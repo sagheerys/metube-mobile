@@ -11,6 +11,7 @@ import '../player/playback_providers.dart';
 import '../transcripts/subtitles.dart';
 import '../transcripts/transcript_language.dart';
 import '../transcripts/transcript_openers.dart';
+import '../transcripts/transcript_panels.dart';
 import '../transcripts/transcript_peek.dart';
 import '../transcripts/transcripts_state.dart';
 
@@ -43,7 +44,7 @@ class AudioScreen extends ConsumerWidget {
               onTap: () => showPlayingTranscript(context, handler, item),
             )
           : null,
-      companion: audioTranscriptPanels(context, handler),
+      companions: audioTranscriptPanels(context, handler),
       // The line being said, under the controls on a tall phone; the
       // transcript button above stands in for it everywhere else.
       peek: (item) {

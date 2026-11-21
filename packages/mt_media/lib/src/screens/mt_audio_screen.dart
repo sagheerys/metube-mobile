@@ -30,7 +30,7 @@ class MTAudioScreen extends StatelessWidget {
     this.playlistName,
     this.showSourceChip = true,
     this.extra,
-    this.companion,
+    this.companions,
     this.isFavorite,
     this.onFavorite,
     this.peek,
@@ -62,9 +62,10 @@ class MTAudioScreen extends StatelessWidget {
   /// have. Null, or a null answer, shows nothing.
   final MTExtraAction? Function(PlaylistItem item)? extra;
 
-  /// Read along beside the player on a tablet, as a tab next to the queue
-  /// (a transcript, in Super). On a phone it is reached through [extra].
-  final MTVideoPanel? Function(PlaylistItem item)? companion;
+  /// Read along beside the player on a tablet, each a tab before the
+  /// queue (a transcript and a summary, in Super). On a phone they are
+  /// reached through [extra].
+  final List<MTVideoPanel> Function(PlaylistItem item)? companions;
 
   /// The heart beside the title: whether the clip is a favourite, and the
   /// toggle. Both or neither.
@@ -139,7 +140,7 @@ class MTAudioScreen extends StatelessWidget {
   Widget _tabs() => MTNowPlayingTabs(
     handler: handler,
     artwork: artwork,
-    companion: companion,
+    companions: companions,
   );
 
   /// The player column. With [below], a tablet held upright, the cover

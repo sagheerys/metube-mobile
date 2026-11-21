@@ -8,8 +8,7 @@ import '../../playlists/add_to_playlist_sheet.dart';
 import '../../shared/error_report.dart';
 import '../../shared/external_player.dart';
 import '../../tags/item_tags_sheet.dart';
-import '../../transcripts/transcript_openers.dart';
-import '../../transcripts/transcripts_state.dart';
+import 'item_text_tiles.dart';
 import '../../../di.dart';
 import '../artwork_view.dart';
 import '../device_pulls.dart';
@@ -186,17 +185,7 @@ class _ItemActionsSheet extends ConsumerWidget {
               Navigator.pop(context);
               showItemDetailsSheet(host, item);
             }),
-            // Read without playing. Only for a clip that has one: the index
-            // stays empty while transcripts are off.
-            if (ref
-                    .watch(transcriptIndexProvider)
-                    .valueOrNull
-                    ?.contains(item.canonicalUrl) ??
-                false)
-              tile(MTIcons.transcript, l10n.transcript, () {
-                Navigator.pop(context);
-                showTranscriptSheet(host, item, '');
-              }),
+            ItemTextTiles(item: item, host: host),
             tile(
               MTIcons.share,
               l10n.share,

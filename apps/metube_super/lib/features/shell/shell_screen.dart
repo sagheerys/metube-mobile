@@ -25,7 +25,7 @@ import '../settings/resume_refresh.dart';
 import '../update/update_sheet.dart';
 import '../subscriptions/arrival_watcher.dart';
 import '../transcripts/sidecar_backfill.dart';
-import '../transcripts/transcript_openers.dart';
+import '../transcripts/transcript_panels.dart';
 import '../transcripts/transcripts_state.dart';
 import '../update/update_state.dart';
 import '../update/whats_new_prompt.dart';
@@ -289,7 +289,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen>
                   handler: handler,
                   artwork: artworkBuilderFor(ref),
                   cover: coverBuilderFor(ref),
-                  companion: audioTranscriptPanels(context, handler),
+                  companions: audioTranscriptPanels(context, handler),
                   onOpen: () => GoRouter.of(context).push('/audio'),
                   onCollapse: () => setState(() => _panelFolded = true),
                 )

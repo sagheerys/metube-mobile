@@ -8,6 +8,7 @@ import 'package:mt_ui/mt_ui.dart';
 import 'package:mt_media/library.dart';
 
 import '../../../di.dart';
+import '../../ai/card_data.dart';
 import '../artwork_view.dart';
 import '../library_actions.dart';
 import '../library_providers.dart';
@@ -48,6 +49,10 @@ class LibraryItemCard extends ConsumerWidget {
     // temporary copy first.
     final pulling = ref.watch(offlinePullProgressProvider)[item.canonicalUrl];
     final highlighted = ref.watch(highlightedItemProvider) == item.canonicalUrl;
+    // The small circle before the channel: a clip with a summary to read.
+    final summary =
+        ref.watch(cardUrlsProvider).valueOrNull?.contains(item.canonicalUrl) ??
+        false;
 
     final subtitle = pulling != null
         ? '${l10n.pullingToDevice} ${l10n.percentValue((pulling * 100).round())}'
@@ -111,6 +116,7 @@ class LibraryItemCard extends ConsumerWidget {
         locationLabel: locationLabel,
         favorite: item.favorite,
         audio: item.isAudio,
+        summary: summary,
         selected: options.selection.contains(item.canonicalUrl),
         highlighted: highlighted,
         onTap: onTap,
@@ -130,6 +136,7 @@ class LibraryItemCard extends ConsumerWidget {
         duration: duration,
         favorite: item.favorite,
         audio: item.isAudio,
+        summary: summary,
         selected: options.selection.contains(item.canonicalUrl),
         highlighted: highlighted,
         onTap: onTap,
@@ -147,6 +154,7 @@ class LibraryItemCard extends ConsumerWidget {
       compact: options.compact,
       favorite: item.favorite,
       audio: item.isAudio,
+      summary: summary,
       selected: options.selection.contains(item.canonicalUrl),
       highlighted: highlighted,
       onTap: onTap,

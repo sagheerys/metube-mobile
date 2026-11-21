@@ -1508,6 +1508,12 @@ abstract class MTLocalizations {
   /// **'Transcribe it'**
   String get aiSummaryNoTextAction;
 
+  /// No description provided for @aiSummaryNoTextHere.
+  ///
+  /// In en, this message translates to:
+  /// **'A summary is made from the clip\'s text, and this phone has none for it.'**
+  String get aiSummaryNoTextHere;
+
   /// No description provided for @aiSummaryNone.
   ///
   /// In en, this message translates to:

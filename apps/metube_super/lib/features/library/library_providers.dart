@@ -3,6 +3,7 @@ import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/mt_media.dart' show MediaShape;
 
 import '../../di.dart';
+import '../ai/card_data.dart';
 import '../shared/async_view.dart';
 
 import 'package:mt_media/library.dart';
@@ -198,10 +199,18 @@ final libraryViewProvider =
 /// else loading.**
 final visibleLibraryProvider = Provider<AsyncValue<List<LibraryItem>>>((ref) {
   final options = ref.watch(libraryViewProvider);
+  final cards = ref.watch(summaryOnlyProvider)
+      ? ref.watch(cardUrlsProvider).valueOrNull ?? const <String>{}
+      : null;
   return asyncViewOf(
     ref.watch(libraryItemsProvider),
     (items) => buildLibraryView(
-      items,
+      cards == null
+          ? items
+          : [
+              for (final item in items)
+                if (cards.contains(item.canonicalUrl)) item,
+            ],
       scope: options.scope,
       type: options.type,
       query: options.query,

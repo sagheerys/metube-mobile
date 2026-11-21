@@ -96,42 +96,50 @@ class MentionRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: MTSpace.xs / 2),
       child: Row(
         children: [
-          Flexible(
-            child: Text(
-              // Isolated: a Latin name in the Arabic panel keeps its letters
-              // in order and its place at the start of the row.
-              mtName(mention.name),
-              overflow: TextOverflow.ellipsis,
-              style: text.bodySmall?.copyWith(color: p.ink),
-            ),
-          ),
-          const SizedBox(width: MTSpace.sm),
-          Text(
-            mentionKindName(l, mention.kind),
-            style: text.labelSmall?.copyWith(color: p.ink3),
-          ),
-          if (url != null)
-            MTShortcutTooltip(
-              message: l.aiSummaryCopyAddress,
-              child: IconButton(
-                visualDensity: VisualDensity.compact,
-                onPressed: () {
-                  unawaited(Clipboard.setData(ClipboardData(text: url)));
-                  showMTNotice(
-                    context,
-                    message: l.aiSummaryAddressCopied,
-                    icon: MTIcons.copy,
-                  );
-                },
-                icon: MTIcon(
-                  MTIcons.copy,
-                  size: MTSpace.md,
-                  color: p.ink3,
-                  semanticLabel: l.aiSummaryCopyAddress,
+          // The name's side takes all the room left, so every moment sits
+          // at the row's end: a Spacer beside a Flexible name would split
+          // that room with it and leave the moments ragged.
+          Expanded(
+            child: Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    // Isolated: a Latin name in the Arabic panel keeps its
+                    // letters in order and its place at the row's start.
+                    mtName(mention.name),
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodySmall?.copyWith(color: p.ink),
+                  ),
                 ),
-              ),
+                const SizedBox(width: MTSpace.sm),
+                Text(
+                  mentionKindName(l, mention.kind),
+                  style: text.labelSmall?.copyWith(color: p.ink3),
+                ),
+                if (url != null)
+                  MTShortcutTooltip(
+                    message: l.aiSummaryCopyAddress,
+                    child: IconButton(
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () {
+                        unawaited(Clipboard.setData(ClipboardData(text: url)));
+                        showMTNotice(
+                          context,
+                          message: l.aiSummaryAddressCopied,
+                          icon: MTIcons.copy,
+                        );
+                      },
+                      icon: MTIcon(
+                        MTIcons.copy,
+                        size: MTSpace.md,
+                        color: p.ink3,
+                        semanticLabel: l.aiSummaryCopyAddress,
+                      ),
+                    ),
+                  ),
+              ],
             ),
-          const Spacer(),
+          ),
           if (mention.at case final at?) StampButton(at: at, player: player),
         ],
       ),

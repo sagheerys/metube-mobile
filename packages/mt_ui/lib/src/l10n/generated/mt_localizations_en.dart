@@ -941,6 +941,10 @@ class MTLocalizationsEn extends MTLocalizations {
   String get aiSummaryNoTextAction => 'Transcribe it';
 
   @override
+  String get aiSummaryNoTextHere =>
+      'A summary is made from the clip\'s text, and this phone has none for it.';
+
+  @override
   String get aiSummaryNone => 'No summary for this clip';
 
   @override

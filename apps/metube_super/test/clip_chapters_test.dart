@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_super/di.dart';
+import 'package:metube_super/features/ai/card_data.dart';
 import 'package:metube_super/features/settings/settings_state.dart';
 import 'package:metube_super/features/transcripts/clip_chapters.dart';
 import 'package:metube_super/features/transcripts/subtitles.dart';
@@ -130,17 +131,23 @@ void main() {
     ];
     var closed = 0;
     await tester.pumpWidget(
-      MaterialApp(
-        theme: mtTheme(MTVariant.superApp, Brightness.light),
-        locale: const Locale('en'),
-        localizationsDelegates: MTLocalizations.localizationsDelegates,
-        supportedLocales: MTLocalizations.supportedLocales,
-        home: Scaffold(
-          body: TranscriptPanelTabs(
-            transcript: const Text('the transcript'),
-            chapters: chapters,
-            session: session,
-            onClose: () => closed++,
+      ProviderScope(
+        // No summary here: the chapters tab is what is under test.
+        overrides: [summaryShownForProvider.overrideWithValue((_) => false)],
+        child: MaterialApp(
+          theme: mtTheme(MTVariant.superApp, Brightness.light),
+          locale: const Locale('en'),
+          localizationsDelegates: MTLocalizations.localizationsDelegates,
+          supportedLocales: MTLocalizations.supportedLocales,
+          home: Scaffold(
+            body: TranscriptPanelTabs(
+              url: 'https://videos.example/watch/photos',
+              transcript: const Text('the transcript'),
+              summary: (_) => const Text('the summary'),
+              chapters: chapters,
+              session: session,
+              onClose: () => closed++,
+            ),
           ),
         ),
       ),
@@ -154,6 +161,58 @@ void main() {
       tester.getSemantics(find.byKey(const ValueKey('chapter-0'))),
       isSemantics(isSelected: true, isButton: true, hasTapAction: true),
     );
+    await tester.tap(byWahaj(MTIcons.close));
+    expect(closed, 1);
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(session.dispose);
+  });
+
+  testWidgets('with a summary, the three share one row beside the video', (
+    tester,
+  ) async {
+    final store = MemoryKeyValueStore();
+    final mutex = PrefsMutex();
+    final session = MTVideoSession(
+      resolver: PlaybackSourceResolver(
+        endpoint: ServerStreamEndpoint.none,
+        fileExists: (_) => true,
+      ),
+      positions: PlaybackPositionStore(store: store, mutex: mutex),
+      prefs: PlaybackPrefs(store: store, mutex: mutex),
+      saveInterval: const Duration(hours: 1),
+    );
+    var closed = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [summaryShownForProvider.overrideWithValue((_) => true)],
+        child: MaterialApp(
+          theme: mtTheme(MTVariant.superApp, Brightness.light),
+          locale: const Locale('en'),
+          localizationsDelegates: MTLocalizations.localizationsDelegates,
+          supportedLocales: MTLocalizations.supportedLocales,
+          home: Scaffold(
+            body: TranscriptPanelTabs(
+              url: 'https://videos.example/watch/photos',
+              transcript: const Text('the transcript'),
+              summary: (_) => const Text('the summary'),
+              chapters: const [
+                (start: Duration.zero, opening: 'Where your photos live'),
+                (start: Duration(minutes: 6), opening: 'One disk'),
+                (start: Duration(minutes: 12), opening: 'Copy them'),
+              ],
+              session: session,
+              onClose: () => closed++,
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(MTPanelTab), findsNWidgets(3));
+    await tester.tap(find.text('Summary'));
+    await tester.pump();
+    expect(find.text('the transcript'), findsNothing);
+    expect(find.text('the summary'), findsOneWidget);
+    // The transcript carries its own close button; the summary needs one.
     await tester.tap(byWahaj(MTIcons.close));
     expect(closed, 1);
     await tester.pumpWidget(const SizedBox());

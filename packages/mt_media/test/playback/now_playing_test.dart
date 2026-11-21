@@ -68,7 +68,7 @@ void main() {
     Widget tabs({bool companion = true}) => Scaffold(
       body: MTNowPlayingTabs(
         handler: handler,
-        companion: companion ? transcript : null,
+        companions: companion ? (item) => [transcript(item)] : null,
       ),
     );
 
@@ -82,6 +82,38 @@ void main() {
       await tester.pump();
       expect(find.text('words of a'), findsNothing);
       expect(find.byType(MTUpNextList), findsOneWidget);
+    });
+
+    testWidgets('a second companion is a tab of its own, before the queue', (
+      tester,
+    ) async {
+      await tester.runAsync(() => handler.playItems([clip('a'), clip('b')]));
+      await pump(
+        tester,
+        const Size(400, 800),
+        Scaffold(
+          body: MTNowPlayingTabs(
+            handler: handler,
+            companions: (item) => [
+              transcript(item),
+              MTVideoPanel(
+                icon: MTIcons.summary,
+                label: 'Summary',
+                builder: (_, _) => Text('summary of ${item.title}'),
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(find.text('words of a'), findsOneWidget);
+      await tester.tap(find.text('Summary'));
+      await tester.pump();
+      expect(find.text('words of a'), findsNothing);
+      expect(find.text('summary of a'), findsOneWidget);
+      // The choice holds as the queue moves on.
+      await tester.runAsync(handler.skipToNext);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('summary of b'), findsOneWidget);
     });
 
     testWidgets('with no companion the queue is the only tab', (tester) async {
@@ -100,7 +132,7 @@ void main() {
           handler: handler,
           onOpen: () {},
           onCollapse: onCollapse,
-          companion: transcript,
+          companions: (item) => [transcript(item)],
         ),
       ),
     );
@@ -152,8 +184,11 @@ void main() {
   });
 
   group('the full audio screen', () {
-    Widget screen() =>
-        MTAudioScreen(handler: handler, companion: transcript, extra: _extra);
+    Widget screen() => MTAudioScreen(
+      handler: handler,
+      companions: (item) => [transcript(item)],
+      extra: _extra,
+    );
 
     testWidgets('a phone keeps the queue and the extra as buttons', (
       tester,

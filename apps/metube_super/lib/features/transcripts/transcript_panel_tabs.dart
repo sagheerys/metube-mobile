@@ -1,35 +1,63 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_media/mt_media.dart';
 import 'package:mt_ui/mt_ui.dart';
 
-/// The transcript beside a full-screen video, with the clip's chapters as
-/// a second tab: the one playing lit as playback moves, and a tap plays
-/// from there without leaving the picture.
-class TranscriptPanelTabs extends StatefulWidget {
+import '../ai/card_data.dart';
+
+enum _Tab { transcript, summary, chapters }
+
+/// The transcript beside a full-screen video, with the clip's summary and
+/// its chapters as tabs: the chapter playing lit as playback moves, and a
+/// tap plays from there without leaving the picture.
+class TranscriptPanelTabs extends ConsumerStatefulWidget {
   const TranscriptPanelTabs({
     super.key,
+    required this.url,
     required this.transcript,
+    required this.summary,
     required this.chapters,
     required this.session,
     required this.onClose,
   });
 
+  final String url;
+
   /// The transcript panel, which carries its own close button.
   final Widget transcript;
+
+  /// The summary, shown as a tab once it applies to the clip.
+  final Widget Function(ScrollController scroll) summary;
   final List<MTChapter> chapters;
   final MTVideoSession session;
   final VoidCallback onClose;
 
   @override
-  State<TranscriptPanelTabs> createState() => _TranscriptPanelTabsState();
+  ConsumerState<TranscriptPanelTabs> createState() =>
+      _TranscriptPanelTabsState();
 }
 
-class _TranscriptPanelTabsState extends State<TranscriptPanelTabs> {
-  bool _chapters = false;
+class _TranscriptPanelTabsState extends ConsumerState<TranscriptPanelTabs> {
+  _Tab _tab = _Tab.transcript;
+  final _summaryScroll = ScrollController();
+
+  @override
+  void dispose() {
+    _summaryScroll.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.mtl;
+    final withSummary = ref.watch(summaryShownProvider(widget.url));
+    final tab = !withSummary && _tab == _Tab.summary ? _Tab.transcript : _tab;
+    MTPanelTab chip(_Tab of, MTIconData icon, String label) => MTPanelTab(
+      icon: icon,
+      label: label,
+      selected: tab == of,
+      onTap: () => setState(() => _tab = of),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -47,26 +75,22 @@ class _TranscriptPanelTabsState extends State<TranscriptPanelTabs> {
                   spacing: MTSpace.xs,
                   runSpacing: MTSpace.xs,
                   children: [
-                    MTPanelTab(
-                      icon: MTIcons.transcript,
-                      label: l10n.transcript,
-                      selected: !_chapters,
-                      onTap: () => setState(() => _chapters = false),
-                    ),
-                    MTPanelTab(
-                      icon: MTIcons.list,
-                      label: mtMetaLine([
+                    chip(_Tab.transcript, MTIcons.transcript, l10n.transcript),
+                    if (withSummary)
+                      chip(_Tab.summary, MTIcons.summary, l10n.aiSummary),
+                    chip(
+                      _Tab.chapters,
+                      MTIcons.list,
+                      mtMetaLine([
                         l10n.desktopChapters,
                         '${widget.chapters.length}',
                       ]),
-                      selected: _chapters,
-                      onTap: () => setState(() => _chapters = true),
                     ),
                   ],
                 ),
               ),
               // The transcript has a close button of its own.
-              if (_chapters)
+              if (tab != _Tab.transcript)
                 IconButton(
                   onPressed: widget.onClose,
                   tooltip: MaterialLocalizations.of(context).closeButtonLabel,
@@ -76,22 +100,27 @@ class _TranscriptPanelTabsState extends State<TranscriptPanelTabs> {
           ),
         ),
         Expanded(
-          child: _chapters
-              ? SingleChildScrollView(
-                  padding: const EdgeInsets.all(MTSpace.lg),
-                  child: ListenableBuilder(
-                    listenable: widget.session,
-                    builder: (context, _) => MTChapterRows(
-                      chapters: widget.chapters,
-                      current: mtChapterAt(
-                        widget.chapters,
-                        widget.session.position,
-                      ),
-                      onSeek: widget.session.seek,
-                    ),
+          child: switch (tab) {
+            _Tab.transcript => widget.transcript,
+            _Tab.summary => Padding(
+              padding: const EdgeInsets.all(MTSpace.lg),
+              child: widget.summary(_summaryScroll),
+            ),
+            _Tab.chapters => SingleChildScrollView(
+              padding: const EdgeInsets.all(MTSpace.lg),
+              child: ListenableBuilder(
+                listenable: widget.session,
+                builder: (context, _) => MTChapterRows(
+                  chapters: widget.chapters,
+                  current: mtChapterAt(
+                    widget.chapters,
+                    widget.session.position,
                   ),
-                )
-              : widget.transcript,
+                  onSeek: widget.session.seek,
+                ),
+              ),
+            ),
+          },
         ),
       ],
     );

@@ -20,24 +20,25 @@ class MTNowPlayingTabs extends StatefulWidget {
     super.key,
     required this.handler,
     this.artwork,
-    this.companion,
+    this.companions,
   });
 
   final MTAudioHandler handler;
   final MTArtworkBuilder? artwork;
 
-  /// Asked again for each item as the queue moves. Null, or a null answer,
-  /// leaves the queue as the only tab.
-  final MTVideoPanel? Function(PlaylistItem item)? companion;
+  /// Asked again for each item as the queue moves, each a tab before the
+  /// queue. Null, or an empty answer, leaves the queue as the only tab.
+  final List<MTVideoPanel> Function(PlaylistItem item)? companions;
 
   @override
   State<MTNowPlayingTabs> createState() => _MTNowPlayingTabsState();
 }
 
 class _MTNowPlayingTabsState extends State<MTNowPlayingTabs> {
-  /// The reader's choice. The companion opens first when an item has one:
-  /// it is the reason to keep the panel open at all.
+  /// The reader's choice. The first companion opens first when an item has
+  /// one: it is the reason to keep the panel open at all.
   bool _queue = false;
+  int _pane = 0;
 
   MTAudioHandler get _handler => widget.handler;
 
@@ -47,7 +48,10 @@ class _MTNowPlayingTabsState extends State<MTNowPlayingTabs> {
     builder: (context, _) {
       final item = _handler.currentItem;
       if (item == null) return const SizedBox.shrink();
-      final pane = widget.companion?.call(item);
+      final panes = widget.companions?.call(item) ?? const <MTVideoPanel>[];
+      // A choice the next item has no tab for falls back to its first.
+      final at = _pane < panes.length ? _pane : 0;
+      final pane = panes.elementAtOrNull(at);
       final showQueue = _queue || pane == null;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -56,12 +60,15 @@ class _MTNowPlayingTabsState extends State<MTNowPlayingTabs> {
             spacing: MTSpace.xs,
             runSpacing: MTSpace.xs,
             children: [
-              if (pane != null)
+              for (final (i, tab) in panes.indexed)
                 MTPanelTab(
-                  icon: pane.icon,
-                  label: pane.label,
-                  selected: !showQueue,
-                  onTap: () => setState(() => _queue = false),
+                  icon: tab.icon,
+                  label: tab.label,
+                  selected: !showQueue && i == at,
+                  onTap: () => setState(() {
+                    _queue = false;
+                    _pane = i;
+                  }),
                 ),
               MTPanelTab(
                 icon: MTIcons.queue,
@@ -78,7 +85,7 @@ class _MTNowPlayingTabsState extends State<MTNowPlayingTabs> {
                 // Keyed by the item, so the next clip gets its own
                 // transcript rather than the last one's scroll and search.
                 : KeyedSubtree(
-                    key: ValueKey(item.canonicalUrl),
+                    key: ValueKey((item.canonicalUrl, at)),
                     child: pane.builder(
                       context,
                       () => setState(() => _queue = true),
@@ -153,11 +160,17 @@ class MTPanelTab extends StatelessWidget {
               children: [
                 MTIcon(icon, size: 15, color: fg),
                 const SizedBox(width: MTSpace.xxs),
-                Text(
-                  label,
-                  style: Theme.of(context).textTheme.labelMedium!.copyWith(
-                    color: fg,
-                    fontWeight: selected ? FontWeight.w700 : null,
+                // Yields at the largest text on the narrowest phone, where
+                // the transcript sheet now shows these tabs too.
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelMedium!.copyWith(
+                      color: fg,
+                      fontWeight: selected ? FontWeight.w700 : null,
+                    ),
                   ),
                 ),
               ],

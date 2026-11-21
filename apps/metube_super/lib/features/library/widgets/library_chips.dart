@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ui/mt_ui.dart';
 import 'package:mt_media/library.dart';
 
+import '../../ai/card_data.dart';
 import '../library_providers.dart';
 import 'sort_sheet.dart';
 
@@ -18,6 +19,7 @@ class LibraryFilterChips extends ConsumerWidget {
     final l10n = context.mtl;
     final options = ref.watch(libraryViewProvider);
     final controller = ref.read(libraryViewProvider.notifier);
+    final summaryOnly = ref.watch(summaryOnlyProvider);
     final x = MTThemeX.of(context);
     void openSheet() => showSortSheet(context, ref);
     ChoiceChip chip(String label, bool selected, VoidCallback onTap) =>
@@ -145,6 +147,18 @@ class LibraryFilterChips extends ConsumerWidget {
                   : MediaTypeFilter.audio,
             ),
           ),
+          // Only once a clip has one: a chip that always empties the
+          // library would be noise to someone who never asked for AI.
+          if (summaryOnly ||
+              (ref.watch(cardUrlsProvider).valueOrNull?.isNotEmpty ??
+                  false)) ...[
+            const SizedBox(width: MTSpace.md),
+            chip(
+              l10n.aiSummaryHas,
+              summaryOnly,
+              () => ref.read(summaryOnlyProvider.notifier).state = !summaryOnly,
+            ),
+          ],
         ],
       ),
     );

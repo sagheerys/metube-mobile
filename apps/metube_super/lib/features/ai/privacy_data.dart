@@ -9,6 +9,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 import '../../di.dart';
 import '../sync/phone_sync.dart';
 import '../transcripts/transcripts_state.dart';
+import 'card_data.dart';
 import 'provider_data.dart';
 
 /// "Stop all AI", read in main before the first frame.
@@ -107,10 +108,13 @@ class AiEraser {
     await _refresh();
   }
 
-  /// The search index holds what was erased; it is read again.
+  /// The search index and the cards hold what was erased; they are read
+  /// again.
   Future<void> _refresh() async {
     _ref
       ..invalidate(transcriptIndexProvider)
+      ..invalidate(clipCardProvider)
+      ..invalidate(cardUrlsProvider)
       ..invalidate(aiMadeProvider);
     _ref.read(transcriptsRevisionProvider.notifier).state++;
   }

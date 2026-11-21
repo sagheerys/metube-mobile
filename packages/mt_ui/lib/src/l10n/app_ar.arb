@@ -428,6 +428,7 @@
   "aiSummaryNoProvider": "أضف مزوّداً في الإعدادات لتلخيص المقاطع هنا.",
   "aiSummaryNoText": "الملخص يُبنى من نص المقطع. فرّغه أولاً.",
   "aiSummaryNoTextAction": "فرّغه",
+  "aiSummaryNoTextHere": "الملخص يُبنى من نص المقطع، ولا نص له على هذا الجوال.",
   "aiSummaryNone": "لا ملخص لهذا المقطع",
   "aiSummaryNoneYet": "لا ملخص لهذا المقطع بعد",
   "aiSummaryPart": "الجزء {step} من {steps}",

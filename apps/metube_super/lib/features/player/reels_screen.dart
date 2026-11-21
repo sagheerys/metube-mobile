@@ -7,6 +7,7 @@ import 'package:mt_ui/mt_ui.dart';
 import 'package:mt_media/library.dart';
 
 import '../../di.dart';
+import '../ai/card_data.dart';
 import '../library/library_actions.dart';
 import '../library/widgets/share_sheet.dart';
 import '../shared/error_report.dart';
@@ -92,6 +93,8 @@ class _ReelsScreenState extends ConsumerState<ReelsScreen> {
         ref.watch(membershipIndexProvider).valueOrNull ?? const {};
 
     final transcripts = ref.watch(transcriptIndexProvider).valueOrNull;
+    final summaryShown = ref.watch(summaryShownForProvider);
+    final cards = ref.watch(cardUrlsProvider).valueOrNull ?? const <String>{};
     final lane = ShortsLane.from(request.items);
     final startUrl = request.items[request.startIndex].canonicalUrl;
     final laneIndex = lane.laneIndexOf(startUrl);
@@ -153,6 +156,17 @@ class _ReelsScreenState extends ConsumerState<ReelsScreen> {
               icon: MTIcons.transcript,
               label: l10n.transcript,
               onTap: () => showReelTranscript(context, _reel, item),
+            ),
+          // Its own button under the transcript's: the rail has the room
+          // the video's row lacks. Filled once the clip has a summary.
+          if (hasTranscript && summaryShown(item.canonicalUrl))
+            MTPlayerAction(
+              icon: cards.contains(item.canonicalUrl)
+                  ? MTIcons.summaryOn
+                  : MTIcons.summary,
+              label: l10n.aiSummary,
+              onTap: () =>
+                  showReelTranscript(context, _reel, item, summaryFirst: true),
             ),
           MTPlayerAction(
             icon: MTIcons.info,

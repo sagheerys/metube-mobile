@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import 'clip_text_tabs.dart';
 import 'transcript_heading.dart';
 import 'transcript_language.dart';
 import 'transcript_lines.dart';
@@ -23,6 +24,8 @@ class TranscriptSheet extends StatefulWidget {
     this.onClose,
     this.language,
     this.onRead,
+    this.summary,
+    this.summaryFirst = false,
   });
 
   final String title;
@@ -46,6 +49,12 @@ class TranscriptSheet extends StatefulWidget {
   /// Opens the transcript shown as an article.
   final ValueChanged<Transcript>? onRead;
 
+  /// The clip's summary, as a tab beside the transcript; null hides it.
+  final Widget Function(ScrollController scroll)? summary;
+
+  /// Opens on the summary, for the summary's own button.
+  final bool summaryFirst;
+
   @override
   State<TranscriptSheet> createState() => _TranscriptSheetState();
 }
@@ -60,6 +69,7 @@ class _TranscriptSheetState extends State<TranscriptSheet> {
   /// The quote being made, from a long press on a line.
   QuoteRange? _quote;
   bool _searching = false;
+  late bool _onSummary = widget.summary != null && widget.summaryFirst;
   int _cursor = 0;
   StreamSubscription<Duration>? _ticks;
 
@@ -188,6 +198,19 @@ class _TranscriptSheetState extends State<TranscriptSheet> {
   }
 
   Widget _body(ScrollController scroll) {
+    final summary = widget.summary;
+    if (summary == null) return _text(scroll);
+    return ClipTextSwitch(
+      url: _shown!.canonicalUrl,
+      summary: _onSummary,
+      onPick: (pick) => setState(() => _onSummary = pick),
+      onClose: widget.onClose,
+      text: () => _text(scroll),
+      summaryView: () => summary(scroll),
+    );
+  }
+
+  Widget _text(ScrollController scroll) {
     final shown = _shown!;
     return LayoutBuilder(
       builder: (context, box) => Column(
