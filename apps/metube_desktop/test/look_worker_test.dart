@@ -130,6 +130,33 @@ void main() {
     expect(Directory('${looks.folderOf(id).path}/raw').existsSync(), isFalse);
   }, timeout: const Timeout(Duration(seconds: 30)));
 
+  test('**the guard**: a part of one frame is taken as that frame alone, '
+      'and cut at its own size', () async {
+    final c = make(allowed);
+    await c.read(linkEntriesProvider.future);
+    final id = clipIdFor(_kids);
+    await looks.request(
+      id,
+      30000,
+      30000,
+      DateTime.now().toUtc(),
+      region: LookRegion.bottomRight,
+    );
+    await until(() => c.read(lookWorkerProvider)[id]?.state == LookState.ready);
+    final s = (await looks.readStatus(id))!;
+    expect(s.region, LookRegion.bottomRight);
+    expect(s.frames, [30000]);
+    expect((s.sourceWidth, s.sourceHeight), (64, 36));
+    expect(taken.single, (
+      const Duration(seconds: 30),
+      const Duration(seconds: 30),
+      LookLimits.finest,
+    ));
+    final part = img.decodeJpg(looks.zoomOf(id).readAsBytesSync())!;
+    expect((part.width, part.height), (32, 18));
+    expect(looks.sheetOf(id).existsSync(), isFalse);
+  }, timeout: const Timeout(Duration(seconds: 30)));
+
   test('a look at a clip outside the scope is dropped unanswered', () async {
     final c = make(
       const LinkSettings(on: true, folders: {'Kids'}, prepare: true),

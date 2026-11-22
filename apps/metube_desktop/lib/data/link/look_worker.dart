@@ -13,6 +13,7 @@ import 'frame_sheets.dart';
 import 'link_item.dart';
 import 'link_settings.dart';
 import 'link_snapshot.dart';
+import 'look_zoom.dart';
 import 'prepare_sweep.dart';
 
 /// Takes the frames of [source] from [from] to [to], one every [step].
@@ -160,7 +161,10 @@ class LookWorker extends Notifier<Map<String, LookStatus>> {
         );
       }
       final take = ref.read(lookTakerProvider);
-      final moments = lookMoments(r.fromMs, r.toMs);
+      // A zoomed part is cut from the one frame at its moment.
+      final moments = r.region == null
+          ? lookMoments(r.fromMs, r.toMs)
+          : [r.fromMs];
       await deleteQuietly(raw);
       final outcome = take == null
           ? FrameOutcome.failed
@@ -181,6 +185,27 @@ class LookWorker extends Notifier<Map<String, LookStatus>> {
         return await _save(
           files,
           _status(r, LookState.failed, LookFailure.noPicture),
+        );
+      }
+      if (r.region case final region?) {
+        final zoom = outcome == FrameOutcome.done
+            ? await writeLookZoom(raw, files.zoomOf(r.clip), region)
+            : null;
+        return await _save(
+          files,
+          zoom == null
+              ? _status(r, LookState.failed, LookFailure.frames)
+              : LookStatus(
+                  clip: r.clip,
+                  fromMs: r.fromMs,
+                  toMs: r.toMs,
+                  askedAt: r.at,
+                  state: LookState.ready,
+                  frames: [zoom.ms],
+                  region: region,
+                  sourceWidth: zoom.width,
+                  sourceHeight: zoom.height,
+                ),
         );
       }
       final frames = outcome == FrameOutcome.done
@@ -227,6 +252,7 @@ class LookWorker extends Notifier<Map<String, LookStatus>> {
         askedAt: r.at,
         state: state,
         failure: why,
+        region: r.region,
       );
 
   /// Written for the companion first, then shown, so what the app shows

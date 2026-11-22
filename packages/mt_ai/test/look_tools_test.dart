@@ -51,10 +51,15 @@ void main() {
       final r = (await LookFiles.readRequest(file))!;
       file.deleteSync();
       t.cancel();
-      final moments = lookMoments(r.fromMs, r.toMs);
+      final moments = r.region == null
+          ? lookMoments(r.fromMs, r.toMs)
+          : [r.fromMs];
       if (failure == null) {
         await looks.folderOf(backups).create(recursive: true);
-        await looks.sheetOf(backups).writeAsBytes(jpegBytes);
+        final picture = r.region == null
+            ? looks.sheetOf(backups)
+            : looks.zoomOf(backups);
+        await picture.writeAsBytes(jpegBytes);
       }
       await looks.writeStatus(
         LookStatus(
@@ -65,6 +70,9 @@ void main() {
           state: failure == null ? LookState.ready : LookState.failed,
           frames: failure == null ? moments : const [],
           failure: failure,
+          region: r.region,
+          sourceWidth: r.region == null ? null : 3840,
+          sourceHeight: r.region == null ? null : 2160,
         ),
       );
     });
@@ -92,8 +100,21 @@ void main() {
         await read({'clip': backups, 'fromMs': 0, 'toMs': 5000, 'at': at}),
         isNotNull,
       );
+      expect(
+        (await read({
+          'clip': backups,
+          'fromMs': 5000,
+          'toMs': 5000,
+          'at': at,
+          'region': 'top_left',
+        }))!.region,
+        LookRegion.topLeft,
+      );
       for (final bad in [
         {'clip': backups, 'fromMs': 5000, 'toMs': 5000, 'at': at},
+        // A part is of one frame, and only of a part this side knows.
+        {'clip': backups, 'fromMs': 0, 'toMs': 5000, 'at': at, 'region': 'top'},
+        {'clip': backups, 'fromMs': 0, 'toMs': 0, 'at': at, 'region': 'nose'},
         {'clip': backups, 'fromMs': 0, 'toMs': 121000, 'at': at},
         {'clip': 'c_nope', 'fromMs': 0, 'toMs': 5000, 'at': at},
       ]) {
@@ -189,6 +210,78 @@ void main() {
         toSec: 20,
       );
       expect(a.text, ToolAnswer.notInScope.text);
+    });
+  });
+
+  group('metube_get_frames with at_sec and region', () {
+    test('**the guard**: takes that part of the frame there, with no '
+        'preparing first, at the clip\'s own resolution', () async {
+      emberAnswers();
+      final a = await tools(wait: const Duration(seconds: 5))
+          .frames(backups, atSec: 506, region: 'bottom_right');
+      final b = body(a);
+      expect(b['at_sec'], 506);
+      expect(b['region'], 'bottom_right');
+      expect(b['clip_resolution'], '3840x2160');
+      expect(b['layout'], contains('bottom right part'));
+      expect(b.containsKey('frames_at_sec'), isFalse);
+      expect(a.pictures, hasLength(1));
+      expect(PrepareFiles(f.dir).statusOf(backups).existsSync(), isFalse);
+    });
+
+    test('the same part again is answered from what was taken; another '
+        'part is asked for', () async {
+      emberAnswers();
+      await tools(wait: const Duration(seconds: 5))
+          .frames(backups, atSec: 30, region: 'top');
+      final again = await tools().frames(backups, atSec: 30, region: 'top');
+      expect(body(again)['region'], 'top');
+      expect(looks.requestOf(backups).existsSync(), isFalse);
+      // The stretch that ends on that second is not the same look.
+      final stretch = await tools().frames(backups, fromSec: 30, toSec: 31);
+      expect(body(stretch)['state'], 'taking frames');
+      final other = await tools().frames(backups, atSec: 30, region: 'bottom');
+      expect(body(other)['state'], 'taking frames');
+      final r = (await LookFiles.readRequest(looks.requestOf(backups)))!;
+      expect((r.fromMs, r.toMs, r.region), (30000, 30000, LookRegion.bottom));
+    });
+
+    test('a part asked wrongly is refused before anything is asked', () async {
+      final t = tools();
+      expect(
+        (await t.frames(backups, atSec: 5, region: 'nose')).text,
+        contains('top_left'),
+      );
+      expect(
+        (await t.frames(backups, region: 'top')).text,
+        contains('Give at_sec'),
+      );
+      expect(
+        (await t.frames(backups, fromSec: 5, toSec: 9, region: 'top')).text,
+        contains('not with from_sec'),
+      );
+      expect(
+        (await t.frames(backups, atSec: 600, region: 'top')).text,
+        contains('600 seconds long'),
+      );
+      expect(looks.inbox.existsSync(), isFalse);
+    });
+
+    test('a status naming a part this side does not know is not read', () {
+      final now = DateTime.now().toUtc();
+      final json = LookStatus(
+        clip: backups,
+        fromMs: 0,
+        toMs: 0,
+        askedAt: now,
+        state: LookState.ready,
+        region: LookRegion.center,
+        sourceWidth: 1920,
+        sourceHeight: 1080,
+      ).toJson();
+      final back = LookStatus.fromJson(json)!;
+      expect((back.region, back.sourceWidth), (LookRegion.center, 1920));
+      expect(LookStatus.fromJson({...json, 'region': 'nose'}), isNull);
     });
   });
 }

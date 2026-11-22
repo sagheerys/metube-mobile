@@ -1,5 +1,6 @@
 import 'library_snapshot.dart';
 import 'library_tools.dart';
+import 'look_files.dart';
 import 'look_tools.dart';
 import 'prepare_files.dart';
 import 'prepare_status.dart';
@@ -69,7 +70,19 @@ extension PrepareTools on LibraryTools {
     int? atSec,
     int? fromSec,
     int? toSec,
+    String? region,
   }) async {
+    if (region != null) {
+      final part = LookRegion.fromWire(region);
+      if (part == null) {
+        return ToolAnswer.error(
+          'region is one of: '
+          '${[for (final r in LookRegion.values) r.wire].join(', ')}.',
+        );
+      }
+      final stretch = fromSec != null || toSec != null;
+      return zoom(id, atSec, part, stretch: stretch);
+    }
     if (fromSec != null || toSec != null) return look(id, fromSec, toSec);
     final snap = await library.snapshot();
     final clip = SnapshotClip.isClipId(id) ? snap.clip(id) : null;

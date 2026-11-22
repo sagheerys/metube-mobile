@@ -1,6 +1,8 @@
 // ignore_for_file: implementation_imports
 import 'package:mcp_dart/src/types.dart';
 
+import '../link/look_files.dart';
+
 part 'saving_tools.dart';
 
 /// The tool names, prefixed so another server's tools cannot shadow them.
@@ -241,8 +243,10 @@ final List<ToolSpec> catalog = [
         'full size near a second. Call metube_prepare_clip first. Or, with '
         'from_sec and to_sec, a closer look at a stretch of up to two '
         'minutes: up to nine frames taken there now, for a moment the '
-        'prepared frames pass over (found in the transcript, say); this '
-        'needs no preparing.$_trailer',
+        'prepared frames pass over (found in the transcript, say). Or, with '
+        'at_sec and region, that part of the frame at the clip\'s own '
+        'resolution, for writing too small to read on a sheet (code, a '
+        'slide\'s footnote). Neither needs preparing.$_trailer',
     JsonSchema.object(
       properties: {
         'clip': _clip,
@@ -254,7 +258,9 @@ final List<ToolSpec> catalog = [
         ),
         'at_sec': JsonSchema.integer(
           minimum: 0,
-          description: 'One frame near this second, at full size. Optional.',
+          description:
+              'One prepared frame near this second, at full size; with '
+              'region, the frame at this second, taken now. Optional.',
         ),
         'from_sec': JsonSchema.integer(
           minimum: 0,
@@ -263,6 +269,12 @@ final List<ToolSpec> catalog = [
         'to_sec': JsonSchema.integer(
           minimum: 1,
           description: 'End of that stretch, at most 120 seconds on.',
+        ),
+        'region': JsonSchema.string(
+          enumValues: [for (final r in LookRegion.values) r.wire],
+          description:
+              'With at_sec: the part of that frame to see up close, at the '
+              'clip\'s own resolution, or whole. Optional.',
         ),
       },
       required: ['clip'],

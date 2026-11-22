@@ -29,6 +29,45 @@ abstract final class LookLimits {
   static const perHour = 60;
 
   static const maxStatusBytes = 16 * 1024;
+
+  /// The longest side of a zoomed part: assistants shrink a larger picture
+  /// to about this before they see it, so more pixels would be lost.
+  static const zoomLargest = 1568;
+}
+
+/// A part of one frame, seen at the clip's own resolution. A prepared frame
+/// is at most 1280 pixels across, so a 4K screen recording's code or a
+/// slide's footnote is a few pixels high on it; a quarter of the frame at
+/// full resolution is four times as sharp, and stays under what an
+/// assistant shrinks. Halves and quarters by name, so an assistant can say
+/// which part of a sheet it could not read.
+enum LookRegion {
+  whole('whole', 0, 0, 1, 1),
+  top('top', 0, 0, 1, .5),
+  bottom('bottom', 0, .5, 1, .5),
+  left('left', 0, 0, .5, 1),
+  right('right', .5, 0, .5, 1),
+  topLeft('top_left', 0, 0, .5, .5),
+  topRight('top_right', .5, 0, .5, .5),
+  bottomLeft('bottom_left', 0, .5, .5, .5),
+  bottomRight('bottom_right', .5, .5, .5, .5),
+  center('center', .25, .25, .5, .5);
+
+  const LookRegion(this.wire, this.x, this.y, this.across, this.down);
+
+  /// Its name in a tool's arguments and in the shared files.
+  final String wire;
+
+  /// Where it starts and how much it covers, as shares of the frame's
+  /// width ([x], [across]) and height ([y], [down]).
+  final double x, y, across, down;
+
+  static LookRegion? fromWire(Object? name) {
+    for (final r in values) {
+      if (r.wire == name) return r;
+    }
+    return null;
+  }
 }
 
 /// The moments, in milliseconds, a look from [fromMs] to [toMs] takes:
@@ -70,6 +109,9 @@ class LookStatus {
     required this.state,
     this.frames = const [],
     this.failure,
+    this.region,
+    this.sourceWidth,
+    this.sourceHeight,
   });
 
   static const schema = 1;
@@ -83,7 +125,14 @@ class LookStatus {
   final List<int> frames;
   final LookFailure? failure;
 
-  bool covers(int from, int to) => fromMs == from && toMs == to;
+  /// Set for a zoomed part of the one frame at [fromMs], null for a sheet.
+  final LookRegion? region;
+
+  /// The clip's own frame size, for a zoomed part.
+  final int? sourceWidth, sourceHeight;
+
+  bool covers(int from, int to, [LookRegion? part]) =>
+      fromMs == from && toMs == to && region == part;
 
   bool isExpired(DateTime now) => now.difference(askedAt) > LookLimits.life;
 
@@ -96,6 +145,8 @@ class LookStatus {
     'state': state.name,
     if (frames.isNotEmpty) 'frames': frames,
     if (failure case final f?) 'failure': f.name,
+    if (region case final r?) 'region': r.wire,
+    if ((sourceWidth, sourceHeight) case (final w?, final h?)) 'source': [w, h],
   };
 
   static LookStatus? fromJson(Object? raw) {
@@ -106,6 +157,13 @@ class LookStatus {
     if (clip is! String || from is! int || to is! int) return null;
     if (at == null || state == null) return null;
     final frames = raw['frames'];
+    final region = LookRegion.fromWire(raw['region']);
+    // A part this companion does not know is not the one it asked for.
+    if (raw['region'] != null && region == null) return null;
+    final (w, h) = switch (raw['source']) {
+      [final int w, final int h] => (w, h),
+      _ => (null, null),
+    };
     return LookStatus(
       clip: clip,
       fromMs: from,
@@ -114,12 +172,22 @@ class LookStatus {
       state: state,
       frames: frames is List ? [...frames.whereType<int>()] : const [],
       failure: LookFailure.values.asNameMap()[raw['failure']],
+      region: region,
+      sourceWidth: w,
+      sourceHeight: h,
     );
   }
 }
 
-/// A request for a look, as the companion wrote it.
-typedef LookRequest = ({String clip, int fromMs, int toMs, DateTime at});
+/// A request for a look, as the companion wrote it: a stretch, or with a
+/// [region] a part of the one frame at `fromMs`, which `toMs` equals.
+typedef LookRequest = ({
+  String clip,
+  int fromMs,
+  int toMs,
+  DateTime at,
+  LookRegion? region,
+});
 
 /// The files the companion and Ember share for looks, inside `link/looks`
 /// in Ember's data folder.
@@ -140,6 +208,8 @@ class LookFiles {
 
   File sheetOf(String clip) => File(_join([folderOf(clip).path, 'sheet.jpg']));
 
+  File zoomOf(String clip) => File(_join([folderOf(clip).path, 'zoom.jpg']));
+
   /// Where Ember's engine writes a look's frames before the sheet is made.
   Directory rawOf(String clip) =>
       Directory(_join([folderOf(clip).path, 'raw']));
@@ -147,9 +217,15 @@ class LookFiles {
   File requestOf(String clip) =>
       File(_join([inbox.path, '${_checked(clip)}.json']));
 
-  /// Asks for a look at [clip] from [fromMs] to [toMs]; a new one for the
-  /// same clip replaces the last.
-  Future<void> request(String clip, int fromMs, int toMs, DateTime now) async {
+  /// Asks for a look at [clip] from [fromMs] to [toMs], or for [region] of
+  /// its frame at [fromMs]; a new one for the same clip replaces the last.
+  Future<void> request(
+    String clip,
+    int fromMs,
+    int toMs,
+    DateTime now, {
+    LookRegion? region,
+  }) async {
     final file = requestOf(clip);
     await file.parent.create(recursive: true);
     await file.writeAsString(
@@ -158,6 +234,7 @@ class LookFiles {
         'fromMs': fromMs,
         'toMs': toMs,
         'at': now.toUtc().toIso8601String(),
+        if (region != null) 'region': region.wire,
       }),
     );
   }
@@ -172,9 +249,18 @@ class LookFiles {
       final at = DateTime.tryParse('${raw['at']}');
       if (clip is! String || !SnapshotClip.isClipId(clip)) return null;
       if (from is! int || to is! int || at == null) return null;
-      if (from < 0 || to <= from) return null;
+      final region = LookRegion.fromWire(raw['region']);
+      if (raw['region'] != null && region == null) return null;
+      // A zoomed part is of one moment; a stretch runs somewhere.
+      if (from < 0 || (region == null ? to <= from : to != from)) return null;
       if (to - from > LookLimits.maxSpan.inMilliseconds) return null;
-      return (clip: clip, fromMs: from, toMs: to, at: at.toUtc());
+      return (
+        clip: clip,
+        fromMs: from,
+        toMs: to,
+        at: at.toUtc(),
+        region: region,
+      );
     } on FileSystemException {
       return null;
     } on FormatException {

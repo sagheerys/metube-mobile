@@ -160,6 +160,7 @@ Future<ToolAnswer> _answer(
         atSec: number('at_sec'),
         fromSec: number('from_sec'),
         toSec: number('to_sec'),
+        region: text('region'),
       ),
       Tools.tagClips => await tools.tagClips(
         text('tag') ?? '',
