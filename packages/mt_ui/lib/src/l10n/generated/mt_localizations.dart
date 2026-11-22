@@ -224,6 +224,12 @@ abstract class MTLocalizations {
   /// **'All AI is stopped: nothing is sent to a provider. What was made stays.'**
   String get aiAllStoppedBodyPhone;
 
+  /// No description provided for @aiAnswerCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'The model\'s answer copied'**
+  String get aiAnswerCopied;
+
   /// No description provided for @aiAutoPerDay.
   ///
   /// In en, this message translates to:
@@ -349,6 +355,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Model context'**
   String get aiContextTitle;
+
+  /// No description provided for @aiCopyAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the model\'s answer'**
+  String get aiCopyAnswer;
 
   /// No description provided for @aiCopyErrorDetails.
   ///

@@ -15,6 +15,7 @@ final class AiHttpRequest {
     this.headers = const {},
     this.body,
     this.homeOnly = false,
+    this.localOnly = false,
   });
 
   final String method;
@@ -24,6 +25,9 @@ final class AiHttpRequest {
 
   /// Connect only to an address inside the home: a private clip's content.
   final bool homeOnly;
+
+  /// Held inside the home by "local only" read at the moment of sending.
+  final bool localOnly;
 }
 
 /// What came back, as far as the adapters need it.
@@ -112,7 +116,7 @@ final class AiHttp implements AiTransport {
         blockedBy: AiBlockedBy.plainHttpOutsideHome,
       );
     }
-    final stay = endpoint.localOnly
+    final stay = endpoint.localOnly || request.localOnly
         ? AiBlockedBy.localOnly
         : request.homeOnly
         ? AiBlockedBy.privateClip

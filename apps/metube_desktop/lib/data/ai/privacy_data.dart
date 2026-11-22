@@ -36,6 +36,10 @@ class AiOff extends Notifier<bool> {
 /// Its own folder, so erasing them never reaches the ledger beside it.
 final aiArtifactStoreProvider = Provider<ArtifactStore?>((ref) => null);
 
+/// The answers a model gave that could not be read, kept on this device to
+/// be copied into a report; overridden in main. Null (tests) keeps none.
+final aiBadRepliesProvider = Provider<AiBadReplies?>((ref) => null);
+
 final aiPrivateProvider = AsyncNotifierProvider<AiPrivate, PrivateList>(
   AiPrivate.new,
 );
@@ -60,6 +64,7 @@ AiMade _made(Ref ref) => AiMade(
   artifacts: ref.read(aiArtifactStoreProvider),
   transcripts: ref.read(transcriptStoreProvider),
   screen: ref.read(screenStoreProvider),
+  badReplies: ref.read(aiBadRepliesProvider),
 );
 
 /// How much AI made on this computer, for the line before erasing it.

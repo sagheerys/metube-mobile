@@ -1,5 +1,6 @@
 import 'package:mt_transcripts/mt_transcripts.dart';
 
+import 'ai_bad_replies.dart';
 import 'artifact_store.dart';
 
 /// How much a model made on this device, by what the user would call it.
@@ -23,11 +24,20 @@ final class AiMadeCount {
 /// the tags the user added by hand are never touched: only what a model
 /// wrote. Each store is optional, as each app keeps only some of them.
 final class AiMade {
-  const AiMade({this.artifacts, this.transcripts, this.screen});
+  const AiMade({
+    this.artifacts,
+    this.transcripts,
+    this.screen,
+    this.badReplies,
+  });
 
   final ArtifactStore? artifacts;
   final TranscriptStore? transcripts;
   final ScreenTextStore? screen;
+
+  /// The answers kept because they could not be read: the clip's words as
+  /// a model wrote them, so they go with the rest. Not counted as made.
+  final AiBadReplies? badReplies;
 
   Future<AiMadeCount> count() async {
     var heard = 0, translated = 0;
@@ -51,6 +61,7 @@ final class AiMade {
   Future<AiMadeCount> erase({DateTime? before}) async {
     bool upTo(DateTime at) => before == null || !at.isAfter(before);
     var heard = 0, translated = 0;
+    await badReplies?.clear();
     await transcripts?.removeWhere((t) {
       if (!t.machineMade || !upTo(t.fetchedAt)) return false;
       if (t.source == Transcript.speech) heard++;

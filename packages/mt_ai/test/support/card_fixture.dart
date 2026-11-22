@@ -72,22 +72,29 @@ Map<String, Object?> cardAnswer({
   AiLedger? ledger,
   ArtifactStore? store,
   int? contextTokens,
+  AiBadReplies? badReplies,
+  AiLogLine? log,
+  AiRulesReader? rules,
+  AiTransport? via,
 }) {
-  final transport = FakeTransport(replies);
+  final fake = FakeTransport(replies);
   final e = AiTemplates.deepSeek.endpoint();
   return (
     maker: CardMaker(
       provider: AiProvider(
         e,
         key: AiKey(e.host, AiSecret('sk-test0000aaaa1111')),
-        transport: transport,
+        transport: via ?? fake,
+        log: log,
+        rules: rules,
       ),
       model: 'deepseek-flash',
       ledger: ledger,
       store: store,
       contextTokens: contextTokens,
+      badReplies: badReplies,
       clock: () => DateTime.utc(2026, 11, 20, 12),
     ),
-    transport: transport,
+    transport: fake,
   );
 }

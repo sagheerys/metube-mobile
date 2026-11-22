@@ -41,6 +41,7 @@ export 'src/settings/ai_connection_test.dart';
 export 'src/settings/ai_provider_settings.dart';
 export 'src/settings/ai_provider_store.dart';
 export 'src/settings/ai_templates.dart';
+export 'src/store/ai_bad_replies.dart';
 export 'src/store/ai_ledger.dart';
 export 'src/store/ai_made.dart';
 export 'src/store/artifact_store.dart';

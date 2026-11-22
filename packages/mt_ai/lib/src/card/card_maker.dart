@@ -6,6 +6,7 @@ import '../provider/ai_failure.dart';
 import '../provider/ai_http.dart';
 import '../provider/ai_provider.dart';
 import '../provider/ai_reply.dart';
+import '../store/ai_bad_replies.dart';
 import '../store/ai_ledger.dart';
 import '../store/artifact_store.dart';
 import '../text/text_pack.dart';
@@ -56,6 +57,7 @@ final class CardMaker {
     this.ledger,
     this.store,
     this.contextTokens,
+    this.badReplies,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
@@ -63,6 +65,9 @@ final class CardMaker {
   final String model;
   final AiLedger? ledger;
   final ArtifactStore? store;
+
+  /// Where an answer that could not be read is kept to be looked into.
+  final AiBadReplies? badReplies;
 
   /// The context the model runs with, for a local program; null for a
   /// provider on the internet.
@@ -163,6 +168,7 @@ final class CardMaker {
           schemaName: 'card',
           estimatedInputTokens: estimateTokens(system) + estimateTokens(user),
           clip: clip.ref,
+          task: 'summary',
         ),
         clip,
         transcript.language,
@@ -196,6 +202,7 @@ final class CardMaker {
           schemaName: 'card_join',
           estimatedInputTokens: estimateTokens(system) + estimateTokens(user),
           clip: clip.ref,
+          task: 'summary',
         ),
         clip,
         transcript.language,
@@ -213,6 +220,11 @@ final class CardMaker {
       card = joined;
     }
 
+    // Cancelled while the last answer was on its way, as when the clip is
+    // deleted: no card is kept for a clip that is gone.
+    if (cancel?.isCancelled ?? false) {
+      throw AiFailure(AiFailureKind.cancelled);
+    }
     await store?.write(
       Artifact(
         id: ArtifactId(ClipCard.kind, clip.canonicalUrl, language),
@@ -267,7 +279,16 @@ final class CardMaker {
       return (reply, value);
     } on AiFailure catch (f) {
       await count(reply.model, reply.usage, f.kind.name);
-      rethrow;
+      final kept = badReplies;
+      if (f.kind != AiFailureKind.malformed || kept == null) rethrow;
+      throw f.withKeptReply(
+        await kept.keep(
+          task: 'summary',
+          model: reply.model,
+          why: f.details,
+          raw: reply.raw,
+        ),
+      );
     }
   }
 }

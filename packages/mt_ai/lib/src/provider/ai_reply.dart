@@ -11,6 +11,8 @@ final class AiRequest {
     this.estimatedInputTokens,
     this.clip,
     this.homeOnly = false,
+    this.localOnly = false,
+    this.task,
   });
 
   final String model;
@@ -37,8 +39,16 @@ final class AiRequest {
   /// the caller.
   final bool homeOnly;
 
+  /// Held inside the home because "local only" was on at the moment of
+  /// sending, not when the provider was set up: a job already running
+  /// stops at its next request.
+  final bool localOnly;
+
+  /// What the request is for (`summary`), for the diagnostic log line.
+  final String? task;
+
   /// This request, to be sent inside the home only.
-  AiRequest staysHome() => AiRequest(
+  AiRequest staysHome({bool localOnly = false}) => AiRequest(
     model: model,
     user: user,
     system: system,
@@ -48,6 +58,8 @@ final class AiRequest {
     estimatedInputTokens: estimatedInputTokens,
     clip: clip,
     homeOnly: true,
+    localOnly: localOnly || this.localOnly,
+    task: task,
   );
 }
 

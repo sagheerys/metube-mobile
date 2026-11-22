@@ -205,6 +205,15 @@ class SummaryPane extends ConsumerWidget {
               showMTSnack(context, l.aiErrorDetailsCopied);
             },
           ),
+          // The answer itself, kept on this device when it could not be
+          // read: "did not match" cannot be looked into without it.
+          if (failure.keptReply case final id?)
+            SummaryLink(
+              label: l.aiCopyAnswer,
+              icon: MTIcons.copy,
+              dim: true,
+              onTap: () => unawaited(_copyAnswer(context, ref, id)),
+            ),
         ],
       ),
     );
@@ -217,4 +226,11 @@ class SummaryPane extends ConsumerWidget {
     if (inSheet) Navigator.of(context).pop();
     router.go(SettingsPane.provider.route);
   }
+}
+
+Future<void> _copyAnswer(BuildContext context, WidgetRef ref, String id) async {
+  final text = await ref.read(aiBadRepliesProvider)?.read(id);
+  if (text == null) return;
+  await Clipboard.setData(ClipboardData(text: text));
+  if (context.mounted) showMTSnack(context, context.mtl.aiAnswerCopied);
 }

@@ -91,6 +91,9 @@ class MTLocalizationsAr extends MTLocalizations {
       'الذكاء الاصطناعي متوقف كله: لا يُرسل شيء إلى مزوّد. وما أُنتج يبقى.';
 
   @override
+  String get aiAnswerCopied => 'نُسخ رد النموذج';
+
+  @override
   String get aiAutoPerDay => 'العمل التلقائي في اليوم';
 
   @override
@@ -169,6 +172,9 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiContextTitle => 'سياق النموذج';
+
+  @override
+  String get aiCopyAnswer => 'انسخ رد النموذج';
 
   @override
   String get aiCopyErrorDetails => 'انسخ تفاصيل الخطأ';

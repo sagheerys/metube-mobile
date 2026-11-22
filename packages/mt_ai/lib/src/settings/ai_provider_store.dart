@@ -92,8 +92,11 @@ final class AiProviderStore {
   }
 
   /// The privacy settings as they are now, read again at every send.
-  Future<AiSendRules> rules() async =>
-      AiSendRules(off: await isOff(), private: await private());
+  Future<AiSendRules> rules() async => AiSendRules(
+    off: await isOff(),
+    private: await private(),
+    localOnly: (await read())?.localOnly ?? false,
+  );
 
   /// "Stop all AI".
   Future<bool> isOff() async => await store.getBool(_off) ?? false;

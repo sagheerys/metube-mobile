@@ -27,24 +27,42 @@ final class AiKey {
 
 /// What the user's privacy settings say at the moment of sending.
 final class AiSendRules {
-  const AiSendRules({this.off = false, this.private = PrivateList.empty});
+  const AiSendRules({
+    this.off = false,
+    this.private = PrivateList.empty,
+    this.localOnly = false,
+  });
 
   static const open = AiSendRules();
 
   /// "Stop all AI": nothing is sent, not even a connection test.
   final bool off;
   final PrivateList private;
+
+  /// "Local only", as it is now: turned on while a job runs, the job's next
+  /// request goes nowhere outside the home.
+  final bool localOnly;
 }
 
 /// Reads [AiSendRules] afresh. Called at every send, so a switch turned or
 /// a folder set aside after the work was queued still holds.
 typedef AiRulesReader = Future<AiSendRules> Function();
 
+/// Takes one line for the diagnostic log per request: what it was for,
+/// where it went, which model, how it ended, how long and how many tokens.
+/// Never the key, the instructions, the clip's text or the answer.
+typedef AiLogLine = void Function(String line, {required bool failed});
+
 /// The one way the apps reach a model: an endpoint, an optional key bound
 /// to it, and the adapter for its request shape.
 final class AiProvider {
-  AiProvider(this.endpoint, {this.key, AiTransport? transport, this.rules})
-    : _transport = transport ?? AiHttp(endpoint);
+  AiProvider(
+    this.endpoint, {
+    this.key,
+    AiTransport? transport,
+    this.rules,
+    this.log,
+  }) : _transport = transport ?? AiHttp(endpoint);
 
   final AiEndpoint endpoint;
 
@@ -54,6 +72,7 @@ final class AiProvider {
 
   /// The user's privacy settings; none read as all allowed.
   final AiRulesReader? rules;
+  final AiLogLine? log;
 
   /// [request] as the user's settings let it go: refused when all AI is
   /// stopped, held inside the home when it is about a private clip. The
@@ -61,6 +80,7 @@ final class AiProvider {
   /// still reaches a program on the home network and nothing else.
   Future<AiRequest> _admit(AiRequest request) async {
     final now = await _checkOn();
+    if (now.localOnly) return request.staysHome(localOnly: true);
     final clip = request.clip;
     if (clip != null &&
         now.private.covers(folder: clip.folder, tags: clip.tags)) {
@@ -95,7 +115,7 @@ final class AiProvider {
   }
 
   Future<AiReply> complete(AiRequest request, {AiCancel? cancel}) =>
-      _guard(() async {
+      _logged(request, () async {
         final s = _secret;
         final admitted = await _admit(request);
         final reply = await switch (endpoint.protocol) {
@@ -137,7 +157,7 @@ final class AiProvider {
     AiRequest request, {
     AiCancel? cancel,
     void Function(String text)? onText,
-  }) => _guard(() async {
+  }) => _logged(request, () async {
     final s = _secret;
     final admitted = await _admit(request);
     final reply = await switch (endpoint.protocol) {
@@ -174,6 +194,53 @@ final class AiProvider {
       ).models(cancel: cancel),
     };
   });
+
+  /// [run] under [_guard], with its line written to [log] however it ends.
+  Future<AiReply> _logged(
+    AiRequest request,
+    Future<AiReply> Function() run,
+  ) async {
+    final watch = Stopwatch()..start();
+    try {
+      final reply = await _guard(run);
+      _line(request, watch, [
+        reply.model,
+        'ok',
+        '${reply.usage.input} in / ${reply.usage.output} out',
+        if (reply.requestId case final id?) 'request $id',
+      ], failed: false);
+      return reply;
+    } on AiFailure catch (f) {
+      _line(request, watch, [
+        if (f.model == null) request.model,
+        f.details,
+      ], failed: f.kind != AiFailureKind.cancelled);
+      rethrow;
+    }
+  }
+
+  void _line(
+    AiRequest request,
+    Stopwatch watch,
+    List<String> parts, {
+    required bool failed,
+  }) {
+    final out = log;
+    if (out == null) return;
+    final seconds = (watch.elapsedMilliseconds / 1000).toStringAsFixed(1);
+    final line = [
+      request.task ?? 'request',
+      endpoint.host,
+      ...parts,
+      '$seconds s',
+    ].join(' · ');
+    try {
+      out(scrubKeys(line, known: key?.secret), failed: failed);
+    } on Object {
+      // A log that cannot be written must not fail the request it
+      // describes: the answer was paid for either way.
+    }
+  }
 
   /// Every failure leaves as an [AiFailure] whose text holds no key, so a
   /// failure that is logged or shown cannot carry the key with it.

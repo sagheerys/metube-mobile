@@ -91,6 +91,7 @@ final class AiFailure implements Exception {
     this.blockedBy,
     this.spentOnThinking = false,
     this.sent = false,
+    this.keptReply,
   }) : message = message == null ? null : _firstSentence(scrubKeys(message));
 
   final AiFailureKind kind;
@@ -114,6 +115,25 @@ final class AiFailure implements Exception {
   /// True once the request body left the device: what the user is told
   /// may have been billed, and what the ledger counts.
   final bool sent;
+
+  /// The name an answer that could not be read is kept under on this
+  /// device (`AiBadReplies`), so the message can offer to copy it.
+  final String? keptReply;
+
+  /// This failure, pointing at the answer kept as [id].
+  AiFailure withKeptReply(String id) => AiFailure(
+    kind,
+    status: status,
+    code: code,
+    message: message,
+    requestId: requestId,
+    retryAfter: retryAfter,
+    model: model,
+    blockedBy: blockedBy,
+    spentOnThinking: spentOnThinking,
+    sent: sent,
+    keptReply: id,
+  );
 
   /// One technical line for "copy error details": no key, no content.
   String get details => [

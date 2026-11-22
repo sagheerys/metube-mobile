@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ai/mt_ai.dart';
+import 'package:mt_core/mt_core.dart' show LogLevel;
 
 import '../../di.dart';
 import '../setup_data.dart';
@@ -86,6 +87,15 @@ class AiProviderController extends AsyncNotifier<AiProviderState> {
       key: key != null && !key.isEmpty ? AiKey(endpoint.host, key) : saved,
       transport: ref.read(aiTransportProvider)?.call(endpoint),
       rules: _store.rules,
+      log: (line, {required failed}) => unawaited(
+        ref
+            .read(loggerProvider)
+            .log(
+              line,
+              level: failed ? LogLevel.warn : LogLevel.info,
+              tag: 'ai',
+            ),
+      ),
     );
   }
 

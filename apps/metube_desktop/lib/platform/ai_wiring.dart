@@ -23,6 +23,10 @@ Future<List<Override>> aiProviderOverrides(
     aiArtifactStoreProvider.overrideWithValue(
       ArtifactStore(Directory('$ai${sep}results')),
     ),
+    // Outside the sync folder and the settings backup, like the results.
+    aiBadRepliesProvider.overrideWithValue(
+      AiBadReplies(Directory('$ai${sep}bad_replies')),
+    ),
     initialAiOffProvider.overrideWithValue(
       await store.getBool(AiProviderStore.offKey('ember_')) ?? false,
     ),

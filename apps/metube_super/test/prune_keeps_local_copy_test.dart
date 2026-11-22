@@ -3,8 +3,10 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_super/di.dart';
+import 'package:metube_super/features/ai/privacy_data.dart';
 import 'package:metube_super/features/library/library_actions.dart';
 import 'package:metube_super/features/settings/settings_state.dart';
+import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
 
@@ -26,9 +28,10 @@ void main() {
   setUp(() => temp = Directory.systemTemp.createTempSync('mtf_prune'));
   tearDown(() => temp.deleteSync(recursive: true));
 
-  ProviderContainer container() {
+  ProviderContainer container({ArtifactStore? results}) {
     final c = ProviderContainer(
       overrides: [
+        aiArtifactStoreProvider.overrideWithValue(results),
         keyValueStoreProvider.overrideWithValue(MemoryKeyValueStore()),
         secretStoreProvider.overrideWithValue(MemorySecretStore()),
         prefsMutexProvider.overrideWithValue(PrefsMutex()),
@@ -150,6 +153,29 @@ void main() {
       expect(await c.read(tagsIndexProvider).tagsOf(onServer), isEmpty);
       expect(await c.read(tagsIndexProvider).tagsOf(alsoLocal), ['وثائقي']);
       expect((await c.read(offlineIndexProvider).readAll())[alsoLocal], path);
+    });
+
+    test('**the guard**: a deleted clip takes its summary with it; a clip '
+        'still on the phone keeps its own', () async {
+      final results = ArtifactStore(Directory('${temp.path}/results'));
+      final c = container(results: results);
+      final path = saveFile('kept.mp4');
+      await c.read(offlineIndexProvider).put(alsoLocal, path);
+      for (final u in [onServer, alsoLocal]) {
+        await results.write(
+          Artifact(
+            id: ArtifactId(ClipCard.kind, u, 'en'),
+            model: 'm',
+            createdAt: DateTime(2026, 11, 22),
+            data: const {'summary': 'A clip.'},
+          ),
+        );
+      }
+
+      await c.read(libraryActionsProvider).pruneItemData([onServer, alsoLocal]);
+
+      expect(await results.readFor(onServer), isEmpty);
+      expect(await results.readFor(alsoLocal), hasLength(1));
     });
   });
 }

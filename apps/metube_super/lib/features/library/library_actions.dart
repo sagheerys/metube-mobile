@@ -6,6 +6,8 @@ import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
 
 import '../../di.dart';
+import '../ai/card_data.dart';
+import '../ai/privacy_data.dart';
 import '../settings/auto_backup.dart';
 import '../home/network_gate.dart';
 import '../transcripts/sidecar_backfill.dart';
@@ -216,6 +218,15 @@ class LibraryActions {
       gone.add(url);
     }
     if (gone.isEmpty) return;
+    // A summary being made stops, and none is kept for a clip that is
+    // gone. Only a job that was started can be running.
+    if (_ref.exists(cardJobsProvider)) {
+      gone.forEach(_ref.read(cardJobsProvider.notifier).forget);
+    }
+    await _ref
+        .read(aiArtifactStoreProvider)
+        ?.removeWhere((a) => gone.contains(a.id.canonicalUrl));
+    _ref.invalidate(cardUrlsProvider);
     // Artwork first: it deletes **the thumbnail file itself** along with
     // the entry, or it stays orphaned in `filesDir/thumbs`, which Android
     // never sweeps.

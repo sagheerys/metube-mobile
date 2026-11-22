@@ -6,6 +6,8 @@ import 'package:mt_media/mt_media.dart';
 
 import '../../shell/open_web_link.dart';
 
+import '../../data/ai/card_data.dart';
+import '../../data/ai/privacy_data.dart';
 import '../../data/library_data.dart';
 import '../../data/lists_data.dart';
 import '../../di.dart';
@@ -51,6 +53,15 @@ class ClipActions {
     final offline = _ref.read(offlineIndexProvider);
     final path = (await offline.readAll())[url];
     if (path != null && path.isNotEmpty && await File(path).exists()) return;
+    // A summary being made stops, and none is kept for a clip that is
+    // gone. Only a job that was started can be running.
+    if (_ref.exists(cardJobsProvider)) {
+      _ref.read(cardJobsProvider.notifier).forget(url);
+    }
+    await _ref
+        .read(aiArtifactStoreProvider)
+        ?.removeWhere((a) => a.id.canonicalUrl == url);
+    _ref.invalidate(cardUrlsProvider);
     await _ref.read(artworkIndexProvider).removeKeysAndFiles([url]);
     await _ref.read(keptCoverIndexProvider).removeKeysAndFiles([url]);
     await _ref.read(tagsIndexProvider).removeKey(url);

@@ -89,6 +89,9 @@ class MTLocalizationsEn extends MTLocalizations {
       'All AI is stopped: nothing is sent to a provider. What was made stays.';
 
   @override
+  String get aiAnswerCopied => 'The model\'s answer copied';
+
+  @override
   String get aiAutoPerDay => 'Automatic work per day';
 
   @override
@@ -166,6 +169,9 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get aiContextTitle => 'Model context';
+
+  @override
+  String get aiCopyAnswer => 'Copy the model\'s answer';
 
   @override
   String get aiCopyErrorDetails => 'Copy error details';

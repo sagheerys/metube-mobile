@@ -33,6 +33,10 @@ class AiOff extends Notifier<bool> {
 /// erasing them never reaches the ledger beside it.
 final aiArtifactStoreProvider = Provider<ArtifactStore?>((ref) => null);
 
+/// The answers a model gave that could not be read, kept on this device to
+/// be copied into a report; overridden in main. Null (tests) keeps none.
+final aiBadRepliesProvider = Provider<AiBadReplies?>((ref) => null);
+
 final aiPrivateProvider = AsyncNotifierProvider<AiPrivate, PrivateList>(
   AiPrivate.new,
 );
@@ -56,6 +60,7 @@ class AiPrivate extends AsyncNotifier<PrivateList> {
 Future<AiMade> _made(Ref ref) async => AiMade(
   artifacts: ref.read(aiArtifactStoreProvider),
   transcripts: await ref.read(transcriptStoreProvider.future),
+  badReplies: ref.read(aiBadRepliesProvider),
 );
 
 /// How much AI made on this phone, for the line before erasing it.
@@ -128,6 +133,10 @@ Future<List<Override>> aiPrivacyOverrides(
 ) async => [
   aiArtifactStoreProvider.overrideWithValue(
     ArtifactStore(Directory('${support.path}/ai/results')),
+  ),
+  // Under ai/, which Android's cloud backup leaves out.
+  aiBadRepliesProvider.overrideWithValue(
+    AiBadReplies(Directory('${support.path}/ai/bad_replies')),
   ),
   initialAiOffProvider.overrideWithValue(
     await store.getBool(AiProviderStore.offKey('')) ?? false,
