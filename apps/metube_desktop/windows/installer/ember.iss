@@ -29,6 +29,8 @@
   #define Scheme "metube"
 #endif
 #define AppExe "metube_desktop.exe"
+; The companion an assistant starts (lib/platform/roaming_data.dart).
+#define Companion "metube-mcp"
 ; Created by the runner while the app is open (windows/runner/main.cpp).
 #define RunningMutex "MeTubeEmber.Running"
 #define Developer "Yasir Sagheer"
@@ -86,6 +88,13 @@ WizardSmallImageFile=wizard_small_*.png
 ; ignores a polite close) and opens it again from [Run].
 CloseApplications=force
 RestartApplications=no
+; Except the companion an assistant is running: Claude Desktop starts it
+; once and never again by itself, so closing it left the assistant without
+; MeTube until the user quit and reopened the assistant. It is set aside
+; instead (SetCompanionAside), and the new one takes its name for the next
+; time the assistant starts it. It loads nothing from this folder, so it
+; holds nothing else here.
+CloseApplicationsFilterExcludes={#Companion}.exe
 Compression=lzma2/max
 SolidCompression=yes
 OutputDir=..\..\build\installer
@@ -141,6 +150,10 @@ Source: "{#CrtDir}\msvcp140.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#CrtDir}\vcruntime140.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#CrtDir}\vcruntime140_1.dll"; DestDir: "{app}"; Flags: ignoreversion
 
+[UninstallDelete]
+; Companions an update set aside while an assistant still ran them.
+Type: files; Name: "{app}\{#Companion}.*.old"
+
 [Icons]
 ; The name and the AppUserModelID are the ones the app gives itself, so
 ; Windows names it in notifications and the media flyout, and groups its
@@ -185,6 +198,48 @@ begin
   Link.Font.Style := [fsUnderline];
   Link.Cursor := crHand;
   Link.OnClick := @AboutLinkClick;
+end;
+
+// The companion stays running through an update: Windows lets a running
+// program be renamed, so it moves aside and the new one is installed under
+// its name. One nothing runs is simply removed. Those set aside by earlier
+// updates go once their assistant has let them go.
+procedure SetCompanionAside();
+var
+  Dir, Current: String;
+  Found: TFindRec;
+  Code: Integer;
+begin
+  Dir := ExpandConstant('{app}');
+  if FindFirst(Dir + '\{#Companion}.*.old', Found) then
+  begin
+    try
+      repeat
+        DeleteFile(Dir + '\' + Found.Name);
+      until not FindNext(Found);
+    finally
+      FindClose(Found);
+    end;
+  end;
+  Current := Dir + '\{#Companion}.exe';
+  if not FileExists(Current) or DeleteFile(Current) then
+    Exit;
+  if not RenameFile(Current,
+    Dir + '\{#Companion}.' + GetDateTimeString('yyyymmddhhnnss', #0, #0) + '.old') then
+  begin
+    // As before this was done: the assistant loses MeTube until reopened,
+    // but the update goes through.
+    Log('The running companion could not be set aside; closing it.');
+    Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM {#Companion}.exe', '',
+      SW_HIDE, ewWaitUntilTerminated, Code);
+    Sleep(500);
+  end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssInstall then
+    SetCompanionAside();
 end;
 
 function InitializeUninstall(): Boolean;

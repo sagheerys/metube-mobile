@@ -103,6 +103,25 @@ void main() {
     );
   });
 
+  test('**the guard**: an update leaves the companion an assistant is '
+      'running alive, so the assistant keeps MeTube', () {
+    final companion = define('Companion');
+    final code = iss.replaceAll('\r\n', '\n');
+    expect(
+      File('lib/platform/roaming_data.dart').readAsStringSync(),
+      contains('$companion.exe'),
+    );
+    // Closing it is what left Claude Desktop saying "metube stopped
+    // running" until the user quit and reopened it.
+    expect(directive('CloseApplicationsFilterExcludes'), '{#Companion}.exe');
+    expect(
+      code,
+      contains('if CurStep = ssInstall then\n    SetCompanionAside();'),
+    );
+    expect(code, contains("RenameFile(Current,\n    Dir + '\\{#Companion}."));
+    expect(iss, contains(r'Type: files; Name: "{app}\{#Companion}.*.old"'));
+  });
+
   test('every message the installer adds is in English and Arabic', () {
     final keys = RegExp(
       r'^(english|arabic)\.(\w+)=',
