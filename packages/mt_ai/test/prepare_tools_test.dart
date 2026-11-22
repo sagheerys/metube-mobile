@@ -227,6 +227,23 @@ void main() {
       expect(await files.isAlive(now.add(PrepareLimits.aliveFor)), isFalse);
     });
 
+    test('**the guard**: only a clip past four and a half minutes is taken '
+        'at keyframes; a reel stays exact', () {
+      expect(
+        PrepareLimits.candidatesOnly(const Duration(seconds: 43)),
+        isFalse,
+      );
+      expect(
+        PrepareLimits.candidatesOnly(const Duration(seconds: 270)),
+        isFalse,
+      );
+      expect(
+        PrepareLimits.candidatesOnly(const Duration(seconds: 300)),
+        isTrue,
+      );
+      expect(PrepareLimits.candidatesOnly(const Duration(hours: 2)), isTrue);
+    });
+
     test('a long clip gives at most 270 frames to pick 90 from', () {
       expect(
         PrepareLimits.step(const Duration(seconds: 60)),

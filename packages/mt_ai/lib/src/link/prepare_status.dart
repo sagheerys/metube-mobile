@@ -221,4 +221,11 @@ abstract final class PrepareLimits {
     );
     return spread > finest ? spread : finest;
   }
+
+  /// Whether a clip of [length] gives more frames than are shown, so each
+  /// is only a candidate to pick scene changes from: such a clip's frames
+  /// are taken at the nearest keyframe, by several engines at once. Up to
+  /// four and a half minutes they are all shown, so taken exactly.
+  static bool candidatesOnly(Duration length) =>
+      (length.inMilliseconds / step(length).inMilliseconds).ceil() > maxFrames;
 }
