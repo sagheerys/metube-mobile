@@ -158,6 +158,8 @@ Future<ToolAnswer> _answer(
         text('clip') ?? '',
         page: number('page') ?? 1,
         atSec: number('at_sec'),
+        fromSec: number('from_sec'),
+        toSec: number('to_sec'),
       ),
       Tools.tagClips => await tools.tagClips(
         text('tag') ?? '',

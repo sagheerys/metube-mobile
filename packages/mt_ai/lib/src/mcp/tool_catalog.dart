@@ -238,7 +238,11 @@ final List<ToolSpec> catalog = [
     'See a clip\'s frames',
     'Frames of one prepared clip as pictures: sheets of up to nine frames, '
         'each labelled with its time, three sheets a page; or one frame at '
-        'full size near a second. Call metube_prepare_clip first.$_trailer',
+        'full size near a second. Call metube_prepare_clip first. Or, with '
+        'from_sec and to_sec, a closer look at a stretch of up to two '
+        'minutes: up to nine frames taken there now, for a moment the '
+        'prepared frames pass over (found in the transcript, say); this '
+        'needs no preparing.$_trailer',
     JsonSchema.object(
       properties: {
         'clip': _clip,
@@ -251,6 +255,14 @@ final List<ToolSpec> catalog = [
         'at_sec': JsonSchema.integer(
           minimum: 0,
           description: 'One frame near this second, at full size. Optional.',
+        ),
+        'from_sec': JsonSchema.integer(
+          minimum: 0,
+          description: 'Start of a stretch to look at closely. Optional.',
+        ),
+        'to_sec': JsonSchema.integer(
+          minimum: 1,
+          description: 'End of that stretch, at most 120 seconds on.',
         ),
       },
       required: ['clip'],

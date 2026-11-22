@@ -4,12 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 
+import '../data/link/look_worker.dart';
 import '../data/screen/screen_data.dart';
 import '../data/screen/screen_engine.dart';
 import 'frame_take.dart';
 import 'windows_ocr.dart';
 
-/// On-screen text's Windows parts: frames by the player's engine, Windows'
+/// On-screen text's Windows parts: frames by the player's engine (also
+/// for an assistant's closer looks), Windows'
 /// own reader, where the results are kept (`%APPDATA%\MeTube Ember\ai\
 /// screen`, beside the transcripts) and where frames wait while they are
 /// read (the machine's own folder), and the choice as saved.
@@ -21,6 +23,7 @@ Future<List<Override>> screenOverrides(
   final sep = Platform.pathSeparator;
   return [
     frameTakerProvider.overrideWithValue(takeFrames),
+    lookTakerProvider.overrideWithValue(takeLook),
     screenOcrProvider.overrideWithValue(readScreenText),
     ocrLanguagesProvider.overrideWithValue(installedOcrLanguages),
     screenStoreProvider.overrideWithValue(

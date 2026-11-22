@@ -1,5 +1,6 @@
 import 'library_snapshot.dart';
 import 'library_tools.dart';
+import 'look_tools.dart';
 import 'prepare_files.dart';
 import 'prepare_status.dart';
 import 'tool_answer.dart';
@@ -18,7 +19,7 @@ extension PrepareTools on LibraryTools {
     final snap = await library.snapshot();
     final clip = SnapshotClip.isClipId(id) ? snap.clip(id) : null;
     if (clip == null) return ToolAnswer.notInScope;
-    if (!snap.prepare) return _preparingOff;
+    if (!snap.prepare) return preparingOffAnswer;
     final files = PrepareFiles(library.dataDir);
     final now = clock();
     final known = await files.readStatus(id);
@@ -60,12 +61,20 @@ extension PrepareTools on LibraryTools {
   }
 
   /// The frames of a prepared clip: up to three sheets of nine, each frame
-  /// labelled with its time, or one frame near [atSec] at full size.
-  Future<ToolAnswer> frames(String id, {int page = 1, int? atSec}) async {
+  /// labelled with its time, or one frame near [atSec] at full size; or,
+  /// with [fromSec] and [toSec], frames taken there on request ([look]).
+  Future<ToolAnswer> frames(
+    String id, {
+    int page = 1,
+    int? atSec,
+    int? fromSec,
+    int? toSec,
+  }) async {
+    if (fromSec != null || toSec != null) return look(id, fromSec, toSec);
     final snap = await library.snapshot();
     final clip = SnapshotClip.isClipId(id) ? snap.clip(id) : null;
     if (clip == null) return ToolAnswer.notInScope;
-    if (!snap.prepare) return _preparingOff;
+    if (!snap.prepare) return preparingOffAnswer;
     final files = PrepareFiles(library.dataDir);
     final status = await files.readStatus(id);
     if (status == null ||
@@ -228,12 +237,6 @@ extension PrepareTools on LibraryTools {
 
   static const _poll = Duration(milliseconds: 500);
 
-  static const _preparingOff = ToolAnswer.error(
-    'Preparing clips is off. The user can allow it in MeTube Ember: '
-    'Settings › AI › Link an assistant (MCP) › Allow preparing clips and '
-    'seeing their frames.',
-  );
-
   static const _emberClosed = ToolAnswer.error(
     'MeTube Ember is not open on this computer, and only it can prepare a '
     'clip. Ask the user to open MeTube Ember; the request waits ten '
@@ -245,3 +248,11 @@ extension PrepareTools on LibraryTools {
     'metube_prepare_clip to prepare it again.',
   );
 }
+
+/// Said when the user has not allowed preparing clips, which taking frames
+/// on request needs too.
+const preparingOffAnswer = ToolAnswer.error(
+  'Preparing clips is off. The user can allow it in MeTube Ember: '
+  'Settings › AI › Link an assistant (MCP) › Allow preparing clips and '
+  'seeing their frames.',
+);

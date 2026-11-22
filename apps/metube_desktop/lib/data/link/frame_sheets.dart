@@ -166,6 +166,31 @@ Future<List<int>> _writeSheets(
 
 img.Image? _read(String path) => img.decodeJpg(File(path).readAsBytesSync());
 
+/// One sheet of the frames in [raw] (each named by its millisecond), for a
+/// closer look at a stretch, written to [sheet]; returns the moments on it.
+Future<List<int>> writeLookSheet(Directory raw, File sheet) =>
+    _lookSheet(raw.path, sheet.path);
+
+Future<List<int>> _lookSheet(String raw, String sheet) => Isolate.run(() {
+  final files = Directory(raw).listSync().whereType<File>().toList()
+    ..sort((a, b) => a.path.compareTo(b.path));
+  final frames = <(int, img.Image)>[];
+  for (final f in files) {
+    final ms = int.tryParse(f.uri.pathSegments.last.split('.').first);
+    if (ms == null) continue;
+    // Shrunk as each is read: nine 4K frames held at once take 300 MB.
+    if (_read(f.path) case final picture?) {
+      frames.add((ms, img.copyResize(picture, width: _tileSide * 2)));
+    }
+    if (frames.length == LookLimits.maxFrames) break;
+  }
+  if (frames.isEmpty) return const <int>[];
+  File(sheet)
+    ..parent.createSync(recursive: true)
+    ..writeAsBytesSync(img.encodeJpg(_sheet(frames), quality: 80));
+  return [for (final (ms, _) in frames) ms];
+});
+
 /// Writes the frame at [path] at most [_largest] pixels on its long side,
 /// and returns its grey copy; null when it cannot be read.
 (int, List<int>)? _writeFrame(String path, String data, String clip, int ms) {

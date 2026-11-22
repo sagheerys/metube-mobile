@@ -27,6 +27,7 @@ export 'src/link/frame_pick.dart';
 export 'src/link/link_files.dart';
 export 'src/link/link_log.dart';
 export 'src/link/link_scope.dart';
+export 'src/link/look_files.dart';
 export 'src/link/prepare_files.dart';
 export 'src/link/prepare_status.dart';
 export 'src/link/save_requests.dart';

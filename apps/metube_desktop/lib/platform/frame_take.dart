@@ -10,6 +10,8 @@ import 'package:mt_ai/mt_ai.dart' show PrepareLimits;
 
 import '../data/screen/screen_engine.dart';
 
+part 'frame_engine.dart';
+
 /// Frames of a clip for reading its screen, taken by **the libmpv the
 /// player already ships**: a paused engine with no window and no sound,
 /// sent to each moment in turn, writing the frame there as a picture named
@@ -40,7 +42,35 @@ Future<FrameOutcome> takeFrames({
   required File stop,
   FrameSpacing spacing = FrameSpacing.screen,
   void Function(int done, int total)? onProgress,
-}) async {
+}) => _run(source, headers, into, stop, spacing, onProgress, (0, -1, 0));
+
+/// Frames from [from] to [to] of [source], one every [step], exactly where
+/// asked: the closer look at a stretch an assistant asks for.
+Future<FrameOutcome> takeLook({
+  required String source,
+  required Map<String, String> headers,
+  required Directory into,
+  required File stop,
+  required Duration from,
+  required Duration to,
+  required Duration step,
+}) {
+  double sec(Duration d) => d.inMilliseconds / 1000;
+  final stretch = (sec(from), sec(to), sec(step));
+  return _run(source, headers, into, stop, FrameSpacing.screen, null, stretch);
+}
+
+/// The first engine takes [start]: (0, -1, 0) for a whole clip, or a
+/// stretch with its own step.
+Future<FrameOutcome> _run(
+  String source,
+  Map<String, String> headers,
+  Directory into,
+  File stop,
+  FrameSpacing spacing,
+  void Function(int done, int total)? onProgress,
+  (double, double, double) start,
+) async {
   final header = [
     for (final MapEntry(:key, :value) in headers.entries)
       if (!value.contains(',') && !key.contains(',')) '$key: $value',
@@ -50,16 +80,18 @@ Future<FrameOutcome> takeFrames({
   final done = Completer<FrameOutcome>();
   final outcomes = <FrameOutcome>[];
   var running = 1, got = 0, total = 1;
-  Future<void> spawn(double from, double to) => Isolate.spawn(_take, (
-    port.sendPort,
-    source,
-    header,
-    into.path,
-    stop.path,
-    spacing.index,
-    from,
-    to,
-  ), onError: port.sendPort);
+  Future<void> spawn(double from, double to, [double step = 0]) =>
+      Isolate.spawn(_take, (
+        port.sendPort,
+        source,
+        header,
+        into.path,
+        stop.path,
+        spacing.index,
+        from,
+        to,
+        step,
+      ), onError: port.sendPort);
   void ended(FrameOutcome outcome) {
     outcomes.add(outcome);
     if (--running > 0) return;
@@ -92,7 +124,7 @@ Future<FrameOutcome> takeFrames({
     }
   });
   try {
-    await spawn(0, -1);
+    await spawn(start.$1, start.$2, start.$3);
     return await done.future;
   } on Object {
     return FrameOutcome.failed;
@@ -110,174 +142,4 @@ FrameOutcome _together(List<FrameOutcome> outcomes, int got) {
   if (outcomes.contains(FrameOutcome.stopped)) return FrameOutcome.stopped;
   if (got > 0) return FrameOutcome.done;
   return outcomes.isEmpty ? FrameOutcome.failed : outcomes.first;
-}
-
-/// One engine. The first ([to] below zero) loads the clip, reads its
-/// length and decides; any other takes the stretch from [from] to [to] it
-/// was given, at keyframes.
-void _take(
-  (SendPort, String, String, String, String, int, double, double) job,
-) {
-  final (port, source, header, out, halt, spacing, from, to) = job;
-  final mpv = MPV(DynamicLibrary.open('libmpv-2.dll'));
-  final handle = mpv.mpv_create();
-  if (handle == nullptr) {
-    port.send(FrameOutcome.failed.index);
-    return;
-  }
-  final kept = <Pointer>[];
-  Pointer<Int8> text(String s) {
-    final p = s.toNativeUtf8(allocator: calloc).cast<Int8>();
-    kept.add(p);
-    return p;
-  }
-
-  int command(List<String> args) {
-    final list = calloc<Pointer<Int8>>(args.length + 1);
-    kept.add(list);
-    for (final (i, a) in args.indexed) {
-      list[i] = text(a);
-    }
-    list[args.length] = nullptr;
-    return mpv.mpv_command(handle, list);
-  }
-
-  double? number(String name) {
-    final raw = mpv.mpv_get_property_string(handle, text(name));
-    if (raw == nullptr) return null;
-    final value = double.tryParse(raw.cast<Utf8>().toDartString());
-    mpv.mpv_free(raw.cast());
-    return value;
-  }
-
-  bool flag(String name) {
-    final raw = mpv.mpv_get_property_string(handle, text(name));
-    if (raw == nullptr) return false;
-    final value = raw.cast<Utf8>().toDartString();
-    mpv.mpv_free(raw.cast());
-    return value == 'yes';
-  }
-
-  /// Waits for the engine to settle after a load or a seek.
-  bool settled() {
-    final clock = Stopwatch()..start();
-    while (clock.elapsed < const Duration(seconds: 30)) {
-      final id = mpv.mpv_wait_event(handle, 1).ref.event_id;
-      if (id == mpv_event_id.MPV_EVENT_PLAYBACK_RESTART) return true;
-      if (id == mpv_event_id.MPV_EVENT_END_FILE ||
-          id == mpv_event_id.MPV_EVENT_SHUTDOWN) {
-        return false;
-      }
-      if (File(halt).existsSync()) return false;
-    }
-    return false;
-  }
-
-  var outcome = FrameOutcome.failed;
-  try {
-    const options = {
-      'config': 'no',
-      'load-scripts': 'no',
-      'terminal': 'no',
-      'msg-level': 'all=no',
-      'input-default-bindings': 'no',
-      'input-vo-keyboard': 'no',
-      'idle': 'yes',
-      'pause': 'yes',
-      'audio': 'no',
-      'sid': 'no',
-      'sub-auto': 'no',
-      'audio-file-auto': 'no',
-      'cover-art-auto': 'no',
-      'vo': 'null',
-      'hwdec': 'no',
-      'screenshot-format': 'jpg',
-      'screenshot-jpeg-quality': '90',
-      'network-timeout': '30',
-    };
-    for (final MapEntry(:key, :value) in options.entries) {
-      mpv.mpv_set_option_string(handle, text(key), text(value));
-    }
-    if (header.isNotEmpty) {
-      mpv.mpv_set_option_string(
-        handle,
-        text('http-header-fields'),
-        text(header),
-      );
-    }
-    if (mpv.mpv_initialize(handle) < 0) return;
-    command(['loadfile', source]);
-    if (!settled()) {
-      outcome = File(halt).existsSync()
-          ? FrameOutcome.stopped
-          : FrameOutcome.failed;
-      return;
-    }
-    final length = number('duration') ?? 0;
-    final first = to < 0;
-    // Sound alone has nothing on its screen, nor does an MP3's or Opus
-    // file's embedded cover, which the engine shows as a picture.
-    if (first &&
-        (number('width') == null ||
-            length <= 0 ||
-            flag('current-tracks/video/albumart'))) {
-      outcome = FrameOutcome.noPicture;
-      return;
-    }
-    final kind = FrameSpacing.values[spacing];
-    final step = kind.stepFor(Duration(milliseconds: (length * 1000).round()));
-    final seconds = step.inMilliseconds / 1000;
-    final total = (length / seconds).ceil();
-    final rough =
-        kind == FrameSpacing.assistant &&
-        PrepareLimits.candidatesOnly(
-          Duration(milliseconds: (length * 1000).round()),
-        );
-    var end = length;
-    if (!first) {
-      end = to;
-    } else if (rough) {
-      end = length / _engines;
-      port.send(['split', length, total]);
-    } else {
-      port.send(['total', total]);
-    }
-    // Every engine keeps to the same grid, so the stretches meet without a
-    // gap or a moment taken twice.
-    var at = first ? 0.0 : (from / seconds).ceil() * seconds;
-    var got = 0;
-    var last = -1.0;
-    while (at < end) {
-      if (File(halt).existsSync()) {
-        outcome = FrameOutcome.stopped;
-        return;
-      }
-      command([
-        'seek',
-        at.toStringAsFixed(3),
-        rough ? 'absolute+keyframes' : 'absolute+exact',
-      ]);
-      if (!settled()) break;
-      final pos = number('time-pos') ?? at;
-      at += seconds;
-      // Two moments can share a keyframe; it is one frame.
-      if (pos <= last + 0.01) continue;
-      last = pos;
-      final name = (pos * 1000).round().toString().padLeft(9, '0');
-      command([
-        'screenshot-to-file',
-        '$out${Platform.pathSeparator}$name.jpg',
-        'video',
-      ]);
-      got++;
-      port.send(['frame']);
-    }
-    outcome = got > 0 ? FrameOutcome.done : FrameOutcome.failed;
-  } finally {
-    mpv.mpv_terminate_destroy(handle);
-    for (final p in kept) {
-      calloc.free(p);
-    }
-    port.send(outcome.index);
-  }
 }

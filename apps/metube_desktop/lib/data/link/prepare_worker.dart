@@ -7,7 +7,7 @@ import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
 
 import '../../di.dart';
-import '../library_data.dart';
+import 'link_item.dart';
 import 'link_settings.dart';
 import 'link_snapshot.dart';
 import 'prepare_run.dart';
@@ -223,24 +223,7 @@ class PrepareWorker extends Notifier<Map<String, PrepareStatus>> {
     }
   }
 
-  /// The library item behind [clip], when the clip is in the link scope as
-  /// it stands now.
-  LibraryItem? _itemOf(String clip) {
-    final entries = ref.read(linkEntriesProvider).valueOrNull;
-    final items = ref.read(libraryItemsProvider).valueOrNull;
-    if (entries == null || items == null) return null;
-    final shared = buildSnapshot(
-      entries: entries,
-      scope: ref.read(linkSettingsProvider).scope,
-      now: _now(),
-    );
-    if (shared.clip(clip) == null) return null;
-    for (final e in entries) {
-      if (clipIdFor(e.canonicalUrl) != clip) continue;
-      return items.where((i) => i.canonicalUrl == e.canonicalUrl).firstOrNull;
-    }
-    return null;
-  }
+  LibraryItem? _itemOf(String clip) => linkItemOf(ref, clip);
 
   Future<void> _fail(PrepareFiles files, String clip, PrepareFailure f) async {
     final s = state[clip];

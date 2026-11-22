@@ -7,6 +7,7 @@ import 'package:mt_media/library.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../../data/library_data.dart';
+import '../../../data/link/look_worker.dart';
 import '../../../data/link/prepare_worker.dart';
 import '../../palette/palette_rows.dart' show PaletteCover;
 import 'assistant_pane.dart' show LinkHeading, LinkRowLayout;
@@ -41,7 +42,11 @@ class PreparedSection extends ConsumerWidget {
             label: l.desktopAssistantPreparedErase,
             icon: MTIcons.trash,
             danger: true,
-            onPressed: () => unawaited(worker.eraseFrames()),
+            // A closer look is frames too.
+            onPressed: () {
+              unawaited(worker.eraseFrames());
+              unawaited(ref.read(lookWorkerProvider.notifier).erase());
+            },
           ),
         ),
         const SizedBox(height: MTSpace.xs),

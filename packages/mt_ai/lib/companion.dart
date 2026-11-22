@@ -8,6 +8,7 @@ library;
 
 export 'src/link/library_tools.dart';
 export 'src/link/linked_library.dart';
+export 'src/link/look_tools.dart';
 export 'src/link/prepare_tools.dart';
 export 'src/link/save_tools.dart';
 export 'src/link/spoken_tools.dart';
