@@ -98,7 +98,9 @@ List<int> pickFrames(
 /// spend its frames on that one picture, since each return is a cut as
 /// strong as a new page. Measured 2026-11-22 on the ninety frames of a
 /// fifteen-minute talk: fourteen were such returns, each within 2.3 of a
-/// frame before it, while no two different pictures came closer than 3.8.
+/// frame before it. A screen seen again but changed (a presenter who moved,
+/// a page scrolled) stays, at 3.8 to 12: that is where a new line of text
+/// on a held slide also falls, so no wider measure can tell them apart.
 List<FrameSample> withoutReturns(List<FrameSample> frames) {
   final seen = <FrameSample>[];
   for (final s in frames) {
