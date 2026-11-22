@@ -171,20 +171,8 @@ class ScreenReader extends Notifier<Map<String, ScreenJob>> {
       var lines = const <ScreenLine>[];
       if (pictures.isNotEmpty) {
         _set(url, const ScreenJob(ScreenPhase.reading, percent: 33));
-        final raw = await ocr(
-          pictures: pictures,
-          languages: languages,
-          work: work,
-          onProgress: (done) => _set(
-            url,
-            ScreenJob(
-              ScreenPhase.reading,
-              percent: 33 + done * 67 ~/ pictures.length,
-            ),
-          ),
-        );
+        final frames = await _readAll(url, ocr, pictures, languages, work);
         if (stop.existsSync()) return _clear(url);
-        final frames = raw == null ? null : ScreenFrame.parse(raw, _timeOf);
         if (frames == null) return _fail(url, ScreenFailure.reader);
         lines = collectScreenLines(frames);
       }
@@ -207,6 +195,52 @@ class ScreenReader extends Notifier<Map<String, ScreenJob>> {
         }
       }
     }
+  }
+
+  /// Reads [pictures]: a sample with every reader first, then the rest with
+  /// the Arabic reader only when the sample showed Arabic, which halves the
+  /// reading of a clip with none and keeps its noise out ([ScreenLanguages]).
+  /// Null when a reader could not run.
+  Future<List<ScreenFrame>?> _readAll(
+    String url,
+    ScreenOcr ocr,
+    List<File> pictures,
+    List<String> languages,
+    Directory work,
+  ) async {
+    final both = languages.contains('ar') && languages.contains('en');
+    final first = both
+        ? screenSampleOf(pictures.length).toSet()
+        : {for (var i = 0; i < pictures.length; i++) i};
+    var done = 0;
+    Future<List<ScreenFrame>?> read(List<File> some, List<String> as) async {
+      if (some.isEmpty) return const [];
+      final before = done;
+      final raw = await ocr(
+        pictures: some,
+        languages: as,
+        work: work,
+        onProgress: (n) => _set(
+          url,
+          ScreenJob(
+            ScreenPhase.reading,
+            percent: 33 + (before + n) * 67 ~/ pictures.length,
+          ),
+        ),
+      );
+      done = before + some.length;
+      return raw == null ? null : ScreenFrame.parse(raw, _timeOf);
+    }
+
+    var sample = await read([for (final i in first) pictures[i]], languages);
+    if (sample == null || (_stop?.existsSync() ?? false)) return sample;
+    final arabic = !both || screenHasArabic(sample);
+    if (!arabic) sample = withoutArabicReader(sample);
+    final rest = await read([
+      for (var i = 0; i < pictures.length; i++)
+        if (!first.contains(i)) pictures[i],
+    ], arabic ? languages : const ['en']);
+    return rest == null ? null : [...sample, ...rest];
   }
 
   /// A frame's second, from its file name in milliseconds.

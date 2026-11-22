@@ -97,6 +97,9 @@ int _letters(String s) => _count(_arabic, s) + _count(_latin, s);
 
 bool _isArabicWord(String w) => _count(_arabic, w) > _count(_latin, w);
 
+/// Whether a line is written mostly in Arabic letters.
+bool isArabicLine(String text) => _isArabicWord(text);
+
 /// The words of an Arabic line in reading order. The Arabic reader returns
 /// them left to right as they sit on the screen, which reverses an Arabic
 /// sentence; they are put right to left, and a run of Latin words inside

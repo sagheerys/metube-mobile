@@ -34,6 +34,7 @@ export 'src/link/summary_draft.dart';
 export 'src/queue/ai_job.dart';
 export 'src/queue/ai_queue.dart';
 export 'src/queue/ai_queue_runner.dart';
+export 'src/screen/screen_languages.dart';
 export 'src/screen/screen_reading.dart';
 export 'src/settings/ai_connection_test.dart';
 export 'src/settings/ai_provider_settings.dart';
