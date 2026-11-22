@@ -188,7 +188,13 @@ extension PrepareTools on LibraryTools {
   static String _partNote(PreparePart? part, {required bool spoken}) =>
       switch (part) {
         PreparePart.done => spoken ? 'transcribed now' : 'read now',
-        PreparePart.had => 'MeTube had it already',
+        PreparePart.had =>
+          spoken
+              ? 'saved in MeTube Ember before this'
+              : 'read by MeTube Ember before this',
+        PreparePart.server =>
+          'read now from the subtitles the MeTube server keeps beside the '
+              'file',
         PreparePart.off =>
           spoken
               ? 'not transcribed: speech transcription is not set up in '

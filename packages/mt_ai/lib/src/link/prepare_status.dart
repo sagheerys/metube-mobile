@@ -12,8 +12,15 @@ enum PreparePart {
   /// Read or transcribed now.
   done,
 
-  /// The clip already had it.
+  /// Saved in Ember before this preparing.
   had,
+
+  /// The subtitles the server keeps beside the file, read now. Apart from
+  /// [had] because before preparing the clip had no transcript in Ember,
+  /// and an assistant told "it was there already" took the two answers
+  /// for a contradiction. A companion older than this value reads it as
+  /// not tried, until its assistant starts the new one.
+  server,
 
   /// Turned off or not set up in Ember, so not tried.
   off,

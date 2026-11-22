@@ -106,6 +106,46 @@ void main() {
       expect(b['next'], contains('metube_get_frames'));
     });
 
+    test('**the guard**: subtitles read from the server now are not told '
+        'as something the clip had already', () async {
+      await files.markAlive(DateTime.now().toUtc());
+      final later = DateTime.now().toUtc().add(const Duration(hours: 20));
+      await writePrepared(
+        f.dir,
+        backups,
+        speech: PreparePart.server,
+        expiresAt: later,
+      );
+      final fromServer = body(await tools().prepareClip(backups));
+      // Before preparing, the clip had no transcript in Ember: "MeTube had
+      // it already" read to an assistant as a contradiction.
+      expect(fromServer['spoken'], contains('read now from the subtitles'));
+      expect(fromServer['spoken'], isNot(contains('already')));
+
+      await writePrepared(
+        f.dir,
+        backups,
+        speech: PreparePart.had,
+        screen: PreparePart.had,
+        expiresAt: later,
+      );
+      final saved = body(await tools().prepareClip(backups));
+      expect(saved['spoken'], 'saved in MeTube Ember before this');
+      expect(saved['screen'], 'read by MeTube Ember before this');
+    });
+
+    test('a companion older than a new part reads it as not tried', () {
+      final s = PrepareStatus.fromJson({
+        'schema': 1,
+        'clip': backups,
+        'state': 'ready',
+        'askedAt': '2026-11-22T08:00:00Z',
+        'speech': 'a_part_not_known_yet',
+      });
+      expect(s, isNotNull);
+      expect(s!.speech, isNull);
+    });
+
     test(
       'a clip still being prepared says how far, without asking twice',
       () async {
@@ -314,6 +354,21 @@ void main() {
       expect([for (final l in b['lines'] as List) l['at_sec']], [2, 40]);
       expect(b['lines'].first['text'], 'https://appmonkey.io/api/');
       expect(jsonEncode(b), isNot(contains(backupsUrl)));
+    });
+
+    test('**the guard**: a clip with no transcript saved yet says the '
+        'server may keep subtitles, read by preparing it', () async {
+      final clip = clipIdFor(serverOnlyUrl);
+      await share(prepare: true);
+      final allowed = await tools().transcript(clip);
+      expect(allowed.isError, isTrue);
+      expect(allowed.text, contains('no transcript saved for this clip yet'));
+      expect(allowed.text, contains('metube_prepare_clip reads the subtitles'));
+      // Preparing not allowed: no tool the assistant cannot call.
+      await share(prepare: false);
+      final refused = await tools().transcript(clip);
+      expect(refused.text, contains('no transcript saved for this clip yet'));
+      expect(refused.text, isNot(contains('metube_prepare_clip')));
     });
 
     test('a clip whose screen was never read says how to read it', () async {

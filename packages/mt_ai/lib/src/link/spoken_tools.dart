@@ -208,11 +208,16 @@ extension SpokenTools on LibraryTools {
     if (clip == null) return (null, ToolAnswer.notInScope, null);
     final all = await library.transcriptsOf(clip);
     if (all.isEmpty) {
+      // Not "has none": the server may keep subtitles beside the file,
+      // which only preparing reads.
+      final prepare = (await library.snapshot()).prepare;
       return (
         null,
-        const ToolAnswer.error(
-          'MeTube has no transcript for this clip. Its title and details '
-          'are in metube_get_card.',
+        ToolAnswer.error(
+          'MeTube Ember has no transcript saved for this clip yet. '
+          '${prepare ? 'metube_prepare_clip reads the subtitles the server '
+                    'keeps beside the file, or transcribes the speech. ' : ''}'
+          'Its title and details are in metube_get_card.',
         ),
         null,
       );

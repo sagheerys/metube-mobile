@@ -103,7 +103,11 @@ void main() {
       ];
     });
 
-    ProviderContainer make(LinkSettings settings, {bool speech = false}) {
+    ProviderContainer make(
+      LinkSettings settings, {
+      bool speech = false,
+      List<Override> also = const [],
+    }) {
       final c = ProviderContainer(
         overrides: [
           keyValueStoreProvider.overrideWithValue(MemoryKeyValueStore()),
@@ -130,6 +134,7 @@ void main() {
           ] else
             transcriptStoreProvider.overrideWithValue(null),
           apiClientProvider.overrideWithValue(null),
+          ...also,
           linkDataFolderProvider.overrideWithValue(data),
           initialLinkSettingsProvider.overrideWithValue(settings),
           loggerProvider.overrideWithValue(
@@ -192,6 +197,32 @@ void main() {
       expect(status.screen, PreparePart.off);
       expect(files.requestOf(id).existsSync(), isFalse);
       expect(await files.isAlive(DateTime.now().toUtc()), isTrue);
+    }, timeout: const Timeout(Duration(seconds: 30)));
+
+    test('**the guard**: subtitles the server keeps beside the file are '
+        'told as read from the server now, not as had before', () async {
+      final c = make(
+        allowed,
+        speech: true,
+        also: [
+          transcriptForProvider.overrideWith(
+            (ref, key) async => Transcript(
+              canonicalUrl: key.canonicalUrl,
+              language: 'en',
+              source: 'captions',
+              fetchedAt: DateTime.utc(2026, 11, 22),
+              segments: const [],
+            ),
+          ),
+        ],
+      );
+      await c.read(linkEntriesProvider.future);
+      await ask(_kids);
+      final id = clipIdFor(_kids);
+      await until(
+        () => c.read(prepareWorkerProvider)[id]?.state == PrepareState.ready,
+      );
+      expect(c.read(prepareWorkerProvider)[id]!.speech, PreparePart.server);
     }, timeout: const Timeout(Duration(seconds: 30)));
 
     test('a clip with no transcript is transcribed through the queue, and '

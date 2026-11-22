@@ -169,7 +169,7 @@ Future<PreparePart> _speechPart(
       serverFilename: item.serverFilename,
     )).future,
   );
-  if (found != null) return PreparePart.had;
+  if (found != null) return PreparePart.server;
   final settings = ref.read(speechSettingsProvider);
   final queue = ref.read(speechQueueProvider);
   if (!settings.on ||

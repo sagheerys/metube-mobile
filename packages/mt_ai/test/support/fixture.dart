@@ -149,6 +149,8 @@ Future<PrepareStatus> writePrepared(
   PrepareState state = PrepareState.ready,
   DateTime? askedAt,
   DateTime? expiresAt,
+  PreparePart speech = PreparePart.done,
+  PreparePart screen = PreparePart.none,
 }) async {
   final files = PrepareFiles(data);
   final frames = [for (var i = 0; i < sheets * 9; i++) i * 3000];
@@ -167,8 +169,8 @@ Future<PrepareStatus> writePrepared(
     expiresAt: expiresAt ?? DateTime.utc(2026, 11, 20, 8, 1),
     frames: frames,
     sheets: [for (var i = 0; i < sheets; i++) frames.sublist(i * 9, i * 9 + 9)],
-    speech: PreparePart.done,
-    screen: PreparePart.none,
+    speech: speech,
+    screen: screen,
   );
   await files.writeStatus(status);
   return status;
