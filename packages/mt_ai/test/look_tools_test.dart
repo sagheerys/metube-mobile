@@ -45,11 +45,25 @@ void main() {
 
   /// Ember's side: answers the request with a finished look.
   void emberAnswers({LookFailure? failure}) {
+    // One tick at a time: on a busy machine the next tick comes while this
+    // one still reads, and both would take the same request.
+    var reading = false;
     final t = Timer.periodic(const Duration(milliseconds: 50), (t) async {
       final file = looks.requestOf(backups);
-      if (!file.existsSync()) return;
-      final r = (await LookFiles.readRequest(file))!;
-      file.deleteSync();
+      if (reading || !file.existsSync()) return;
+      reading = true;
+      final LookRequest r;
+      try {
+        // Still being written by the companion: read on a later tick.
+        final read = await LookFiles.readRequest(file);
+        if (read == null) return;
+        file.deleteSync();
+        r = read;
+      } on FileSystemException {
+        return;
+      } finally {
+        reading = false;
+      }
       t.cancel();
       final moments = r.region == null
           ? lookMoments(r.fromMs, r.toMs)

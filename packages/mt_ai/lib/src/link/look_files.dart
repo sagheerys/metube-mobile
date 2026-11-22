@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'library_snapshot.dart';
+import 'whole_file.dart';
 
 /// A closer look at a stretch of a clip: frames taken there on request,
 /// from one second to another, because the frames prepared for the whole
@@ -228,19 +229,16 @@ class LookFiles {
     int toMs,
     DateTime now, {
     LookRegion? region,
-  }) async {
-    final file = requestOf(clip);
-    await file.parent.create(recursive: true);
-    await file.writeAsString(
-      jsonEncode({
-        'clip': clip,
-        'fromMs': fromMs,
-        'toMs': toMs,
-        'at': now.toUtc().toIso8601String(),
-        if (region != null) 'region': region.wire,
-      }),
-    );
-  }
+  }) => writeRequestWhole(
+    requestOf(clip),
+    jsonEncode({
+      'clip': clip,
+      'fromMs': fromMs,
+      'toMs': toMs,
+      'at': now.toUtc().toIso8601String(),
+      if (region != null) 'region': region.wire,
+    }),
+  );
 
   /// The request in [file], or null for anything else.
   static Future<LookRequest?> readRequest(File file) async {

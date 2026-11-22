@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'library_snapshot.dart';
 import 'prepare_status.dart';
+import 'whole_file.dart';
 
 /// The files the companion and Ember share to prepare clips, all inside
 /// `link` in Ember's data folder. The companion only writes requests;
@@ -45,13 +46,10 @@ class PrepareFiles {
 
   /// Asks Ember to prepare [clip]. Asking again for the same clip
   /// replaces the request rather than queueing a second one.
-  Future<void> request(String clip, DateTime now) async {
-    final file = requestOf(clip);
-    await file.parent.create(recursive: true);
-    await file.writeAsString(
-      jsonEncode({'clip': clip, 'at': now.toUtc().toIso8601String()}),
-    );
-  }
+  Future<void> request(String clip, DateTime now) => writeRequestWhole(
+    requestOf(clip),
+    jsonEncode({'clip': clip, 'at': now.toUtc().toIso8601String()}),
+  );
 
   Future<PrepareStatus?> readStatus(String clip) async {
     final file = statusOf(clip);
