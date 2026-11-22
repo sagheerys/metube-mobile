@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,6 +42,27 @@ const _talk = 'https://www.youtube.com/watch?v=talk1';
 List<int> _frame(int shade, {int width = 360, int height = 640}) {
   final picture = img.Image(width: width, height: height);
   img.fill(picture, color: img.ColorRgb8(shade, shade, shade));
+  return img.encodeJpg(picture);
+}
+
+/// A picture of its own, 16 by 16 cells of shades drawn from [seed]: each
+/// [base] plus up to [spread], so no two are the same picture.
+List<int> _own(int seed, {int base = 0, int spread = 256}) {
+  final random = Random(seed);
+  final picture = img.Image(width: 64, height: 32);
+  for (var y = 0; y < 16; y++) {
+    for (var x = 0; x < 16; x++) {
+      final s = (base + random.nextInt(spread)).clamp(0, 255);
+      img.fillRect(
+        picture,
+        x1: x * 4,
+        y1: y * 2,
+        x2: x * 4 + 3,
+        y2: y * 2 + 1,
+        color: img.ColorRgb8(s, s, s),
+      );
+    }
+  }
   return img.encodeJpg(picture);
 }
 
@@ -266,7 +288,7 @@ void main() {
     final raw = Directory('${dir.path}/raw')..createSync();
     for (var i = 0; i < 100; i++) {
       File('${raw.path}/${'${i * 3000}'.padLeft(9, '0')}.jpg')
-          .writeAsBytesSync(_frame(i.isEven ? 30 : 220, width: 64, height: 36));
+          .writeAsBytesSync(_own(i));
     }
     final files = PrepareFiles(Directory('${dir.path}/d'));
     await files.folderOf(clipIdFor(_kids)).create(recursive: true);
@@ -292,9 +314,11 @@ void main() {
       // One scene that keeps moving a little, and a page shown for two
       // frames where an even ninety, or filling the widest stretches,
       // would not look.
-      final shade = i == 103 || i == 104 ? 230 : (i.isEven ? 40 : 46);
-      File('${raw.path}/${'${i * 3000}'.padLeft(9, '0')}.jpg')
-          .writeAsBytesSync(_frame(shade, width: 64, height: 36));
+      File('${raw.path}/${'${i * 3000}'.padLeft(9, '0')}.jpg').writeAsBytesSync(
+        i == 103 || i == 104
+            ? _frame(230, width: 64, height: 36)
+            : _own(i, base: 40, spread: 20),
+      );
     }
     final files = PrepareFiles(Directory('${dir.path}/d'));
     await files.folderOf(clipIdFor(_kids)).create(recursive: true);
@@ -312,6 +336,29 @@ void main() {
     expect(heard.last, 100);
     expect(heard.length, greaterThan(20));
     expect(made.frames.first, 0);
+  });
+
+  test('**the guard**: a picture a long clip keeps coming back to reaches '
+      'the sheets once', () async {
+    final raw = Directory('${dir.path}/raw')..createSync();
+    // A presenter cut back to after every page: every ninth frame.
+    bool back(int i) => i % 9 == 4;
+    for (var i = 0; i < 270; i++) {
+      File('${raw.path}/${'${i * 3000}'.padLeft(9, '0')}.jpg').writeAsBytesSync(
+        back(i)
+            ? _frame(230, width: 64, height: 36)
+            : _own(i, base: 40, spread: 20),
+      );
+    }
+    final files = PrepareFiles(Directory('${dir.path}/d'));
+    await files.folderOf(clipIdFor(_kids)).create(recursive: true);
+    final made = await composeFrames(
+      raw: raw,
+      files: files,
+      clip: clipIdFor(_kids),
+    );
+    expect(made.frames, hasLength(PrepareLimits.maxFrames));
+    expect(made.frames.where((ms) => back(ms ~/ 3000)), hasLength(1));
   });
 
   group('the page', () {

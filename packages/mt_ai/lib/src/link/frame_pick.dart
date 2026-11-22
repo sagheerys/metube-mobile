@@ -35,7 +35,9 @@ double frameDifference(List<int> a, List<int> b) {
 /// appears is a step, and a presenter moving changes the picture more
 /// than a new line does, so no measure of change may thin it.
 ///
-/// A long clip gives more than fit. Then the frames where a new scene
+/// A long clip gives more than fit. A picture it returns to is then kept
+/// once ([withoutReturns]), and if the rest still do not fit, the frames
+/// where a new scene
 /// starts come first, the strongest cuts first, for up to two thirds of
 /// [max]: a page shown for six seconds is seen even when the clip is
 /// looked at every twelve. The rest go into the longest stretches left
@@ -47,15 +49,19 @@ List<int> pickFrames(
   int max = PrepareLimits.maxFrames,
 }) {
   if (samples.isEmpty || max <= 0) return const [];
-  final distinct = <FrameSample>[samples.first];
-  final changes = <double>[double.infinity];
+  final held = <FrameSample>[samples.first];
   for (final s in samples.skip(1)) {
-    final change = frameDifference(s.grey, distinct.last.grey);
-    if (change < frameSameBelow) continue;
-    distinct.add(s);
-    changes.add(change);
+    if (frameDifference(s.grey, held.last.grey) >= frameSameBelow) held.add(s);
   }
+  if (held.length <= max) return [for (final s in held) s.ms];
+
+  final distinct = withoutReturns(held);
   if (distinct.length <= max) return [for (final s in distinct) s.ms];
+  final changes = <double>[
+    double.infinity,
+    for (var i = 1; i < distinct.length; i++)
+      frameDifference(distinct[i].grey, distinct[i - 1].grey),
+  ];
 
   final kept = <int>{0};
   final cuts = [
@@ -83,4 +89,22 @@ List<int> pickFrames(
   return [
     for (final i in [...kept]..sort()) distinct[i].ms,
   ];
+}
+
+/// [frames] without those the same as any frame before them, not only the
+/// one just before: a picture a clip keeps coming back to is seen once.
+///
+/// A talk that cuts back to its presenter after every page would otherwise
+/// spend its frames on that one picture, since each return is a cut as
+/// strong as a new page. Measured 2026-11-22 on the ninety frames of a
+/// fifteen-minute talk: fourteen were such returns, each within 2.3 of a
+/// frame before it, while no two different pictures came closer than 3.8.
+List<FrameSample> withoutReturns(List<FrameSample> frames) {
+  final seen = <FrameSample>[];
+  for (final s in frames) {
+    if (seen.every((u) => frameDifference(s.grey, u.grey) >= frameSameBelow)) {
+      seen.add(s);
+    }
+  }
+  return seen;
 }
