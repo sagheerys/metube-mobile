@@ -100,13 +100,35 @@ class PrepareWorker extends Notifier<Map<String, PrepareStatus>> {
 
   /// Erases the frames of every clip not being prepared right now. What
   /// was read and transcribed stays in the library.
+  ///
+  /// What is on disk is erased, not only what this window shows: a clip
+  /// prepared by another Ember window, or after this one last looked,
+  /// would otherwise keep a ready status the companion goes on answering
+  /// from for a day, and preparing it again would do nothing.
   Future<void> eraseFrames() async {
     final files = ref.read(prepareFilesProvider);
     if (files == null) return;
-    for (final id in [...state.keys]) {
+    final ids = {...state.keys};
+    try {
+      if (await files.prepared.exists()) {
+        await for (final e in files.prepared.list()) {
+          final name = e.uri.pathSegments.where((p) => p.isNotEmpty).last;
+          if (e is Directory && SnapshotClip.isClipId(name)) ids.add(name);
+        }
+      }
+    } on FileSystemException catch (e) {
+      _log('prepared frames not listed: ${e.message}');
+    }
+    for (final id in ids) {
       if (id == _current || _queue.contains(id)) continue;
-      state = {...state}..remove(id);
       await deleteQuietly(files.folderOf(id));
+      // A status Windows would not let go of stays shown, as it is still
+      // what the companion reads.
+      if (await files.statusOf(id).exists()) {
+        _log('prepared frames not erased: $id');
+      } else {
+        state = {...state}..remove(id);
+      }
     }
   }
 

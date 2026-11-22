@@ -268,7 +268,10 @@ final List<ToolSpec> catalog = [
         ),
         'to_sec': JsonSchema.integer(
           minimum: 1,
-          description: 'End of that stretch, at most 120 seconds on.',
+          description:
+              'End of that stretch, at most 120 seconds on. Up to nine '
+              'frames are spread over it, so 8 seconds or less gives one '
+              'each second, for something shown only briefly.',
         ),
         'region': JsonSchema.string(
           enumValues: [for (final r in LookRegion.values) r.wire],

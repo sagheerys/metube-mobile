@@ -138,6 +138,24 @@ void main() {
       expect(PrepareFiles(f.dir).statusOf(backups).existsSync(), isFalse);
     });
 
+    test('**the guard**: a wide stretch says how far apart its frames are '
+        'and how to see closer; eight seconds says nothing more', () async {
+      emberAnswers();
+      final wide = body(
+        await tools(wait: const Duration(seconds: 5))
+            .frames(backups, fromSec: 400, toSec: 425),
+      );
+      expect(wide['seconds_between_frames'], 3.1);
+      expect(wide['next'], contains('8 seconds or less gives one frame'));
+      emberAnswers();
+      final close = body(
+        await tools(wait: const Duration(seconds: 5))
+            .frames(backups, fromSec: 406, toSec: 414),
+      );
+      expect(close['seconds_between_frames'], 1);
+      expect(close['next'], isNot(contains('seconds apart')));
+    });
+
     test('the same stretch again is answered from what was taken', () async {
       emberAnswers();
       await tools(wait: const Duration(seconds: 5))

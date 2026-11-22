@@ -22,6 +22,9 @@ abstract final class LookLimits {
   /// The closest two frames of a look.
   static const finest = Duration(seconds: 1);
 
+  /// The longest stretch whose frames are [finest] apart.
+  static int get finestSpan => (maxFrames - 1) * finest.inSeconds;
+
   /// How long a look is kept, as prepared frames are.
   static const life = Duration(hours: 24);
 

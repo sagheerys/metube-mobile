@@ -158,6 +158,8 @@ extension LookTools on LibraryTools {
         ..._where(s.fromMs, s.toMs, region),
         if (region == null)
           'frames_at_sec': [for (final ms in s.frames) ms ~/ 1000],
+        if (region == null && s.frames.length > 1)
+          'seconds_between_frames': _apart(s.frames),
         if (size case (final w?, final h?)) 'clip_resolution': '${w}x$h',
         'layout': region == null
             ? 'One sheet of up to nine frames, three to a row, read left to '
@@ -169,9 +171,9 @@ extension LookTools on LibraryTools {
                   'this second, at the clip\'s own resolution (shrunk only '
                   'past ${LookLimits.zoomLargest} pixels).',
         'next': region == null
-            ? 'Read what was said there with metube_get_transcript and '
-                  'from_sec. For small writing on one frame, call again '
-                  'with at_sec and region.'
+            ? '${_closer(s.frames)}Read what was said there with '
+                  'metube_get_transcript and from_sec. For small writing '
+                  'on one frame, call again with at_sec and region.'
             : 'Another part of the same frame: the same at_sec with another '
                   'region.',
       },
@@ -181,6 +183,25 @@ extension LookTools on LibraryTools {
   }
 
   static const _poll = Duration(milliseconds: 500);
+
+  /// The time between two frames of a look, to a tenth of a second.
+  static num _apart(List<int> frames) {
+    final tenths = ((frames[1] - frames[0]) / 100).round();
+    return tenths % 10 == 0 ? tenths ~/ 10 : tenths / 10;
+  }
+
+  /// Frames further apart than the finest step can pass over a brief
+  /// card or caption, so the assistant is told how to see it.
+  static String _closer(List<int> frames) {
+    if (frames.length < 2 ||
+        frames[1] - frames[0] <= LookLimits.finest.inMilliseconds) {
+      return '';
+    }
+    final span = LookLimits.finestSpan;
+    return 'These frames are ${_apart(frames)} seconds apart, so something '
+        'shown more briefly can fall between them: a stretch of $span '
+        'seconds or less gives one frame each second. ';
+  }
 
   static const _closed = ToolAnswer.error(
     'MeTube Ember is not open on this computer, and only it can take a '
