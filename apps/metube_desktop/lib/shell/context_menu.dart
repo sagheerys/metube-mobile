@@ -10,14 +10,26 @@ class EmberMenuEntry<T> {
     this.label, {
     this.danger = false,
     this.shortcut,
-  }) : assert(value != null);
+  }) : assert(value != null),
+       heading = false;
+
+  /// A group's name above its entries, not itself a choice.
+  const EmberMenuEntry.heading(this.label)
+    : value = null,
+      icon = null,
+      danger = false,
+      shortcut = null,
+      heading = true;
 
   const EmberMenuEntry.divider()
     : value = null,
       icon = null,
       label = '',
       danger = false,
-      shortcut = null;
+      shortcut = null,
+      heading = false;
+
+  final bool heading;
 
   final T? value;
   final MTIconData? icon;
@@ -128,6 +140,15 @@ Future<T?> showEmberMenu<T>(
                   ),
                 ],
               ],
+            ),
+          )
+        else if (entry.heading)
+          PopupMenuItem<T>(
+            enabled: false,
+            height: row * 0.75,
+            child: Text(
+              entry.label,
+              style: text.labelSmall?.copyWith(color: p.ink3),
             ),
           )
         else

@@ -44,15 +44,18 @@ extension _Requests on AutoTagger {
   ) async {
     if (cancel?.isCancelled ?? false) throw AiFailure(AiFailureKind.cancelled);
     final host = provider.endpoint.host;
-    Future<void> count(String model, AiUsage usage, String outcome) async =>
-        ledger?.record(
-          task: 'tags',
-          host: host,
-          model: model,
-          usage: usage,
-          outcome: outcome,
-          estimated: outcome == 'ok' ? request.estimatedInputTokens : null,
-        );
+    Future<void> count(String model, AiUsage usage, String outcome) async {
+      spent += usage.input + usage.output;
+      await ledger?.record(
+        task: 'tags',
+        host: host,
+        model: model,
+        usage: usage,
+        outcome: outcome,
+        estimated: outcome == 'ok' ? request.estimatedInputTokens : null,
+      );
+    }
+
     final AiReply reply;
     try {
       reply = await provider.complete(request, cancel: cancel);

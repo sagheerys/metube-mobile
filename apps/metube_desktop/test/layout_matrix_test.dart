@@ -376,6 +376,7 @@ void main() {
     EmberRoutes.playlists,
     EmberRoutes.channels,
     EmberRoutes.settings,
+    EmberSettingsPane.autoTags.route,
   ]) {
     testWidgets('the place $place', (tester) async {
       await expectNoOverflow(

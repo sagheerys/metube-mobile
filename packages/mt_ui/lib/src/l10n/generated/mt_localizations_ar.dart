@@ -325,6 +325,20 @@ class MTLocalizationsAr extends MTLocalizations {
       'الجهاز الذي يشغّل النموذج مطفأ أو خارج شبكتك.';
 
   @override
+  String aiMadeAutoTagged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'وسوم تلقائية على $count مقطع',
+      many: 'وسوم تلقائية على $count مقطعاً',
+      few: 'وسوم تلقائية على $count مقاطع',
+      two: 'وسوم تلقائية على مقطعين',
+      one: 'وسوم تلقائية على مقطع واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get aiMadeNothing => 'لم يُنتج شيء بعد.';
 
   @override
@@ -867,6 +881,66 @@ class MTLocalizationsAr extends MTLocalizations {
   String get aiSentTokens => 'التوكن';
 
   @override
+  String get aiStarterAi => 'ذكاء اصطناعي';
+
+  @override
+  String get aiStarterBusiness => 'مال وأعمال';
+
+  @override
+  String get aiStarterCars => 'سيارات';
+
+  @override
+  String get aiStarterCooking => 'طبخ';
+
+  @override
+  String get aiStarterDocumentary => 'وثائقي';
+
+  @override
+  String get aiStarterEducation => 'تعليم';
+
+  @override
+  String get aiStarterEntertainment => 'ترفيه';
+
+  @override
+  String get aiStarterGaming => 'ألعاب';
+
+  @override
+  String get aiStarterHealth => 'صحة';
+
+  @override
+  String get aiStarterHistory => 'تاريخ';
+
+  @override
+  String get aiStarterKids => 'أطفال';
+
+  @override
+  String get aiStarterLanguages => 'لغات';
+
+  @override
+  String get aiStarterMusic => 'موسيقى';
+
+  @override
+  String get aiStarterNews => 'أخبار';
+
+  @override
+  String get aiStarterProgramming => 'برمجة';
+
+  @override
+  String get aiStarterReligion => 'قرآن ودين';
+
+  @override
+  String get aiStarterScience => 'علوم';
+
+  @override
+  String get aiStarterSports => 'رياضة';
+
+  @override
+  String get aiStarterTech => 'تقنية';
+
+  @override
+  String get aiStarterTravel => 'سفر';
+
+  @override
   String get aiSummarize => 'لخّص';
 
   @override
@@ -1332,6 +1406,314 @@ class MTLocalizationsAr extends MTLocalizations {
   @override
   String get autoSwitchDisabledHint =>
       'التبديل التلقائي مُعطّل، لذا يستخدم التطبيق عنوان السيرفر المحدد في الإعدادات.';
+
+  @override
+  String get autoTagsActAfter => 'بعدها';
+
+  @override
+  String get autoTagsActAfterHome =>
+      'كل مقطع جديد يُصنَّف وحده عند اكتمال تنزيله.';
+
+  @override
+  String autoTagsActAfterValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'كل مقطع جديد يُصنَّف وحده عند اكتمال تنزيله، حتى $count مقطع في اليوم.',
+      many:
+          'كل مقطع جديد يُصنَّف وحده عند اكتمال تنزيله، حتى $count مقطعاً في اليوم.',
+      few:
+          'كل مقطع جديد يُصنَّف وحده عند اكتمال تنزيله، حتى $count مقاطع في اليوم.',
+      two: 'كل مقطع جديد يُصنَّف وحده عند اكتمال تنزيله، حتى مقطعين في اليوم.',
+      one: 'كل مقطع جديد يُصنَّف وحده عند اكتمال تنزيله، حتى مقطع واحد في اليوم.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autoTagsActCost => 'الكلفة';
+
+  @override
+  String autoTagsActCostValue(String clips, String requests, String tokens) {
+    return '$clips في $requests، نحو $tokens توكن.';
+  }
+
+  @override
+  String get autoTagsActNotSent => 'لا يُرسل';
+
+  @override
+  String autoTagsActNotSentValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مقطع في مجلداتك ووسومك الخاصة.',
+      many: '$count مقطعاً في مجلداتك ووسومك الخاصة.',
+      few: '$count مقاطع في مجلداتك ووسومك الخاصة.',
+      two: 'مقطعان في مجلداتك ووسومك الخاصة.',
+      one: 'مقطع واحد في مجلداتك ووسومك الخاصة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autoTagsActSent => 'يُرسل';
+
+  @override
+  String get autoTagsActSentValue =>
+      'عنوان المقطع وقناته ومنصته ومجلده، ومقتطف من نصه إن وُجد.';
+
+  @override
+  String get autoTagsActTitle => 'تفعيل الوسوم التلقائية';
+
+  @override
+  String get autoTagsActTo => 'إلى';
+
+  @override
+  String get autoTagsActYours => 'وسومك';
+
+  @override
+  String get autoTagsActYoursValue =>
+      'التي وضعتها بيدك لا تُمسّ، وهي أول ما يدخل القائمة.';
+
+  @override
+  String get autoTagsApprove => 'صنّفها الآن';
+
+  @override
+  String autoTagsBusy(String done, String total) {
+    return 'يُصنَّف الآن: $done من $total';
+  }
+
+  @override
+  String get autoTagsBusyHint =>
+      'ما صُنِّف يظهر في المكتبة أولاً بأول. الإيقاف يحفظ ما اكتمل.';
+
+  @override
+  String autoTagsClipCost(String tokens) {
+    return 'نحو $tokens توكن';
+  }
+
+  @override
+  String get autoTagsClipNone =>
+      'لا وسم تلقائي لهذا المقطع: لم يجد النموذج وسماً بثقة كافية.';
+
+  @override
+  String get autoTagsClipNote =>
+      'اعتماده يجعله وسمك. وإزالته لا تعيده إلى هذا المقطع.';
+
+  @override
+  String autoTagsClips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مقطع',
+      many: '$count مقطعاً',
+      few: '$count مقاطع',
+      two: 'مقطعان',
+      one: 'مقطع واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autoTagsDelete => 'احذفها';
+
+  @override
+  String get autoTagsDeleteHint =>
+      'تُمحى من أجهزتك كلها. وإعادتها تعيد كلفة التصنيف.';
+
+  @override
+  String get autoTagsDetails => 'وسوم تلقائية';
+
+  @override
+  String get autoTagsHide => 'أخفِها';
+
+  @override
+  String get autoTagsHideHint => 'تبقى محفوظة وتعود عند التفعيل، بلا كلفة.';
+
+  @override
+  String get autoTagsKeep => 'اعتمده';
+
+  @override
+  String get autoTagsListEmpty =>
+      'تُبنى القائمة من عناوين مكتبتك حين يبدأ التصنيف.';
+
+  @override
+  String get autoTagsListFoot =>
+      'إعادة التسمية تسري على كل المقاطع، والاسم القديم يُحفظ مرادفاً فلا يعود وسماً ثانياً.';
+
+  @override
+  String get autoTagsListNote =>
+      'النموذج يختار منها وحدها، حتى ثلاثة وسوم لكل مقطع.';
+
+  @override
+  String get autoTagsListTitle => 'قائمة الوسوم';
+
+  @override
+  String get autoTagsModel => 'النموذج';
+
+  @override
+  String get autoTagsNoModel =>
+      'لم يُختر نموذج للوسوم التلقائية. اختره في صفحة المزوّد.';
+
+  @override
+  String get autoTagsNotYet => 'لم تُصنَّف المكتبة بعد.';
+
+  @override
+  String get autoTagsOffGo => 'أوقف';
+
+  @override
+  String get autoTagsOffHint =>
+      'متوقفة. تفعيلها يعرض ما يُرسل وكلفته قبل أن يبدأ شيء.';
+
+  @override
+  String get autoTagsOffNote =>
+      'في الحالين: الوسم الذي اعتمدته صار وسمك ويبقى.';
+
+  @override
+  String get autoTagsOffTitle => 'إيقاف الوسوم التلقائية';
+
+  @override
+  String get autoTagsOffValue => 'متوقفة';
+
+  @override
+  String get autoTagsOnValue => 'مفعّلة';
+
+  @override
+  String get autoTagsOtherModel => 'غيّر النموذج';
+
+  @override
+  String get autoTagsPause => 'أوقف مؤقتاً';
+
+  @override
+  String get autoTagsPaused => 'موقوف مؤقتاً. ما صُنِّف محفوظ.';
+
+  @override
+  String get autoTagsRemoveAll => 'أزله من كل المقاطع';
+
+  @override
+  String get autoTagsRemoveAllBody =>
+      'يخرج من القائمة أيضاً فلا يُعطى ثانيةً. ووسومك أنت لا تُمسّ.';
+
+  @override
+  String autoTagsRemoveAllTitle(String name) {
+    return 'أأزيل «$name» من كل المقاطع؟';
+  }
+
+  @override
+  String get autoTagsRemoveOne => 'أزله عن هذا المقطع';
+
+  @override
+  String get autoTagsRename => 'أعد تسميته';
+
+  @override
+  String get autoTagsRenameTitle => 'إعادة تسمية الوسم';
+
+  @override
+  String autoTagsRequests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب',
+      many: '$count طلباً',
+      few: '$count طلبات',
+      two: 'طلبين',
+      one: 'طلب واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autoTagsResume => 'أكمل';
+
+  @override
+  String get autoTagsRetag => 'أعد تصنيف هذا المقطع';
+
+  @override
+  String get autoTagsSection => 'تلقائية';
+
+  @override
+  String get autoTagsStatus => 'الحال';
+
+  @override
+  String get autoTagsStatusHint =>
+      'ما بقي بلا وسم عنوانه مبهم ولا نص له. يُعاد تصنيفه مرة واحدة حين يصله نص.';
+
+  @override
+  String get autoTagsSwitchHint =>
+      'تُصنَّف مكتبتك بحسب محتواها، ثم كل مقطع جديد عند اكتمال تنزيله. والوسوم التي وضعتها بيدك لا تُمسّ.';
+
+  @override
+  String get autoTagsTagLibrary => 'صنّف المكتبة';
+
+  @override
+  String get autoTagsTagRest => 'صنّف البقية';
+
+  @override
+  String get autoTagsTagThis => 'صنّف هذا المقطع';
+
+  @override
+  String autoTagsTagged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مقطع مصنَّف',
+      many: '$count مقطعاً مصنَّفاً',
+      few: '$count مقاطع مصنَّفة',
+      two: 'مقطعان مصنَّفان',
+      one: 'مقطع واحد مصنَّف',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autoTagsTagging => 'يُصنَّف…';
+
+  @override
+  String get autoTagsTryFive => 'جرّب على خمسة';
+
+  @override
+  String autoTagsTryFiveCost(String rest, String spent) {
+    return 'الكلفة الفعلية للخمسة: $spent توكناً. فبقية المكتبة نحو $rest.';
+  }
+
+  @override
+  String get autoTagsTryFiveLead =>
+      'خمسة مقاطع من مكتبتك بهذا النموذج. انظر هل الوسوم في محلها قبل أن تصنّف البقية.';
+
+  @override
+  String get autoTagsTryFiveNone => 'بلا وسم: عنوان مبهم ولا نص له';
+
+  @override
+  String get autoTagsTrying => 'يُصنَّف خمسة مقاطع…';
+
+  @override
+  String autoTagsUntagged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count بلا وسم',
+      many: '$count بلا وسم',
+      few: '$count بلا وسم',
+      two: 'اثنان بلا وسم',
+      one: 'واحد بلا وسم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String autoTagsWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مقطع جديد ينتظر: تجاوز سقف اليوم.',
+      many: '$count مقطعاً جديداً ينتظر: تجاوز سقف اليوم.',
+      few: '$count مقاطع جديدة تنتظر: تجاوزت سقف اليوم.',
+      two: 'مقطعان جديدان ينتظران: تجاوزا سقف اليوم.',
+      one: 'مقطع جديد ينتظر: تجاوز سقف اليوم.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get autoUrlSwitching => 'التبديل التلقائي للعنوان';

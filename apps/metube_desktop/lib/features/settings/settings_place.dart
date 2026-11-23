@@ -18,6 +18,7 @@ import 'logs_pane.dart';
 import 'pane_entry.dart';
 import 'privacy/ai_off_line.dart';
 import 'privacy/privacy_pane.dart';
+import 'provider/auto_tags_pane.dart';
 import 'provider/provider_pane.dart';
 import 'simple_panes.dart';
 import 'sync_pane.dart';
@@ -94,7 +95,7 @@ class SettingsPlace extends StatelessWidget {
           // nothing, and an entry below the fold that was never built could
           // never be brought into view.
           child: KeepChosenInView(
-            chosen: pane,
+            chosen: pane.parent ?? pane,
             isChosen: (w) => w is PaneEntry && w.selected,
             padding: const EdgeInsets.all(MTSpace.md),
             child: Column(
@@ -127,7 +128,7 @@ class SettingsPlace extends StatelessWidget {
                     PaneEntry(
                       key: ValueKey(entry),
                       pane: entry,
-                      selected: entry == pane,
+                      selected: entry == (pane.parent ?? pane),
                       onTap: () => context.go(entry.route),
                     ),
                 ],
@@ -176,6 +177,15 @@ class SettingsPlace extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        if (pane.parent case final parent?)
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: MTLinkButton(
+                              label: paneTitle(l, parent),
+                              icon: MTIcons.back,
+                              onPressed: () => context.go(parent.route),
+                            ),
+                          ),
                         Text(
                           paneTitle(l, pane),
                           style: text.headlineSmall?.copyWith(color: p.ink),
@@ -204,6 +214,7 @@ class SettingsPlace extends StatelessWidget {
                           EmberSettingsPane.speech => const SpeechPane(),
                           EmberSettingsPane.screen => const ScreenPane(),
                           EmberSettingsPane.privacy => const PrivacyPane(),
+                          EmberSettingsPane.autoTags => const AutoTagsPane(),
                         },
                       ],
                     ),
@@ -238,4 +249,5 @@ String paneTitle(MTLocalizations l, EmberSettingsPane pane) => switch (pane) {
   EmberSettingsPane.speech => l.desktopSpeechTitle,
   EmberSettingsPane.screen => l.desktopScreenTitle,
   EmberSettingsPane.privacy => l.aiPrivacyTitle,
+  EmberSettingsPane.autoTags => l.aiTaskTags,
 };

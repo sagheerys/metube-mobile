@@ -6,6 +6,7 @@ import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
 import 'package:mt_ui/mt_ui.dart' show MTTableColumn, MTTableSort;
 
+import '../../data/ai/auto_tags_data.dart';
 import '../../data/ai/card_data.dart';
 import '../../data/library_data.dart';
 import '../../di.dart';
@@ -132,21 +133,33 @@ final visibleLibraryProvider =
             ? AsyncError(all.error!, all.stackTrace ?? StackTrace.empty)
             : const AsyncLoading();
       }
+      // **A tag by its name gathers the user's and the AI's**: with any of
+      // the AI's about, the tags are filtered here, over both.
+      final autos = ref.watch(autoTagNamesByClipProvider);
+      final byTags =
+          autos.isNotEmpty &&
+          (options.tags.isNotEmpty || options.excludedTags.isNotEmpty);
+      bool tagged(LibraryItem i) {
+        final names = {...i.tags, ...?autos[i.canonicalUrl]};
+        return (options.tags.isEmpty || names.any(options.tags.contains)) &&
+            !names.any(options.excludedTags.contains);
+      }
+
       final summaries = ref.watch(summaryOnlyProvider)
           ? ref.watch(cardUrlsProvider).valueOrNull ?? const <String>{}
           : null;
       return AsyncData(
         buildLibraryView(
-          summaries == null
-              ? items
-              : [
-                  for (final i in items)
-                    if (summaries.contains(i.canonicalUrl)) i,
-                ],
+          [
+            for (final i in items)
+              if ((summaries?.contains(i.canonicalUrl) ?? true) &&
+                  (!byTags || tagged(i)))
+                i,
+          ],
           scope: scope,
           type: options.type,
-          tags: options.tags,
-          excludedTags: options.excludedTags,
+          tags: byTags ? const {} : options.tags,
+          excludedTags: byTags ? const {} : options.excludedTags,
           platform: options.platform,
           folder: options.folder,
           sort: options.sort,
@@ -174,6 +187,21 @@ final libraryTagsProvider = Provider<List<String>>((ref) {
   for (final item in ref.watch(libraryItemsProvider).valueOrNull ?? []) {
     for (final tag in item.tags) {
       counts[tag] = (counts[tag] ?? 0) + 1;
+    }
+  }
+  return (counts.entries.toList()..sort((a, b) => b.value.compareTo(a.value)))
+      .map((e) => e.key)
+      .toList();
+});
+
+/// The AI's tags not among the user's own, most used first: a group of
+/// their own in the tags menu.
+final libraryAutoTagsProvider = Provider<List<String>>((ref) {
+  final own = ref.watch(libraryTagsProvider).toSet();
+  final counts = <String, int>{};
+  for (final names in ref.watch(autoTagNamesByClipProvider).values) {
+    for (final name in names) {
+      if (!own.contains(name)) counts[name] = (counts[name] ?? 0) + 1;
     }
   }
   return (counts.entries.toList()..sort((a, b) => b.value.compareTo(a.value)))

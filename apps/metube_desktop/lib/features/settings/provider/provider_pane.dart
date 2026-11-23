@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../../../data/ai/auto_tags_data.dart';
 import '../../../data/ai/provider_data.dart';
 import '../../../router.dart';
 import '../../ai/ai_failure_text.dart';
@@ -195,10 +196,32 @@ class _ProviderPaneState extends ConsumerState<ProviderPane> {
         for (final task in AiTask.values)
           SettingLine(
             title: taskName(l, task),
-            value: s.models[task] ?? l.aiProviderNoModel,
-            trailing: MTLinkButton(
-              label: l.aiProviderEdit,
-              onPressed: () => unawaited(_pickModel(task, s.models[task])),
+            value: task == AiTask.tags
+                ? mtMetaLine([
+                    s.models[task] ?? l.aiProviderNoModel,
+                    if (ref.watch(autoTagsOnProvider).valueOrNull ?? false)
+                      l.autoTagsOnValue
+                    else
+                      l.autoTagsOffValue,
+                  ])
+                : s.models[task] ?? l.aiProviderNoModel,
+            trailing: Wrap(
+              spacing: MTSpace.sm,
+              alignment: WrapAlignment.end,
+              children: [
+                MTLinkButton(
+                  label: l.aiProviderEdit,
+                  onPressed: () => unawaited(_pickModel(task, s.models[task])),
+                ),
+                // The tags have a page of their own: the switch, the list
+                // and the work under way.
+                if (task == AiTask.tags)
+                  MTLinkButton(
+                    label: l.settings,
+                    onPressed: () =>
+                        context.go(EmberSettingsPane.autoTags.route),
+                  ),
+              ],
             ),
           ),
         if (local)

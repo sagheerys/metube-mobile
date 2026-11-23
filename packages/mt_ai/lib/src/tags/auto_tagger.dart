@@ -61,6 +61,10 @@ final class AutoTagger {
   /// The context of a local program; null for a provider on the internet.
   final int? contextTokens;
 
+  /// The tokens this tagger's requests were counted at, the provider's
+  /// own count: what "try on five" really cost.
+  int spent = 0;
+
   /// [word]'s name as shown: a starter tag in the interface's language.
   String nameOf(AutoTagWord word) =>
       (word.starter == null ? null : starterNames[word.starter]) ?? word.name;

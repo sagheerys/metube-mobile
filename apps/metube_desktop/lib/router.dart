@@ -23,11 +23,22 @@ enum EmberSettingsPane {
   provider,
   speech,
   screen,
-  privacy;
+  privacy,
+
+  /// A page of the provider's, opened from its line there: not in the
+  /// list of sections.
+  autoTags;
 
   /// **Each section has its own address**, so a message about a problem
   /// can open the very page that fixes it.
   String get route => '/settings/$name';
+
+  /// The section a page belongs to, with an arrow back to it; null for a
+  /// section of its own.
+  EmberSettingsPane? get parent => switch (this) {
+    autoTags => provider,
+    _ => null,
+  };
 }
 
 /// The addresses of the app's places.

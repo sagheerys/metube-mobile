@@ -62,6 +62,17 @@ extension AutoTagChanges on AutoTagStore {
   Future<void> nothingFor(Iterable<String> urls, AutoTagBasis from) =>
       mutex.run(() => _markSeen(urls, from));
 
+  /// Forgets that [urls] were tagged, so the next run sends them again:
+  /// "tag this clip again".
+  Future<void> forgetSeen(Iterable<String> urls) => mutex.run(() async {
+    final raw = StampedJson.object(
+      StampedJson.decode(await store.getString(AutoTagStore.seenKey)),
+    );
+    if (raw == null) return;
+    urls.forEach(raw.remove);
+    await _write(AutoTagStore.seenKey, raw);
+  });
+
   /// The user took [id] off [canonicalUrl]: it never comes back there.
   Future<void> reject(String canonicalUrl, String id) => mutex.run(() async {
     final rejected = await _rejections();

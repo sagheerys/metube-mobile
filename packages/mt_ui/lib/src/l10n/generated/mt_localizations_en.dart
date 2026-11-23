@@ -89,7 +89,7 @@ class MTLocalizationsEn extends MTLocalizations {
       'All AI is stopped: nothing is sent to a provider. What was made stays.';
 
   @override
-  String get aiAnswerCopied => 'The model\'s answer copied';
+  String get aiAnswerCopied => 'Model\'s answer copied';
 
   @override
   String get aiAutoPerDay => 'Automatic work per day';
@@ -329,6 +329,17 @@ class MTLocalizationsEn extends MTLocalizations {
   @override
   String get aiFailUnreachableLocal =>
       'The machine running the model is off or outside your network.';
+
+  @override
+  String aiMadeAutoTagged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'automatic tags on $count clips',
+      one: 'automatic tags on 1 clip',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get aiMadeNothing => 'Nothing made yet.';
@@ -845,6 +856,66 @@ class MTLocalizationsEn extends MTLocalizations {
   String get aiSentTokens => 'Tokens';
 
   @override
+  String get aiStarterAi => 'AI';
+
+  @override
+  String get aiStarterBusiness => 'Money and business';
+
+  @override
+  String get aiStarterCars => 'Cars';
+
+  @override
+  String get aiStarterCooking => 'Cooking';
+
+  @override
+  String get aiStarterDocumentary => 'Documentary';
+
+  @override
+  String get aiStarterEducation => 'Education';
+
+  @override
+  String get aiStarterEntertainment => 'Entertainment';
+
+  @override
+  String get aiStarterGaming => 'Gaming';
+
+  @override
+  String get aiStarterHealth => 'Health';
+
+  @override
+  String get aiStarterHistory => 'History';
+
+  @override
+  String get aiStarterKids => 'Kids';
+
+  @override
+  String get aiStarterLanguages => 'Languages';
+
+  @override
+  String get aiStarterMusic => 'Music';
+
+  @override
+  String get aiStarterNews => 'News';
+
+  @override
+  String get aiStarterProgramming => 'Programming';
+
+  @override
+  String get aiStarterReligion => 'Religion';
+
+  @override
+  String get aiStarterScience => 'Science';
+
+  @override
+  String get aiStarterSports => 'Sports';
+
+  @override
+  String get aiStarterTech => 'Tech';
+
+  @override
+  String get aiStarterTravel => 'Travel';
+
+  @override
   String get aiSummarize => 'Summarize';
 
   @override
@@ -1304,6 +1375,292 @@ class MTLocalizationsEn extends MTLocalizations {
   @override
   String get autoSwitchDisabledHint =>
       'Auto-switching is off, so the app uses the single Server URL from Settings.';
+
+  @override
+  String get autoTagsActAfter => 'After';
+
+  @override
+  String get autoTagsActAfterHome =>
+      'Every new clip is tagged on its own once it finishes downloading.';
+
+  @override
+  String autoTagsActAfterValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Every new clip is tagged on its own once it finishes downloading, up to $count a day.',
+      one: 'Every new clip is tagged on its own once it finishes downloading, up to 1 a day.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autoTagsActCost => 'Cost';
+
+  @override
+  String autoTagsActCostValue(String clips, String requests, String tokens) {
+    return '$clips in $requests, about $tokens tokens.';
+  }
+
+  @override
+  String get autoTagsActNotSent => 'Not sent';
+
+  @override
+  String autoTagsActNotSentValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clips in your private folders and tags.',
+      one: '1 clip in your private folders and tags.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autoTagsActSent => 'Sent';
+
+  @override
+  String get autoTagsActSentValue =>
+      'Each clip’s title, channel, platform and folder, and a piece of its transcript when it has one.';
+
+  @override
+  String get autoTagsActTitle => 'Turn on automatic tags';
+
+  @override
+  String get autoTagsActTo => 'To';
+
+  @override
+  String get autoTagsActYours => 'Your tags';
+
+  @override
+  String get autoTagsActYoursValue =>
+      'The ones you added by hand are never touched, and they are the first in the list.';
+
+  @override
+  String get autoTagsApprove => 'Tag them now';
+
+  @override
+  String autoTagsBusy(String done, String total) {
+    return 'Tagging now: $done of $total';
+  }
+
+  @override
+  String get autoTagsBusyHint =>
+      'What is tagged shows in the library as it goes. Pausing keeps what is done.';
+
+  @override
+  String autoTagsClipCost(String tokens) {
+    return 'about $tokens tokens';
+  }
+
+  @override
+  String get autoTagsClipNone =>
+      'No automatic tag for this clip: the model found none it was sure enough of.';
+
+  @override
+  String get autoTagsClipNote =>
+      'Keeping it makes it your tag. Removing it never brings it back to this clip.';
+
+  @override
+  String autoTagsClips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clips',
+      one: '1 clip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autoTagsDelete => 'Delete them';
+
+  @override
+  String get autoTagsDeleteHint =>
+      'Erased from all your devices. Bringing them back costs the tagging again.';
+
+  @override
+  String get autoTagsDetails => 'Automatic tags';
+
+  @override
+  String get autoTagsHide => 'Hide them';
+
+  @override
+  String get autoTagsHideHint =>
+      'They stay kept and come back when turned on, at no cost.';
+
+  @override
+  String get autoTagsKeep => 'Keep it';
+
+  @override
+  String get autoTagsListEmpty =>
+      'The list is made from your library’s titles when tagging starts.';
+
+  @override
+  String get autoTagsListFoot =>
+      'A rename applies to every clip, and the old name is kept as a synonym so it does not return as a second tag.';
+
+  @override
+  String get autoTagsListNote =>
+      'The model picks from this list only, up to three tags a clip.';
+
+  @override
+  String get autoTagsListTitle => 'Tag list';
+
+  @override
+  String get autoTagsModel => 'Model';
+
+  @override
+  String get autoTagsNoModel =>
+      'No model is chosen for automatic tags. Choose one in the provider page.';
+
+  @override
+  String get autoTagsNotYet => 'The library is not tagged yet.';
+
+  @override
+  String get autoTagsOffGo => 'Turn off';
+
+  @override
+  String get autoTagsOffHint =>
+      'Off. Turning them on shows what is sent and what it costs before anything starts.';
+
+  @override
+  String get autoTagsOffNote =>
+      'Either way: a tag you kept became yours and stays.';
+
+  @override
+  String get autoTagsOffTitle => 'Turn off automatic tags';
+
+  @override
+  String get autoTagsOffValue => 'Off';
+
+  @override
+  String get autoTagsOnValue => 'On';
+
+  @override
+  String get autoTagsOtherModel => 'Change the model';
+
+  @override
+  String get autoTagsPause => 'Pause';
+
+  @override
+  String get autoTagsPaused => 'Paused. What was tagged is kept.';
+
+  @override
+  String get autoTagsRemoveAll => 'Remove from every clip';
+
+  @override
+  String get autoTagsRemoveAllBody =>
+      'It leaves the list too, so it is not given again. Your own tags are not touched.';
+
+  @override
+  String autoTagsRemoveAllTitle(String name) {
+    return 'Remove “$name” from every clip?';
+  }
+
+  @override
+  String get autoTagsRemoveOne => 'Remove from this clip';
+
+  @override
+  String get autoTagsRename => 'Rename';
+
+  @override
+  String get autoTagsRenameTitle => 'Rename the tag';
+
+  @override
+  String autoTagsRequests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count requests',
+      one: '1 request',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autoTagsResume => 'Resume';
+
+  @override
+  String get autoTagsRetag => 'Tag this clip again';
+
+  @override
+  String get autoTagsSection => 'Automatic';
+
+  @override
+  String get autoTagsStatus => 'Status';
+
+  @override
+  String get autoTagsStatusHint =>
+      'Those left untagged have a vague title and no transcript. Each is tried once more when a transcript arrives.';
+
+  @override
+  String get autoTagsSwitchHint =>
+      'Your library is sorted by what each clip is about, then every new clip once it finishes downloading. Tags you added by hand are never touched.';
+
+  @override
+  String get autoTagsTagLibrary => 'Tag the library';
+
+  @override
+  String get autoTagsTagRest => 'Tag the rest';
+
+  @override
+  String get autoTagsTagThis => 'Tag this clip';
+
+  @override
+  String autoTagsTagged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clips tagged',
+      one: '1 clip tagged',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autoTagsTagging => 'Tagging…';
+
+  @override
+  String get autoTagsTryFive => 'Try on five';
+
+  @override
+  String autoTagsTryFiveCost(String rest, String spent) {
+    return 'What the five really cost: $spent tokens. The rest of the library is about $rest.';
+  }
+
+  @override
+  String get autoTagsTryFiveLead =>
+      'Five clips from your library with this model. See whether the tags fit before the rest is tagged.';
+
+  @override
+  String get autoTagsTryFiveNone => 'No tag: vague title and no transcript';
+
+  @override
+  String get autoTagsTrying => 'Tagging five clips…';
+
+  @override
+  String autoTagsUntagged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count without a tag',
+      one: '1 without a tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String autoTagsWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new clips wait: past today’s cap.',
+      one: '1 new clip waits: past today’s cap.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get autoUrlSwitching => 'Automatic URL switching';

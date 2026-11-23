@@ -227,7 +227,7 @@ abstract class MTLocalizations {
   /// No description provided for @aiAnswerCopied.
   ///
   /// In en, this message translates to:
-  /// **'The model\'s answer copied'**
+  /// **'Model\'s answer copied'**
   String get aiAnswerCopied;
 
   /// No description provided for @aiAutoPerDay.
@@ -613,6 +613,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'The machine running the model is off or outside your network.'**
   String get aiFailUnreachableLocal;
+
+  /// No description provided for @aiMadeAutoTagged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{automatic tags on 1 clip} other{automatic tags on {count} clips}}'**
+  String aiMadeAutoTagged(int count);
 
   /// No description provided for @aiMadeNothing.
   ///
@@ -1363,6 +1369,126 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Tokens'**
   String get aiSentTokens;
+
+  /// No description provided for @aiStarterAi.
+  ///
+  /// In en, this message translates to:
+  /// **'AI'**
+  String get aiStarterAi;
+
+  /// No description provided for @aiStarterBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Money and business'**
+  String get aiStarterBusiness;
+
+  /// No description provided for @aiStarterCars.
+  ///
+  /// In en, this message translates to:
+  /// **'Cars'**
+  String get aiStarterCars;
+
+  /// No description provided for @aiStarterCooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooking'**
+  String get aiStarterCooking;
+
+  /// No description provided for @aiStarterDocumentary.
+  ///
+  /// In en, this message translates to:
+  /// **'Documentary'**
+  String get aiStarterDocumentary;
+
+  /// No description provided for @aiStarterEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get aiStarterEducation;
+
+  /// No description provided for @aiStarterEntertainment.
+  ///
+  /// In en, this message translates to:
+  /// **'Entertainment'**
+  String get aiStarterEntertainment;
+
+  /// No description provided for @aiStarterGaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Gaming'**
+  String get aiStarterGaming;
+
+  /// No description provided for @aiStarterHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get aiStarterHealth;
+
+  /// No description provided for @aiStarterHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get aiStarterHistory;
+
+  /// No description provided for @aiStarterKids.
+  ///
+  /// In en, this message translates to:
+  /// **'Kids'**
+  String get aiStarterKids;
+
+  /// No description provided for @aiStarterLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages'**
+  String get aiStarterLanguages;
+
+  /// No description provided for @aiStarterMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get aiStarterMusic;
+
+  /// No description provided for @aiStarterNews.
+  ///
+  /// In en, this message translates to:
+  /// **'News'**
+  String get aiStarterNews;
+
+  /// No description provided for @aiStarterProgramming.
+  ///
+  /// In en, this message translates to:
+  /// **'Programming'**
+  String get aiStarterProgramming;
+
+  /// No description provided for @aiStarterReligion.
+  ///
+  /// In en, this message translates to:
+  /// **'Religion'**
+  String get aiStarterReligion;
+
+  /// No description provided for @aiStarterScience.
+  ///
+  /// In en, this message translates to:
+  /// **'Science'**
+  String get aiStarterScience;
+
+  /// No description provided for @aiStarterSports.
+  ///
+  /// In en, this message translates to:
+  /// **'Sports'**
+  String get aiStarterSports;
+
+  /// No description provided for @aiStarterTech.
+  ///
+  /// In en, this message translates to:
+  /// **'Tech'**
+  String get aiStarterTech;
+
+  /// No description provided for @aiStarterTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get aiStarterTravel;
 
   /// No description provided for @aiSummarize.
   ///
@@ -2155,6 +2281,408 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Auto-switching is off, so the app uses the single Server URL from Settings.'**
   String get autoSwitchDisabledHint;
+
+  /// No description provided for @autoTagsActAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After'**
+  String get autoTagsActAfter;
+
+  /// No description provided for @autoTagsActAfterHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Every new clip is tagged on its own once it finishes downloading.'**
+  String get autoTagsActAfterHome;
+
+  /// No description provided for @autoTagsActAfterValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Every new clip is tagged on its own once it finishes downloading, up to 1 a day.} other{Every new clip is tagged on its own once it finishes downloading, up to {count} a day.}}'**
+  String autoTagsActAfterValue(int count);
+
+  /// No description provided for @autoTagsActCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get autoTagsActCost;
+
+  /// No description provided for @autoTagsActCostValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{clips} in {requests}, about {tokens} tokens.'**
+  String autoTagsActCostValue(String clips, String requests, String tokens);
+
+  /// No description provided for @autoTagsActNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get autoTagsActNotSent;
+
+  /// No description provided for @autoTagsActNotSentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 clip in your private folders and tags.} other{{count} clips in your private folders and tags.}}'**
+  String autoTagsActNotSentValue(int count);
+
+  /// No description provided for @autoTagsActSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get autoTagsActSent;
+
+  /// No description provided for @autoTagsActSentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Each clip’s title, channel, platform and folder, and a piece of its transcript when it has one.'**
+  String get autoTagsActSentValue;
+
+  /// No description provided for @autoTagsActTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on automatic tags'**
+  String get autoTagsActTitle;
+
+  /// No description provided for @autoTagsActTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get autoTagsActTo;
+
+  /// No description provided for @autoTagsActYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tags'**
+  String get autoTagsActYours;
+
+  /// No description provided for @autoTagsActYoursValue.
+  ///
+  /// In en, this message translates to:
+  /// **'The ones you added by hand are never touched, and they are the first in the list.'**
+  String get autoTagsActYoursValue;
+
+  /// No description provided for @autoTagsApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag them now'**
+  String get autoTagsApprove;
+
+  /// No description provided for @autoTagsBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Tagging now: {done} of {total}'**
+  String autoTagsBusy(String done, String total);
+
+  /// No description provided for @autoTagsBusyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What is tagged shows in the library as it goes. Pausing keeps what is done.'**
+  String get autoTagsBusyHint;
+
+  /// No description provided for @autoTagsClipCost.
+  ///
+  /// In en, this message translates to:
+  /// **'about {tokens} tokens'**
+  String autoTagsClipCost(String tokens);
+
+  /// No description provided for @autoTagsClipNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No automatic tag for this clip: the model found none it was sure enough of.'**
+  String get autoTagsClipNone;
+
+  /// No description provided for @autoTagsClipNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeping it makes it your tag. Removing it never brings it back to this clip.'**
+  String get autoTagsClipNote;
+
+  /// No description provided for @autoTagsClips.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 clip} other{{count} clips}}'**
+  String autoTagsClips(int count);
+
+  /// No description provided for @autoTagsDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete them'**
+  String get autoTagsDelete;
+
+  /// No description provided for @autoTagsDeleteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Erased from all your devices. Bringing them back costs the tagging again.'**
+  String get autoTagsDeleteHint;
+
+  /// No description provided for @autoTagsDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic tags'**
+  String get autoTagsDetails;
+
+  /// No description provided for @autoTagsHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide them'**
+  String get autoTagsHide;
+
+  /// No description provided for @autoTagsHideHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They stay kept and come back when turned on, at no cost.'**
+  String get autoTagsHideHint;
+
+  /// No description provided for @autoTagsKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get autoTagsKeep;
+
+  /// No description provided for @autoTagsListEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The list is made from your library’s titles when tagging starts.'**
+  String get autoTagsListEmpty;
+
+  /// No description provided for @autoTagsListFoot.
+  ///
+  /// In en, this message translates to:
+  /// **'A rename applies to every clip, and the old name is kept as a synonym so it does not return as a second tag.'**
+  String get autoTagsListFoot;
+
+  /// No description provided for @autoTagsListNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The model picks from this list only, up to three tags a clip.'**
+  String get autoTagsListNote;
+
+  /// No description provided for @autoTagsListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag list'**
+  String get autoTagsListTitle;
+
+  /// No description provided for @autoTagsModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get autoTagsModel;
+
+  /// No description provided for @autoTagsNoModel.
+  ///
+  /// In en, this message translates to:
+  /// **'No model is chosen for automatic tags. Choose one in the provider page.'**
+  String get autoTagsNoModel;
+
+  /// No description provided for @autoTagsNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'The library is not tagged yet.'**
+  String get autoTagsNotYet;
+
+  /// No description provided for @autoTagsOffGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get autoTagsOffGo;
+
+  /// No description provided for @autoTagsOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off. Turning them on shows what is sent and what it costs before anything starts.'**
+  String get autoTagsOffHint;
+
+  /// No description provided for @autoTagsOffNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Either way: a tag you kept became yours and stays.'**
+  String get autoTagsOffNote;
+
+  /// No description provided for @autoTagsOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off automatic tags'**
+  String get autoTagsOffTitle;
+
+  /// No description provided for @autoTagsOffValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get autoTagsOffValue;
+
+  /// No description provided for @autoTagsOnValue.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get autoTagsOnValue;
+
+  /// No description provided for @autoTagsOtherModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the model'**
+  String get autoTagsOtherModel;
+
+  /// No description provided for @autoTagsPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get autoTagsPause;
+
+  /// No description provided for @autoTagsPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused. What was tagged is kept.'**
+  String get autoTagsPaused;
+
+  /// No description provided for @autoTagsRemoveAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from every clip'**
+  String get autoTagsRemoveAll;
+
+  /// No description provided for @autoTagsRemoveAllBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It leaves the list too, so it is not given again. Your own tags are not touched.'**
+  String get autoTagsRemoveAllBody;
+
+  /// No description provided for @autoTagsRemoveAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove “{name}” from every clip?'**
+  String autoTagsRemoveAllTitle(String name);
+
+  /// No description provided for @autoTagsRemoveOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from this clip'**
+  String get autoTagsRemoveOne;
+
+  /// No description provided for @autoTagsRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get autoTagsRename;
+
+  /// No description provided for @autoTagsRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename the tag'**
+  String get autoTagsRenameTitle;
+
+  /// No description provided for @autoTagsRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 request} other{{count} requests}}'**
+  String autoTagsRequests(int count);
+
+  /// No description provided for @autoTagsResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get autoTagsResume;
+
+  /// No description provided for @autoTagsRetag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag this clip again'**
+  String get autoTagsRetag;
+
+  /// No description provided for @autoTagsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get autoTagsSection;
+
+  /// No description provided for @autoTagsStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get autoTagsStatus;
+
+  /// No description provided for @autoTagsStatusHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Those left untagged have a vague title and no transcript. Each is tried once more when a transcript arrives.'**
+  String get autoTagsStatusHint;
+
+  /// No description provided for @autoTagsSwitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your library is sorted by what each clip is about, then every new clip once it finishes downloading. Tags you added by hand are never touched.'**
+  String get autoTagsSwitchHint;
+
+  /// No description provided for @autoTagsTagLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag the library'**
+  String get autoTagsTagLibrary;
+
+  /// No description provided for @autoTagsTagRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag the rest'**
+  String get autoTagsTagRest;
+
+  /// No description provided for @autoTagsTagThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag this clip'**
+  String get autoTagsTagThis;
+
+  /// No description provided for @autoTagsTagged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 clip tagged} other{{count} clips tagged}}'**
+  String autoTagsTagged(int count);
+
+  /// No description provided for @autoTagsTagging.
+  ///
+  /// In en, this message translates to:
+  /// **'Tagging…'**
+  String get autoTagsTagging;
+
+  /// No description provided for @autoTagsTryFive.
+  ///
+  /// In en, this message translates to:
+  /// **'Try on five'**
+  String get autoTagsTryFive;
+
+  /// No description provided for @autoTagsTryFiveCost.
+  ///
+  /// In en, this message translates to:
+  /// **'What the five really cost: {spent} tokens. The rest of the library is about {rest}.'**
+  String autoTagsTryFiveCost(String rest, String spent);
+
+  /// No description provided for @autoTagsTryFiveLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Five clips from your library with this model. See whether the tags fit before the rest is tagged.'**
+  String get autoTagsTryFiveLead;
+
+  /// No description provided for @autoTagsTryFiveNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No tag: vague title and no transcript'**
+  String get autoTagsTryFiveNone;
+
+  /// No description provided for @autoTagsTrying.
+  ///
+  /// In en, this message translates to:
+  /// **'Tagging five clips…'**
+  String get autoTagsTrying;
+
+  /// No description provided for @autoTagsUntagged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 without a tag} other{{count} without a tag}}'**
+  String autoTagsUntagged(int count);
+
+  /// No description provided for @autoTagsWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new clip waits: past today’s cap.} other{{count} new clips wait: past today’s cap.}}'**
+  String autoTagsWaiting(int count);
 
   /// No description provided for @autoUrlSwitching.
   ///

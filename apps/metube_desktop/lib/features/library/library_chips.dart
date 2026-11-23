@@ -31,6 +31,7 @@ class LibraryChips extends ConsumerWidget {
     final view = ref.read(libraryViewProvider.notifier);
     final platforms = ref.watch(platformCountsProvider(scope));
     final tags = ref.watch(libraryTagsProvider);
+    final autos = ref.watch(libraryAutoTagsProvider);
     final summaryOnly = ref.watch(summaryOnlyProvider);
     final anySummary =
         ref.watch(cardUrlsProvider).valueOrNull?.isNotEmpty ?? false;
@@ -109,7 +110,7 @@ class LibraryChips extends ConsumerWidget {
               onTap: () => _choosePlatform(chip, ref, platforms),
             ),
           ),
-        if (tags.isNotEmpty)
+        if (tags.isNotEmpty || autos.isNotEmpty)
           Builder(
             builder: (chip) => EmberPill(
               label: l.tags,
@@ -121,7 +122,7 @@ class LibraryChips extends ConsumerWidget {
               selected:
                   options.tags.isNotEmpty || options.excludedTags.isNotEmpty,
               opensMenu: true,
-              onTap: () => _chooseTags(chip, ref, tags),
+              onTap: () => _chooseTags(chip, ref, tags, autos),
             ),
           ),
       ],
@@ -162,20 +163,29 @@ class LibraryChips extends ConsumerWidget {
     BuildContext chip,
     WidgetRef ref,
     List<String> tags,
+    List<String> autos,
   ) async {
+    final l = chip.mtl;
     while (chip.mounted) {
       final options = ref.read(libraryViewProvider);
+      EmberMenuEntry<String> entry(String tag) => EmberMenuEntry(
+        tag,
+        options.tags.contains(tag)
+            ? MTIcons.check
+            : options.excludedTags.contains(tag)
+            ? MTIcons.close
+            : null,
+        mtName('#$tag'),
+      );
       final picked = await showEmberMenu<String>(chip, _under(chip), [
-        for (final tag in tags)
-          EmberMenuEntry(
-            tag,
-            options.tags.contains(tag)
-                ? MTIcons.check
-                : options.excludedTags.contains(tag)
-                ? MTIcons.close
-                : null,
-            mtName('#$tag'),
-          ),
+        for (final tag in tags) entry(tag),
+        // The AI's tags under their own name; one the user also has is
+        // in the user's group, and gathers both.
+        if (autos.isNotEmpty) ...[
+          if (tags.isNotEmpty) const EmberMenuEntry.divider(),
+          EmberMenuEntry.heading(l.autoTagsSection),
+          for (final tag in autos) entry(tag),
+        ],
       ]);
       if (picked == null) return;
       ref.read(libraryViewProvider.notifier).cycleTag(picked);

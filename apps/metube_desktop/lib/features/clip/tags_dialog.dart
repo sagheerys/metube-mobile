@@ -9,6 +9,7 @@ import 'package:mt_ui/mt_ui.dart';
 import '../../data/library_data.dart';
 import '../../shell/shell_metrics.dart';
 import '../../shell/ember_dialog.dart';
+import 'auto_tags_section.dart';
 
 /// One clip's tags: every tag in the library to tick or untick, and a
 /// field for a new one. Each change is written at once, as on the phone,
@@ -156,7 +157,16 @@ class _TagsDialogState extends ConsumerState<_TagsDialog> {
             Flexible(
               child: SingleChildScrollView(
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // The AI's tags belong to one clip: not shown for a
+                    // selection. Inside the scroll, so a short window with
+                    // large text still reaches the user's own below.
+                    if (widget.urls.length == 1)
+                      AutoTagsSection(
+                        url: widget.urls.single,
+                        onKept: () => unawaited(_load()),
+                      ),
                     for (final tag in _all)
                       CheckboxListTile(
                         dense: true,

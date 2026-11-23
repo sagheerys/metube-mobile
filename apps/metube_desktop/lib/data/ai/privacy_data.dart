@@ -9,6 +9,7 @@ import '../../di.dart';
 import '../screen/screen_data.dart';
 import '../sync_data.dart';
 import '../transcripts_data.dart';
+import 'auto_tags_data.dart';
 import 'card_data.dart';
 import 'provider_data.dart';
 
@@ -65,6 +66,7 @@ AiMade _made(Ref ref) => AiMade(
   transcripts: ref.read(transcriptStoreProvider),
   screen: ref.read(screenStoreProvider),
   badReplies: ref.read(aiBadRepliesProvider),
+  autoTags: ref.read(autoTagStoreProvider),
 );
 
 /// How much AI made on this computer, for the line before erasing it.
@@ -119,6 +121,7 @@ class AiEraser {
   void _refresh() => _ref
     ..invalidate(transcriptIndexProvider)
     ..invalidate(aiMadeProvider)
+    ..invalidate(autoTagViewProvider)
     ..invalidate(clipCardProvider)
     ..invalidate(cardUrlsProvider);
 }

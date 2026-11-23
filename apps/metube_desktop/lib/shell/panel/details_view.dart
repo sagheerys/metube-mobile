@@ -6,6 +6,7 @@ import 'package:mt_media/library.dart';
 import 'package:mt_media/mt_media.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../../data/ai/auto_tags_data.dart';
 import '../../data/library_data.dart';
 import '../../data/lists_data.dart';
 import '../../features/clip/clip_facts.dart';
@@ -39,6 +40,13 @@ class DetailsView extends ConsumerWidget {
     final tags = [
       for (final tag in entry?.tags ?? const <String>[])
         if (tag != MTConstants.favoritesSystemTag) tag,
+    ];
+    // The AI's tags on a line of their own; one the user approved is in
+    // the line above instead.
+    final autos = [
+      if (ref.watch(autoTagViewProvider).valueOrNull case final view?)
+        for (final t in view.beside(url, tags, (w) => autoTagLabel(l, w)))
+          autoTagLabel(l, view.words[t.id]!),
     ];
     final folder = switch (item.serverFilename) {
       final name? => ServerPath.folderOf(name),
@@ -74,6 +82,8 @@ class DetailsView extends ConsumerWidget {
           if (lists.isNotEmpty)
             row(l.inPlaylists, lists.map(mtName).join(l.listSeparator)),
           if (tags.isNotEmpty) row(l.tags, tags.join(l.listSeparator)),
+          if (autos.isNotEmpty)
+            row(l.autoTagsDetails, autos.join(l.listSeparator)),
           // Where it plays from only when the availability above is missing:
           // beside it, the two read as the same line twice.
           if (entry == null)
