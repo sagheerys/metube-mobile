@@ -53,3 +53,6 @@ export 'src/tags/auto_tag_view.dart';
 export 'src/tags/auto_tag_words.dart';
 export 'src/tags/auto_tagger.dart';
 export 'src/text/text_pack.dart';
+export 'src/translate/transcript_translator.dart';
+export 'src/translate/translate_check.dart';
+export 'src/translate/translate_prompt.dart';

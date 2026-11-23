@@ -206,4 +206,54 @@ void main() {
     expect(Transcript.baseLanguage('AR'), 'ar');
     expect(Transcript.baseLanguage('und'), 'und');
   });
+
+  group('a translation', () {
+    Transcript arabic({int lines = 1}) => Transcript(
+      canonicalUrl: sample.canonicalUrl,
+      language: 'ar',
+      source: Transcript.translation,
+      fetchedAt: DateTime.utc(2026, 11, 23),
+      model: 'deepseek-flash',
+      from: 'en-US',
+      segments: [
+        for (var i = 0; i < lines; i++)
+          TranscriptSegment(
+            start: Duration(seconds: i),
+            end: Duration(seconds: i + 1),
+            text: 'سطر $i',
+          ),
+      ],
+    );
+
+    test('keeps the language it was made from, and an older file without '
+        'it reads as none', () async {
+      await store.write(arabic());
+      final back = (await store.read(sample.canonicalUrl, 'ar'))!;
+      expect(back.from, 'en');
+      expect(back.model, 'deepseek-flash');
+      expect(back.machineMade, isTrue);
+      expect(Transcript.fromJson(sample.toJson())!.from, isNull);
+    });
+
+    test('**the guard**: one still under way is never read as a transcript, '
+        'and goes with its clip and with what AI made', () async {
+      await store.write(sample);
+      await store.writePart(arabic(lines: 2));
+      expect(
+        (await store.readPart(sample.canonicalUrl, 'ar'))!.segments,
+        hasLength(2),
+      );
+      expect((await store.readAll().toList()).map((t) => t.language), ['en']);
+      expect(await store.readFor(sample.canonicalUrl), hasLength(1));
+
+      final erased = await store.removeWhere((t) => t.machineMade);
+      expect(erased, 0, reason: 'never shown, so never counted');
+      expect(await store.readPart(sample.canonicalUrl, 'ar'), isNull);
+
+      await store.writePart(arabic(lines: 2));
+      await store.remove(sample.canonicalUrl);
+      expect(await store.readPart(sample.canonicalUrl, 'ar'), isNull);
+      expect(await store.readFor(sample.canonicalUrl), isEmpty);
+    });
+  });
 }

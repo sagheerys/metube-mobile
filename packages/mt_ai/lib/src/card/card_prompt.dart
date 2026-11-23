@@ -191,6 +191,11 @@ Map<String, Object?> get cardSchema {
 String languageName(String code) =>
     _languages[code.split(RegExp('[-_]')).first.toLowerCase()] ?? code;
 
+/// The languages a transcript can be translated into, by their codes:
+/// wider than the interface's, since a reader may want a language the app
+/// is not written in.
+List<String> get translationLanguages => _languages.keys.toList();
+
 const _languages = {
   'ar': 'Arabic',
   'en': 'English',
@@ -217,4 +222,9 @@ const _languages = {
   'vi': 'Vietnamese',
   'th': 'Thai',
   'bn': 'Bengali',
+  'el': 'Greek',
+  'cs': 'Czech',
+  'ro': 'Romanian',
+  'hu': 'Hungarian',
+  'sw': 'Swahili',
 };

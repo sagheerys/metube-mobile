@@ -100,11 +100,12 @@ class TranscriptStore {
     }
   }
 
-  /// Removes every language kept for one clip.
+  /// Removes every language kept for one clip, and any translation of it
+  /// still under way.
   Future<void> remove(String canonicalUrl) async {
     if (!await root.exists()) return;
     await for (final entry in root.list()) {
-      if (entry is! File || !entry.path.endsWith('.json')) continue;
+      if (entry is! File || !_heldHere(entry)) continue;
       final transcript = _decode(await entry.readAsString());
       if (transcript?.canonicalUrl == canonicalUrl) await entry.delete();
     }
@@ -112,18 +113,50 @@ class TranscriptStore {
 
   /// Removes every transcript [test] picks, whatever its clip and
   /// language, and says how many went.
+  /// A translation still under way is removed with them, uncounted: it
+  /// was never shown as a transcript.
   Future<int> removeWhere(bool Function(Transcript t) test) async {
     if (!await root.exists()) return 0;
     var count = 0;
     await for (final entry in root.list()) {
-      if (entry is! File || !entry.path.endsWith('.json')) continue;
+      if (entry is! File || !_heldHere(entry)) continue;
       final transcript = _decode(await entry.readAsString());
       if (transcript != null && test(transcript)) {
         await entry.delete();
-        count++;
+        if (!entry.path.endsWith(_part)) count++;
       }
     }
     return count;
+  }
+
+  static const _part = '.part';
+
+  bool _heldHere(File f) => f.path.endsWith('.json') || f.path.endsWith(_part);
+
+  /// What a translation has done so far, kept beside the finished files
+  /// under a name [readAll] never reads: a run cut short resumes from it,
+  /// and a half-made language is never shown as a transcript.
+  Future<void> writePart(Transcript part) async {
+    await root.create(recursive: true);
+    final file = _file('${nameFor(part.canonicalUrl, part.language)}$_part');
+    final temp = File('${file.path}.tmp');
+    await temp.writeAsString(jsonEncode(part.toJson()), flush: true);
+    await temp.rename(file.path);
+  }
+
+  /// The translation of [canonicalUrl] into [language] still under way.
+  Future<Transcript?> readPart(String canonicalUrl, String language) async {
+    final file = _file('${nameFor(canonicalUrl, language)}$_part');
+    if (!await file.exists()) return null;
+    final part = _decode(await file.readAsString());
+    return part?.canonicalUrl == canonicalUrl && part?.language == language
+        ? part
+        : null;
+  }
+
+  Future<void> removePart(String canonicalUrl, String language) async {
+    final file = _file('${nameFor(canonicalUrl, language)}$_part');
+    if (await file.exists()) await file.delete();
   }
 
   Future<bool> has(String canonicalUrl) async =>

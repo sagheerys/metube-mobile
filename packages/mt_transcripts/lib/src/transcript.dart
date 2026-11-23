@@ -95,6 +95,7 @@ class Transcript {
     required this.segments,
     this.reader = 1,
     this.model,
+    this.from,
   });
 
   /// The format written by this code. A reader meeting a higher number
@@ -134,10 +135,15 @@ class Transcript {
   /// again once, from its subtitle file, to gain them.
   final int reader;
 
-  /// The speech model that wrote a [speech] transcript, such as
-  /// `large-v3-turbo-q5_0`; null for subtitles. Optional in the file, so
-  /// an older app skips it and a file without it reads as null.
+  /// The model that wrote a machine-made transcript: the speech model of
+  /// a [speech] one, such as `large-v3-turbo-q5_0`, or the language model
+  /// of a [translation]; null for subtitles. Optional in the file, so an
+  /// older app skips it and a file without it reads as null.
   final String? model;
+
+  /// The language a [translation] was made from, such as `en`; null for
+  /// every other transcript. Optional in the file, as [model] is.
+  final String? from;
 
   bool get isEmpty => segments.isEmpty;
 
@@ -153,6 +159,7 @@ class Transcript {
     'segments': [for (final s in segments) s.toJson()],
     'reader': reader,
     'model': ?model,
+    'from': ?from,
   };
 
   /// The language alone, as the app asks for it: `ar` from `ar-orig` or
@@ -184,6 +191,10 @@ class Transcript {
       },
       model: switch (raw['model']) {
         final String m when m.isNotEmpty => m,
+        _ => null,
+      },
+      from: switch (raw['from']) {
+        final String f when f.isNotEmpty => baseLanguage(f),
         _ => null,
       },
     );
