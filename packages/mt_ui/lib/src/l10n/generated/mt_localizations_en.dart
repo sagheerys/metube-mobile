@@ -1474,6 +1474,9 @@ class MTLocalizationsEn extends MTLocalizations {
   }
 
   @override
+  String get autoTagsCounting => 'Counting…';
+
+  @override
   String get autoTagsDelete => 'Delete them';
 
   @override
@@ -1484,11 +1487,25 @@ class MTLocalizationsEn extends MTLocalizations {
   String get autoTagsDetails => 'Automatic tags';
 
   @override
+  String get autoTagsEmberNote =>
+      'Tagging the whole library, and every new clip, runs in MeTube Ember on the computer. What it tags arrives here through sync, even with this switch off.';
+
+  @override
+  String get autoTagsHere => 'Tagging from this phone';
+
+  @override
+  String get autoTagsHereHint =>
+      '“Tag this clip” appears among a clip’s tags, with its cost shown first.';
+
+  @override
   String get autoTagsHide => 'Hide them';
 
   @override
   String get autoTagsHideHint =>
       'They stay kept and come back when turned on, at no cost.';
+
+  @override
+  String get autoTagsInLibrary => 'In your library';
 
   @override
   String get autoTagsKeep => 'Keep it';
@@ -1504,6 +1521,9 @@ class MTLocalizationsEn extends MTLocalizations {
   @override
   String get autoTagsListNote =>
       'The model picks from this list only, up to three tags a clip.';
+
+  @override
+  String get autoTagsListShared => 'One for all your devices';
 
   @override
   String get autoTagsListTitle => 'Tag list';
@@ -1587,6 +1607,10 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get autoTagsSection => 'Automatic';
+
+  @override
+  String get autoTagsSheetNote =>
+      'A rename applies to every clip on all your devices. Removing it never brings it back to them.';
 
   @override
   String get autoTagsStatus => 'Status';

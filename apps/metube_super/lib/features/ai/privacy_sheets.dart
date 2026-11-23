@@ -19,6 +19,7 @@ List<String> madeLines(MTLocalizations l, AiMadeCount c) => [
   if (c.summaries > 0) l.aiMadeSummaries(c.summaries),
   if (c.transcriptions > 0) l.aiMadeTranscriptions(c.transcriptions),
   if (c.translations > 0) l.aiMadeTranslations(c.translations),
+  if (c.autoTagged > 0) l.aiMadeAutoTagged(c.autoTagged),
   if (c.screenTexts > 0) l.aiMadeScreenTexts(c.screenTexts),
 ];
 

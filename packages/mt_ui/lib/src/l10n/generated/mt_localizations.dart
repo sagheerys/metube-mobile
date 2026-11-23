@@ -2402,6 +2402,12 @@ abstract class MTLocalizations {
   /// **'{count, plural, =1{1 clip} other{{count} clips}}'**
   String autoTagsClips(int count);
 
+  /// No description provided for @autoTagsCounting.
+  ///
+  /// In en, this message translates to:
+  /// **'Counting…'**
+  String get autoTagsCounting;
+
   /// No description provided for @autoTagsDelete.
   ///
   /// In en, this message translates to:
@@ -2420,6 +2426,24 @@ abstract class MTLocalizations {
   /// **'Automatic tags'**
   String get autoTagsDetails;
 
+  /// No description provided for @autoTagsEmberNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Tagging the whole library, and every new clip, runs in MeTube Ember on the computer. What it tags arrives here through sync, even with this switch off.'**
+  String get autoTagsEmberNote;
+
+  /// No description provided for @autoTagsHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Tagging from this phone'**
+  String get autoTagsHere;
+
+  /// No description provided for @autoTagsHereHint.
+  ///
+  /// In en, this message translates to:
+  /// **'“Tag this clip” appears among a clip’s tags, with its cost shown first.'**
+  String get autoTagsHereHint;
+
   /// No description provided for @autoTagsHide.
   ///
   /// In en, this message translates to:
@@ -2431,6 +2455,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'They stay kept and come back when turned on, at no cost.'**
   String get autoTagsHideHint;
+
+  /// No description provided for @autoTagsInLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'In your library'**
+  String get autoTagsInLibrary;
 
   /// No description provided for @autoTagsKeep.
   ///
@@ -2455,6 +2485,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'The model picks from this list only, up to three tags a clip.'**
   String get autoTagsListNote;
+
+  /// No description provided for @autoTagsListShared.
+  ///
+  /// In en, this message translates to:
+  /// **'One for all your devices'**
+  String get autoTagsListShared;
 
   /// No description provided for @autoTagsListTitle.
   ///
@@ -2593,6 +2629,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Automatic'**
   String get autoTagsSection;
+
+  /// No description provided for @autoTagsSheetNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A rename applies to every clip on all your devices. Removing it never brings it back to them.'**
+  String get autoTagsSheetNote;
 
   /// No description provided for @autoTagsStatus.
   ///

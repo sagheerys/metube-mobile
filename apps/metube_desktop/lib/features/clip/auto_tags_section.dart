@@ -164,8 +164,14 @@ class _AutoTagRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: MTSpace.xxs),
       child: Row(
         children: [
-          Flexible(child: AutoTagChip(name)),
-          const Spacer(),
+          // The chip takes what it needs and the actions keep to the far
+          // end, so they line up down the list whatever each name's length.
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AutoTagChip(name),
+            ),
+          ),
           MTLinkButton(label: l.autoTagsKeep, onPressed: onKeep),
           IconButton(
             tooltip: l.autoTagsRemoveOne,

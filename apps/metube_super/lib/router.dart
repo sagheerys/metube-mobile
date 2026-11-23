@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import 'features/ai/auto_tags_screen.dart';
 import 'features/audio/audio_screen.dart';
 import 'features/batch/batch_screen.dart';
 import 'features/settings/language_screen.dart';
@@ -76,6 +77,11 @@ final router = GoRouter(
                           path: 'channel/:id',
                           builder: (_, state) =>
                               ChannelPage(id: state.pathParameters['id']!),
+                        ),
+                      if (pane == SettingsPane.provider)
+                        GoRoute(
+                          path: 'autoTags',
+                          builder: (_, _) => const AutoTagsScreen(),
                         ),
                     ],
                   ),

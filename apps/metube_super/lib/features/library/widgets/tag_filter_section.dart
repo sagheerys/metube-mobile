@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../../ai/auto_tags_data.dart';
 import '../../playlists/playlists_providers.dart';
 import '../library_providers.dart';
 
@@ -31,7 +32,15 @@ class _TagFilterSectionState extends ConsumerState<TagFilterSection> {
   Widget build(BuildContext context) {
     final counts =
         ref.watch(tagCountsProvider).valueOrNull ?? const <String, int>{};
-    if (counts.isEmpty) return const SizedBox.shrink();
+    // The AI's tags not among the user's own, with how many clips carry
+    // each; one the user also has is counted in the user's chip.
+    final autos = <String, int>{};
+    for (final names in ref.watch(autoTagNamesByClipProvider).values) {
+      for (final name in names) {
+        if (!counts.containsKey(name)) autos[name] = (autos[name] ?? 0) + 1;
+      }
+    }
+    if (counts.isEmpty && autos.isEmpty) return const SizedBox.shrink();
 
     final l10n = context.mtl;
     final options = ref.watch(libraryViewProvider);
@@ -83,6 +92,30 @@ class _TagFilterSectionState extends ConsumerState<TagFilterSection> {
               ),
           ],
         ),
+        if (autos.isNotEmpty) ...[
+          const SizedBox(height: MTSpace.md),
+          Text(
+            l10n.autoTagsSection,
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: p.ink3),
+          ),
+          const SizedBox(height: MTSpace.xs),
+          MTChipRow(
+            children: [
+              for (final tag in autos.keys.toList()..sort())
+                _TagChip(
+                  tag: tag,
+                  count: autos[tag]!,
+                  included: options.tags.contains(tag),
+                  excluded: options.excludedTags.contains(tag),
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    controller.cycleTag(tag);
+                  },
+                ),
+            ],
+          ),
+        ],
         const SizedBox(height: MTSpace.sm),
         Text(l10n.tagFilterHint, style: Theme.of(context).textTheme.bodySmall),
       ],

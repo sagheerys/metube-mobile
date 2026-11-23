@@ -4,12 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_ui/mt_ui.dart';
+import 'package:go_router/go_router.dart';
 
 import 'ai_failure_text.dart';
 import 'privacy_screen.dart' show AiOffBanner;
+import '../settings/settings_sections.dart';
+import 'auto_tags_data.dart';
+import 'auto_tags_screen.dart';
 import 'provider_data.dart';
 import 'provider_dialogs.dart';
 import 'provider_limits.dart';
+import 'provider_none.dart';
 import 'provider_parts.dart';
 import 'provider_wizard.dart';
 
@@ -83,9 +88,26 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
     await save(n == null || n <= 0 ? null : n);
   }
 
+  /// The tags page, open in this pane's place beside the settings list on
+  /// a tablet.
+  bool _tags = false;
+
+  /// Beside the list, the tags page takes this one's place with an arrow
+  /// back; on a phone it is a page of its own.
+  void _openTags() {
+    if (MTAdaptiveScaffold.hasEndPane(context)) {
+      setState(() => _tags = true);
+    } else {
+      context.go('${SettingsPane.provider.route}/autoTags');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.mtl;
+    if (_tags) {
+      return AutoTagsScreen(onBack: () => setState(() => _tags = false));
+    }
     final state = ref.watch(aiProviderStateProvider).valueOrNull;
     final s = state?.settings;
     return MTSettingsPage(
@@ -93,7 +115,7 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
       child: state == null
           ? const SizedBox.shrink()
           : s == null
-          ? const _NoProvider()
+          ? const NoProvider()
           : _rows(context, state, s),
     );
   }
@@ -219,13 +241,26 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
             for (final task in AiTask.values)
               ProviderRow(
                 title: taskName(l, task),
-                value: s.models[task] ?? l.aiProviderNoModel,
+                value: task == AiTask.tags
+                    ? mtMetaLine([
+                        s.models[task] ?? l.aiProviderNoModel,
+                        if (ref.watch(autoTagsHereProvider).valueOrNull ??
+                            false)
+                          l.autoTagsOnValue
+                        else
+                          l.autoTagsOffValue,
+                      ])
+                    : s.models[task] ?? l.aiProviderNoModel,
                 actions: [
                   MTLinkButton(
                     label: l.aiProviderEdit,
                     onPressed: () =>
                         unawaited(_pickModel(task, s.models[task])),
                   ),
+                  // The tags have a page of their own: this phone's switch
+                  // and the list every device tags from.
+                  if (task == AiTask.tags)
+                    MTLinkButton(label: l.settings, onPressed: _openTags),
                 ],
               ),
             if (local)
@@ -343,49 +378,6 @@ class _Usage extends ConsumerWidget {
               ),
             ],
           ),
-      ],
-    );
-  }
-}
-
-/// Before any provider on this phone.
-class _NoProvider extends StatelessWidget {
-  const _NoProvider();
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.mtl;
-    final p = MTThemeX.of(context).palette;
-    final text = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          l.aiProviderHintPhone,
-          style: text.bodyMedium?.copyWith(color: p.ink2),
-        ),
-        ProviderCard(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(MTSpace.md),
-              child: Column(
-                children: [
-                  Text(l.aiProviderNoneTitlePhone, style: text.titleMedium),
-                  const SizedBox(height: MTSpace.xs),
-                  Text(l.aiProviderNoneBodyPhone, textAlign: TextAlign.center),
-                  const SizedBox(height: MTSpace.md),
-                  FilledButton(
-                    onPressed: () => unawaited(openProviderWizard(context)),
-                    child: Text(l.aiProviderAdd),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: MTSpace.sm),
-        Bullet(l.aiProviderNoneSync, icon: MTIcons.swap),
-        Bullet(l.aiProviderNoneKey, icon: MTIcons.lock),
       ],
     );
   }

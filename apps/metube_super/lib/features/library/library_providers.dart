@@ -3,6 +3,7 @@ import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/mt_media.dart' show MediaShape;
 
 import '../../di.dart';
+import '../ai/auto_tags_data.dart';
 import '../ai/card_data.dart';
 import '../shared/async_view.dart';
 
@@ -202,20 +203,32 @@ final visibleLibraryProvider = Provider<AsyncValue<List<LibraryItem>>>((ref) {
   final cards = ref.watch(summaryOnlyProvider)
       ? ref.watch(cardUrlsProvider).valueOrNull ?? const <String>{}
       : null;
+  // **A tag by its name gathers the user's and the AI's**: with any of the
+  // AI's about, the tags are filtered here, over both.
+  final autos = ref.watch(autoTagNamesByClipProvider);
+  final byTags =
+      autos.isNotEmpty &&
+      (options.tags.isNotEmpty || options.excludedTags.isNotEmpty);
+  bool tagged(LibraryItem i) {
+    final names = {...i.tags, ...?autos[i.canonicalUrl]};
+    return (options.tags.isEmpty || names.any(options.tags.contains)) &&
+        !names.any(options.excludedTags.contains);
+  }
+
   return asyncViewOf(
     ref.watch(libraryItemsProvider),
     (items) => buildLibraryView(
-      cards == null
-          ? items
-          : [
-              for (final item in items)
-                if (cards.contains(item.canonicalUrl)) item,
-            ],
+      [
+        for (final item in items)
+          if ((cards?.contains(item.canonicalUrl) ?? true) &&
+              (!byTags || tagged(item)))
+            item,
+      ],
       scope: options.scope,
       type: options.type,
       query: options.query,
-      tags: options.tags,
-      excludedTags: options.excludedTags,
+      tags: byTags ? const {} : options.tags,
+      excludedTags: byTags ? const {} : options.excludedTags,
       platform: options.platform,
       channel: options.channel,
       folder: options.folder,

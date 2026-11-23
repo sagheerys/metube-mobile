@@ -10,6 +10,7 @@ import '../../di.dart';
 import '../sync/phone_sync.dart';
 import '../transcripts/transcripts_state.dart';
 import 'card_data.dart';
+import 'auto_tags_data.dart';
 import 'provider_data.dart';
 
 /// "Stop all AI", read in main before the first frame.
@@ -61,6 +62,7 @@ Future<AiMade> _made(Ref ref) async => AiMade(
   artifacts: ref.read(aiArtifactStoreProvider),
   transcripts: await ref.read(transcriptStoreProvider.future),
   badReplies: ref.read(aiBadRepliesProvider),
+  autoTags: ref.read(autoTagStoreProvider),
 );
 
 /// How much AI made on this phone, for the line before erasing it.

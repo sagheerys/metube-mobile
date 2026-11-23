@@ -62,13 +62,28 @@ class AutoTagWorker extends Notifier<AutoTagWork> {
 
   /// What tagging the library is expected to take, and how many private
   /// clips stay out of it, for the dialog before it starts.
+  ///
+  /// Counted as if every clip had a full piece of text: reading each clip's
+  /// card and transcript first took longer than the dialog can wait on a
+  /// library of a thousand clips, and an estimate a little high is the
+  /// honest side to err on.
   Future<({AutoTagEstimate estimate, int private})?> estimate() async {
     final tagger = await autoTaggerFor(ref);
     if (tagger == null) return null;
     final provider = tagger.provider;
     final open = <AutoTagClip>[];
     var private = 0;
-    for (final c in await _clips(_items)) {
+    final piece = 'x' * autoTagTextChars;
+    for (final i in _items) {
+      final c = AutoTagClip(
+        canonicalUrl: i.canonicalUrl,
+        title: i.title,
+        channel: i.uploader,
+        platform: i.platform.name,
+        folder: i.topFolder,
+        tags: i.tags,
+        text: piece,
+      );
       if (!provider.endpoint.local && await provider.keepsHome(c.ref)) {
         private++;
       } else {

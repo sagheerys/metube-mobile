@@ -64,7 +64,7 @@ class _TurnOnDialog extends ConsumerWidget {
               ),
               AsyncError(:final error) => failureText(l, error),
               AsyncData(value: null) => l.autoTagsNoModel,
-              _ => l.autoTagsTagging,
+              _ => l.autoTagsCounting,
             }),
             if (ask.valueOrNull case final e? when e.private > 0)
               _Fact(l.autoTagsActNotSent, l.autoTagsActNotSentValue(e.private)),

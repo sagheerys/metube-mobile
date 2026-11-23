@@ -1516,6 +1516,9 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
+  String get autoTagsCounting => 'يُحسب…';
+
+  @override
   String get autoTagsDelete => 'احذفها';
 
   @override
@@ -1526,10 +1529,24 @@ class MTLocalizationsAr extends MTLocalizations {
   String get autoTagsDetails => 'وسوم تلقائية';
 
   @override
+  String get autoTagsEmberNote =>
+      'تصنيف المكتبة كلها، وكل مقطع جديد، يجري في MeTube Ember على الكمبيوتر. وما يصنّفه يصل هنا بالمزامنة، ولو كان هذا المفتاح متوقفاً.';
+
+  @override
+  String get autoTagsHere => 'التصنيف من هذا الجوال';
+
+  @override
+  String get autoTagsHereHint =>
+      'يظهر «صنّف هذا المقطع» في وسوم المقطع، وقبله سطر بكلفته.';
+
+  @override
   String get autoTagsHide => 'أخفِها';
 
   @override
   String get autoTagsHideHint => 'تبقى محفوظة وتعود عند التفعيل، بلا كلفة.';
+
+  @override
+  String get autoTagsInLibrary => 'في مكتبتك';
 
   @override
   String get autoTagsKeep => 'اعتمده';
@@ -1545,6 +1562,9 @@ class MTLocalizationsAr extends MTLocalizations {
   @override
   String get autoTagsListNote =>
       'النموذج يختار منها وحدها، حتى ثلاثة وسوم لكل مقطع.';
+
+  @override
+  String get autoTagsListShared => 'واحدة لأجهزتك كلها';
 
   @override
   String get autoTagsListTitle => 'قائمة الوسوم';
@@ -1631,6 +1651,10 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get autoTagsSection => 'تلقائية';
+
+  @override
+  String get autoTagsSheetNote =>
+      'إعادة التسمية تسري على كل المقاطع في أجهزتك. والإزالة لا تعيده إليها أبداً.';
 
   @override
   String get autoTagsStatus => 'الحال';
