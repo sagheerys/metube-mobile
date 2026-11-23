@@ -817,6 +817,23 @@ class MTLocalizationsEn extends MTLocalizations {
   String get aiSave => 'Save';
 
   @override
+  String aiSearchMentionClips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'in $count clips',
+      one: 'in 1 clip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiSearchMentions => 'Mentioned in clips';
+
+  @override
+  String get aiSearchSummaries => 'In summaries';
+
+  @override
   String get aiSentAll => 'Full log';
 
   @override

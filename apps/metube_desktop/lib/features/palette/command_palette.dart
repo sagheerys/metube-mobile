@@ -4,20 +4,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mt_media/library.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../../data/ai/card_data.dart';
 import '../../data/library_data.dart';
 import '../../data/saved_searches.dart';
 import '../../data/transcripts_data.dart';
-import '../../di.dart';
 import '../../router.dart';
 import '../../shell/focus_regions.dart';
 import 'palette_grow.dart';
+import 'palette_ai_rows.dart';
 import 'palette_model.dart';
+import 'palette_open.dart';
 import 'palette_rows.dart';
 import '../../shell/search_lens.dart';
 import 'palette_keys.dart';
+
+export 'palette_open.dart' show playFromMoment;
 
 /// **The command palette** (Ctrl+K): it drops from the top of the window
 /// and searches titles and what was said inside clips together, and runs
@@ -46,21 +49,6 @@ Future<void> showCommandPalette(
   transitionBuilder: (context, animation, _, child) =>
       paletteTransition(context, animation, from, child),
 );
-
-/// Plays [item] from [start], the moment the words were said, and opens
-/// its page when it has a picture.
-Future<void> playFromMoment(
-  WidgetRef ref,
-  GoRouter router,
-  LibraryItem item,
-  Duration start,
-) async {
-  final player = ref.read(playerProvider);
-  await player.setLooping(false);
-  await player.playItems([toPlaylistItem(item)]);
-  await player.seek(start);
-  if (!item.isAudio) router.go(EmberRoutes.item(item.canonicalUrl));
-}
 
 class _Palette extends ConsumerStatefulWidget {
   const _Palette({required this.commands, required this.initial});
@@ -105,6 +93,7 @@ class _PaletteState extends ConsumerState<_Palette> {
       items: ref.watch(libraryItemsProvider).valueOrNull ?? const [],
       commands: widget.commands,
       index: ref.watch(transcriptIndexProvider).valueOrNull,
+      cards: ref.watch(searchedCardsProvider).valueOrNull ?? const {},
       savedQueries: {for (final s in saved) s.query},
     );
   }
@@ -118,6 +107,10 @@ class _PaletteState extends ConsumerState<_Palette> {
       for (final match in r.said)
         () =>
             unawaited(playFromMoment(ref, router, match.item, match.hit.start)),
+      for (final (:item, :hit) in r.summaries)
+        () => unawaited(openFound(ref, router, item, hit.at)),
+      for (final (:item, :at, mention: _) in r.mentions)
+        () => unawaited(openFound(ref, router, item, at)),
       for (final command in r.commands) command.run,
       if (r.canSave) _save,
     ];
@@ -162,7 +155,11 @@ class _PaletteState extends ConsumerState<_Palette> {
     final p = MTThemeX.of(context).palette;
     final results = _results();
     final actions = _actions(results);
-    _pages = results.titles.length + results.said.length;
+    _pages =
+        results.titles.length +
+        results.said.length +
+        results.summaries.length +
+        results.mentions.length;
     if (_selected >= actions.length) _selected = 0;
     var row = 0;
     Widget pick(String spoken, Widget Function(bool selected) build) {
@@ -248,6 +245,12 @@ class _PaletteState extends ConsumerState<_Palette> {
                           (on) =>
                               SaidRow(match: match, query: query, selected: on),
                         ),
+                      ...paletteSummarySections(
+                        l: l,
+                        results: results,
+                        query: query,
+                        pick: pick,
+                      ),
                       if (results.commands.isNotEmpty)
                         PaletteHeader(l.desktopPaletteCommands),
                       for (final command in results.commands)

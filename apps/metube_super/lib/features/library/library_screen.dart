@@ -12,6 +12,7 @@ import '../home/add_flow.dart';
 import '../shared/error_text.dart';
 import '../player/playback_providers.dart';
 import '../settings/settings_sections.dart';
+import '../ai/summary_results.dart';
 import '../transcripts/transcript_results.dart';
 import 'library_providers.dart';
 import 'widgets/downloads_sheet.dart';
@@ -238,11 +239,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     ),
             ),
           ],
-          // Words found only inside clips are still results: the
-          // transcript matches below stand in for the empty state.
+          // Words found only inside clips are still results: what was
+          // said, or the summaries, below stand in for the empty state.
           AsyncValue(valueOrNull: final value?)
-              when value.isEmpty &&
-                  ref.watch(transcriptResultsProvider).isEmpty =>
+              when value.isEmpty && !ref.watch(foundInsideClipsProvider) =>
             [
               SliverToBoxAdapter(
                 // **Say why it is empty** (audit 2026-10-30): with the
@@ -273,6 +273,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           _ => const <Widget>[],
         },
         const TranscriptResultsSliver(),
+        const SummaryResultsSliver(),
         const SliverToBoxAdapter(child: SizedBox(height: 140)),
       ],
     );

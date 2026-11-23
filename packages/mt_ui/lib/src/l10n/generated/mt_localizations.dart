@@ -1298,6 +1298,24 @@ abstract class MTLocalizations {
   /// **'Save'**
   String get aiSave;
 
+  /// No description provided for @aiSearchMentionClips.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{in 1 clip} other{in {count} clips}}'**
+  String aiSearchMentionClips(int count);
+
+  /// No description provided for @aiSearchMentions.
+  ///
+  /// In en, this message translates to:
+  /// **'Mentioned in clips'**
+  String get aiSearchMentions;
+
+  /// No description provided for @aiSearchSummaries.
+  ///
+  /// In en, this message translates to:
+  /// **'In summaries'**
+  String get aiSearchSummaries;
+
   /// No description provided for @aiSentAll.
   ///
   /// In en, this message translates to:

@@ -3,12 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:metube_desktop/data/ai/card_data.dart';
 import 'package:metube_desktop/data/saved_searches.dart';
 import 'package:metube_desktop/data/transcripts_data.dart';
 import 'package:metube_desktop/features/clip/clip_page.dart';
+import 'package:metube_desktop/features/palette/palette_ai_rows.dart';
 import 'package:metube_desktop/features/palette/palette_model.dart';
 import 'package:metube_desktop/features/palette/palette_rows.dart';
 import 'package:metube_desktop/shell/sidebar.dart';
+import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
@@ -57,6 +60,33 @@ TranscriptIndex _index() => TranscriptIndex()
   // A clip no longer in the library: its words have nothing to open.
   ..add(_said('https://youtu.be/gone0000000', [(5, 'replicate it all')]));
 
+/// Two cards: one about a backup tool with a point at 1:15, and one for a
+/// clip no longer in the library, which has nothing to open.
+Map<String, ClipCard> _cards() => {
+  'https://youtu.be/bbbbbbbbbbb': const ClipCard(
+    summary: 'Why a snapshot on the same disk is not a backup.',
+    basis: CardBasis(source: 'captions', language: 'en'),
+    points: [
+      (
+        at: Duration(seconds: 75),
+        text: 'Nightly copies with restic to a second box',
+      ),
+    ],
+    mentions: [
+      CardMention(
+        name: 'restic',
+        kind: MentionKind.tool,
+        evidence: MentionEvidence.spoken,
+        at: Duration(seconds: 75),
+      ),
+    ],
+  ),
+  'https://youtu.be/gone0000000': const ClipCard(
+    summary: 'restic everywhere',
+    basis: CardBasis(source: 'captions', language: 'en'),
+  ),
+};
+
 void main() {
   group('the ranking', () {
     PaletteCommand command(String label) =>
@@ -80,6 +110,23 @@ void main() {
       );
       expect(r.said.single.item.canonicalUrl, 'https://youtu.be/ccccccccccc');
       expect(r.said.single.hit.start, const Duration(seconds: 40));
+    });
+
+    test('**the guard**: what the summaries hold and what the clips named '
+        'are found, only in clips the library still has', () {
+      final r = paletteResults(
+        query: 'restic',
+        items: _library,
+        commands: const [],
+        cards: _cards(),
+      );
+      expect(r.summaries.map((m) => m.item.title), [
+        'Snapshots are not backups',
+      ]);
+      expect(r.summaries.single.hit.at, const Duration(seconds: 75));
+      expect(r.mentions.single.mention.name, 'restic');
+      expect(r.mentions.single.at, const Duration(seconds: 75));
+      expect(r.isEmpty, isFalse);
     });
 
     test('after > only commands, by their names', () {
@@ -123,6 +170,7 @@ void main() {
         library: _library,
         overrides: [
           transcriptIndexProvider.overrideWith((ref) async => _index()),
+          searchedCardsProvider.overrideWith((ref) async => _cards()),
         ],
       );
       await tester.pumpWidget(h.app());
@@ -200,6 +248,38 @@ void main() {
         'https://youtu.be/ccccccccccc',
       );
       expect(h.player.sought, const Duration(seconds: 40));
+    });
+
+    testWidgets('**the guard**: a key point found in a summary plays from '
+        'its moment, and what the clip named is listed', (tester) async {
+      final h = await open(tester);
+      await ctrlK(tester);
+      await tester.enterText(find.byType(TextField).last, 'restic');
+      await tester.pumpAndSettle();
+      expect(find.text('In summaries'), findsOneWidget);
+      expect(find.text('Mentioned in clips'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(SummaryHitRow),
+          matching: find.textContaining('1:15'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(MentionHitRow),
+          matching: find.textContaining('in 1 clip'),
+        ),
+        findsOneWidget,
+      );
+      // No title and nothing said holds the word: the point comes first.
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(
+        h.player.played.single.canonicalUrl,
+        'https://youtu.be/bbbbbbbbbbb',
+      );
+      expect(h.player.sought, const Duration(seconds: 75));
     });
 
     testWidgets('**the guard**: titles and what was said both show the clip\'s '

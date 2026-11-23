@@ -843,6 +843,26 @@ class MTLocalizationsAr extends MTLocalizations {
   String get aiSave => 'احفظ';
 
   @override
+  String aiSearchMentionClips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'في $count مقطع',
+      many: 'في $count مقطعاً',
+      few: 'في $count مقاطع',
+      two: 'في مقطعين',
+      one: 'في مقطع واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiSearchMentions => 'ذُكر في المقاطع';
+
+  @override
+  String get aiSearchSummaries => 'في الملخصات';
+
+  @override
   String get aiSentAll => 'السجل كله';
 
   @override

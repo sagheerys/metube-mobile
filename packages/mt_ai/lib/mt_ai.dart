@@ -20,6 +20,7 @@ export 'src/card/card_from_draft.dart';
 export 'src/card/card_join.dart';
 export 'src/card/card_maker.dart';
 export 'src/card/card_prompt.dart';
+export 'src/card/card_search.dart';
 export 'src/card/clip_card.dart';
 export 'src/link/assistant_setup.dart';
 export 'src/link/library_snapshot.dart';

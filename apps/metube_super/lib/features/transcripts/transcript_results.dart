@@ -8,6 +8,7 @@ import 'package:mt_media/library.dart';
 import '../../di.dart';
 import '../library/artwork_view.dart';
 import '../library/library_providers.dart';
+import '../ai/summary_results.dart';
 import 'transcript_moment.dart';
 import 'transcript_openers.dart';
 import 'transcripts_state.dart';
@@ -44,7 +45,19 @@ final libraryResultCountProvider = Provider<int>(
       item.canonicalUrl,
     for (final (item, _) in ref.watch(transcriptResultsProvider))
       item.canonicalUrl,
+    for (final (item, _) in ref.watch(summaryResultsProvider))
+      item.canonicalUrl,
   }.length,
+);
+
+/// Whether a library search found anything inside the clips: in what was
+/// said, in their summaries, or among what they named. Any of these stands
+/// in for "no results" when no title matches.
+final foundInsideClipsProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(transcriptResultsProvider).isNotEmpty ||
+      ref.watch(summaryResultsProvider).isNotEmpty ||
+      ref.watch(mentionResultsProvider).isNotEmpty,
 );
 
 /// Below the library's title matches: the clips in which the searched
@@ -131,7 +144,7 @@ class _ClipMoments extends ConsumerWidget {
                 // **Which clip, at a glance**: titles alone read alike in a
                 // long list of results. Beside the title rather than above it,
                 // so the moments below keep their place.
-                _Thumb(item: item),
+                ResultThumb(item: item),
                 const SizedBox(width: MTSpace.sm),
                 Expanded(
                   child: Text(
@@ -177,8 +190,8 @@ class _ClipMoments extends ConsumerWidget {
 }
 
 /// The clip's picture beside its title, the size of a line of text.
-class _Thumb extends ConsumerWidget {
-  const _Thumb({required this.item});
+class ResultThumb extends ConsumerWidget {
+  const ResultThumb({super.key, required this.item});
 
   final LibraryItem item;
 

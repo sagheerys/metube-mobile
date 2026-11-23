@@ -5,7 +5,6 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_media/library.dart';
 import 'package:mt_media/mt_media.dart' show mtFormatDuration;
-import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../library/artwork.dart';
@@ -82,8 +81,9 @@ class PaletteRowTap extends StatelessWidget {
 
 /// The frame of every row: the chosen one is drawn as the sidebar draws
 /// the current place.
-class _Row extends StatelessWidget {
-  const _Row({
+class PaletteRow extends StatelessWidget {
+  const PaletteRow({
+    super.key,
     required this.icon,
     required this.selected,
     required this.child,
@@ -164,7 +164,7 @@ class TitleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = MTThemeX.of(context).palette;
     final text = Theme.of(context).textTheme;
-    return _Row(
+    return PaletteRow(
       icon: item.isAudio ? MTIcons.headphones : MTIcons.play,
       selected: selected,
       lead: PaletteCover(item: item),
@@ -217,20 +217,8 @@ class SaidRow extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final line = match.hit.text;
     final base = text.bodyMedium?.copyWith(color: p.ink);
-    var at = 0;
-    final spans = <TextSpan>[];
-    for (final (start, end) in SearchText.matchRanges(line, query)) {
-      if (start > at) spans.add(TextSpan(text: line.substring(at, start)));
-      spans.add(
-        TextSpan(
-          text: line.substring(start, end),
-          style: TextStyle(color: p.accentInk, fontWeight: FontWeight.w700),
-        ),
-      );
-      at = end;
-    }
-    if (at < line.length) spans.add(TextSpan(text: line.substring(at)));
-    return _Row(
+    final spans = paletteLit(line, query, p);
+    return PaletteRow(
       icon: MTIcons.transcript,
       selected: selected,
       lead: Row(
@@ -284,7 +272,7 @@ class CommandRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = MTThemeX.of(context).palette;
-    return _Row(
+    return PaletteRow(
       icon: icon,
       selected: selected,
       child: Text(

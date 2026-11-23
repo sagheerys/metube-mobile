@@ -44,6 +44,21 @@ final cardUrlsProvider = FutureProvider<Set<String>>((ref) async {
   };
 });
 
+/// Every card in that language by clip, for the search to look through.
+final searchedCardsProvider = FutureProvider<Map<String, ClipCard>>((
+  ref,
+) async {
+  final store = ref.watch(aiArtifactStoreProvider);
+  final language = ref.watch(cardLanguageProvider);
+  ref.watch(cardUrlsProvider);
+  if (store == null) return const {};
+  return {
+    await for (final a in store.readAll(kind: ClipCard.kind))
+      if (a.id.language == language)
+        a.id.canonicalUrl: ?ClipCard.fromJson(a.data),
+  };
+});
+
 /// Whether a clip's summary shows at all: once a provider is set up, or
 /// for a clip that has a card already. Without either it would only ever
 /// say "add a provider" to someone who never asked for AI.

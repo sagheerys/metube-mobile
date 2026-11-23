@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_media/library.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
@@ -19,25 +20,41 @@ class PaletteCommand {
 /// A clip whose words were said: its best moment, and how many there are.
 typedef SaidMatch = ({LibraryItem item, TranscriptHit hit, int total});
 
+/// A clip whose summary holds the words: its key point, or its paragraph.
+typedef SummaryMatch = ({LibraryItem item, CardHit hit});
+
+/// A name the clips mentioned, opened at the first clip in the library
+/// that named it.
+typedef MentionMatch = ({MentionHit mention, LibraryItem item, Duration? at});
+
 /// What the palette shows for one query.
 class PaletteResults {
   const PaletteResults({
     this.commands = const [],
     this.titles = const [],
     this.said = const [],
+    this.summaries = const [],
+    this.mentions = const [],
     this.canSave = false,
   });
 
   final List<PaletteCommand> commands;
   final List<LibraryItem> titles;
   final List<SaidMatch> said;
+  final List<SummaryMatch> summaries;
+  final List<MentionMatch> mentions;
 
   /// Whether "Save this search" is offered: a real query, not a command,
   /// and not one already saved.
   final bool canSave;
 
   bool get isEmpty =>
-      commands.isEmpty && titles.isEmpty && said.isEmpty && !canSave;
+      commands.isEmpty &&
+      titles.isEmpty &&
+      said.isEmpty &&
+      summaries.isEmpty &&
+      mentions.isEmpty &&
+      !canSave;
 }
 
 /// What starts a query that only runs commands.
@@ -59,6 +76,7 @@ PaletteResults paletteResults({
   required List<LibraryItem> items,
   required List<PaletteCommand> commands,
   TranscriptIndex? index,
+  Map<String, ClipCard> cards = const {},
   Set<String> savedQueries = const {},
 }) {
   final trimmed = query.trim();
@@ -82,9 +100,24 @@ PaletteResults paletteResults({
         (item: item, hit: clip.hits.first, total: clip.total),
   ].take(paletteSaidShown).toList();
 
+  // What the summaries hold and what the clips named, for a clip still in
+  // the library.
+  final summaries = <SummaryMatch>[
+    for (final hit in searchCards(cards, trimmed))
+      if (byUrl[hit.canonicalUrl] case final item?) (item: item, hit: hit),
+  ].take(paletteSaidShown).toList();
+  final mentions = <MentionMatch>[
+    for (final m in searchMentions(cards, trimmed))
+      if (m.clips.where((c) => byUrl.containsKey(c.canonicalUrl)).firstOrNull
+          case final c?)
+        (mention: m, item: byUrl[c.canonicalUrl]!, at: c.at),
+  ].take(paletteSaidShown).toList();
+
   return PaletteResults(
     titles: titles,
     said: said,
+    summaries: summaries,
+    mentions: mentions,
     commands: _fitting(commands, trimmed).take(paletteCommandsBeside).toList(),
     canSave:
         trimmed.length >= TranscriptIndex.minQueryLength &&
@@ -104,4 +137,23 @@ List<PaletteCommand> _fitting(List<PaletteCommand> commands, String query) {
 bool _hasAll(String text, List<String> words) {
   final folded = SearchText.fold(text);
   return words.every(folded.contains);
+}
+
+/// [line] with the words of [query] in it lit, wherever its spelling put
+/// them.
+List<TextSpan> paletteLit(String line, String query, MTPalette p) {
+  var at = 0;
+  final spans = <TextSpan>[];
+  for (final (start, end) in SearchText.matchRanges(line, query)) {
+    if (start > at) spans.add(TextSpan(text: line.substring(at, start)));
+    spans.add(
+      TextSpan(
+        text: line.substring(start, end),
+        style: TextStyle(color: p.accentInk, fontWeight: FontWeight.w700),
+      ),
+    );
+    at = end;
+  }
+  if (at < line.length) spans.add(TextSpan(text: line.substring(at)));
+  return spans;
 }
