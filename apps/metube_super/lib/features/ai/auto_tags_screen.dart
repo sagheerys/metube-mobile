@@ -146,7 +146,9 @@ class _TagRow extends ConsumerWidget {
     final name = autoTagLabel(context.mtl, word);
     return InkWell(
       onTap: () => unawaited(_actions(context, ref, name)),
-      child: ConstrainedBox(
+      child: Container(
+        // The card's other rows keep this margin from its edge.
+        padding: const EdgeInsets.symmetric(horizontal: MTSpace.md),
         constraints: const BoxConstraints(minHeight: MTSpace.xxl),
         child: Row(
           children: [
