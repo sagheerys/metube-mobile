@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show min;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ai/mt_ai.dart';
@@ -28,6 +29,10 @@ class AutoTagWorker extends Notifier<AutoTagWork> {
   /// Automatic tagging today: `<day>|<count>`, the user's own day.
   static const todayKey = 'ember_auto_tags_today';
 
+  /// Clips read from disk and sent in one go by the library run: about one
+  /// request's worth, so the bar moves with each answer.
+  static const _part = 25;
+
   AiCancel? _cancel;
   final _waiting = <AutoTagClip>[];
 
@@ -49,12 +54,12 @@ class AutoTagWorker extends Notifier<AutoTagWork> {
   ];
 
   /// The list first, when there is none: round one reads the library's
-  /// titles once.
-  Future<void> _ensureWords(AutoTagger tagger, List<AutoTagClip> clips) async {
+  /// titles once, and titles alone, so nothing is read from disk for it.
+  Future<void> _ensureWords(AutoTagger tagger) async {
     final view = await ref.read(autoTagStoreProvider).read();
     if (view.words.isNotEmpty) return;
     await tagger.vocabulary(
-      sample: clips,
+      sample: [for (final i in _items) autoTagTitleOf(i)],
       userTags: autoTagSeedTags(ref, _items),
       cancel: _cancel,
     );
@@ -75,15 +80,7 @@ class AutoTagWorker extends Notifier<AutoTagWork> {
     var private = 0;
     final piece = 'x' * autoTagTextChars;
     for (final i in _items) {
-      final c = AutoTagClip(
-        canonicalUrl: i.canonicalUrl,
-        title: i.title,
-        channel: i.uploader,
-        platform: i.platform.name,
-        folder: i.topFolder,
-        tags: i.tags,
-        text: piece,
-      );
+      final c = autoTagTitleOf(i, text: piece);
       if (!provider.endpoint.local && await provider.keepsHome(c.ref)) {
         private++;
       } else {
@@ -107,17 +104,28 @@ class AutoTagWorker extends Notifier<AutoTagWork> {
       total: 0,
     );
     try {
-      final clips = await _clips(_items);
-      await _ensureWords(tagger, clips);
-      final run = await tagger.tag(
-        clips,
-        cancel: _cancel,
-        onProgress: (done, total) {
-          state = state.copyWith(done: done, total: total);
-          // Shown as it goes; synced once, at the end.
-          ref.invalidate(autoTagViewProvider);
-        },
-      );
+      await _ensureWords(tagger);
+      final seen = await ref.read(autoTagStoreProvider).seen();
+      // A clip tagged from its text is done, known from the store alone.
+      final open = [
+        for (final i in _items)
+          if (seen[i.canonicalUrl] != AutoTagBasis.text) i,
+      ];
+      state = state.copyWith(total: open.length);
+      var run = const AutoTagRun();
+      // Read and sent a part at a time: reading every clip's card and
+      // transcript before the first request left the bar at nought for
+      // minutes on a library of a thousand.
+      for (var at = 0; at < open.length; at += _part) {
+        if (_cancel?.isCancelled ?? false) {
+          throw AiFailure(AiFailureKind.cancelled);
+        }
+        final part = open.sublist(at, min(at + _part, open.length));
+        run += await tagger.tag(await _clips(part), cancel: _cancel);
+        state = state.copyWith(done: at + part.length);
+        // Shown as it goes; synced once, at the end.
+        ref.invalidate(autoTagViewProvider);
+      }
       await ref.read(keyValueStoreProvider).setBool(libraryDoneKey, true);
       state = state.copyWith(running: false, last: run);
     } on AiFailure catch (f) {
@@ -151,15 +159,17 @@ class AutoTagWorker extends Notifier<AutoTagWork> {
     final five = [
       for (var i = 0; i < fresh.length && i ~/ step < 5; i += step) fresh[i],
     ];
-    final all = await _clips(_items);
-    await _ensureWords(tagger, all);
+    // Only the five are read from disk: the list needs titles alone, and
+    // the rest is estimated as the dialog before it is.
+    await _ensureWords(tagger);
     await tagger.tag(await _clips(five), cancel: _cancel);
     final view = await ref.read(autoTagStoreProvider).read();
     autoTagsChanged(ref);
+    final rest = await estimate();
     return (
       clips: [for (final i in five) (i, view.of(i.canonicalUrl))],
       spent: tagger.spent,
-      rest: await tagger.estimate(all),
+      rest: rest?.estimate ?? await tagger.estimate(const []),
     );
   }
 
@@ -173,7 +183,7 @@ class AutoTagWorker extends Notifier<AutoTagWork> {
     state = state.copyWith(busy: {...state.busy, url}, clearFailure: true);
     try {
       await ref.read(autoTagStoreProvider).forgetSeen([url]);
-      await _ensureWords(tagger, await _clips(_items));
+      await _ensureWords(tagger);
       await tagger.tag([await autoTagClipOf(ref, item)], allowNew: true);
     } on AiFailure catch (f) {
       if (f.kind != AiFailureKind.cancelled) {

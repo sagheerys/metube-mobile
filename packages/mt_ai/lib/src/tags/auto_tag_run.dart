@@ -37,4 +37,12 @@ final class AutoTagRun {
 
   /// Private clips left out, the provider being outside the home.
   final int private;
+
+  /// Two parts of one run, as the library is sent a part at a time.
+  AutoTagRun operator +(AutoTagRun other) => AutoTagRun(
+    tagged: tagged + other.tagged,
+    none: none + other.none,
+    unanswered: unanswered + other.unanswered,
+    private: private + other.private,
+  );
 }

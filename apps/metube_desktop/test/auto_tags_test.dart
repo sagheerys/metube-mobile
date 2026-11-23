@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:metube_desktop/data/ai/auto_tag_runner.dart';
 import 'package:metube_desktop/data/ai/auto_tags_data.dart';
+import 'package:metube_desktop/data/ai/card_data.dart';
 import 'package:metube_desktop/data/ai/provider_data.dart';
 import 'package:metube_desktop/data/channels_data.dart';
 import 'package:metube_desktop/data/lists_data.dart';
@@ -101,6 +102,7 @@ void main() {
   Future<ShellHarness> harness({
     List<LibraryItem>? library,
     bool on = false,
+    List<Override> more = const [],
   }) async {
     final h = ShellHarness(
       library:
@@ -115,6 +117,7 @@ void main() {
         playlistsProvider.overrideWith((ref) async => const []),
         secretStoreProvider.overrideWithValue(secrets),
         aiTransportProvider.overrideWithValue((_) => provider),
+        ...more,
       ],
     );
     await AiProviderStore(
@@ -294,6 +297,53 @@ void main() {
       showTagsDialogFor(c, [_a, _b]);
       await tester.pumpAndSettle();
       expect(find.text(MTLocalizations.of(c).autoTagsSection), findsNothing);
+    });
+  });
+
+  group('a library of sixty', () {
+    final library = [
+      for (var i = 0; i < 60; i++)
+        _clip('https://youtu.be/clip$i', 'Clip number $i'),
+    ];
+    late Set<String> read;
+    Future<ProviderContainer> start(WidgetTester tester) async {
+      read = {};
+      final h = await harness(
+        library: library,
+        more: [
+          clipCardProvider.overrideWith((ref, url) async {
+            read.add(url);
+            return null;
+          }),
+        ],
+      );
+      await tester.pumpWidget(h.app());
+      await tester.pumpAndSettle();
+      return ProviderScope.containerOf(
+        tester.element(find.byType(EmberSidebar)),
+      );
+    }
+
+    testWidgets('**the guard**: "try on five" reads from disk the five it '
+        'sends, not the whole library', (tester) async {
+      final ref = await start(tester);
+      final five = await ref.read(autoTagWorkProvider.notifier).tryFive();
+      expect(five!.clips, hasLength(5));
+      expect(read, hasLength(5));
+      expect(provider.sent, hasLength(2), reason: 'the list, then the five');
+      expect(five.rest.clips, 55);
+    });
+
+    testWidgets('**the guard**: the library is read and sent a part at a '
+        'time, the bar moving with each', (tester) async {
+      final ref = await start(tester);
+      final seen = <int>[];
+      ref.listen(autoTagWorkProvider, (_, w) => seen.add(w.done));
+      await ref.read(autoTagWorkProvider.notifier).tagLibrary();
+      expect(provider.sent, hasLength(4), reason: 'the list, then 25+25+10');
+      expect(seen.toSet(), containsAll([25, 50, 60]));
+      expect(ref.read(autoTagWorkProvider).last?.tagged, 60);
+      expect(read, hasLength(60));
     });
   });
 

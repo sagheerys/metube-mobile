@@ -160,16 +160,21 @@ Future<AutoTagClip> autoTagClipOf(Ref ref, LibraryItem item) async {
       text = words.toString().trim();
     }
   }
-  return AutoTagClip(
-    canonicalUrl: url,
-    title: item.title,
-    channel: item.uploader,
-    platform: item.platform.name,
-    folder: item.topFolder,
-    tags: item.tags,
-    text: text,
-  );
+  return autoTagTitleOf(item, text: text);
 }
+
+/// [item] as its title and the like tell it, with nothing read from disk:
+/// all the list of tags and an estimate need. Reading each clip's card and
+/// transcript takes minutes on a library of a thousand.
+AutoTagClip autoTagTitleOf(LibraryItem item, {String? text}) => AutoTagClip(
+  canonicalUrl: item.canonicalUrl,
+  title: item.title,
+  channel: item.uploader,
+  platform: item.platform.name,
+  folder: item.topFolder,
+  tags: item.tags,
+  text: text,
+);
 
 /// The user's own tags that may start the list: not the favourites mark,
 /// and not a private tag, whose name says what is kept away.
