@@ -31,12 +31,7 @@ class DailyCapCard extends ConsumerWidget {
           title: l.aiAutoPerDay,
           value: l.aiAutoPerDayValue(perDay),
           hint: l.aiAutoPerDayHint,
-          actions: [
-            MTLinkButton(
-              label: l.aiProviderEdit,
-              onPressed: () => unawaited(_edit(context, ref, perDay)),
-            ),
-          ],
+          onTap: () => unawaited(_edit(context, ref, perDay)),
         ),
       ],
     );

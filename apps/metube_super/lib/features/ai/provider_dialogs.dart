@@ -164,58 +164,6 @@ class _TextDialogState extends State<_TextDialog> {
   }
 }
 
-/// A model from those the provider lists; typed when it lists none or
-/// the list cannot be read.
-Future<String?> pickModel(
-  BuildContext context,
-  WidgetRef ref, {
-  String? current,
-}) async {
-  final l = context.mtl;
-  List<AiModel> listed;
-  try {
-    listed = await ref.read(aiModelsProvider.future);
-  } on AiFailure {
-    listed = const [];
-  }
-  if (!context.mounted) return null;
-  if (listed.isEmpty) {
-    return askText(
-      context,
-      title: l.aiModelPickerTitle,
-      label: l.aiWizardTypeModel,
-      note: l.aiModelPickerEmpty,
-      initial: current,
-    );
-  }
-  return showMTDialog<String>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(l.aiModelPickerTitle),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            for (final m in listed)
-              ListTile(
-                selected: m.id == current,
-                title: Text(m.id, textDirection: TextDirection.ltr),
-                onTap: () => Navigator.of(context).pop(m.id),
-              ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l.cancel),
-        ),
-      ],
-    ),
-  );
-}
-
 /// The sends made from this phone, newest first, without their content.
 Future<void> showSentLog(BuildContext context) =>
     showMTDialog<void>(context: context, builder: (_) => const _SentDialog());

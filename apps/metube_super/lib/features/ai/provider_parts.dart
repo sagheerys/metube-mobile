@@ -22,36 +22,50 @@ class ProviderCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(MTRadius.card),
           border: Border.all(color: p.line, width: x.hairline),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (title case final t?)
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  MTSpace.md,
-                  MTSpace.md,
-                  MTSpace.md,
-                  0,
+        // A surface of its own, so a row's press shows over the card's
+        // colour rather than beneath it, clipped to its corners.
+        child: Material(
+          type: MaterialType.transparency,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(MTRadius.card),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (title case final t?)
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    MTSpace.md,
+                    MTSpace.md,
+                    MTSpace.md,
+                    0,
+                  ),
+                  child: Text(
+                    t,
+                    style: Theme.of(context).textTheme.labelSmall!
+                        .copyWith(color: p.ink3),
+                  ),
                 ),
-                child: Text(
-                  t,
-                  style: Theme.of(context).textTheme.labelSmall!
-                      .copyWith(color: p.ink3),
-                ),
-              ),
-            for (var i = 0; i < children.length; i++) ...[
-              if (i > 0) Divider(height: 1, indent: MTSpace.md, color: p.line),
-              children[i],
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0)
+                  Divider(height: 1, indent: MTSpace.md, color: p.line),
+                children[i],
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// One row: its name, the setting as it stands, a hint, and its actions
-/// under the text, where a long label at a large text size has room.
+/// One row: its name, the setting as it stands, and a hint.
+///
+/// **On a phone the whole row is the button** ([onTap]), as in the
+/// settings list and the system's own: it shows the press at the touch,
+/// and an arrow says it opens something. Links under the text were the
+/// computer's way, made for a mouse, and too small to aim at with a thumb.
 class ProviderRow extends StatelessWidget {
   const ProviderRow({
     super.key,
@@ -61,6 +75,7 @@ class ProviderRow extends StatelessWidget {
     this.hintColor,
     this.actions = const [],
     this.trailing,
+    this.onTap,
   });
 
   final String title;
@@ -69,14 +84,27 @@ class ProviderRow extends StatelessWidget {
   final Color? hintColor;
   final List<Widget> actions;
 
-  /// A switch or a spinner, at the far end.
+  /// A switch or a spinner, at the far end, in place of the arrow.
   final Widget? trailing;
+
+  /// What a tap anywhere on the row does; null for a row only read.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final p = MTThemeX.of(context).palette;
     final text = Theme.of(context).textTheme;
-    return Padding(
+    final end =
+        trailing ??
+        (onTap == null
+            ? null
+            : MTIcon(
+                MTIcons.forward,
+                matchTextDirection: true,
+                size: 18,
+                color: p.ink3,
+              ));
+    final row = Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: MTSpace.md,
         vertical: MTSpace.sm,
@@ -102,8 +130,16 @@ class ProviderRow extends StatelessWidget {
               ],
             ),
           ),
-          if (trailing case final t?) ...[const SizedBox(width: MTSpace.sm), t],
+          if (end case final t?) ...[const SizedBox(width: MTSpace.sm), t],
         ],
+      ),
+    );
+    if (onTap == null) return row;
+    return InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+        child: Align(alignment: AlignmentDirectional.centerStart, child: row),
       ),
     );
   }

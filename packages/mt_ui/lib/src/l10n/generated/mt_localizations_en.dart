@@ -419,11 +419,20 @@ class MTLocalizationsEn extends MTLocalizations {
   String get aiMentionWebsite => 'website';
 
   @override
+  String get aiModelNone => 'None chosen yet';
+
+  @override
   String get aiModelPickerEmpty =>
       'The provider listed no models; type the name.';
 
   @override
   String get aiModelPickerTitle => 'Choose a model';
+
+  @override
+  String get aiModelTypeOwn => 'Type a model name';
+
+  @override
+  String get aiModelsReading => 'Reading the models from the provider…';
 
   @override
   String get aiPolicyDependsOnRoute =>
@@ -586,9 +595,6 @@ class MTLocalizationsEn extends MTLocalizations {
   String get aiProviderChange => 'Change provider';
 
   @override
-  String get aiProviderChangeShort => 'Change';
-
-  @override
   String aiProviderCheckSummary(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -624,6 +630,9 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get aiProviderDeleteKey => 'Delete';
+
+  @override
+  String get aiProviderDeleteKeyLong => 'Delete the key';
 
   @override
   String get aiProviderDisclosure =>
@@ -715,6 +724,9 @@ class MTLocalizationsEn extends MTLocalizations {
   String get aiProviderReplaceKey => 'Replace';
 
   @override
+  String get aiProviderReplaceKeyLong => 'Replace the key';
+
+  @override
   String get aiProviderRowKey => 'Key';
 
   @override
@@ -770,9 +782,6 @@ class MTLocalizationsEn extends MTLocalizations {
   String aiProviderTestPassed(String when) {
     return 'Passed $when';
   }
-
-  @override
-  String get aiProviderTestShort => 'Test';
 
   @override
   String get aiProviderThisMonth => 'This month';
@@ -1601,6 +1610,9 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get autoTagsModel => 'Model';
+
+  @override
+  String get autoTagsModelFirst => 'Choose a model for it first.';
 
   @override
   String get autoTagsNoModel =>

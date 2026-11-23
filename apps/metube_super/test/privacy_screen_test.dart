@@ -170,7 +170,7 @@ void main() {
       final l = MTLocalizations.of(tester.element(find.byType(PrivacyScreen)));
       final label = switch (step) {
         'add' => l.aiPrivateAdd,
-        'erase' => l.aiEraseButton,
+        'erase' => l.aiEraseRow,
         _ => l.aiSentAll,
       };
       await tapShown(tester, find.text(label));
@@ -224,12 +224,12 @@ void main() {
 
   testWidgets('erase: the numbers before the yes', (tester) async {
     final l = await open(tester);
-    await tapShown(tester, find.text(l.aiEraseButton));
+    await tapShown(tester, find.text(l.aiEraseRow));
     expect(find.text('• ${l.aiMadeSummaries(2)}'), findsOneWidget);
     await tester.tap(find.text(l.cancel));
     await tester.pumpAndSettle();
     expect(_erased, 0);
-    await tapShown(tester, find.text(l.aiEraseButton));
+    await tapShown(tester, find.text(l.aiEraseRow));
     await tester.tap(find.text(l.aiEraseGo));
     await tester.pumpAndSettle();
     expect(_erased, 1);
@@ -272,7 +272,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text(l.aiAllStoppedBodyPhone), findsOneWidget);
-    await tapShown(tester, find.text(l.aiProviderTestShort));
+    await tapShown(tester, find.text(l.aiProviderRowTest));
     expect(find.text(l.aiFailAiOff), findsOneWidget);
     expect(transport.sent, isEmpty);
 

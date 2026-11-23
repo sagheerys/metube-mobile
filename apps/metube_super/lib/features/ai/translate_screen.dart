@@ -7,8 +7,8 @@ import 'package:mt_ui/mt_ui.dart';
 
 import 'card_data.dart';
 import 'provider_data.dart';
-import 'provider_dialogs.dart';
 import 'provider_parts.dart';
+import 'provider_sheets.dart';
 import 'translate_data.dart';
 import 'translate_sheet.dart';
 
@@ -96,17 +96,14 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
                       ref.read(translateOnProvider.notifier).set(v),
                     ),
                   ),
+                  onTap: () => unawaited(
+                    ref.read(translateOnProvider.notifier).set(!on),
+                  ),
                 ),
                 ProviderRow(
                   title: l.translateFactModel,
-                  value: model,
-                  hint: model == null ? l.translateNoModel : null,
-                  actions: [
-                    MTLinkButton(
-                      label: l.aiProviderEdit,
-                      onPressed: () => unawaited(_pickModel(model)),
-                    ),
-                  ],
+                  value: modelValue(l, model),
+                  onTap: () => unawaited(_pickModel(model)),
                 ),
                 ProviderRow(
                   title: l.translateFirst,
@@ -114,12 +111,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
                       ? l.translateFirstValue(mtSpokenLanguageName(first))
                       : mtSpokenLanguageName(first),
                   hint: l.translateFirstHint,
-                  actions: [
-                    MTLinkButton(
-                      label: l.aiProviderEdit,
-                      onPressed: () => unawaited(_pickFirst()),
-                    ),
-                  ],
+                  onTap: () => unawaited(_pickFirst()),
                 ),
               ],
             ),

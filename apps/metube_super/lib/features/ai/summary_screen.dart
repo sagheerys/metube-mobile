@@ -7,8 +7,8 @@ import 'package:mt_ui/mt_ui.dart';
 
 import 'card_data.dart';
 import 'provider_data.dart';
-import 'provider_dialogs.dart';
 import 'provider_parts.dart';
+import 'provider_sheets.dart';
 import 'summary_length.dart';
 
 /// "Summary" on the phone, opened from its line on the provider page: how
@@ -81,25 +81,14 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
               children: [
                 ProviderRow(
                   title: l.translateFactModel,
-                  value: model,
-                  hint: model == null ? l.aiSummaryNoModel : null,
-                  actions: [
-                    MTLinkButton(
-                      label: l.aiProviderEdit,
-                      onPressed: () => unawaited(_pickModel(model)),
-                    ),
-                  ],
+                  value: modelValue(l, model),
+                  onTap: () => unawaited(_pickModel(model)),
                 ),
                 ProviderRow(
                   title: l.aiSummaryLength,
                   value: cardLengthName(l, length),
                   hint: cardLengthHint(l, length),
-                  actions: [
-                    MTLinkButton(
-                      label: l.aiProviderEdit,
-                      onPressed: () => unawaited(_pickLength(length)),
-                    ),
-                  ],
+                  onTap: () => unawaited(_pickLength(length)),
                 ),
               ],
             ),

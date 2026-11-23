@@ -710,6 +710,12 @@ abstract class MTLocalizations {
   /// **'website'**
   String get aiMentionWebsite;
 
+  /// No description provided for @aiModelNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None chosen yet'**
+  String get aiModelNone;
+
   /// No description provided for @aiModelPickerEmpty.
   ///
   /// In en, this message translates to:
@@ -721,6 +727,18 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Choose a model'**
   String get aiModelPickerTitle;
+
+  /// No description provided for @aiModelTypeOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a model name'**
+  String get aiModelTypeOwn;
+
+  /// No description provided for @aiModelsReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the models from the provider…'**
+  String get aiModelsReading;
 
   /// No description provided for @aiPolicyDependsOnRoute.
   ///
@@ -938,12 +956,6 @@ abstract class MTLocalizations {
   /// **'Change provider'**
   String get aiProviderChange;
 
-  /// No description provided for @aiProviderChangeShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Change'**
-  String get aiProviderChangeShort;
-
   /// No description provided for @aiProviderCheckSummary.
   ///
   /// In en, this message translates to:
@@ -979,6 +991,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get aiProviderDeleteKey;
+
+  /// No description provided for @aiProviderDeleteKeyLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the key'**
+  String get aiProviderDeleteKeyLong;
 
   /// No description provided for @aiProviderDisclosure.
   ///
@@ -1124,6 +1142,12 @@ abstract class MTLocalizations {
   /// **'Replace'**
   String get aiProviderReplaceKey;
 
+  /// No description provided for @aiProviderReplaceKeyLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the key'**
+  String get aiProviderReplaceKeyLong;
+
   /// No description provided for @aiProviderRowKey.
   ///
   /// In en, this message translates to:
@@ -1219,12 +1243,6 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Passed {when}'**
   String aiProviderTestPassed(String when);
-
-  /// No description provided for @aiProviderTestShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Test'**
-  String get aiProviderTestShort;
 
   /// No description provided for @aiProviderThisMonth.
   ///
@@ -2629,6 +2647,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Model'**
   String get autoTagsModel;
+
+  /// No description provided for @autoTagsModelFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a model for it first.'**
+  String get autoTagsModelFirst;
 
   /// No description provided for @autoTagsNoModel.
   ///

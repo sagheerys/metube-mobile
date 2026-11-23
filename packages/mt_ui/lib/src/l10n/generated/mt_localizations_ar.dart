@@ -428,10 +428,19 @@ class MTLocalizationsAr extends MTLocalizations {
   String get aiMentionWebsite => 'موقع';
 
   @override
+  String get aiModelNone => 'لم يُختر بعد';
+
+  @override
   String get aiModelPickerEmpty => 'المزوّد لم يسرد نماذج، فاكتب الاسم.';
 
   @override
   String get aiModelPickerTitle => 'اختر نموذجاً';
+
+  @override
+  String get aiModelTypeOwn => 'اكتب اسم نموذج';
+
+  @override
+  String get aiModelsReading => 'تُقرأ النماذج من المزوّد…';
 
   @override
   String get aiPolicyDependsOnRoute =>
@@ -605,9 +614,6 @@ class MTLocalizationsAr extends MTLocalizations {
   String get aiProviderChange => 'غيّر المزوّد';
 
   @override
-  String get aiProviderChangeShort => 'غيّر';
-
-  @override
   String aiProviderCheckSummary(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -651,6 +657,9 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiProviderDeleteKey => 'احذف';
+
+  @override
+  String get aiProviderDeleteKeyLong => 'احذف المفتاح';
 
   @override
   String get aiProviderDisclosure =>
@@ -741,6 +750,9 @@ class MTLocalizationsAr extends MTLocalizations {
   String get aiProviderReplaceKey => 'استبدل';
 
   @override
+  String get aiProviderReplaceKeyLong => 'استبدل المفتاح';
+
+  @override
   String get aiProviderRowKey => 'المفتاح';
 
   @override
@@ -796,9 +808,6 @@ class MTLocalizationsAr extends MTLocalizations {
   String aiProviderTestPassed(String when) {
     return 'نجح $when';
   }
-
-  @override
-  String get aiProviderTestShort => 'اختبر';
 
   @override
   String get aiProviderThisMonth => 'هذا الشهر';
@@ -1640,6 +1649,9 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get autoTagsModel => 'النموذج';
+
+  @override
+  String get autoTagsModelFirst => 'اختر له نموذجاً أولاً.';
 
   @override
   String get autoTagsNoModel =>

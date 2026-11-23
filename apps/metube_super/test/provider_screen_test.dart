@@ -209,7 +209,7 @@ void main() {
       'api.deepseek.com\n$_key',
     );
     expect(find.textContaining('aaaa1111'), findsNothing);
-    expect(find.text(l.aiProviderTestShort), findsOneWidget);
+    expect(find.text(l.aiProviderRowTest), findsOneWidget);
   });
 
   testWidgets('a failed line of the test says it failed', (tester) async {
@@ -241,12 +241,40 @@ void main() {
   ) async {
     await saved(deepseek);
     final l = await open(tester);
-    await tapShown(tester, find.text(l.aiProviderDeleteKey));
+    // The key's row opens its two actions; deleting asks again.
+    await tapShown(tester, find.text(l.aiProviderRowKey));
+    await tapShown(tester, find.text(l.aiProviderDeleteKeyLong));
     await tapShown(
       tester,
       find.widgetWithText(FilledButton, l.aiProviderDeleteKey),
     );
     expect(await secrets.read(SecretKeys.aiProviderKey), isNull);
     expect(find.text(l.aiProviderKeyMissing), findsOneWidget);
+  });
+
+  testWidgets('the key sheet fits the smallest phone at the largest text, '
+      'in both languages', (tester) async {
+    await saved(deepseek);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 640);
+    addTearDown(tester.view.reset);
+    for (final locale in const [Locale('en'), Locale('ar')]) {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(
+            size: Size(320, 640),
+            textScaler: TextScaler.linear(2),
+          ),
+          child: host(locale: locale),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final l = MTLocalizations.of(tester.element(find.byType(ProviderScreen)));
+      await tapShown(tester, find.text(l.aiProviderRowKey));
+      final error = tester.takeException();
+      if (error != null) fail('overflow in the key sheet ($locale)\n$error');
+      expect(find.text(l.aiProviderDeleteKeyLong), findsOneWidget);
+    }
   });
 }

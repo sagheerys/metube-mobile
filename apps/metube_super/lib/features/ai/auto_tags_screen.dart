@@ -10,6 +10,7 @@ import 'auto_tags_data.dart';
 import 'provider_data.dart';
 import 'provider_dialogs.dart';
 import 'provider_parts.dart';
+import 'provider_sheets.dart';
 
 /// "Automatic tags" on the phone, opened from its line on the provider
 /// page: whether this phone tags a clip when asked, the model, how much of
@@ -56,7 +57,9 @@ class AutoTagsScreen extends ConsumerWidget {
               children: [
                 ProviderRow(
                   title: l.autoTagsHere,
-                  hint: model == null ? l.autoTagsNoModel : l.autoTagsHereHint,
+                  hint: model == null
+                      ? l.autoTagsModelFirst
+                      : l.autoTagsHereHint,
                   trailing: Switch(
                     value: here,
                     onChanged: model == null && !here
@@ -65,18 +68,19 @@ class AutoTagsScreen extends ConsumerWidget {
                             ref.read(autoTagsHereProvider.notifier).set(on),
                           ),
                   ),
+                  onTap: model == null && !here
+                      ? null
+                      : () => unawaited(
+                          ref.read(autoTagsHereProvider.notifier).set(!here),
+                        ),
                 ),
-                if (model != null)
-                  ProviderRow(
-                    title: l.autoTagsModel,
-                    value: model,
-                    actions: [
-                      MTLinkButton(
-                        label: l.aiProviderEdit,
-                        onPressed: () => unawaited(_pickModel(context, ref)),
-                      ),
-                    ],
-                  ),
+                // The model is chosen here, the provider page's line only
+                // opening this one.
+                ProviderRow(
+                  title: l.autoTagsModel,
+                  value: modelValue(l, model),
+                  onTap: () => unawaited(_pickModel(context, ref)),
+                ),
                 ProviderRow(
                   title: l.autoTagsInLibrary,
                   value: tagged == 0

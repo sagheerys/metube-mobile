@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -582,6 +583,76 @@ void main() {
         () => host(c, const SummaryScreen(), locale: locale),
       );
     }
+  });
+
+  group('the settings rows are buttons for a thumb', () {
+    testWidgets('**the guard**: a row shows its press over the card, not '
+        'hidden beneath its colour', (tester) async {
+      final c = container(_Replies([]));
+      await withProvider();
+      await tester.pumpWidget(host(c, const SummaryScreen()));
+      await settle(tester);
+      final l = l10n(tester);
+      final row = find.ancestor(
+        of: find.text(l.aiSummaryLength),
+        matching: find.byType(InkWell),
+      );
+      expect(row, findsOneWidget);
+      // The first surface above the row is the card's own: one beneath
+      // the card's colour (the page's) would draw the press out of sight.
+      final surface = tester.widget<Material>(
+        find.ancestor(of: row, matching: find.byType(Material)).first,
+      );
+      expect(surface.type, MaterialType.transparency);
+    });
+
+    testWidgets('a tap anywhere on the row acts, not only on a word', (
+      tester,
+    ) async {
+      final c = container(_Replies([]));
+      await withProvider();
+      await tester.pumpWidget(host(c, const SummaryScreen()));
+      await settle(tester);
+      final l = l10n(tester);
+      // The hint under the name, far from any word that says "change".
+      await tap(tester, find.text(l.aiSummaryLengthMediumHint));
+      expect(find.text(l.aiSummaryLengthTitle), findsOneWidget);
+    });
+
+    testWidgets('**the guard**: the model sheet opens at the tap, reading '
+        'the list inside it, and offers it once it comes', (tester) async {
+      final list = Completer<List<AiModel>>();
+      final c = container(
+        _Replies([]),
+        more: [aiModelsProvider.overrideWith((ref) => list.future)],
+      );
+      await withProvider();
+      await tester.pumpWidget(host(c, const SummaryScreen()));
+      await settle(tester);
+      final l = l10n(tester);
+      await tester.tap(find.text(l.translateFactModel));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text(l.aiModelPickerTitle), findsOneWidget);
+      expect(find.text(l.aiModelsReading), findsOneWidget);
+      list.complete(const [
+        AiModel('deepseek-flash'),
+        AiModel('deepseek-reasoner'),
+      ]);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text(l.aiModelsReading), findsNothing);
+      await tester.tap(find.text('deepseek-reasoner'));
+      await settle(tester);
+      expect(
+        c
+            .read(aiProviderStateProvider)
+            .valueOrNull
+            ?.settings
+            ?.models[AiTask.summary],
+        'deepseek-reasoner',
+      );
+    });
   });
 }
 

@@ -18,6 +18,7 @@ import 'provider_dialogs.dart';
 import 'provider_limits.dart';
 import 'provider_none.dart';
 import 'provider_parts.dart';
+import 'provider_sheets.dart';
 import 'provider_wizard.dart';
 
 /// "Provider" on the phone: the service the app's own buttons send to,
@@ -52,6 +53,21 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
     if (mounted) await openProviderWizard(context);
   }
 
+  /// The saved key's row: replace it or delete it, from a sheet.
+  Future<void> _keyActions(AiTemplate t) async {
+    final action = await pickKeyAction(context);
+    if (!mounted) return;
+    switch (action) {
+      case KeyAction.replace:
+        await _replaceKey();
+      case KeyAction.delete:
+        if (await confirmDeleteKey(context, t)) {
+          await _c.deleteKey();
+        }
+      case null:
+    }
+  }
+
   Future<void> _replaceKey() async {
     final l = context.mtl;
     final typed = await askText(
@@ -62,12 +78,6 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
     );
     final key = AiSecret(typed ?? '');
     if (!key.isEmpty) await _c.replaceKey(key);
-  }
-
-  Future<void> _pickModel(AiTask task, String? current) async {
-    final m = await pickModel(context, ref, current: current);
-    if (m == null || m.isEmpty) return;
-    await _c.change((s) => s.copyWith(models: {...s.models, task: m}));
   }
 
   Future<void> _editTokens({
@@ -158,12 +168,7 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
                 t.custom ? s.endpoint.host : t.name,
                 s.address,
               ]),
-              actions: [
-                MTLinkButton(
-                  label: l.aiProviderChangeShort,
-                  onPressed: () => unawaited(_change()),
-                ),
-              ],
+              onTap: () => unawaited(_change()),
             ),
             ProviderRow(
               title: l.aiProviderRowKey,
@@ -177,23 +182,8 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
                   : state.missingKey
                   ? l.aiProviderKeyMissingHint
                   : l.aiProviderKeyNoneHint,
-              actions: [
-                MTLinkButton(
-                  label: state.keySaved
-                      ? l.aiProviderReplaceKey
-                      : l.aiProviderAddKey,
-                  onPressed: () => unawaited(_replaceKey()),
-                ),
-                if (state.keySaved)
-                  MTLinkButton(
-                    label: l.aiProviderDeleteKey,
-                    onPressed: () => unawaited(() async {
-                      if (await confirmDeleteKey(context, t)) {
-                        await _c.deleteKey();
-                      }
-                    }()),
-                  ),
-              ],
+              onTap: () =>
+                  unawaited(state.keySaved ? _keyActions(t) : _replaceKey()),
             ),
             ProviderRow(
               title: l.aiProviderRowTest,
@@ -214,21 +204,16 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
                         : l.aiProviderCheckSummary(check.models)
                   : null,
               hintColor: failure != null ? p.err : null,
+              // Tested at the tap; its mark turns while it runs.
               trailing: _testing
                   ? const SizedBox.square(
                       dimension: 20,
                       child: MTSpinner(size: 18),
                     )
-                  : null,
-              actions: [
-                if (!_testing)
-                  MTLinkButton(
-                    label: l.aiProviderTestShort,
-                    icon: MTIcons.refresh,
-                    onPressed: () =>
-                        unawaited(state.missingKey ? _replaceKey() : _test()),
-                  ),
-              ],
+                  : MTIcon(MTIcons.refresh, size: 20, color: p.ink2),
+              onTap: _testing
+                  ? null
+                  : () => unawaited(state.missingKey ? _replaceKey() : _test()),
             ),
             ProviderRow(
               title: l.aiProviderLocalOnly,
@@ -239,6 +224,9 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
                 value: s.localOnly,
                 onChanged: (on) =>
                     unawaited(_c.change((x) => x.copyWith(localOnly: on))),
+              ),
+              onTap: () => unawaited(
+                _c.change((x) => x.copyWith(localOnly: !s.localOnly)),
               ),
             ),
           ],
@@ -258,18 +246,8 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
                         else
                           l.autoTagsOffValue,
                       ])
-                    : s.models[task] ?? l.aiProviderNoModel,
-                actions: [
-                  MTLinkButton(
-                    label: l.aiProviderEdit,
-                    onPressed: () =>
-                        unawaited(_pickModel(task, s.models[task])),
-                  ),
-                  MTLinkButton(
-                    label: l.settings,
-                    onPressed: () => _open(_pageOf(task)),
-                  ),
-                ],
+                    : modelValue(l, s.models[task]),
+                onTap: () => _open(_pageOf(task)),
               ),
             if (local)
               ProviderRow(
@@ -278,25 +256,18 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
                   s.contextTokens ?? AiProviderSettings.localContextDefault,
                 ),
                 hint: l.aiProviderContextHint,
-                actions: [
-                  MTLinkButton(
-                    label: l.aiProviderEdit,
-                    onPressed: () => unawaited(
-                      _editTokens(
-                        title: l.aiContextTitle,
-                        field: l.aiContextField,
-                        current: s.contextTokens,
-                        save: (n) async {
-                          if (n != null) {
-                            await _c.change(
-                              (x) => x.copyWith(contextTokens: n),
-                            );
-                          }
-                        },
-                      ),
-                    ),
+                onTap: () => unawaited(
+                  _editTokens(
+                    title: l.aiContextTitle,
+                    field: l.aiContextField,
+                    current: s.contextTokens,
+                    save: (n) async {
+                      if (n != null) {
+                        await _c.change((x) => x.copyWith(contextTokens: n));
+                      }
+                    },
                   ),
-                ],
+                ),
               ),
           ],
         ),
@@ -320,12 +291,13 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
             style: text.labelSmall?.copyWith(color: p.ink3),
           ),
         ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: MTLinkButton(
-            label: l.aiProviderSentLog,
-            onPressed: () => unawaited(showSentLog(context)),
-          ),
+        ProviderCard(
+          children: [
+            ProviderRow(
+              title: l.aiProviderSentLog,
+              onTap: () => unawaited(showSentLog(context)),
+            ),
+          ],
         ),
       ],
     );
@@ -379,12 +351,7 @@ class _Usage extends ConsumerWidget {
                 ? l.aiProviderCapNone
                 : l.aiProviderUsedTokens(groupedTokens(cap)),
             hint: l.aiProviderCapHint,
-            actions: [
-              MTLinkButton(
-                label: l.aiProviderEdit,
-                onPressed: () => unawaited(onCap(cap)),
-              ),
-            ],
+            onTap: () => unawaited(onCap(cap)),
           ),
       ],
     );

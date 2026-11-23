@@ -117,13 +117,9 @@ class PrivacyScreen extends ConsumerWidget {
               // Nothing sent, nothing more to open and no failure to explain.
               if (ref.watch(aiSentProvider).valueOrNull?.isNotEmpty ?? false)
                 ProviderRow(
-                  title: l.aiSentFoot,
-                  actions: [
-                    MTLinkButton(
-                      label: l.aiSentAll,
-                      onPressed: () => unawaited(openFullLog(context)),
-                    ),
-                  ],
+                  title: l.aiSentAll,
+                  hint: l.aiSentFoot,
+                  onTap: () => unawaited(openFullLog(context)),
                 ),
             ],
           ),
@@ -138,16 +134,14 @@ class PrivacyScreen extends ConsumerWidget {
                     ? l.aiMadeNothing
                     : lines.join(' · '),
                 hint: l.aiEraseHint,
-                actions: [
-                  // Nothing to erase, no button to press.
-                  if (lines.isNotEmpty)
-                    MTLinkButton(
-                      label: l.aiEraseButton,
-                      icon: MTIcons.trash,
-                      onPressed: () =>
-                          unawaited(eraseWithConfirm(context, ref)),
-                    ),
-                ],
+                // Nothing to erase, nothing to press. It asks before it
+                // erases.
+                trailing: lines.isEmpty
+                    ? null
+                    : MTIcon(MTIcons.trash, size: 20, color: p.err),
+                onTap: lines.isEmpty
+                    ? null
+                    : () => unawaited(eraseWithConfirm(context, ref)),
               ),
             ],
           ),
@@ -229,9 +223,9 @@ class _PrivateCard extends ConsumerWidget {
                     ),
                   ),
                 ),
-              MTLinkButton(
-                label: l.aiPrivateAdd,
-                icon: MTIcons.plus,
+              ActionChip(
+                avatar: const MTIcon(MTIcons.plus, size: 16),
+                label: Text(l.aiPrivateAdd),
                 onPressed: () => unawaited(pickPrivate(context)),
               ),
             ],
