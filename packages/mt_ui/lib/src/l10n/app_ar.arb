@@ -1802,7 +1802,7 @@
   "translateSourceLine": "ترجمة آلية من {language} · {model} · {date}",
   "translateSwitchHint": "يظهر «ترجم إلى…» في ذيل «خيارات الترجمة» في المشغّل.",
   "translateTerms": "مصطلحات لا تُترجم",
-  "translateTermsExample": "RAG، Transformer، Docker",
+  "translateTermsExample": "RAG، kubectl، nginx",
   "translateTermsHint": "تُرفق بكل طلب ترجمة وتبقى كما هي في النص المترجم. افصل بينها بفواصل.",
   "translateTitle": "ترجمة هذا المقطع إلى {language}",
   "translateTo": "ترجم إلى {language}",

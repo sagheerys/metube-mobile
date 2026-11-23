@@ -9533,7 +9533,7 @@ abstract class MTLocalizations {
   /// No description provided for @translateTermsExample.
   ///
   /// In en, this message translates to:
-  /// **'RAG, Transformer, Docker'**
+  /// **'RAG, kubectl, nginx'**
   String get translateTermsExample;
 
   /// No description provided for @translateTermsHint.

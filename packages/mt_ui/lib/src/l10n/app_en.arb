@@ -2245,7 +2245,7 @@
   "@translateSourceLine": {"placeholders": {"language": {"type": "String"}, "model": {"type": "String"}, "date": {"type": "String"}}},
   "translateSwitchHint": "“Translate into…” shows at the end of the player’s subtitle options.",
   "translateTerms": "Terms never translated",
-  "translateTermsExample": "RAG, Transformer, Docker",
+  "translateTermsExample": "RAG, kubectl, nginx",
   "translateTermsHint": "Sent with every translation and kept as written in it. Separate them with commas.",
   "translateTitle": "Translate this clip into {language}",
   "@translateTitle": {"placeholders": {"language": {"type": "String"}}},

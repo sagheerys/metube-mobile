@@ -5929,7 +5929,7 @@ class MTLocalizationsEn extends MTLocalizations {
   String get translateTerms => 'Terms never translated';
 
   @override
-  String get translateTermsExample => 'RAG, Transformer, Docker';
+  String get translateTermsExample => 'RAG, kubectl, nginx';
 
   @override
   String get translateTermsHint =>

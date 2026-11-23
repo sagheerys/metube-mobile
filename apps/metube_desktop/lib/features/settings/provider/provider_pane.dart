@@ -213,19 +213,10 @@ class _ProviderPaneState extends ConsumerState<ProviderPane> {
                   label: l.aiProviderEdit,
                   onPressed: () => unawaited(_pickModel(task, s.models[task])),
                 ),
-                // The tags have a page of their own: the switch, the list
-                // and the work under way.
-                if (task == AiTask.tags)
+                if (_pageOf(task) case final page?)
                   MTLinkButton(
                     label: l.settings,
-                    onPressed: () =>
-                        context.go(EmberSettingsPane.autoTags.route),
-                  ),
-                if (task == AiTask.translation)
-                  MTLinkButton(
-                    label: l.settings,
-                    onPressed: () =>
-                        context.go(EmberSettingsPane.translation.route),
+                    onPressed: () => context.go(page.route),
                   ),
               ],
             ),
@@ -300,3 +291,10 @@ class _NoProvider extends StatelessWidget {
     );
   }
 }
+
+/// The page a feature's line opens, for the features that have one.
+EmberSettingsPane? _pageOf(AiTask task) => switch (task) {
+  AiTask.tags => EmberSettingsPane.autoTags,
+  AiTask.translation => EmberSettingsPane.translation,
+  _ => null,
+};

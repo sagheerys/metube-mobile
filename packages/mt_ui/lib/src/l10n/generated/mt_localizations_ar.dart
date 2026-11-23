@@ -6102,7 +6102,7 @@ class MTLocalizationsAr extends MTLocalizations {
   String get translateTerms => 'مصطلحات لا تُترجم';
 
   @override
-  String get translateTermsExample => 'RAG، Transformer، Docker';
+  String get translateTermsExample => 'RAG، kubectl، nginx';
 
   @override
   String get translateTermsHint =>
