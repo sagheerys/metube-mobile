@@ -84,10 +84,11 @@ class TranslateNote extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(top: MTSpace.sm),
       child: DecoratedBox(
+        // A plain quiet box, as the cost reads in the sheet: no coloured
+        // edge, which the drawings put on every new thing to point it out.
         decoration: BoxDecoration(
-          color: p.card,
+          color: p.bg,
           borderRadius: BorderRadius.circular(MTRadius.chip),
-          border: BorderDirectional(end: BorderSide(color: p.accent, width: 2)),
         ),
         child: Padding(
           padding: const EdgeInsetsDirectional.only(start: MTSpace.md),

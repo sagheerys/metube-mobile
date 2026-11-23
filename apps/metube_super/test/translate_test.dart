@@ -84,6 +84,14 @@ final _english = Transcript(
   ],
 );
 
+/// A translation a quarter done, as the row under the languages shows it.
+final class _QuarterDone extends TranslateJobs {
+  @override
+  Map<String, TranslateJob> build() => {
+    _a: const TranslateJob(to: 'ar', done: 1, total: 4),
+  };
+}
+
 void main() {
   late MemoryKeyValueStore prefs;
   late MemorySecretStore secrets;
@@ -283,6 +291,45 @@ void main() {
     expect(find.text('العربية'), findsOneWidget);
     expect(find.text(l.translateMachineTrack), findsOneWidget);
     expect(find.text(l.translateToOther), findsOneWidget);
+  });
+
+  testWidgets('**the guard**: the translation under way is a quiet box, '
+      'with no coloured edge', (tester) async {
+    await setUpProvider();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          keyValueStoreProvider.overrideWithValue(prefs),
+          translateJobsProvider.overrideWith(_QuarterDone.new),
+        ],
+        child: MaterialApp(
+          theme: mtTheme(MTVariant.superApp, Brightness.light),
+          localizationsDelegates: MTLocalizations.localizationsDelegates,
+          supportedLocales: MTLocalizations.supportedLocales,
+          home: Scaffold(
+            body: TranslateNote(
+              canonicalUrl: _a,
+              title: 'Lab',
+              transcripts: [_english],
+              onAdded: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    final l = MTLocalizations.of(tester.element(find.byType(TranslateNote)));
+    expect(find.text(l.translateBusy('العربية', '25')), findsOneWidget);
+    final boxes = tester.widgetList<DecoratedBox>(
+      find.descendant(
+        of: find.byType(TranslateNote),
+        matching: find.byType(DecoratedBox),
+      ),
+    );
+    for (final box in boxes) {
+      final d = box.decoration;
+      if (d is BoxDecoration) expect(d.border, isNull);
+    }
   });
 
   group('fits every phone, tablet and text size', () {
