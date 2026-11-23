@@ -20,6 +20,7 @@ import 'privacy/ai_off_line.dart';
 import 'privacy/privacy_pane.dart';
 import 'provider/auto_tags_pane.dart';
 import 'provider/provider_pane.dart';
+import 'provider/translate_pane.dart';
 import 'simple_panes.dart';
 import 'sync_pane.dart';
 import 'transcripts_pane.dart';
@@ -215,6 +216,8 @@ class SettingsPlace extends StatelessWidget {
                           EmberSettingsPane.screen => const ScreenPane(),
                           EmberSettingsPane.privacy => const PrivacyPane(),
                           EmberSettingsPane.autoTags => const AutoTagsPane(),
+                          EmberSettingsPane.translation =>
+                            const TranslatePane(),
                         },
                       ],
                     ),
@@ -250,4 +253,5 @@ String paneTitle(MTLocalizations l, EmberSettingsPane pane) => switch (pane) {
   EmberSettingsPane.screen => l.desktopScreenTitle,
   EmberSettingsPane.privacy => l.aiPrivacyTitle,
   EmberSettingsPane.autoTags => l.aiTaskTags,
+  EmberSettingsPane.translation => l.aiTaskTranslation,
 };

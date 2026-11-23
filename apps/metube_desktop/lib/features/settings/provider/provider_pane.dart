@@ -221,6 +221,12 @@ class _ProviderPaneState extends ConsumerState<ProviderPane> {
                     onPressed: () =>
                         context.go(EmberSettingsPane.autoTags.route),
                   ),
+                if (task == AiTask.translation)
+                  MTLinkButton(
+                    label: l.settings,
+                    onPressed: () =>
+                        context.go(EmberSettingsPane.translation.route),
+                  ),
               ],
             ),
           ),

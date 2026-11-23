@@ -3,13 +3,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_media/mt_media.dart';
+import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../data/subtitles_data.dart';
+import '../../data/transcripts_data.dart';
 import '../../shell/context_menu.dart';
 import '../../shell/pill.dart';
 import '../../shell/player_controls.dart';
 import '../settings/appearance_pane.dart';
+import 'translate_menu.dart';
 
 /// The subtitles [item] has, as the player draws them: every language it
 /// comes in (the switch walks them), at the size and over the background
@@ -89,7 +92,8 @@ class EmberCaptionButtons extends ConsumerWidget {
                 icon: MTIcons.chevronDown,
                 label: l.desktopSubtitleOptions,
                 ink: Colors.white,
-                onTap: () => unawaited(_menu(button, captions, subtitles)),
+                onTap: () =>
+                    unawaited(_menu(button, ref, item, captions, subtitles)),
               ),
             ),
           ],
@@ -102,13 +106,25 @@ class EmberCaptionButtons extends ConsumerWidget {
       (language ?? '').split('-').first.toUpperCase();
 
   /// The size, the background and the language, the chosen ones ticked,
-  /// opened under the button.
+  /// opened under the button; a machine translation marked as one, and
+  /// the translation group last.
   static Future<void> _menu(
     BuildContext button,
+    WidgetRef ref,
+    PlaylistItem item,
     MTCaptions captions,
     EmberSubtitles subtitles,
   ) async {
     final l = button.mtl;
+    final kept = await ref.read(
+      transcriptLanguagesProvider(item.canonicalUrl).future,
+    );
+    await translateReady(ref);
+    if (!button.mounted) return;
+    final machine = {
+      for (final t in kept)
+        if (t.source == Transcript.translation) t.language,
+    };
     final box = button.findRenderObject()! as RenderBox;
     final at = box.localToGlobal(box.size.bottomCenter(Offset.zero));
     MTIconData? tick(bool chosen) => chosen ? MTIcons.check : null;
@@ -132,11 +148,21 @@ class EmberCaptionButtons extends ConsumerWidget {
           EmberMenuEntry(
             'l$code',
             tick(captions.current == code),
-            '${l.subtitlesLanguage} · ${_code(code)}',
+            mtMetaLine([
+              '${l.subtitlesLanguage} · ${_code(code)}',
+              if (machine.contains(code)) l.translateMachine,
+            ]),
           ),
       ],
+      ...translateEntries(ref, l, item.canonicalUrl, kept),
     ]);
     if (choice == null) return;
+    if (isTranslateChoice(choice)) {
+      if (button.mounted) {
+        await onTranslateChoice(button, ref, item, kept, choice);
+      }
+      return;
+    }
     final rest = choice.substring(1);
     switch (choice[0]) {
       case 's':

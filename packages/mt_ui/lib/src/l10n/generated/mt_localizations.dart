@@ -9362,6 +9362,204 @@ abstract class MTLocalizations {
   /// **'Stop and delete'**
   String get transcriptsStopAndDelete;
 
+  /// No description provided for @translateCostValue.
+  ///
+  /// In en, this message translates to:
+  /// **'About {tokens} tokens. Translation is the dearest job: its output is as long as its input.'**
+  String translateCostValue(String tokens);
+
+  /// No description provided for @translateDoneBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} lines were translated before; only the rest is sent.'**
+  String translateDoneBefore(String done, String total);
+
+  /// No description provided for @translateFactCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get translateFactCost;
+
+  /// No description provided for @translateFactFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get translateFactFrom;
+
+  /// No description provided for @translateFactModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get translateFactModel;
+
+  /// No description provided for @translateFactSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get translateFactSent;
+
+  /// No description provided for @translateFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Language offered first'**
+  String get translateFirst;
+
+  /// No description provided for @translateFirstHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Another can be chosen with each request, from thirty languages.'**
+  String get translateFirstHint;
+
+  /// No description provided for @translateFirstValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{language} · the interface’s language'**
+  String translateFirstValue(String language);
+
+  /// No description provided for @translateFromPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'The platform’s text'**
+  String get translateFromPlatform;
+
+  /// No description provided for @translateFromSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Machine transcription'**
+  String get translateFromSpeech;
+
+  /// No description provided for @translateFromValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{source} ({language})'**
+  String translateFromValue(String source, String language);
+
+  /// No description provided for @translateGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate'**
+  String get translateGo;
+
+  /// No description provided for @translateGoOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get translateGoOn;
+
+  /// No description provided for @translateLanguageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate into'**
+  String get translateLanguageTitle;
+
+  /// No description provided for @translateLastFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The last try stopped: {reason}'**
+  String translateLastFailed(String reason);
+
+  /// No description provided for @translateMachine.
+  ///
+  /// In en, this message translates to:
+  /// **'machine'**
+  String get translateMachine;
+
+  /// No description provided for @translateNoModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a model for translation on the provider page first.'**
+  String get translateNoModel;
+
+  /// No description provided for @translateNoteEach.
+  ///
+  /// In en, this message translates to:
+  /// **'Each translation is asked for, clip by clip, with its cost before it starts.'**
+  String get translateNoteEach;
+
+  /// No description provided for @translateNoteMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'The translated track is marked “machine” among the languages, and never replaces the platform’s text.'**
+  String get translateNoteMarked;
+
+  /// No description provided for @translateNoteNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'A clip with no text is not translated: it is transcribed first.'**
+  String get translateNoteNoText;
+
+  /// No description provided for @translateOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: “Translate into…” does not show.'**
+  String get translateOffHint;
+
+  /// No description provided for @translateResume.
+  ///
+  /// In en, this message translates to:
+  /// **'{language} · {done} of {total} lines translated · Continue'**
+  String translateResume(String language, String done, String total);
+
+  /// No description provided for @translateRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'{language} · {percent}% translated · Stop'**
+  String translateRunning(String language, String percent);
+
+  /// No description provided for @translateSentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'The text’s lines, numbered, without their timing. The timing never leaves your computer.'**
+  String get translateSentValue;
+
+  /// No description provided for @translateSourceLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Machine translation from {language} · {model} · {date}'**
+  String translateSourceLine(String language, String model, String date);
+
+  /// No description provided for @translateSwitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'“Translate into…” shows at the end of the player’s subtitle options.'**
+  String get translateSwitchHint;
+
+  /// No description provided for @translateTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms never translated'**
+  String get translateTerms;
+
+  /// No description provided for @translateTermsExample.
+  ///
+  /// In en, this message translates to:
+  /// **'RAG, Transformer, Docker'**
+  String get translateTermsExample;
+
+  /// No description provided for @translateTermsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent with every translation and kept as written in it. Separate them with commas.'**
+  String get translateTermsHint;
+
+  /// No description provided for @translateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate this clip into {language}'**
+  String translateTitle(String language);
+
+  /// No description provided for @translateTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate into {language}'**
+  String translateTo(String language);
+
+  /// No description provided for @translateToOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate into another language…'**
+  String get translateToOther;
+
   /// No description provided for @tryAgain.
   ///
   /// In en, this message translates to:

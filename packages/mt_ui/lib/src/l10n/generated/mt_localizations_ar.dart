@@ -5999,6 +5999,129 @@ class MTLocalizationsAr extends MTLocalizations {
   String get transcriptsStopAndDelete => 'إيقاف وحذف';
 
   @override
+  String translateCostValue(String tokens) {
+    return 'نحو $tokens توكن. الترجمة أغلى الأعمال: مخرجها بحجم مدخلها.';
+  }
+
+  @override
+  String translateDoneBefore(String done, String total) {
+    return 'تُرجم $done من $total سطراً من قبل، ويُرسل الباقي وحده.';
+  }
+
+  @override
+  String get translateFactCost => 'الكلفة';
+
+  @override
+  String get translateFactFrom => 'من';
+
+  @override
+  String get translateFactModel => 'النموذج';
+
+  @override
+  String get translateFactSent => 'يُرسل';
+
+  @override
+  String get translateFirst => 'اللغة المقترحة أولاً';
+
+  @override
+  String get translateFirstHint => 'وتختار غيرها عند كل طلب، من ثلاثين لغة.';
+
+  @override
+  String translateFirstValue(String language) {
+    return '$language · لغة الواجهة';
+  }
+
+  @override
+  String get translateFromPlatform => 'نص المنصة';
+
+  @override
+  String get translateFromSpeech => 'تفريغ آلي';
+
+  @override
+  String translateFromValue(String source, String language) {
+    return '$source ($language)';
+  }
+
+  @override
+  String get translateGo => 'ترجم';
+
+  @override
+  String get translateGoOn => 'أكمل';
+
+  @override
+  String get translateLanguageTitle => 'ترجم إلى';
+
+  @override
+  String translateLastFailed(String reason) {
+    return 'توقفت المحاولة السابقة: $reason';
+  }
+
+  @override
+  String get translateMachine => 'آلية';
+
+  @override
+  String get translateNoModel => 'اختر نموذجاً للترجمة في صفحة المزوّد أولاً.';
+
+  @override
+  String get translateNoteEach => 'الترجمة بطلبك لكل مقطع، وقبلها سطر بكلفتها.';
+
+  @override
+  String get translateNoteMarked =>
+      'المسار المترجم يُعلَّم «آلية» بين اللغات، ولا يمسّ نص المنصة ولا يحلّ محله.';
+
+  @override
+  String get translateNoteNoText => 'مقطع بلا نص لا يُترجم: يُفرَّغ أولاً.';
+
+  @override
+  String get translateOffHint => 'متوقفة: لا يظهر «ترجم إلى…».';
+
+  @override
+  String translateResume(String language, String done, String total) {
+    return '$language · تُرجم $done من $total سطراً · أكمل';
+  }
+
+  @override
+  String translateRunning(String language, String percent) {
+    return '$language · تُرجم $percent٪ · أوقف';
+  }
+
+  @override
+  String get translateSentValue =>
+      'جُمل النص مرقّمة، بلا توقيتها. التوقيت لا يغادر جهازك.';
+
+  @override
+  String translateSourceLine(String language, String model, String date) {
+    return 'ترجمة آلية من $language · $model · $date';
+  }
+
+  @override
+  String get translateSwitchHint =>
+      'يظهر «ترجم إلى…» في ذيل «خيارات الترجمة» في المشغّل.';
+
+  @override
+  String get translateTerms => 'مصطلحات لا تُترجم';
+
+  @override
+  String get translateTermsExample => 'RAG، Transformer، Docker';
+
+  @override
+  String get translateTermsHint =>
+      'تُرفق بكل طلب ترجمة وتبقى كما هي في النص المترجم. افصل بينها بفواصل.';
+
+  @override
+  String translateTitle(String language) {
+    return 'ترجمة هذا المقطع إلى $language';
+  }
+
+  @override
+  String translateTo(String language) {
+    return 'ترجم إلى $language';
+  }
+
+  @override
+  String get translateToOther => 'ترجم إلى لغة أخرى…';
+
+  @override
   String get tryAgain => 'حاول مرة أخرى';
 
   @override

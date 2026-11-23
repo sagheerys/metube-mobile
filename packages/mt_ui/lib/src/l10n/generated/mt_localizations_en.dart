@@ -5822,6 +5822,133 @@ class MTLocalizationsEn extends MTLocalizations {
   String get transcriptsStopAndDelete => 'Stop and delete';
 
   @override
+  String translateCostValue(String tokens) {
+    return 'About $tokens tokens. Translation is the dearest job: its output is as long as its input.';
+  }
+
+  @override
+  String translateDoneBefore(String done, String total) {
+    return '$done of $total lines were translated before; only the rest is sent.';
+  }
+
+  @override
+  String get translateFactCost => 'Cost';
+
+  @override
+  String get translateFactFrom => 'From';
+
+  @override
+  String get translateFactModel => 'Model';
+
+  @override
+  String get translateFactSent => 'Sent';
+
+  @override
+  String get translateFirst => 'Language offered first';
+
+  @override
+  String get translateFirstHint =>
+      'Another can be chosen with each request, from thirty languages.';
+
+  @override
+  String translateFirstValue(String language) {
+    return '$language · the interface’s language';
+  }
+
+  @override
+  String get translateFromPlatform => 'The platform’s text';
+
+  @override
+  String get translateFromSpeech => 'Machine transcription';
+
+  @override
+  String translateFromValue(String source, String language) {
+    return '$source ($language)';
+  }
+
+  @override
+  String get translateGo => 'Translate';
+
+  @override
+  String get translateGoOn => 'Continue';
+
+  @override
+  String get translateLanguageTitle => 'Translate into';
+
+  @override
+  String translateLastFailed(String reason) {
+    return 'The last try stopped: $reason';
+  }
+
+  @override
+  String get translateMachine => 'machine';
+
+  @override
+  String get translateNoModel =>
+      'Choose a model for translation on the provider page first.';
+
+  @override
+  String get translateNoteEach =>
+      'Each translation is asked for, clip by clip, with its cost before it starts.';
+
+  @override
+  String get translateNoteMarked =>
+      'The translated track is marked “machine” among the languages, and never replaces the platform’s text.';
+
+  @override
+  String get translateNoteNoText =>
+      'A clip with no text is not translated: it is transcribed first.';
+
+  @override
+  String get translateOffHint => 'Off: “Translate into…” does not show.';
+
+  @override
+  String translateResume(String language, String done, String total) {
+    return '$language · $done of $total lines translated · Continue';
+  }
+
+  @override
+  String translateRunning(String language, String percent) {
+    return '$language · $percent% translated · Stop';
+  }
+
+  @override
+  String get translateSentValue =>
+      'The text’s lines, numbered, without their timing. The timing never leaves your computer.';
+
+  @override
+  String translateSourceLine(String language, String model, String date) {
+    return 'Machine translation from $language · $model · $date';
+  }
+
+  @override
+  String get translateSwitchHint =>
+      '“Translate into…” shows at the end of the player’s subtitle options.';
+
+  @override
+  String get translateTerms => 'Terms never translated';
+
+  @override
+  String get translateTermsExample => 'RAG, Transformer, Docker';
+
+  @override
+  String get translateTermsHint =>
+      'Sent with every translation and kept as written in it. Separate them with commas.';
+
+  @override
+  String translateTitle(String language) {
+    return 'Translate this clip into $language';
+  }
+
+  @override
+  String translateTo(String language) {
+    return 'Translate into $language';
+  }
+
+  @override
+  String get translateToOther => 'Translate into another language…';
+
+  @override
   String get tryAgain => 'Try again';
 
   @override

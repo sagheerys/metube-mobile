@@ -16,3 +16,44 @@ const Map<String, String> mtLanguageNames = {'ar': 'العربية', 'en': 'Engl
 /// spoken in.
 String mtLanguageName(String code) =>
     mtLanguageNames[code] ?? code.toUpperCase();
+
+/// The languages a transcript can be translated into, each named in
+/// itself, as [mtLanguageNames] are: a list of thirty an interface in two
+/// languages cannot translate, and should not need to.
+const Map<String, String> mtSpokenLanguageNames = {
+  'ar': 'العربية',
+  'en': 'English',
+  'fr': 'Français',
+  'de': 'Deutsch',
+  'es': 'Español',
+  'pt': 'Português',
+  'it': 'Italiano',
+  'tr': 'Türkçe',
+  'fa': 'فارسی',
+  'ur': 'اردو',
+  'hi': 'हिन्दी',
+  'id': 'Bahasa Indonesia',
+  'ms': 'Bahasa Melayu',
+  'ru': 'Русский',
+  'uk': 'Українська',
+  'pl': 'Polski',
+  'nl': 'Nederlands',
+  'sv': 'Svenska',
+  'he': 'עברית',
+  'zh': '中文',
+  'ja': '日本語',
+  'ko': '한국어',
+  'vi': 'Tiếng Việt',
+  'th': 'ไทย',
+  'bn': 'বাংলা',
+  'el': 'Ελληνικά',
+  'cs': 'Čeština',
+  'ro': 'Română',
+  'hu': 'Magyar',
+  'sw': 'Kiswahili',
+};
+
+/// [code]'s name in itself, for a transcript in any language: the
+/// interface's own names first, then the wider list, else the code.
+String mtSpokenLanguageName(String code) =>
+    mtLanguageNames[code] ?? mtSpokenLanguageNames[code] ?? code.toUpperCase();

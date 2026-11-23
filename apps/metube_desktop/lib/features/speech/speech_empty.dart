@@ -124,15 +124,23 @@ class SpeechEmpty extends ConsumerWidget {
   }
 }
 
-/// The line under a machine transcript: which model wrote it, and when.
+/// The line under a machine transcript: which model wrote it, and when;
+/// for a translation, from which language too.
 String? speechSourceLine(BuildContext context, Transcript t) {
-  if (!t.isSpeech) return null;
+  if (!t.machineMade) return null;
   final l = context.mtl;
   final local = t.fetchedAt.toLocal();
   final loc = MaterialLocalizations.of(context);
   final day = local.year == DateTime.now().year
       ? loc.formatShortMonthDay(local)
       : loc.formatShortDate(local);
+  if (t.source == Transcript.translation) {
+    return l.translateSourceLine(
+      mtSpokenLanguageName(t.from ?? ''),
+      t.model ?? '',
+      westernDigits(day),
+    );
+  }
   return l.desktopSpeechSourceLine(
     speechModelNameOf(l, t.model),
     westernDigits(day),

@@ -17,10 +17,15 @@ import 'transcripts_data.dart';
 /// player.
 class EmberSubtitles {
   EmberSubtitles(this._store) {
-    unawaited(_load());
+    unawaited(ready);
   }
 
   final KeyValueStore _store;
+
+  /// The saved choices read. A change made before would be written over
+  /// by them: a translation finished before the player first showed set
+  /// its language, then lost it to the saved one.
+  late final Future<void> ready = _load();
 
   /// Shared by the CC button, the key and the switch in Settings.
   final shown = ValueNotifier(false);

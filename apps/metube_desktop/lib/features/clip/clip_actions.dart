@@ -8,6 +8,7 @@ import '../../shell/open_web_link.dart';
 
 import '../../data/ai/card_data.dart';
 import '../../data/ai/privacy_data.dart';
+import '../../data/ai/translate_jobs.dart';
 import '../../data/library_data.dart';
 import '../../data/lists_data.dart';
 import '../../di.dart';
@@ -57,6 +58,9 @@ class ClipActions {
     // gone. Only a job that was started can be running.
     if (_ref.exists(cardJobsProvider)) {
       _ref.read(cardJobsProvider.notifier).forget(url);
+    }
+    if (_ref.exists(translateJobsProvider)) {
+      _ref.read(translateJobsProvider.notifier).forget(url);
     }
     await _ref
         .read(aiArtifactStoreProvider)
