@@ -148,6 +148,7 @@ class ShellHarness {
     this.library,
     this.server,
     this.transcripts = const {},
+    this.transcriptsOnDisk = false,
     this.serverError,
     this.zoom = const UiZoom(1.0),
     this.workArea,
@@ -177,6 +178,10 @@ class ShellHarness {
   /// Transcripts by canonical URL, as if already on this computer.
   final Map<String, Transcript> transcripts;
 
+  /// Reads transcripts through the app's own provider, from the store a
+  /// test overrides, for one that changes them; [transcripts] is unused.
+  final bool transcriptsOnDisk;
+
   final ShellLayout layout;
 
   /// The unified library as if merged; null leaves the real providers,
@@ -205,9 +210,10 @@ class ShellHarness {
       serverConfigProvider.overrideWithValue(server),
       playbackResolverProvider.overrideWithValue(resolver),
       artworkCacheProvider.overrideWithValue(NoCovers()),
-      transcriptForProvider.overrideWith(
-        (ref, key) async => transcripts[key.canonicalUrl],
-      ),
+      if (!transcriptsOnDisk)
+        transcriptForProvider.overrideWith(
+          (ref, key) async => transcripts[key.canonicalUrl],
+        ),
       if (library case final items?)
         libraryItemsProvider.overrideWith((ref) async => items),
       videoSurfaceProvider.overrideWithValue(video),

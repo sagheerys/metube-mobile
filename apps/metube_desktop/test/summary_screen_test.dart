@@ -12,6 +12,7 @@ import 'package:metube_desktop/data/channels_data.dart';
 import 'package:metube_desktop/data/lists_data.dart';
 import 'package:metube_desktop/data/screen/screen_data.dart';
 import 'package:metube_desktop/data/setup_data.dart';
+import 'package:metube_desktop/data/transcripts_data.dart';
 import 'package:metube_desktop/data/update_data.dart';
 import 'package:metube_desktop/features/clip/clip_action_row.dart';
 import 'package:metube_desktop/router.dart';
@@ -238,6 +239,49 @@ void main() {
     await tap(tester, find.text(l.delete).last);
     expect(await tester.runAsync(() => screens.read(_url)), isNull);
     expect(inPanel(find.text('1. harsh gradients')), findsNothing);
+    expect(inPanel(find.text(l.desktopSpeechGo)), findsOneWidget);
+  });
+
+  testWidgets('**the guard**: a speech transcript can be deleted, and the '
+      'clip offers to be transcribed again', (tester) async {
+    final transcripts = TranscriptStore(
+      Directory('${dir.path}${Platform.pathSeparator}t'),
+    );
+    final thanks = Transcript(
+      canonicalUrl: _url,
+      language: 'en',
+      source: Transcript.speech,
+      fetchedAt: DateTime(2026, 11, 24),
+      segments: const [
+        TranscriptSegment(
+          start: Duration.zero,
+          end: Duration(seconds: 8),
+          text: 'Thank you.',
+        ),
+      ],
+    );
+    await tester.runAsync(() => transcripts.write(thanks));
+    final h = ShellHarness(
+      library: _library,
+      transcriptsOnDisk: true,
+      overrides: [
+        installedVersionProvider.overrideWith((ref) async => '0.1.0'),
+        channelsProvider.overrideWith((ref) async => const ChannelsState([])),
+        playlistsProvider.overrideWith((ref) async => const []),
+        screenStoreProvider.overrideWithValue(screens),
+        transcriptStoreProvider.overrideWithValue(transcripts),
+      ],
+    );
+    final l = await openClip(tester, h);
+    expect(inPanel(find.text('Thank you.')), findsOneWidget);
+    await tap(tester, inPanel(find.text(l.desktopSpeechTextDelete)));
+    expect(find.text(l.desktopSpeechTextDeleteTitle), findsOneWidget);
+    await tap(tester, find.text(l.delete).last);
+    expect(await tester.runAsync(() => transcripts.readFor(_url)), isEmpty);
+    expect(inPanel(find.text('Thank you.')), findsNothing);
+    // The screen text is left alone, and the speech can be written again.
+    expect(await tester.runAsync(() => screens.read(_url)), isNotNull);
+    await tap(tester, inPanel(find.text(l.desktopScreenSaid)));
     expect(inPanel(find.text(l.desktopSpeechGo)), findsOneWidget);
   });
 

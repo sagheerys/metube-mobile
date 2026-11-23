@@ -215,6 +215,22 @@ class EmberSync {
     }
   }
 
+  /// A transcript the user deleted here, taken back out of the sync
+  /// folder; nothing when sync is off.
+  Future<void> unpublish(Transcript transcript) async {
+    final settings = _ref.read(syncSettingsProvider).valueOrNull;
+    if (settings == null || !settings.on) return;
+    try {
+      await SyncTranscripts(
+        folder: SyncFolder.at(settings.folder!),
+        myId: settings.deviceId!,
+      ).unpublish(transcript);
+    } on FileSystemException {
+      // A folder out of reach keeps the copy; it is a transcript the user
+      // can delete again, not one that comes back here.
+    }
+  }
+
   /// **"Forget this device"**: its transcripts move to this computer's
   /// folder, then its folder goes. Used for a lost or sold phone.
   Future<void> forget(SyncDevice device) async {

@@ -53,6 +53,7 @@ class TranscriptView extends ConsumerWidget {
       player: player,
       findHook: ref.read(panelFindProvider),
       source: speechSourceLine(context, t),
+      sourceAction: t.isSpeech ? SpeechDeleteLink(canonicalUrl: url) : null,
     );
     Widget screenLines(ScreenText s) => TranscriptLines(
       key: ValueKey('$url screen'),

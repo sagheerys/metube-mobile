@@ -6554,6 +6554,24 @@ abstract class MTLocalizations {
   /// **'Runs only while the app is open, and steps aside when you play a clip.'**
   String get desktopSpeechSwitchOn;
 
+  /// No description provided for @desktopSpeechTextDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the transcript'**
+  String get desktopSpeechTextDelete;
+
+  /// No description provided for @desktopSpeechTextDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'What the speech model wrote down from this clip is deleted from this computer and the sync folder. A summary made from it stays, and you can transcribe the clip again.'**
+  String get desktopSpeechTextDeleteMessage;
+
+  /// No description provided for @desktopSpeechTextDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this clip’s transcript?'**
+  String get desktopSpeechTextDeleteTitle;
+
   /// No description provided for @desktopSpeechTitle.
   ///
   /// In en, this message translates to:

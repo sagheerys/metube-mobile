@@ -39,6 +39,12 @@ class SyncTranscripts {
     jsonEncode(transcript.toJson()),
   );
 
+  /// Takes a transcript the user deleted out of this device's folder, so a
+  /// device that has not collected it yet never does. A copy another
+  /// device already collected stays there.
+  Future<void> unpublish(Transcript transcript) =>
+      folder.removeTranscript(myId, _name(transcript));
+
   /// Adds what [others] hold and this device lacks, and returns what was
   /// added, for the search index.
   ///

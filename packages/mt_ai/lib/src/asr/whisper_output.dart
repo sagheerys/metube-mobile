@@ -50,12 +50,42 @@ class HeardSpeech {
         );
       }
     }
+    final kept = cleanSpeech(segments);
     return HeardSpeech(
       language: Transcript.baseLanguage(language),
-      segments: cleanSpeech(segments),
+      segments: onlySignOffs(kept) ? const [] : kept,
     );
   }
 }
+
+/// The sign-offs a speech model writes over a clip of music or silence:
+/// the last words of the videos it learnt from. Unlike [_madeUp], people
+/// do say them, so a line is never dropped for being one; only a clip that
+/// heard nothing else is taken as silent.
+const _signOffs = <String>{
+  'thank you',
+  'thank you very much',
+  'thank you for watching',
+  'thanks for watching',
+  'thanks',
+  'you',
+  'bye',
+  'شكرا',
+  'شكرا لكم',
+  'شكرا جزيلا',
+  'شكرا للمشاهدة',
+  'شكرا على المشاهدة',
+  'اشتركوا في القناة',
+};
+
+/// Whether every line heard is a sign-off. A clip whose whole speech is
+/// "Thank you." is far more often a reel of music and on-screen text than
+/// one person thanking: written down, that one line hid the clip's real
+/// content (its screen text) and was all a summary had to go on. Losing a
+/// lone real "thank you" costs nothing worth reading.
+bool onlySignOffs(List<TranscriptSegment> segments) =>
+    segments.isNotEmpty &&
+    segments.every((s) => _signOffs.contains(_plain(s.text)));
 
 /// Lines a speech model writes when it hears music, silence or a fade-out:
 /// subtitlers' credits it learnt from subtitled videos, and sound tags.

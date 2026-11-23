@@ -6,6 +6,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../data/screen/screen_data.dart';
+import '../../data/transcripts_data.dart' show removeSpeech;
 import '../../shell/pill.dart';
 import '../stats/stats_page.dart' show westernDigits;
 
@@ -95,20 +96,65 @@ class ScreenDeleteLink extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.mtl;
-    return MTLinkButton(
+    return _DeleteLink(
       label: l.desktopScreenDelete,
+      title: l.desktopScreenDeleteTitle,
+      message: l.desktopScreenDeleteMessage,
+      delete: () => removeScreenText(ref, canonicalUrl),
+    );
+  }
+}
+
+/// Under a clip's speech transcript: deletes it, asking first. For the
+/// speech model's mistakes, the commonest a line it made up over a clip
+/// with no one speaking.
+class SpeechDeleteLink extends ConsumerWidget {
+  const SpeechDeleteLink({super.key, required this.canonicalUrl});
+
+  final String canonicalUrl;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.mtl;
+    return _DeleteLink(
+      label: l.desktopSpeechTextDelete,
+      title: l.desktopSpeechTextDeleteTitle,
+      message: l.desktopSpeechTextDeleteMessage,
+      delete: () => removeSpeech(ref, canonicalUrl),
+    );
+  }
+}
+
+class _DeleteLink extends StatelessWidget {
+  const _DeleteLink({
+    required this.label,
+    required this.title,
+    required this.message,
+    required this.delete,
+  });
+
+  final String label;
+  final String title;
+  final String message;
+  final Future<void> Function() delete;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.mtl;
+    return MTLinkButton(
+      label: label,
       icon: MTIcons.trash,
       danger: true,
       onPressed: () => unawaited(() async {
         final yes = await showMTConfirm(
           context,
-          title: l.desktopScreenDeleteTitle,
-          message: l.desktopScreenDeleteMessage,
+          title: title,
+          message: message,
           confirmLabel: l.delete,
           cancelLabel: l.cancel,
           destructive: true,
         );
-        if (yes) await removeScreenText(ref, canonicalUrl);
+        if (yes) await delete();
       }()),
     );
   }

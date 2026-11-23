@@ -48,6 +48,35 @@ void main() {
       expect(heard.isSilent, isTrue);
     });
 
+    test('a clip that heard only a sign-off is silent', () {
+      // The owner's reel of music and on-screen text, measured 2026-11-24.
+      expect(
+        HeardSpeech.parse(output([(70, 8490, 'Thank you.')], detected: 'en'))!
+            .isSilent,
+        isTrue,
+      );
+      expect(
+        HeardSpeech.parse(
+          output([(0, 2000, 'شكراً لكم'), (9000, 9800, 'Bye!')]),
+        )!.isSilent,
+        isTrue,
+      );
+    });
+
+    test('a sign-off among real lines is kept', () {
+      final heard = HeardSpeech.parse(
+        output([
+          (0, 3000, 'This is how the index works'),
+          (3000, 4000, 'Thank you.'),
+        ]),
+      )!;
+      expect(heard.isSilent, isFalse);
+      expect(heard.segments.map((s) => s.text), [
+        'This is how the index works',
+        'Thank you.',
+      ]);
+    });
+
     test('anything that is not its output reads as nothing', () {
       expect(HeardSpeech.parse('not json'), isNull);
       expect(HeardSpeech.parse('[]'), isNull);

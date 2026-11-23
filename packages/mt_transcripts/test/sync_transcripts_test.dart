@@ -115,6 +115,18 @@ void main() {
     expect(_files(folder, 'phone-a1b2'), hasLength(2));
   });
 
+  test(
+    'a transcript deleted where it was made is not handed out after',
+    () async {
+      final thanks = _t('reel0000000', 'Thank you.');
+      await emberLocal.write(thanks);
+      await ember.publish(thanks);
+      await ember.unpublish(thanks);
+      expect(_files(folder, 'ember-c3d4'), isEmpty);
+      expect(await phone.collect(await othersOf('phone-a1b2')), isEmpty);
+    },
+  );
+
   test('a transcript already here is never replaced', () async {
     await emberLocal.write(_t('talk0000000', 'mine'));
     await phone.publish(_t('talk0000000', 'theirs'));

@@ -4,6 +4,7 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 
+import 'ai/privacy_data.dart' show aiMadeProvider;
 import 'appearance_data.dart';
 import 'library_data.dart';
 import 'sync_data.dart';
@@ -114,6 +115,27 @@ final transcriptLanguagesProvider =
 final readingLanguageProvider = StateProvider.family<String?, String>(
   (ref, canonicalUrl) => null,
 );
+
+/// Deletes what this computer wrote down from one clip's speech, here and
+/// from the sync folder. Subtitles and translations stay: only the speech
+/// model can hear a clip wrong, and the clip can be transcribed again.
+Future<void> removeSpeech(WidgetRef ref, String canonicalUrl) async {
+  final store = ref.read(transcriptStoreProvider);
+  if (store == null) return;
+  final spoken = [
+    for (final t in await store.readFor(canonicalUrl))
+      if (t.isSpeech) t,
+  ];
+  await store.removeWhere((t) => t.canonicalUrl == canonicalUrl && t.isSpeech);
+  for (final t in spoken) {
+    await ref.read(emberSyncProvider).unpublish(t);
+  }
+  ref
+    ..invalidate(transcriptForProvider)
+    ..invalidate(transcriptLanguagesProvider(canonicalUrl))
+    ..invalidate(transcriptIndexProvider)
+    ..invalidate(aiMadeProvider);
+}
 
 /// The reader's language first, then English, which most clips have. The
 /// reader's is **the one chosen in Appearance**, else Windows': with

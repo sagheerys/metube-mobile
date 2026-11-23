@@ -4261,6 +4261,16 @@ class MTLocalizationsAr extends MTLocalizations {
       'يعمل والتطبيق مفتوح فقط، ويتنحّى حين تشغّل مقطعاً.';
 
   @override
+  String get desktopSpeechTextDelete => 'احذف التفريغ';
+
+  @override
+  String get desktopSpeechTextDeleteMessage =>
+      'يُحذف تفريغ كلام هذا المقطع من هذا الكمبيوتر ومن مجلد المزامنة. ويبقى الملخص الذي صُنع منه، ويمكنك تفريغ المقطع من جديد.';
+
+  @override
+  String get desktopSpeechTextDeleteTitle => 'أتحذف تفريغ الكلام لهذا المقطع؟';
+
+  @override
   String get desktopSpeechTitle => 'التفريغ الصوتي';
 
   @override

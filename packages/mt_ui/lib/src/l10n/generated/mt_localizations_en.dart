@@ -4127,6 +4127,16 @@ class MTLocalizationsEn extends MTLocalizations {
       'Runs only while the app is open, and steps aside when you play a clip.';
 
   @override
+  String get desktopSpeechTextDelete => 'Delete the transcript';
+
+  @override
+  String get desktopSpeechTextDeleteMessage =>
+      'What the speech model wrote down from this clip is deleted from this computer and the sync folder. A summary made from it stays, and you can transcribe the clip again.';
+
+  @override
+  String get desktopSpeechTextDeleteTitle => 'Delete this clip’s transcript?';
+
+  @override
   String get desktopSpeechTitle => 'Transcription';
 
   @override
