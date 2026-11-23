@@ -8,6 +8,7 @@ import 'package:mt_media/library.dart';
 import '../../di.dart';
 import '../ai/card_data.dart';
 import '../ai/privacy_data.dart';
+import '../ai/translate_jobs.dart';
 import '../settings/auto_backup.dart';
 import '../home/network_gate.dart';
 import '../transcripts/sidecar_backfill.dart';
@@ -222,6 +223,9 @@ class LibraryActions {
     // gone. Only a job that was started can be running.
     if (_ref.exists(cardJobsProvider)) {
       gone.forEach(_ref.read(cardJobsProvider.notifier).forget);
+    }
+    if (_ref.exists(translateJobsProvider)) {
+      gone.forEach(_ref.read(translateJobsProvider.notifier).forget);
     }
     await _ref
         .read(aiArtifactStoreProvider)

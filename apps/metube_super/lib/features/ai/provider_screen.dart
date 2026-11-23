@@ -11,6 +11,7 @@ import 'privacy_screen.dart' show AiOffBanner;
 import '../settings/settings_sections.dart';
 import 'auto_tags_data.dart';
 import 'auto_tags_screen.dart';
+import 'translate_screen.dart';
 import 'provider_data.dart';
 import 'provider_dialogs.dart';
 import 'provider_limits.dart';
@@ -88,25 +89,29 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
     await save(n == null || n <= 0 ? null : n);
   }
 
-  /// The tags page, open in this pane's place beside the settings list on
-  /// a tablet.
-  bool _tags = false;
+  /// A feature's own page (the tags, the translation), open in this
+  /// pane's place beside the settings list on a tablet.
+  String? _page;
 
-  /// Beside the list, the tags page takes this one's place with an arrow
-  /// back; on a phone it is a page of its own.
-  void _openTags() {
+  /// Beside the list, a feature's page takes this one's place with an
+  /// arrow back; on a phone it is a page of its own.
+  void _open(String page) {
     if (MTAdaptiveScaffold.hasEndPane(context)) {
-      setState(() => _tags = true);
+      setState(() => _page = page);
     } else {
-      context.go('${SettingsPane.provider.route}/autoTags');
+      context.go('${SettingsPane.provider.route}/$page');
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.mtl;
-    if (_tags) {
-      return AutoTagsScreen(onBack: () => setState(() => _tags = false));
+    void back() => setState(() => _page = null);
+    switch (_page) {
+      case 'autoTags':
+        return AutoTagsScreen(onBack: back);
+      case 'translation':
+        return TranslateScreen(onBack: back);
     }
     final state = ref.watch(aiProviderStateProvider).valueOrNull;
     final s = state?.settings;
@@ -257,10 +262,12 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
                     onPressed: () =>
                         unawaited(_pickModel(task, s.models[task])),
                   ),
-                  // The tags have a page of their own: this phone's switch
-                  // and the list every device tags from.
-                  if (task == AiTask.tags)
-                    MTLinkButton(label: l.settings, onPressed: _openTags),
+                  // The tags and the translation have pages of their own.
+                  if (_pageOf(task) case final page?)
+                    MTLinkButton(
+                      label: l.settings,
+                      onPressed: () => _open(page),
+                    ),
                 ],
               ),
             if (local)
@@ -382,3 +389,10 @@ class _Usage extends ConsumerWidget {
     );
   }
 }
+
+/// The address of a feature's own page, for the features that have one.
+String? _pageOf(AiTask task) => switch (task) {
+  AiTask.tags => 'autoTags',
+  AiTask.translation => 'translation',
+  _ => null,
+};

@@ -5999,6 +5999,14 @@ class MTLocalizationsAr extends MTLocalizations {
   String get transcriptsStopAndDelete => 'إيقاف وحذف';
 
   @override
+  String get translateAdd => 'ترجمة';
+
+  @override
+  String translateBusy(String language, String percent) {
+    return 'تُرجم إلى $language: $percent٪';
+  }
+
+  @override
   String translateCostValue(String tokens) {
     return 'نحو $tokens توكن. الترجمة أغلى الأعمال: مخرجها بحجم مدخلها.';
   }
@@ -6049,6 +6057,9 @@ class MTLocalizationsAr extends MTLocalizations {
   String get translateGoOn => 'أكمل';
 
   @override
+  String get translateInterface => 'لغة الواجهة';
+
+  @override
   String get translateLanguageTitle => 'ترجم إلى';
 
   @override
@@ -6058,6 +6069,9 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get translateMachine => 'آلية';
+
+  @override
+  String get translateMachineTrack => 'ترجمة آلية';
 
   @override
   String get translateNoModel => 'اختر نموذجاً للترجمة في صفحة المزوّد أولاً.';
@@ -6074,6 +6088,12 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get translateOffHint => 'متوقفة: لا يظهر «ترجم إلى…».';
+
+  @override
+  String get translateOffHintPhone => 'متوقفة: لا يظهر «ترجمة».';
+
+  @override
+  String get translateOther => 'لغة أخرى…';
 
   @override
   String translateResume(String language, String done, String total) {
@@ -6095,8 +6115,17 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
+  String translateStopped(String language, String done, String total) {
+    return '$language: تُرجم $done من $total سطراً';
+  }
+
+  @override
   String get translateSwitchHint =>
       'يظهر «ترجم إلى…» في ذيل «خيارات الترجمة» في المشغّل.';
+
+  @override
+  String get translateSwitchHintPhone =>
+      'يظهر «ترجمة» بجانب أزرار اللغة في ورقة النص.';
 
   @override
   String get translateTerms => 'مصطلحات لا تُترجم';
@@ -6120,6 +6149,11 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get translateToOther => 'ترجم إلى لغة أخرى…';
+
+  @override
+  String translateTokens(String tokens) {
+    return 'نحو $tokens توكن';
+  }
 
   @override
   String get tryAgain => 'حاول مرة أخرى';

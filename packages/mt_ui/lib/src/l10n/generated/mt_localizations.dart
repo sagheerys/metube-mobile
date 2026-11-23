@@ -9362,6 +9362,18 @@ abstract class MTLocalizations {
   /// **'Stop and delete'**
   String get transcriptsStopAndDelete;
 
+  /// No description provided for @translateAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate'**
+  String get translateAdd;
+
+  /// No description provided for @translateBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating into {language}: {percent}%'**
+  String translateBusy(String language, String percent);
+
   /// No description provided for @translateCostValue.
   ///
   /// In en, this message translates to:
@@ -9446,6 +9458,12 @@ abstract class MTLocalizations {
   /// **'Continue'**
   String get translateGoOn;
 
+  /// No description provided for @translateInterface.
+  ///
+  /// In en, this message translates to:
+  /// **'The interface’s language'**
+  String get translateInterface;
+
   /// No description provided for @translateLanguageTitle.
   ///
   /// In en, this message translates to:
@@ -9463,6 +9481,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'machine'**
   String get translateMachine;
+
+  /// No description provided for @translateMachineTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Machine translation'**
+  String get translateMachineTrack;
 
   /// No description provided for @translateNoModel.
   ///
@@ -9494,6 +9518,18 @@ abstract class MTLocalizations {
   /// **'Off: “Translate into…” does not show.'**
   String get translateOffHint;
 
+  /// No description provided for @translateOffHintPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: “Translate” does not show.'**
+  String get translateOffHintPhone;
+
+  /// No description provided for @translateOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Another language…'**
+  String get translateOther;
+
   /// No description provided for @translateResume.
   ///
   /// In en, this message translates to:
@@ -9518,11 +9554,23 @@ abstract class MTLocalizations {
   /// **'Machine translation from {language} · {model} · {date}'**
   String translateSourceLine(String language, String model, String date);
 
+  /// No description provided for @translateStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'{language}: {done} of {total} lines translated'**
+  String translateStopped(String language, String done, String total);
+
   /// No description provided for @translateSwitchHint.
   ///
   /// In en, this message translates to:
   /// **'“Translate into…” shows at the end of the player’s subtitle options.'**
   String get translateSwitchHint;
+
+  /// No description provided for @translateSwitchHintPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'“Translate” shows beside the languages in the transcript sheet.'**
+  String get translateSwitchHintPhone;
 
   /// No description provided for @translateTerms.
   ///
@@ -9559,6 +9607,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Translate into another language…'**
   String get translateToOther;
+
+  /// No description provided for @translateTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'About {tokens} tokens'**
+  String translateTokens(String tokens);
 
   /// No description provided for @tryAgain.
   ///

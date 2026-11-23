@@ -95,9 +95,17 @@ class SubtitleStyleChoices extends StatelessWidget {
 /// the screen and a sheet would cover the very line being adjusted, so the
 /// choices open as a panel along the top instead, over a picture left
 /// undimmed so the background reads as it will look.
-Future<void> showSubtitleStyleSheet(BuildContext context, SubtitlePrefs prefs) {
+///
+/// [languages], when given, lists the clip's languages under the choices.
+Future<void> showSubtitleStyleSheet(
+  BuildContext context,
+  SubtitlePrefs prefs, {
+  Widget? languages,
+}) {
   final screen = MediaQuery.sizeOf(context);
-  if (screen.width > screen.height) return _showOverPicture(context, prefs);
+  if (screen.width > screen.height) {
+    return _showOverPicture(context, prefs, languages);
+  }
   return showMTSheet<void>(
     context: context,
     useRootNavigator: true,
@@ -117,6 +125,7 @@ Future<void> showSubtitleStyleSheet(BuildContext context, SubtitlePrefs prefs) {
           ),
           const SizedBox(height: MTSpace.lg),
           SubtitleStyleChoices(prefs: prefs),
+          ?languages,
         ],
       ),
     ),
@@ -127,7 +136,11 @@ Future<void> showSubtitleStyleSheet(BuildContext context, SubtitlePrefs prefs) {
 /// at a glance without stretching across the whole picture.
 const double _panelWidth = 560;
 
-Future<void> _showOverPicture(BuildContext context, SubtitlePrefs prefs) {
+Future<void> _showOverPicture(
+  BuildContext context,
+  SubtitlePrefs prefs,
+  Widget? languages,
+) {
   final still = MediaQuery.disableAnimationsOf(context);
   return showGeneralDialog<void>(
     context: context,
@@ -155,7 +168,14 @@ Future<void> _showOverPicture(BuildContext context, SubtitlePrefs prefs) {
                 ),
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(MTSpace.lg),
-                  child: SubtitleStyleChoices(prefs: prefs, compact: true),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SubtitleStyleChoices(prefs: prefs, compact: true),
+                      ?languages,
+                    ],
+                  ),
                 ),
               ),
             ),

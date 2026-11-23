@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_core/mt_core.dart';
@@ -5,6 +7,7 @@ import 'package:mt_media/mt_media.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../di.dart';
+import 'subtitle_languages.dart';
 import 'subtitle_style.dart';
 import 'transcripts_state.dart';
 
@@ -15,10 +18,15 @@ class SubtitlePrefs {
   SubtitlePrefs(this._store) {
     size.addListener(() => liveScale.value = scale);
     background.addListener(() => liveBackground.value = backdrop);
-    _load();
+    unawaited(ready);
   }
 
   final KeyValueStore _store;
+
+  /// The saved choices read. A change made before would be written over
+  /// by them: a translation finished before a player first showed set its
+  /// language, then lost it to the saved one.
+  late final Future<void> ready = _load();
 
   /// Shared by the CC button and the switch in settings.
   final shown = ValueNotifier(false);
@@ -199,7 +207,14 @@ MTCaptions? subtitlesFor(
     background: prefs.backdrop,
     liveScale: prefs.liveScale,
     liveBackground: prefs.liveBackground,
-    onAdjust: (context) => showSubtitleStyleSheet(context, prefs),
+    onAdjust: (context) => showSubtitleStyleSheet(
+      context,
+      prefs,
+      languages: SubtitleLanguages(
+        canonicalUrl: item.canonicalUrl,
+        title: item.title,
+      ),
+    ),
   );
 }
 

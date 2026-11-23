@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_media/mt_media.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../ai/translate_bar.dart';
 import '../ai/summary_tab.dart';
 import '../reading/reading_parts.dart';
 import '../reading/reading_screen.dart';
@@ -42,6 +43,7 @@ MTVideoPanel? Function(PlaylistItem item) transcriptPanels(
               query: '',
               transcripts: transcripts,
               language: language,
+              translate: translatePartsFor(item.canonicalUrl, item.title),
               position: videoPositions(session),
               stillPlaying: () =>
                   session.current?.canonicalUrl == item.canonicalUrl,
@@ -101,6 +103,7 @@ List<MTVideoPanel> Function(PlaylistItem item) audioTranscriptPanels(
             query: '',
             transcripts: transcripts,
             language: container.read(subtitlePrefsProvider).language,
+            translate: translatePartsFor(item.canonicalUrl, item.title),
             position: handler.positionStream,
             onMoment: handler.seek,
             onClose: close,

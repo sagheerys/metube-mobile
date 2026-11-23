@@ -5822,6 +5822,14 @@ class MTLocalizationsEn extends MTLocalizations {
   String get transcriptsStopAndDelete => 'Stop and delete';
 
   @override
+  String get translateAdd => 'Translate';
+
+  @override
+  String translateBusy(String language, String percent) {
+    return 'Translating into $language: $percent%';
+  }
+
+  @override
   String translateCostValue(String tokens) {
     return 'About $tokens tokens. Translation is the dearest job: its output is as long as its input.';
   }
@@ -5873,6 +5881,9 @@ class MTLocalizationsEn extends MTLocalizations {
   String get translateGoOn => 'Continue';
 
   @override
+  String get translateInterface => 'The interface’s language';
+
+  @override
   String get translateLanguageTitle => 'Translate into';
 
   @override
@@ -5882,6 +5893,9 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get translateMachine => 'machine';
+
+  @override
+  String get translateMachineTrack => 'Machine translation';
 
   @override
   String get translateNoModel =>
@@ -5903,6 +5917,12 @@ class MTLocalizationsEn extends MTLocalizations {
   String get translateOffHint => 'Off: “Translate into…” does not show.';
 
   @override
+  String get translateOffHintPhone => 'Off: “Translate” does not show.';
+
+  @override
+  String get translateOther => 'Another language…';
+
+  @override
   String translateResume(String language, String done, String total) {
     return '$language · $done of $total lines translated · Continue';
   }
@@ -5922,8 +5942,17 @@ class MTLocalizationsEn extends MTLocalizations {
   }
 
   @override
+  String translateStopped(String language, String done, String total) {
+    return '$language: $done of $total lines translated';
+  }
+
+  @override
   String get translateSwitchHint =>
       '“Translate into…” shows at the end of the player’s subtitle options.';
+
+  @override
+  String get translateSwitchHintPhone =>
+      '“Translate” shows beside the languages in the transcript sheet.';
 
   @override
   String get translateTerms => 'Terms never translated';
@@ -5947,6 +5976,11 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get translateToOther => 'Translate into another language…';
+
+  @override
+  String translateTokens(String tokens) {
+    return 'About $tokens tokens';
+  }
 
   @override
   String get tryAgain => 'Try again';

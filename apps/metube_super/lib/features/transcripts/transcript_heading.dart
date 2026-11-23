@@ -26,6 +26,8 @@ class TranscriptHeading extends StatelessWidget {
     required this.onShow,
     this.onClose,
     this.onRead,
+    this.languageAction,
+    this.languageNote,
   });
 
   final String title;
@@ -48,6 +50,13 @@ class TranscriptHeading extends StatelessWidget {
 
   /// Opens the text as an article, to read rather than follow.
   final VoidCallback? onRead;
+
+  /// At the end of the languages' row: "+ Translate". With it the row
+  /// shows for a clip of one language too.
+  final Widget? languageAction;
+
+  /// Under the languages: a translation under way.
+  final Widget? languageNote;
 
   @override
   Widget build(BuildContext context) {
@@ -133,21 +142,39 @@ class TranscriptHeading extends StatelessWidget {
             onChanged: (_) => onQueryChanged(),
           ),
         ],
-        if (transcripts.length > 1) ...[
+        if (transcripts.length > 1 || languageAction != null) ...[
           const SizedBox(height: MTSpace.sm),
-          SegmentedButton<Transcript>(
-            showSelectedIcon: false,
-            segments: [
-              for (final t in transcripts)
-                ButtonSegment(
-                  value: t,
-                  label: Text(mtLanguageName(t.language)),
+          Row(
+            children: [
+              Expanded(
+                child: SegmentedButton<Transcript>(
+                  showSelectedIcon: false,
+                  segments: [
+                    for (final t in transcripts)
+                      ButtonSegment(
+                        value: t,
+                        // A machine translation says so where it is chosen.
+                        label: Text(
+                          t.source == Transcript.translation
+                              ? mtMetaLine([
+                                  mtSpokenLanguageName(t.language),
+                                  l10n.translateMachine,
+                                ])
+                              : mtLanguageName(t.language),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                  ],
+                  selected: {shown},
+                  onSelectionChanged: (choice) => onShow(choice.first),
                 ),
+              ),
+              ?languageAction,
             ],
-            selected: {shown},
-            onSelectionChanged: (choice) => onShow(choice.first),
           ),
         ],
+        ?languageNote,
       ],
     );
   }

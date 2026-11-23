@@ -26,6 +26,7 @@ class TranscriptSheet extends StatefulWidget {
     this.onRead,
     this.summary,
     this.summaryFirst = false,
+    this.translate,
   });
 
   final String title;
@@ -55,6 +56,11 @@ class TranscriptSheet extends StatefulWidget {
   /// Opens on the summary, for the summary's own button.
   final bool summaryFirst;
 
+  /// "+ Translate" and the translation under way, for the languages' row;
+  /// a translation made is given back to [added]. Null shows neither.
+  final TranslateParts Function(List<Transcript>, ValueChanged<Transcript>)?
+  translate;
+
   @override
   State<TranscriptSheet> createState() => _TranscriptSheetState();
 }
@@ -65,6 +71,9 @@ class _TranscriptSheetState extends State<TranscriptSheet> {
   final _panelScroll = ScrollController();
   Transcript? _shown;
   int? _now;
+
+  /// The languages, with a translation made while the sheet is open.
+  late List<Transcript> _transcripts = widget.transcripts;
 
   /// The quote being made, from a long press on a line.
   QuoteRange? _quote;
@@ -95,35 +104,15 @@ class _TranscriptSheetState extends State<TranscriptSheet> {
     super.dispose();
   }
 
-  /// The language holding the words searched for; with nothing searched,
-  /// the interface's own.
-  Transcript _opening(String interface) {
-    if (_query.trim().isEmpty) {
-      return preferredTranscript(
-            widget.transcripts,
-            chosen: widget.language?.value,
-            interface: interface,
-          ) ??
-          widget.transcripts.first;
-    }
-    var best = widget.transcripts.first;
-    var bestCount = -1;
-    for (final transcript in widget.transcripts) {
-      final count = _matches(transcript).length;
-      if (count > bestCount) (best, bestCount) = (transcript, count);
-    }
-    return best;
-  }
+  Transcript _opening(String interface) => openingTranscript(
+    _transcripts,
+    query: _query,
+    chosen: widget.language?.value,
+    interface: interface,
+  );
 
-  List<int> _matches(Transcript transcript) => [
-    if (_query.trim().isNotEmpty)
-      for (var i = 0; i < transcript.segments.length; i++)
-        if (SearchText.matchRanges(
-          transcript.segments[i].text,
-          _query,
-        ).isNotEmpty)
-          i,
-  ];
+  List<int> _matches(Transcript transcript) =>
+      transcriptMatches(transcript, _query);
 
   void _onPosition(Duration position) {
     if (!(widget.stillPlaying?.call() ?? true)) {
@@ -143,6 +132,13 @@ class _TranscriptSheetState extends State<TranscriptSheet> {
     if (now != null && _query.trim().isEmpty) {
       _lines.currentState?.follow(now);
     }
+  }
+
+  /// A translation finished: among the languages, and shown.
+  void _added(Transcript transcript) {
+    if (!mounted) return;
+    setState(() => _transcripts = withLanguage(_transcripts, transcript));
+    _show(transcript);
   }
 
   void _show(Transcript transcript) {
@@ -212,6 +208,7 @@ class _TranscriptSheetState extends State<TranscriptSheet> {
 
   Widget _text(ScrollController scroll) {
     final shown = _shown!;
+    final translate = widget.translate?.call(_transcripts, _added);
     return LayoutBuilder(
       builder: (context, box) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -223,8 +220,10 @@ class _TranscriptSheetState extends State<TranscriptSheet> {
             constraints: BoxConstraints(maxHeight: box.maxHeight / 2),
             child: SingleChildScrollView(
               child: TranscriptHeading(
+                languageAction: translate?.action,
+                languageNote: translate?.note,
                 title: widget.title,
-                transcripts: widget.transcripts,
+                transcripts: _transcripts,
                 shown: shown,
                 query: _query,
                 matchCount: _matches(shown).length,

@@ -5,6 +5,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 import 'package:mt_media/library.dart';
 
+import '../ai/translate_bar.dart';
 import '../ai/summary_tab.dart';
 import '../reading/reading_parts.dart';
 import '../reading/reading_screen.dart';
@@ -39,6 +40,7 @@ void showTranscriptSheet(
       query: query,
       transcripts: transcripts,
       language: container.read(subtitlePrefsProvider).language,
+      translate: translatePartsFor(item.canonicalUrl, item.title),
       onMoment: moment,
       summary: summaryTab(summaryClipOfItem(item), moment),
       summaryFirst: summaryFirst,
@@ -143,6 +145,7 @@ void _openFollowing(
       query: '',
       transcripts: transcripts,
       language: container.read(subtitlePrefsProvider).language,
+      translate: translatePartsFor(playing.canonicalUrl, playing.title),
       position: positions(),
       stillPlaying: stillPlaying,
       onMoment: seek,
