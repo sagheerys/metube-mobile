@@ -943,6 +943,9 @@ class MTLocalizationsEn extends MTLocalizations {
   String get aiSummaryCopyAddress => 'Copy the address';
 
   @override
+  String get aiSummaryCopyInstructions => 'Copy the instructions';
+
+  @override
   String aiSummaryCost(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -981,6 +984,16 @@ class MTLocalizationsEn extends MTLocalizations {
   String get aiSummaryEditedMark => 'Edited by hand';
 
   @override
+  String get aiSummaryExtra => 'Your instructions';
+
+  @override
+  String get aiSummaryExtraExample => 'Focus on the commands and tools';
+
+  @override
+  String get aiSummaryExtraHint =>
+      'Sent with every summary, marked as yours. Up to 400 characters.';
+
+  @override
   String get aiSummaryFailed => 'The summary was not made';
 
   @override
@@ -1002,9 +1015,52 @@ class MTLocalizationsEn extends MTLocalizations {
   String get aiSummaryHas => 'Has a summary';
 
   @override
+  String get aiSummaryInstructionsCopied => 'Instructions copied';
+
+  @override
+  String get aiSummaryInstructionsNote =>
+      'Sent word for word with the clip’s text. The model’s rules are in English whatever language the summary is written in.';
+
+  @override
+  String get aiSummaryInstructionsTitle => 'The instructions sent';
+
+  @override
   String aiSummaryJump(String time) {
     return 'Play from $time';
   }
+
+  @override
+  String get aiSummaryLength => 'Length';
+
+  @override
+  String aiSummaryLengthAt(String length) {
+    return 'Length: $length';
+  }
+
+  @override
+  String get aiSummaryLengthLong => 'Detailed';
+
+  @override
+  String get aiSummaryLengthLongHint => 'Seven sentences and eight key points';
+
+  @override
+  String get aiSummaryLengthMedium => 'Medium';
+
+  @override
+  String get aiSummaryLengthMediumHint => 'Four sentences and five key points';
+
+  @override
+  String get aiSummaryLengthNote =>
+      'This summary is made again at the length you choose, and the next ones are written at it too.';
+
+  @override
+  String get aiSummaryLengthShort => 'Short';
+
+  @override
+  String get aiSummaryLengthShortHint => 'Two sentences and three key points';
+
+  @override
+  String get aiSummaryLengthTitle => 'Summary length';
 
   @override
   String aiSummaryMade(String model, String date) {
@@ -1013,6 +1069,10 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get aiSummaryMentions => 'Mentioned in the clip';
+
+  @override
+  String get aiSummaryNoModel =>
+      'Choose a model for summaries on the provider page first.';
 
   @override
   String get aiSummaryNoProvider =>
@@ -1034,6 +1094,14 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get aiSummaryNoneYet => 'No summary for this clip yet';
+
+  @override
+  String get aiSummaryNoteEach =>
+      'Nothing is summarized from here: a summary is asked for clip by clip, where its cost shows.';
+
+  @override
+  String get aiSummaryNoteKept =>
+      'A summary already made stays as it is until you regenerate it.';
 
   @override
   String aiSummaryPart(int step, int steps) {
@@ -1058,6 +1126,9 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get aiSummaryReplaceTitle => 'Replace your edit?';
+
+  @override
+  String get aiSummaryShowInstructions => 'Show the instructions';
 
   @override
   String get aiSummaryStale => 'The clip\'s text changed after this summary.';

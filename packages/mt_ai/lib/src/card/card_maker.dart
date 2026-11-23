@@ -142,6 +142,8 @@ final class CardMaker {
       source: transcript.source,
       language: transcript.language,
       parts: chunks.length,
+      length: wishes.length,
+      extra: wishes.extraSent,
     );
     final name = languageName(language);
     final raws = <String>[];

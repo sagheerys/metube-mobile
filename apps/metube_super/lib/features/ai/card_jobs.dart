@@ -79,6 +79,7 @@ class CardJobs extends Notifier<Map<String, CardJob>> {
         clip: clip,
         transcript: transcript,
         language: ref.read(cardLanguageProvider),
+        wishes: await ref.read(summaryWishesProvider.future),
         cancel: cancel,
         replaceEdited: replaceEdited,
         onProgress: (step, steps) {

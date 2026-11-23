@@ -1538,6 +1538,12 @@ abstract class MTLocalizations {
   /// **'Copy the address'**
   String get aiSummaryCopyAddress;
 
+  /// No description provided for @aiSummaryCopyInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the instructions'**
+  String get aiSummaryCopyInstructions;
+
   /// No description provided for @aiSummaryCost.
   ///
   /// In en, this message translates to:
@@ -1592,6 +1598,24 @@ abstract class MTLocalizations {
   /// **'Edited by hand'**
   String get aiSummaryEditedMark;
 
+  /// No description provided for @aiSummaryExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'Your instructions'**
+  String get aiSummaryExtra;
+
+  /// No description provided for @aiSummaryExtraExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus on the commands and tools'**
+  String get aiSummaryExtraExample;
+
+  /// No description provided for @aiSummaryExtraHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent with every summary, marked as yours. Up to 400 characters.'**
+  String get aiSummaryExtraHint;
+
   /// No description provided for @aiSummaryFailed.
   ///
   /// In en, this message translates to:
@@ -1622,11 +1646,89 @@ abstract class MTLocalizations {
   /// **'Has a summary'**
   String get aiSummaryHas;
 
+  /// No description provided for @aiSummaryInstructionsCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions copied'**
+  String get aiSummaryInstructionsCopied;
+
+  /// No description provided for @aiSummaryInstructionsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent word for word with the clip’s text. The model’s rules are in English whatever language the summary is written in.'**
+  String get aiSummaryInstructionsNote;
+
+  /// No description provided for @aiSummaryInstructionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The instructions sent'**
+  String get aiSummaryInstructionsTitle;
+
   /// No description provided for @aiSummaryJump.
   ///
   /// In en, this message translates to:
   /// **'Play from {time}'**
   String aiSummaryJump(String time);
+
+  /// No description provided for @aiSummaryLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get aiSummaryLength;
+
+  /// No description provided for @aiSummaryLengthAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Length: {length}'**
+  String aiSummaryLengthAt(String length);
+
+  /// No description provided for @aiSummaryLengthLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed'**
+  String get aiSummaryLengthLong;
+
+  /// No description provided for @aiSummaryLengthLongHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Seven sentences and eight key points'**
+  String get aiSummaryLengthLongHint;
+
+  /// No description provided for @aiSummaryLengthMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get aiSummaryLengthMedium;
+
+  /// No description provided for @aiSummaryLengthMediumHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Four sentences and five key points'**
+  String get aiSummaryLengthMediumHint;
+
+  /// No description provided for @aiSummaryLengthNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This summary is made again at the length you choose, and the next ones are written at it too.'**
+  String get aiSummaryLengthNote;
+
+  /// No description provided for @aiSummaryLengthShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Short'**
+  String get aiSummaryLengthShort;
+
+  /// No description provided for @aiSummaryLengthShortHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Two sentences and three key points'**
+  String get aiSummaryLengthShortHint;
+
+  /// No description provided for @aiSummaryLengthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary length'**
+  String get aiSummaryLengthTitle;
 
   /// No description provided for @aiSummaryMade.
   ///
@@ -1639,6 +1741,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Mentioned in the clip'**
   String get aiSummaryMentions;
+
+  /// No description provided for @aiSummaryNoModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a model for summaries on the provider page first.'**
+  String get aiSummaryNoModel;
 
   /// No description provided for @aiSummaryNoProvider.
   ///
@@ -1675,6 +1783,18 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'No summary for this clip yet'**
   String get aiSummaryNoneYet;
+
+  /// No description provided for @aiSummaryNoteEach.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is summarized from here: a summary is asked for clip by clip, where its cost shows.'**
+  String get aiSummaryNoteEach;
+
+  /// No description provided for @aiSummaryNoteKept.
+  ///
+  /// In en, this message translates to:
+  /// **'A summary already made stays as it is until you regenerate it.'**
+  String get aiSummaryNoteKept;
 
   /// No description provided for @aiSummaryPart.
   ///
@@ -1717,6 +1837,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Replace your edit?'**
   String get aiSummaryReplaceTitle;
+
+  /// No description provided for @aiSummaryShowInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the instructions'**
+  String get aiSummaryShowInstructions;
 
   /// No description provided for @aiSummaryStale.
   ///

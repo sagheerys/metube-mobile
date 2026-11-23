@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:metube_desktop/data/ai/card_data.dart';
 import 'package:metube_desktop/data/ai/privacy_data.dart';
 import 'package:metube_desktop/data/ai/provider_data.dart';
 import 'package:metube_desktop/data/channels_data.dart';
@@ -426,5 +427,99 @@ void main() {
     ];
     expect(ends, hasLength(2));
     expect(ends.first, ends.last);
+  });
+
+  /// The system and user parts of the [i]th request sent.
+  (String, String) asked(_Replies transport, int i) {
+    final body = jsonDecode(transport.sent[i].body!) as Map<String, Object?>;
+    final messages = (body['messages']! as List).cast<Map>();
+    return (
+      messages.first['content'] as String,
+      messages.last['content'] as String,
+    );
+  }
+
+  Future<void> summarize(WidgetTester tester, MTLocalizations l) async {
+    await tap(
+      tester,
+      find.descendant(
+        of: find.byType(ClipActionRow),
+        matching: byLabel(l.aiSummary),
+      ),
+    );
+    await tap(tester, inPanel(find.text(l.aiSummarize)));
+  }
+
+  testWidgets('**the guard**: a summary is asked at the chosen length with '
+      'the user\'s instructions, says its length, and shows the '
+      'instructions it was sent with', (tester) async {
+    final transport = _Replies([_chat(_answer())]);
+    final h = harness(transport);
+    await withProvider(h);
+    await h.store.setString(SummaryWishes.lengthKey, 'long');
+    await h.store.setString(SummaryWishes.extraKey, 'Focus on the tools.');
+    final l = await openClip(tester, h);
+    await summarize(tester, l);
+
+    final (system, user) = asked(transport, 0);
+    expect(system, contains('at most 7 sentences'));
+    expect(user, contains("The user's own instructions: Focus on the tools."));
+    expect(
+      inPanel(find.text(l.aiSummaryLengthAt(l.aiSummaryLengthLong))),
+      findsOneWidget,
+    );
+
+    await tap(tester, inPanel(find.text(l.aiSummaryShowInstructions)));
+    expect(find.text(l.aiSummaryInstructionsTitle), findsOneWidget);
+    final shown = tester.widget<SelectableText>(find.byType(SelectableText));
+    expect(shown.data, startsWith(system));
+    expect(shown.data, endsWith('Focus on the tools.'));
+    await tap(tester, find.text(l.done));
+  });
+
+  testWidgets('another length from the panel makes this summary again at '
+      'it, and keeps it for the next', (tester) async {
+    final transport = _Replies([_chat(_answer()), _chat(_answer())]);
+    final h = harness(transport);
+    await withProvider(h);
+    final l = await openClip(tester, h);
+    await summarize(tester, l);
+    expect(asked(transport, 0).$1, contains('at most 4 sentences'));
+
+    await tap(
+      tester,
+      inPanel(find.text(l.aiSummaryLengthAt(l.aiSummaryLengthMedium))),
+    );
+    expect(find.text(l.aiSummaryLengthNote), findsOneWidget);
+    await tap(tester, find.text(l.aiSummaryLengthShort));
+    expect(transport.sent, hasLength(2));
+    expect(asked(transport, 1).$1, contains('at most 2 sentences'));
+    expect(await h.store.getString(SummaryWishes.lengthKey), 'short');
+    expect(
+      inPanel(find.text(l.aiSummaryLengthAt(l.aiSummaryLengthShort))),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the summary page keeps the instructions typed there', (
+    tester,
+  ) async {
+    final h = harness(_Replies([]));
+    await withProvider(h);
+    ShellHarness.useWindow(tester, const Size(1440, 900));
+    await tester.pumpWidget(h.app());
+    await tester.pumpAndSettle();
+    GoRouter.of(tester.element(find.byType(EmberSidebar)))
+        .go(EmberSettingsPane.summary.route);
+    await settle(tester);
+    final l = MTLocalizations.of(tester.element(find.byType(EmberSidebar)));
+    expect(find.text(l.aiSummaryLengthMedium), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Name every command.');
+    await tester.pump(const Duration(milliseconds: 700));
+    await settle(tester);
+    expect(
+      await h.store.getString(SummaryWishes.extraKey),
+      'Name every command.',
+    );
   });
 }

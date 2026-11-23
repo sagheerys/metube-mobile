@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import 'card_data.dart';
+import 'summary_length.dart';
 import 'summary_rows.dart';
 import 'summary_states.dart';
 
@@ -10,7 +15,7 @@ import 'summary_states.dart';
 /// points with their moments, what the clip mentions, and where the
 /// summary came from. Shown as plain text: nothing the model wrote opens
 /// or runs, and an address is copied, never followed.
-class SummaryCard extends StatelessWidget {
+class SummaryCard extends ConsumerWidget {
   const SummaryCard({
     super.key,
     required this.artifact,
@@ -38,8 +43,11 @@ class SummaryCard extends StatelessWidget {
   final ScrollController? controller;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.mtl;
+    // An assistant's card was not asked with a length or instructions.
+    final asked = artifact.assistant == null;
+    final length = card.basis.length ?? CardLength.medium;
     final p = MTThemeX.of(context).palette;
     final text = Theme.of(context).textTheme;
     final ambient = Directionality.of(context);
@@ -112,11 +120,27 @@ class SummaryCard extends StatelessWidget {
               dim: artifact.edited,
               onTap: onRegenerate,
             ),
+            if (asked)
+              SummaryLink(
+                label: l.aiSummaryLengthAt(cardLengthName(l, length)),
+                onTap: () => unawaited(_length(context, ref, length)),
+              ),
             SummaryLink(
               label: l.aiSummaryEdit,
               icon: MTIcons.edit,
               onTap: onEdit,
             ),
+            if (asked)
+              SummaryLink(
+                label: l.aiSummaryShowInstructions,
+                dim: true,
+                onTap: () => unawaited(
+                  showCardInstructions(
+                    context,
+                    cardInstructionsUsed(card, language: artifact.id.language),
+                  ),
+                ),
+              ),
             SummaryLink(
               label: l.delete,
               icon: MTIcons.trash,
@@ -127,6 +151,23 @@ class SummaryCard extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  /// Another length: kept for the summaries to come, and this one made
+  /// again at it (asking first over a card edited by hand).
+  Future<void> _length(
+    BuildContext context,
+    WidgetRef ref,
+    CardLength current,
+  ) async {
+    final chosen = await pickCardLength(
+      context,
+      current,
+      note: context.mtl.aiSummaryLengthNote,
+    );
+    if (chosen == null || chosen == current) return;
+    await ref.read(summaryWishesProvider.notifier).setLength(chosen);
+    onRegenerate();
   }
 }
 

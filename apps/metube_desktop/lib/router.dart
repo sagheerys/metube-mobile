@@ -28,7 +28,8 @@ enum EmberSettingsPane {
   /// Pages of the provider's, opened from their lines there: not in the
   /// list of sections.
   autoTags,
-  translation;
+  translation,
+  summary;
 
   /// **Each section has its own address**, so a message about a problem
   /// can open the very page that fixes it.
@@ -37,7 +38,7 @@ enum EmberSettingsPane {
   /// The section a page belongs to, with an arrow back to it; null for a
   /// section of its own.
   EmberSettingsPane? get parent => switch (this) {
-    autoTags || translation => provider,
+    autoTags || translation || summary => provider,
     _ => null,
   };
 }

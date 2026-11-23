@@ -10,6 +10,7 @@ import 'package:metube_super/features/ai/privacy_data.dart';
 import 'package:metube_super/features/ai/provider_data.dart';
 import 'package:metube_super/features/ai/summary_card.dart';
 import 'package:metube_super/features/ai/summary_rows.dart';
+import 'package:metube_super/features/ai/summary_screen.dart';
 import 'package:metube_super/features/ai/summary_tab.dart';
 import 'package:metube_super/features/library/library_providers.dart';
 import 'package:metube_super/features/library/widgets/item_actions_sheet.dart';
@@ -485,6 +486,103 @@ void main() {
       expect(find.byType(SummaryCard), findsOneWidget);
     });
   }
+
+  /// Scrolls the card until [f], at its foot, is built.
+  Future<void> reach(WidgetTester tester, Finder f) =>
+      tester.scrollUntilVisible(
+        f,
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(SummaryCard),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+
+  /// The system and user parts of the [i]th request sent.
+  (String, String) asked(_Replies transport, int i) {
+    final body = jsonDecode(transport.sent[i].body!) as Map<String, Object?>;
+    final messages = (body['messages']! as List).cast<Map>();
+    return (
+      messages.first['content'] as String,
+      messages.last['content'] as String,
+    );
+  }
+
+  testWidgets('**the guard**: a summary is asked at the chosen length with '
+      'the user\'s instructions, says its length, and shows the '
+      'instructions it was sent with', (tester) async {
+    final transport = _Replies([_chat(_answer())]);
+    final c = container(transport);
+    await withProvider();
+    await prefs.setString(SummaryWishes.lengthKey, 'long');
+    await prefs.setString(SummaryWishes.extraKey, 'Focus on the tools.');
+    await tester.pumpWidget(host(c, sheet((_) {})));
+    await settle(tester);
+    final l = l10n(tester);
+    await tap(tester, find.text(l.aiSummarize));
+
+    final (system, user) = asked(transport, 0);
+    expect(system, contains('at most 7 sentences'));
+    expect(user, contains("The user's own instructions: Focus on the tools."));
+    await reach(tester, find.text(l.aiSummaryShowInstructions));
+    expect(
+      find.text(l.aiSummaryLengthAt(l.aiSummaryLengthLong)),
+      findsOneWidget,
+    );
+    await tap(tester, find.text(l.aiSummaryShowInstructions));
+    expect(find.text(l.aiSummaryInstructionsTitle), findsOneWidget);
+    final shown = tester.widget<SelectableText>(find.byType(SelectableText));
+    expect(shown.data, startsWith(system));
+    expect(shown.data, endsWith('Focus on the tools.'));
+  });
+
+  testWidgets('another length from the card makes this summary again at '
+      'it, and keeps it for the next', (tester) async {
+    final transport = _Replies([_chat(_answer()), _chat(_answer())]);
+    final c = container(transport);
+    await withProvider();
+    await tester.pumpWidget(host(c, sheet((_) {})));
+    await settle(tester);
+    final l = l10n(tester);
+    await tap(tester, find.text(l.aiSummarize));
+    expect(asked(transport, 0).$1, contains('at most 4 sentences'));
+    await reach(
+      tester,
+      find.text(l.aiSummaryLengthAt(l.aiSummaryLengthMedium)),
+    );
+
+    await tap(tester, find.text(l.aiSummaryLengthAt(l.aiSummaryLengthMedium)));
+    expect(find.text(l.aiSummaryLengthNote), findsOneWidget);
+    await tap(tester, find.text(l.aiSummaryLengthShort));
+    expect(transport.sent, hasLength(2));
+    expect(asked(transport, 1).$1, contains('at most 2 sentences'));
+    expect(await prefs.getString(SummaryWishes.lengthKey), 'short');
+  });
+
+  testWidgets('the summary page keeps the instructions typed there, and '
+      'holds on every device', (tester) async {
+    final c = container(_Replies([]));
+    await withProvider();
+    await tester.pumpWidget(host(c, const SummaryScreen()));
+    await settle(tester);
+    final l = l10n(tester);
+    expect(find.text(l.aiSummaryLengthMedium), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Name every command.');
+    await tester.pump(const Duration(milliseconds: 700));
+    await settle(tester);
+    expect(
+      await prefs.getString(SummaryWishes.extraKey),
+      'Name every command.',
+    );
+    for (final locale in const [Locale('en'), Locale('ar')]) {
+      await expectNoOverflow(
+        tester,
+        () => host(c, const SummaryScreen(), locale: locale),
+      );
+    }
+  });
 }
 
 /// The densest card a model could give: a long paragraph, eight points and

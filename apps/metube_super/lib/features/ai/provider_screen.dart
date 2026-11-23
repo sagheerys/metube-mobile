@@ -11,6 +11,7 @@ import 'privacy_screen.dart' show AiOffBanner;
 import '../settings/settings_sections.dart';
 import 'auto_tags_data.dart';
 import 'auto_tags_screen.dart';
+import 'summary_screen.dart';
 import 'translate_screen.dart';
 import 'provider_data.dart';
 import 'provider_dialogs.dart';
@@ -112,6 +113,8 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
         return AutoTagsScreen(onBack: back);
       case 'translation':
         return TranslateScreen(onBack: back);
+      case 'summary':
+        return SummaryScreen(onBack: back);
     }
     final state = ref.watch(aiProviderStateProvider).valueOrNull;
     final s = state?.settings;
@@ -262,12 +265,10 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
                     onPressed: () =>
                         unawaited(_pickModel(task, s.models[task])),
                   ),
-                  // The tags and the translation have pages of their own.
-                  if (_pageOf(task) case final page?)
-                    MTLinkButton(
-                      label: l.settings,
-                      onPressed: () => _open(page),
-                    ),
+                  MTLinkButton(
+                    label: l.settings,
+                    onPressed: () => _open(_pageOf(task)),
+                  ),
                 ],
               ),
             if (local)
@@ -390,9 +391,9 @@ class _Usage extends ConsumerWidget {
   }
 }
 
-/// The address of a feature's own page, for the features that have one.
-String? _pageOf(AiTask task) => switch (task) {
+/// The address of a feature's own page.
+String _pageOf(AiTask task) => switch (task) {
   AiTask.tags => 'autoTags',
   AiTask.translation => 'translation',
-  _ => null,
+  AiTask.summary => 'summary',
 };

@@ -1,26 +1,7 @@
 import '../provider/ai_reply.dart';
 import '../text/text_pack.dart';
+import 'card_join.dart';
 import 'clip_card.dart';
-
-/// How long a card is: the paragraph, and how many points it lists.
-enum CardLength {
-  short(sentences: 2, points: 3, outputTokens: 900),
-  medium(sentences: 4, points: 5, outputTokens: 1400),
-  long(sentences: 7, points: 8, outputTokens: 2200);
-
-  const CardLength({
-    required this.sentences,
-    required this.points,
-    required this.outputTokens,
-  });
-
-  final int sentences;
-  final int points;
-
-  /// Room for the answer: the card and its JSON, in an Arabic answer
-  /// (which takes the most tokens) with mentions.
-  final int outputTokens;
-}
 
 /// What is known about the clip besides its text, sent so the model reads
 /// the text in its context.
@@ -55,6 +36,16 @@ final class CardWishes {
 
   /// Instructions of the user's own, sent as theirs.
   final String? extra;
+
+  /// The most of [extra] that is sent.
+  static const extraLimit = cardExtraLimit;
+
+  /// [extra] as it is sent: trimmed, cut at [extraLimit], null when empty.
+  String? get extraSent {
+    final e = extra?.trim() ?? '';
+    if (e.isEmpty) return null;
+    return e.length <= extraLimit ? e : e.substring(0, extraLimit).trim();
+  }
 
   /// Names to keep as they are ("RAG, Transformer"), so a rare name a
   /// machine transcript misheard is spelled right.
@@ -135,8 +126,7 @@ String cardContent(
     '</clip>',
     if (wishes.terms case final t? when t.trim().isNotEmpty)
       'Names to keep exactly as written: ${t.trim()}',
-    if (wishes.extra case final e? when e.trim().isNotEmpty)
-      "The user's own instructions: ${e.trim()}",
+    if (wishes.extraSent case final e?) "The user's own instructions: $e",
     '<transcript>',
     text.text,
     '</transcript>',
@@ -144,6 +134,25 @@ String cardContent(
     // and wrote English for an Arabic card without it (gemma3:4b,
     // measured).
     'Write the card in $language.',
+  ].join('\n');
+}
+
+/// The instructions [card] was asked with, as "show the instructions"
+/// shows them: the rules for its length, and the user's own words as
+/// they went with the transcript. For a card asked in parts, the rules of
+/// one part.
+String cardInstructionsUsed(ClipCard card, {required String language}) {
+  final basis = card.basis;
+  final length = basis.length ?? CardLength.medium;
+  return [
+    cardInstructions(
+      language: languageName(language),
+      length: length,
+      points: pointsPerPart(length, basis.parts),
+      chapters: chaptersPerPart(basis.parts),
+      part: basis.parts > 1,
+    ),
+    if (basis.extra case final e?) ...['', "The user's own instructions: $e"],
   ].join('\n');
 }
 

@@ -5,6 +5,7 @@ import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../../data/ai/provider_data.dart';
+import '../../../router.dart';
 import '../../../shell/ember_dialog.dart';
 import '../../../shell/shell_metrics.dart';
 
@@ -172,3 +173,10 @@ class _TokensDialogState extends State<_TokensDialog> {
     );
   }
 }
+
+/// The page a feature's line on the provider page opens.
+EmberSettingsPane featurePageOf(AiTask task) => switch (task) {
+  AiTask.tags => EmberSettingsPane.autoTags,
+  AiTask.translation => EmberSettingsPane.translation,
+  AiTask.summary => EmberSettingsPane.summary,
+};

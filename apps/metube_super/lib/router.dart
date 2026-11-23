@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import 'features/ai/auto_tags_screen.dart';
+import 'features/ai/summary_screen.dart';
 import 'features/ai/translate_screen.dart';
 import 'features/audio/audio_screen.dart';
 import 'features/batch/batch_screen.dart';
@@ -88,6 +89,11 @@ final router = GoRouter(
                         GoRoute(
                           path: 'translation',
                           builder: (_, _) => const TranslateScreen(),
+                        ),
+                      if (pane == SettingsPane.provider)
+                        GoRoute(
+                          path: 'summary',
+                          builder: (_, _) => const SummaryScreen(),
                         ),
                     ],
                   ),

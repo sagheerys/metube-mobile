@@ -968,6 +968,9 @@ class MTLocalizationsAr extends MTLocalizations {
   String get aiSummaryCopyAddress => 'انسخ العنوان';
 
   @override
+  String get aiSummaryCopyInstructions => 'انسخ التعليمات';
+
+  @override
   String aiSummaryCost(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1009,6 +1012,16 @@ class MTLocalizationsAr extends MTLocalizations {
   String get aiSummaryEditedMark => 'معدَّل باليد';
 
   @override
+  String get aiSummaryExtra => 'تعليماتك';
+
+  @override
+  String get aiSummaryExtraExample => 'ركّز على الأوامر والأدوات';
+
+  @override
+  String get aiSummaryExtraHint =>
+      'تُرسل مع كل ملخص على أنها منك. حتى 400 حرف.';
+
+  @override
   String get aiSummaryFailed => 'لم يتمّ التلخيص';
 
   @override
@@ -1030,9 +1043,52 @@ class MTLocalizationsAr extends MTLocalizations {
   String get aiSummaryHas => 'له ملخص';
 
   @override
+  String get aiSummaryInstructionsCopied => 'نُسخت التعليمات';
+
+  @override
+  String get aiSummaryInstructionsNote =>
+      'أُرسلت حرفياً مع نص المقطع. قواعد النموذج مكتوبة بالإنجليزية أياً كانت لغة الملخص.';
+
+  @override
+  String get aiSummaryInstructionsTitle => 'التعليمات المرسلة';
+
+  @override
   String aiSummaryJump(String time) {
     return 'شغّل من $time';
   }
+
+  @override
+  String get aiSummaryLength => 'الطول';
+
+  @override
+  String aiSummaryLengthAt(String length) {
+    return 'الطول: $length';
+  }
+
+  @override
+  String get aiSummaryLengthLong => 'مفصّل';
+
+  @override
+  String get aiSummaryLengthLongHint => 'سبع جمل وثماني نقاط';
+
+  @override
+  String get aiSummaryLengthMedium => 'متوسط';
+
+  @override
+  String get aiSummaryLengthMediumHint => 'أربع جمل وخمس نقاط';
+
+  @override
+  String get aiSummaryLengthNote =>
+      'يُعاد هذا الملخص بالطول الذي تختاره، وتُكتب به الملخصات التالية أيضاً.';
+
+  @override
+  String get aiSummaryLengthShort => 'قصير';
+
+  @override
+  String get aiSummaryLengthShortHint => 'جملتان وثلاث نقاط';
+
+  @override
+  String get aiSummaryLengthTitle => 'طول الملخص';
 
   @override
   String aiSummaryMade(String model, String date) {
@@ -1041,6 +1097,9 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiSummaryMentions => 'ما ذُكر في المقطع';
+
+  @override
+  String get aiSummaryNoModel => 'اختر نموذجاً للملخص في صفحة المزوّد أولاً.';
 
   @override
   String get aiSummaryNoProvider =>
@@ -1061,6 +1120,13 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiSummaryNoneYet => 'لا ملخص لهذا المقطع بعد';
+
+  @override
+  String get aiSummaryNoteEach =>
+      'لا يُلخَّص شيء من هنا: الملخص بطلبك لكل مقطع، حيث تظهر كلفته.';
+
+  @override
+  String get aiSummaryNoteKept => 'الملخص الموجود يبقى كما هو حتى تعيد توليده.';
 
   @override
   String aiSummaryPart(int step, int steps) {
@@ -1084,6 +1150,9 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiSummaryReplaceTitle => 'أتستبدل تعديلك؟';
+
+  @override
+  String get aiSummaryShowInstructions => 'اعرض التعليمات';
 
   @override
   String get aiSummaryStale => 'تغيّر نص المقطع بعد هذا الملخص.';

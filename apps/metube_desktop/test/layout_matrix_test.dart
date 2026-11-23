@@ -378,6 +378,7 @@ void main() {
     EmberRoutes.settings,
     EmberSettingsPane.autoTags.route,
     EmberSettingsPane.translation.route,
+    EmberSettingsPane.summary.route,
   ]) {
     testWidgets('the place $place', (tester) async {
       await expectNoOverflow(

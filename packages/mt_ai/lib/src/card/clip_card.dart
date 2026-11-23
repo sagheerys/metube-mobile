@@ -31,6 +31,31 @@ enum MentionKind {
 /// in the video's description.
 enum MentionEvidence { spoken, screen, description }
 
+/// How long a card is: the paragraph, and how many points it lists.
+enum CardLength {
+  short(sentences: 2, points: 3, outputTokens: 900),
+  medium(sentences: 4, points: 5, outputTokens: 1400),
+  long(sentences: 7, points: 8, outputTokens: 2200);
+
+  const CardLength({
+    required this.sentences,
+    required this.points,
+    required this.outputTokens,
+  });
+
+  final int sentences;
+  final int points;
+
+  /// Room for the answer: the card and its JSON, in an Arabic answer
+  /// (which takes the most tokens) with mentions.
+  final int outputTokens;
+}
+
+/// The most of the user's own instructions sent with a card: a page of
+/// instructions would crowd out the transcript and could talk the model
+/// out of the card's shape.
+const cardExtraLimit = 400;
+
 /// One moment worth jumping to.
 typedef CardPoint = ({Duration at, String text});
 
@@ -89,6 +114,8 @@ final class CardBasis {
     required this.source,
     required this.language,
     this.parts = 1,
+    this.length,
+    this.extra,
   });
 
   /// The source of a card a linked assistant wrote for a clip with no text
@@ -104,10 +131,19 @@ final class CardBasis {
   /// short context, whose parts were summarised and then joined.
   final int parts;
 
+  /// The length it was asked at; null on a card from before lengths were
+  /// kept, or one an assistant wrote.
+  final CardLength? length;
+
+  /// The user's own instructions it was asked with, as they were sent.
+  final String? extra;
+
   Map<String, Object?> toJson() => {
     'source': source,
     'language': language,
     if (parts > 1) 'parts': parts,
+    'length': ?length?.name,
+    'extra': ?extra,
   };
 
   static CardBasis? fromJson(Object? raw) {
@@ -118,6 +154,12 @@ final class CardBasis {
       source: source,
       language: language,
       parts: raw['parts'] is int ? raw['parts'] as int : 1,
+      length: CardLength.values.asNameMap()['${raw['length']}'],
+      // It may come through the sync folder: no longer than could be sent.
+      extra: switch (raw['extra']) {
+        final String e when e.isNotEmpty && e.length <= cardExtraLimit => e,
+        _ => null,
+      },
     );
   }
 }

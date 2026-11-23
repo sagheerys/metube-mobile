@@ -8,8 +8,10 @@ import '../appearance_data.dart';
 import '../transcripts_data.dart';
 import 'privacy_data.dart';
 import 'provider_data.dart';
+import 'summary_wishes.dart';
 
 export 'card_jobs.dart';
+export 'summary_wishes.dart';
 
 /// The language a card is written in: the app's own, so an English clip
 /// is summarised in Arabic for a reader who uses the app in Arabic.
@@ -98,10 +100,12 @@ final cardEstimateProvider = FutureProvider.autoDispose
       ref.watch(cardProviderProvider);
       final transcript = await ref.watch(transcriptForProvider(key).future);
       if (transcript == null || transcript.isEmpty) return null;
+      final wishes = await ref.watch(summaryWishesProvider.future);
       final maker = await cardMakerFor(ref);
       return maker?.estimate(
         transcript,
         language: ref.read(cardLanguageProvider),
+        wishes: wishes,
       );
     });
 
