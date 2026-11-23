@@ -2694,7 +2694,7 @@ abstract class MTLocalizations {
   ///
   /// In en, this message translates to:
   /// **'What the five really cost: {spent} tokens. The rest of the library is about {rest}.'**
-  String autoTagsTryFiveCost(String rest, String spent);
+  String autoTagsTryFiveCost(String spent, String rest);
 
   /// No description provided for @autoTagsTryFiveLead.
   ///
@@ -5238,7 +5238,7 @@ abstract class MTLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Only the first {limit} links are taken; {count} more were left out.'**
-  String desktopLinksDropped(int count, int limit);
+  String desktopLinksDropped(int limit, int count);
 
   /// No description provided for @desktopLinksFound.
   ///

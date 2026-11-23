@@ -135,6 +135,37 @@ class _Fact extends StatelessWidget {
   }
 }
 
+/// One of the five: its title on a line of its own and its tags under it.
+/// A title in the narrow label column of [_Fact] broke mid-word, and a
+/// handle such as "Video by griffinwooldridge1" took four lines.
+class _Tried extends StatelessWidget {
+  const _Tried(this.title, this.tags);
+
+  final String title;
+  final String tags;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = MTThemeX.of(context).palette;
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: MTSpace.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: text.bodySmall,
+          ),
+          Text(tags, style: text.labelMedium?.copyWith(color: p.ink2)),
+        ],
+      ),
+    );
+  }
+}
+
 /// What the user chose after trying on five.
 enum AutoTagsAfterFive { cancel, otherModel, rest }
 
@@ -183,7 +214,7 @@ class _TryFiveDialog extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final (item, tags) in r.clips)
-                    _Fact(
+                    _Tried(
                       item.title,
                       tags.isEmpty ? l.autoTagsTryFiveNone : names(tags),
                     ),

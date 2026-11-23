@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
+import 'package:mt_transcripts/mt_transcripts.dart' show Transcript;
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../di.dart';
@@ -143,24 +144,49 @@ Future<AutoTagger?> autoTaggerFor(Ref ref) async {
 }
 
 /// What is sent about [item]: its card's summary when it has one, else the
-/// start of its text, else its title and the like alone.
-Future<AutoTagClip> autoTagClipOf(Ref ref, LibraryItem item) async {
+/// start of its text, else its title and the like alone. [pieces], when
+/// given, holds the start of every clip's text, read once.
+Future<AutoTagClip> autoTagClipOf(
+  Ref ref,
+  LibraryItem item, {
+  Map<String, String>? pieces,
+}) async {
   final url = item.canonicalUrl;
   String? text;
   final card = await ref.read(clipCardProvider(url).future);
   if (card != null) text = ClipCard.fromJson(card.data)?.summary;
   if (text == null || text.isEmpty) {
-    final kept = await ref.read(transcriptStoreProvider)?.readFor(url);
-    if (kept != null && kept.isNotEmpty) {
-      final words = StringBuffer();
-      for (final s in kept.first.segments) {
-        if (words.length > autoTagTextChars) break;
-        words.write('${s.text} ');
-      }
-      text = words.toString().trim();
+    if (pieces != null) {
+      text = pieces[url];
+    } else {
+      final kept = await ref.read(transcriptStoreProvider)?.readFor(url);
+      if (kept != null && kept.isNotEmpty) text = _pieceOf(kept.first);
     }
   }
   return autoTagTitleOf(item, text: text);
+}
+
+/// The start of every clip's kept text, in one pass over the folder. Many
+/// clips need it: asked of the store one clip at a time, each question
+/// reads every file, and a thousand clips made a million reads.
+Future<Map<String, String>> autoTagPieces(Ref ref) async {
+  final store = ref.read(transcriptStoreProvider);
+  if (store == null) return const {};
+  final pieces = <String, String>{};
+  await for (final t in store.readAll()) {
+    if (t.isEmpty || pieces.containsKey(t.canonicalUrl)) continue;
+    pieces[t.canonicalUrl] = _pieceOf(t);
+  }
+  return pieces;
+}
+
+String _pieceOf(Transcript t) {
+  final words = StringBuffer();
+  for (final s in t.segments) {
+    if (words.length > autoTagTextChars) break;
+    words.write('${s.text} ');
+  }
+  return words.toString().trim();
 }
 
 /// [item] as its title and the like tell it, with nothing read from disk:

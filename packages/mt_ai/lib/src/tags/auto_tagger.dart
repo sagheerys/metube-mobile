@@ -136,9 +136,11 @@ final class AutoTagger {
       language: language,
       room: autoTagVocabMax - own.length,
     );
-    final user = vocabContent([
-      for (final c in picked) c.title,
-    ], starters.values.toList());
+    final user = vocabContent(
+      [for (final c in picked) c.title],
+      starters.values.toList(),
+      yours: [for (final w in own) w.name],
+    );
     final names = await _ask(
       AiRequest(
         model: model,

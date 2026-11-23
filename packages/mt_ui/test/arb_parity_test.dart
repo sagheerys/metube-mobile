@@ -155,4 +155,31 @@ void main() {
       expect(arb['noWarranty'], isNotNull, reason: name);
     }
   });
+
+  // The generated method takes its arguments in the order the @ block
+  // declares them. Two of one type declared out of the text's order swap
+  // silently: the compiler cannot tell, and the screen shows each number
+  // in the other's place.
+  test('two placeholders of one type are declared in the order the English '
+      'text uses them', () {
+    for (final key in messageKeys(en)) {
+      final meta = en['@$key'];
+      if (meta is! Map) continue;
+      final declared = (meta['placeholders'] as Map? ?? const {})
+          .cast<String, dynamic>();
+      final types = <String, List<String>>{};
+      for (final MapEntry(key: name, :value) in declared.entries) {
+        final type = (value as Map?)?['type']?.toString() ?? 'Object';
+        (types[type] ??= []).add(name);
+      }
+      final text = en[key].toString();
+      for (final names in types.values.where((n) => n.length > 1)) {
+        final used = <String>{
+          for (final m in RegExp(r'\{(\w+)[,}]').allMatches(text))
+            if (names.contains(m.group(1))) m.group(1)!,
+        };
+        expect(names, used.toList(), reason: key);
+      }
+    }
+  });
 }

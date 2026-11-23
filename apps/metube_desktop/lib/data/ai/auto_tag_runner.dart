@@ -11,6 +11,7 @@ import '../library_data.dart';
 import 'auto_tag_work.dart';
 import 'auto_tags_data.dart';
 
+export 'auto_tag_new_clips.dart';
 export 'auto_tag_work.dart';
 import 'provider_data.dart';
 
@@ -49,9 +50,16 @@ class AutoTagWorker extends Notifier<AutoTagWork> {
   List<LibraryItem> get _items =>
       ref.read(libraryItemsProvider).valueOrNull ?? const [];
 
-  Future<List<AutoTagClip>> _clips(Iterable<LibraryItem> items) async => [
-    for (final i in items) await autoTagClipOf(ref, i),
-  ];
+  /// What is sent about each of [items]. More than one reads every clip's
+  /// text once, in one pass, rather than the whole folder for each.
+  Future<List<AutoTagClip>> _clips(
+    Iterable<LibraryItem> items, {
+    Map<String, String>? pieces,
+  }) async {
+    final list = items.toList();
+    final read = pieces ?? (list.length > 1 ? await autoTagPieces(ref) : null);
+    return [for (final i in list) await autoTagClipOf(ref, i, pieces: read)];
+  }
 
   /// The list first, when there is none: round one reads the library's
   /// titles once, and titles alone, so nothing is read from disk for it.
@@ -113,6 +121,7 @@ class AutoTagWorker extends Notifier<AutoTagWork> {
       ];
       state = state.copyWith(total: open.length);
       var run = const AutoTagRun();
+      final pieces = await autoTagPieces(ref);
       // Read and sent a part at a time: reading every clip's card and
       // transcript before the first request left the bar at nought for
       // minutes on a library of a thousand.
@@ -121,7 +130,10 @@ class AutoTagWorker extends Notifier<AutoTagWork> {
           throw AiFailure(AiFailureKind.cancelled);
         }
         final part = open.sublist(at, min(at + _part, open.length));
-        run += await tagger.tag(await _clips(part), cancel: _cancel);
+        run += await tagger.tag(
+          await _clips(part, pieces: pieces),
+          cancel: _cancel,
+        );
         state = state.copyWith(done: at + part.length);
         // Shown as it goes; synced once, at the end.
         ref.invalidate(autoTagViewProvider);
@@ -270,26 +282,3 @@ class AutoTagWorker extends Notifier<AutoTagWork> {
     });
   }
 }
-
-/// Watched by the shell: each clip that arrives while the app is open is
-/// tagged once the library was, and at start-up the clips that came while
-/// it was closed, and those tagged from a title that now have text.
-final autoTagNewClipsProvider = Provider<void>((ref) {
-  Set<String>? known;
-  ref.listen<AsyncValue<List<LibraryItem>>>(libraryItemsProvider, (_, next) {
-    final items = next.valueOrNull;
-    if (items == null) return;
-    final before = known;
-    known = {for (final i in items) i.canonicalUrl};
-    unawaited(() async {
-      if (before != null) {
-        await ref.read(autoTagWorkProvider.notifier).tagNew([
-          for (final i in items)
-            if (!before.contains(i.canonicalUrl)) i,
-        ]);
-        return;
-      }
-      await ref.read(autoTagWorkProvider.notifier).tagNew(items);
-    }());
-  }, fireImmediately: true);
-});

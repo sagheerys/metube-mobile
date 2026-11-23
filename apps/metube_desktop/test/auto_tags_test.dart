@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,7 @@ import 'package:metube_desktop/data/ai/provider_data.dart';
 import 'package:metube_desktop/data/channels_data.dart';
 import 'package:metube_desktop/data/lists_data.dart';
 import 'package:metube_desktop/data/setup_data.dart';
+import 'package:metube_desktop/data/transcripts_data.dart';
 import 'package:metube_desktop/data/update_data.dart';
 import 'package:metube_desktop/features/clip/tags_dialog.dart';
 import 'package:metube_desktop/features/settings/provider/auto_tags_pane.dart';
@@ -18,6 +20,7 @@ import 'package:metube_desktop/shell/sidebar.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
+import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import 'desktop_matrix.dart';
@@ -88,6 +91,20 @@ final class _Tagger implements AiTransport {
         'usage': {'prompt_tokens': 300, 'completion_tokens': 40},
       }),
     );
+  }
+}
+
+/// A store that counts the questions about one clip, each of which reads
+/// the whole folder.
+final class _CountingStore extends TranscriptStore {
+  _CountingStore(super.root);
+
+  var oneClip = 0;
+
+  @override
+  Future<List<Transcript>> readFor(String canonicalUrl) {
+    oneClip++;
+    return super.readFor(canonicalUrl);
   }
 }
 
@@ -306,11 +323,31 @@ void main() {
         _clip('https://youtu.be/clip$i', 'Clip number $i'),
     ];
     late Set<String> read;
+    late _CountingStore texts;
     Future<ProviderContainer> start(WidgetTester tester) async {
       read = {};
+      texts = _CountingStore(Directory.systemTemp.createTempSync('mtf_t'));
+      await tester.runAsync(
+        () => texts.write(
+          Transcript(
+            canonicalUrl: library.first.canonicalUrl,
+            language: 'en',
+            source: Transcript.captions,
+            fetchedAt: DateTime(2026, 11, 20),
+            segments: const [
+              TranscriptSegment(
+                start: Duration.zero,
+                end: Duration(seconds: 3),
+                text: 'Backups you can restore',
+              ),
+            ],
+          ),
+        ),
+      );
       final h = await harness(
         library: library,
         more: [
+          transcriptStoreProvider.overrideWithValue(texts),
           clipCardProvider.overrideWith((ref, url) async {
             read.add(url);
             return null;
@@ -327,7 +364,10 @@ void main() {
     testWidgets('**the guard**: "try on five" reads from disk the five it '
         'sends, not the whole library', (tester) async {
       final ref = await start(tester);
-      final five = await ref.read(autoTagWorkProvider.notifier).tryFive();
+      // Real files are read: given real time.
+      final five = await tester.runAsync(
+        () => ref.read(autoTagWorkProvider.notifier).tryFive(),
+      );
       expect(five!.clips, hasLength(5));
       expect(read, hasLength(5));
       expect(provider.sent, hasLength(2), reason: 'the list, then the five');
@@ -339,11 +379,19 @@ void main() {
       final ref = await start(tester);
       final seen = <int>[];
       ref.listen(autoTagWorkProvider, (_, w) => seen.add(w.done));
-      await ref.read(autoTagWorkProvider.notifier).tagLibrary();
+      await tester.runAsync(
+        () => ref.read(autoTagWorkProvider.notifier).tagLibrary(),
+      );
       expect(provider.sent, hasLength(4), reason: 'the list, then 25+25+10');
       expect(seen.toSet(), containsAll([25, 50, 60]));
       expect(ref.read(autoTagWorkProvider).last?.tagged, 60);
       expect(read, hasLength(60));
+      expect(
+        texts.oneClip,
+        0,
+        reason: 'the text folder read once, not once per clip',
+      );
+      expect(provider.sent[1], contains('Backups you can restore'));
     });
   });
 

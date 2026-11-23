@@ -71,7 +71,7 @@ class LinksView extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(top: MTSpace.xxs),
               child: Text(
-                l.desktopLinksDropped(read.dropped, MTConstants.maxLinksPerAdd),
+                l.desktopLinksDropped(MTConstants.maxLinksPerAdd, read.dropped),
                 style: text.bodySmall?.copyWith(color: p.err),
               ),
             ),

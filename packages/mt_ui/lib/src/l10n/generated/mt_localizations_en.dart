@@ -1650,7 +1650,7 @@ class MTLocalizationsEn extends MTLocalizations {
   String get autoTagsTryFive => 'Try on five';
 
   @override
-  String autoTagsTryFiveCost(String rest, String spent) {
+  String autoTagsTryFiveCost(String spent, String rest) {
     return 'What the five really cost: $spent tokens. The rest of the library is about $rest.';
   }
 
@@ -3312,7 +3312,7 @@ class MTLocalizationsEn extends MTLocalizations {
   String get desktopLinkUnsupported => 'A site this app doesn\'t know';
 
   @override
-  String desktopLinksDropped(int count, int limit) {
+  String desktopLinksDropped(int limit, int count) {
     return 'Only the first $limit links are taken; $count more were left out.';
   }
 

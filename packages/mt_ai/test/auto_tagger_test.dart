@@ -68,6 +68,22 @@ void main() {
       expect(sentText(t.transport, 0), contains('Clip number 1'));
       expect(sentText(t.transport, 0), isNot(contains('bank statement')));
     });
+
+    test('**the guard**: the model sees the user\'s own tags, so it adds '
+        'none that means the same in another language', () async {
+      final t = taggerWith(
+        [
+          {
+            'tags': ['Tech'],
+          },
+        ],
+        store: store,
+      );
+      await t.tagger.vocabulary(sample: [clipNo(1)], userTags: ['Ai']);
+      final sent = sentText(t.transport, 0);
+      expect(sent, contains(r'<yours>\nAi\n</yours>'));
+      expect(sent, contains('means the same as one of them'));
+    });
   });
 
   group('round two, each clip', () {

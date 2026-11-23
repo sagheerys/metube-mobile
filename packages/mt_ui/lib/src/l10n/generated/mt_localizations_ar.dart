@@ -1697,7 +1697,7 @@ class MTLocalizationsAr extends MTLocalizations {
   String get autoTagsTryFive => 'جرّب على خمسة';
 
   @override
-  String autoTagsTryFiveCost(String rest, String spent) {
+  String autoTagsTryFiveCost(String spent, String rest) {
     return 'الكلفة الفعلية للخمسة: $spent توكناً. فبقية المكتبة نحو $rest.';
   }
 
@@ -3436,7 +3436,7 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopLinkUnsupported => 'موقع لا يعرفه التطبيق';
 
   @override
-  String desktopLinksDropped(int count, int limit) {
+  String desktopLinksDropped(int limit, int count) {
     return 'تُؤخذ أول $limit رابط فقط، وتُرك الباقي: $count.';
   }
 
