@@ -54,6 +54,30 @@ Future<bool> _apply(SyncLocal l, SyncSnapshot merged) => l.mutex.run(() async {
       await l.store.getString(PrivateList.prefsKey) != null) {
     await put(PrivateList.prefsKey, PrivateList.encode(merged.private));
   }
+  Future<void> putOnce(String key, bool any, Object? json) async {
+    // Like the private list: a device that never had the key does not
+    // count a sync as a change.
+    if (any || await l.store.getString(key) != null) {
+      await put(key, jsonEncode(json));
+    }
+  }
+
+  Object? same(Object? v) => v;
+  await putOnce(
+    AutoTagKeys.index,
+    merged.autoTags.isNotEmpty,
+    StampedJson.nested(merged.autoTags, same),
+  );
+  await putOnce(
+    AutoTagKeys.rejected,
+    merged.autoTagRejections.isNotEmpty,
+    StampedJson.nested(merged.autoTagRejections, same),
+  );
+  await putOnce(
+    AutoTagKeys.vocab,
+    merged.autoTagVocab.isNotEmpty,
+    StampedJson.flat(merged.autoTagVocab, same),
+  );
   if (merged.aiErasedAt > (await l.store.getInt(SyncLocal.aiErasedKey) ?? 0)) {
     await l.store.setInt(SyncLocal.aiErasedKey, merged.aiErasedAt);
     changed = true;

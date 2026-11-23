@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'stamped_json.dart';
+
 /// One synced fact and when it last changed: a value that is there, or a
 /// removal ([removed]) that must beat any older value from another device.
 ///
@@ -56,7 +58,7 @@ class SyncList {
       ? SyncList(
           name: '${json['name'] ?? ''}',
           pinned: json['pinned'] == true,
-          createdAt: _int(json['createdAt']) ?? 0,
+          createdAt: StampedJson.integer(json['createdAt']) ?? 0,
           order: [
             if (json['order'] case final List order)
               for (final key in order) '$key',
@@ -130,6 +132,9 @@ class SyncSnapshot {
     this.searches = const {},
     this.private = const {},
     this.aiErasedAt = 0,
+    this.autoTags = const {},
+    this.autoTagRejections = const {},
+    this.autoTagVocab = const {},
   });
 
   /// The format this version writes. A file with a higher number is still
@@ -168,6 +173,19 @@ class SyncSnapshot {
   /// it, and no device copies such a thing back from another.
   final int aiErasedAt;
 
+  /// The tags the AI put on clips, by clip then tag id, each with how sure
+  /// it was and what it read (`{"c": 0.82, "from": "title"}`). A field of
+  /// its own, so the user's tags above never mix with them.
+  final Map<String, Map<String, Stamped<Map<String, Object?>>>> autoTags;
+
+  /// The AI's tags the user took off a clip, by clip then tag id: such a
+  /// tag never comes back on that clip, from any device.
+  final Map<String, Map<String, Stamped<bool>>> autoTagRejections;
+
+  /// The AI's list of tags, by tag id (`{"name": ..., "aliases": [...]}`),
+  /// so every device tags from the same list.
+  final Map<String, Stamped<Map<String, Object?>>> autoTagVocab;
+
   SyncSnapshot copyWith({
     String? deviceId,
     String? deviceKind,
@@ -180,6 +198,9 @@ class SyncSnapshot {
     Map<String, Stamped<SyncSearch>>? searches,
     Map<String, Stamped<bool>>? private,
     int? aiErasedAt,
+    Map<String, Map<String, Stamped<Map<String, Object?>>>>? autoTags,
+    Map<String, Map<String, Stamped<bool>>>? autoTagRejections,
+    Map<String, Stamped<Map<String, Object?>>>? autoTagVocab,
   }) => SyncSnapshot(
     deviceId: deviceId ?? this.deviceId,
     deviceKind: deviceKind ?? this.deviceKind,
@@ -192,21 +213,31 @@ class SyncSnapshot {
     searches: searches ?? this.searches,
     private: private ?? this.private,
     aiErasedAt: aiErasedAt ?? this.aiErasedAt,
+    autoTags: autoTags ?? this.autoTags,
+    autoTagRejections: autoTagRejections ?? this.autoTagRejections,
+    autoTagVocab: autoTagVocab ?? this.autoTagVocab,
   );
 
   String encode() => const JsonEncoder.withIndent(' ').convert({
     'format': format,
     'device': {'id': deviceId, 'kind': deviceKind, 'app': appVersion},
     'writtenAt': writtenAt,
-    'tags': _nested(tags, (v) => v),
-    'positions': _flat(positions, (v) => v),
-    'lists': _flat(lists, (v) => v.toJson()),
-    'members': _nested(members, (v) => v.toJson()),
-    'searches': _flat(searches, (v) => v.toJson()),
-    // New and optional: an older app skips both keys.
-    if (private.isNotEmpty) 'private': _flat(private, (v) => v),
+    'tags': StampedJson.nested(tags, (v) => v),
+    'positions': StampedJson.flat(positions, (v) => v),
+    'lists': StampedJson.flat(lists, (v) => v.toJson()),
+    'members': StampedJson.nested(members, (v) => v.toJson()),
+    'searches': StampedJson.flat(searches, (v) => v.toJson()),
+    // New and optional: an older app skips these keys.
+    if (private.isNotEmpty) 'private': StampedJson.flat(private, (v) => v),
     if (aiErasedAt > 0) 'aiErasedAt': aiErasedAt,
+    if (autoTags.isNotEmpty) 'autoTags': StampedJson.nested(autoTags, _same),
+    if (autoTagRejections.isNotEmpty)
+      'autoTagRejections': StampedJson.nested(autoTagRejections, _same),
+    if (autoTagVocab.isNotEmpty)
+      'autoTagVocab': StampedJson.flat(autoTagVocab, _same),
   });
+
+  static Object? _same(Object? v) => v;
 
   /// Whether [id] can be a device's name: letters, digits, `-` and `_`,
   /// as [SyncFolder.newDeviceId] makes them. The name becomes a folder in
@@ -227,77 +258,41 @@ class SyncSnapshot {
     if (json is! Map || json['device'] is! Map) return null;
     final device = json['device'] as Map;
     final id = device['id'];
-    if (id is! String || !isDeviceId(id) || _int(json['format']) == null) {
+    if (id is! String ||
+        !isDeviceId(id) ||
+        StampedJson.integer(json['format']) == null) {
       return null;
     }
     return SyncSnapshot(
       deviceId: id,
       deviceKind: '${device['kind'] ?? ''}',
       appVersion: '${device['app'] ?? ''}',
-      writtenAt: _int(json['writtenAt']) ?? 0,
-      tags: _readNested(json['tags'], (v) => v == true ? true : null),
-      positions: _readFlat(json['positions'], _int),
-      lists: _readFlat(json['lists'], SyncList.fromJson),
-      members: _readNested(json['members'], SyncMember.fromJson),
-      searches: _readFlat(json['searches'], SyncSearch.fromJson),
-      private: _readFlat(json['private'], (v) => v == true ? true : null),
-      aiErasedAt: switch (_int(json['aiErasedAt'])) {
+      writtenAt: StampedJson.integer(json['writtenAt']) ?? 0,
+      tags: StampedJson.readNested(
+        json['tags'],
+        (v) => v == true ? true : null,
+      ),
+      positions: StampedJson.readFlat(json['positions'], StampedJson.integer),
+      lists: StampedJson.readFlat(json['lists'], SyncList.fromJson),
+      members: StampedJson.readNested(json['members'], SyncMember.fromJson),
+      searches: StampedJson.readFlat(json['searches'], SyncSearch.fromJson),
+      private: StampedJson.readFlat(
+        json['private'],
+        (v) => v == true ? true : null,
+      ),
+      aiErasedAt: switch (StampedJson.integer(json['aiErasedAt'])) {
         final at? when at > 0 => at,
         _ => 0,
       },
+      autoTags: StampedJson.readNested(json['autoTags'], StampedJson.object),
+      autoTagRejections: StampedJson.readNested(
+        json['autoTagRejections'],
+        (v) => v == true ? true : null,
+      ),
+      autoTagVocab: StampedJson.readFlat(
+        json['autoTagVocab'],
+        StampedJson.object,
+      ),
     );
   }
 }
-
-int? _int(Object? value) => switch (value) {
-  final int i => i,
-  final double d when d == d.roundToDouble() => d.toInt(),
-  _ => null,
-};
-
-Map<String, Object?> _entry<T>(Stamped<T> s, Object? Function(T) write) =>
-    s.removed
-    ? {'at': s.at, 'removed': true}
-    : {'at': s.at, 'v': write(s.value as T)};
-
-Map<String, Object?> _flat<T>(
-  Map<String, Stamped<T>> map,
-  Object? Function(T) write,
-) => {
-  for (final MapEntry(:key, :value) in map.entries) key: _entry(value, write),
-};
-
-Map<String, Object?> _nested<T>(
-  Map<String, Map<String, Stamped<T>>> map,
-  Object? Function(T) write,
-) => {
-  for (final MapEntry(:key, :value) in map.entries) key: _flat(value, write),
-};
-
-/// One stamped entry, or null when it cannot be read: a removal needs only
-/// its time; a value needs a time and a value this version understands.
-Stamped<T>? _readEntry<T>(Object? raw, T? Function(Object?) read) {
-  if (raw is! Map) return null;
-  final at = _int(raw['at']);
-  if (at == null || at < 0) return null;
-  if (raw['removed'] == true) return Stamped<T>.removed(at);
-  final value = read(raw['v']);
-  return value == null ? null : Stamped<T>(value, at);
-}
-
-Map<String, Stamped<T>> _readFlat<T>(Object? raw, T? Function(Object?) read) =>
-    {
-      if (raw is Map)
-        for (final MapEntry(:key, :value) in raw.entries)
-          '$key': ?_readEntry(value, read),
-    };
-
-Map<String, Map<String, Stamped<T>>> _readNested<T>(
-  Object? raw,
-  T? Function(Object?) read,
-) => {
-  if (raw is Map)
-    for (final MapEntry(:key, :value) in raw.entries)
-      if (_readFlat(value, read) case final inner when inner.isNotEmpty)
-        '$key': inner,
-};

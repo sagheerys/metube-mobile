@@ -10,6 +10,7 @@ final class AiRequest {
     this.schemaName = 'answer',
     this.estimatedInputTokens,
     this.clip,
+    this.clips = const [],
     this.homeOnly = false,
     this.localOnly = false,
     this.task,
@@ -34,6 +35,10 @@ final class AiRequest {
   /// against the private list at the moment of sending.
   final AiClipRef? clip;
 
+  /// The clips, when the content comes from several (a batch to tag):
+  /// each checked against the private list like [clip].
+  final List<AiClipRef> clips;
+
   /// Sent only to an address inside the home, judged by the address the
   /// name resolves to. Set by the provider for a private clip, never by
   /// the caller.
@@ -57,6 +62,7 @@ final class AiRequest {
     schemaName: schemaName,
     estimatedInputTokens: estimatedInputTokens,
     clip: clip,
+    clips: clips,
     homeOnly: true,
     localOnly: localOnly || this.localOnly,
     task: task,

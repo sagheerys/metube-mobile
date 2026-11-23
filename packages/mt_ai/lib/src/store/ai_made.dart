@@ -1,5 +1,6 @@
 import 'package:mt_transcripts/mt_transcripts.dart';
 
+import '../tags/auto_tag_store.dart';
 import 'ai_bad_replies.dart';
 import 'artifact_store.dart';
 
@@ -10,6 +11,7 @@ final class AiMadeCount {
     this.transcriptions = 0,
     this.translations = 0,
     this.screenTexts = 0,
+    this.autoTagged = 0,
   });
 
   final int summaries;
@@ -17,7 +19,11 @@ final class AiMadeCount {
   final int translations;
   final int screenTexts;
 
-  int get total => summaries + transcriptions + translations + screenTexts;
+  /// Clips carrying a tag a model put on.
+  final int autoTagged;
+
+  int get total =>
+      summaries + transcriptions + translations + screenTexts + autoTagged;
 }
 
 /// **Everything AI made, counted and erased.** The platform's subtitles and
@@ -29,6 +35,7 @@ final class AiMade {
     this.transcripts,
     this.screen,
     this.badReplies,
+    this.autoTags,
   });
 
   final ArtifactStore? artifacts;
@@ -38,6 +45,10 @@ final class AiMade {
   /// The answers kept because they could not be read: the clip's words as
   /// a model wrote them, so they go with the rest. Not counted as made.
   final AiBadReplies? badReplies;
+
+  /// The tags a model put on clips, and their list; the user's own tags
+  /// are another store and never touched.
+  final AutoTagStore? autoTags;
 
   Future<AiMadeCount> count() async {
     var heard = 0, translated = 0;
@@ -52,6 +63,7 @@ final class AiMade {
       transcriptions: heard,
       translations: translated,
       screenTexts: await screen?.count() ?? 0,
+      autoTagged: (await autoTags?.read())?.byClip.length ?? 0,
     );
   }
 
@@ -73,6 +85,7 @@ final class AiMade {
       transcriptions: heard,
       translations: translated,
       screenTexts: await screen?.clear(before: before) ?? 0,
+      autoTagged: await autoTags?.deleteAll(before: before) ?? 0,
     );
   }
 }

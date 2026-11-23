@@ -81,10 +81,10 @@ final class AiProvider {
   Future<AiRequest> _admit(AiRequest request) async {
     final now = await _checkOn();
     if (now.localOnly) return request.staysHome(localOnly: true);
-    final clip = request.clip;
-    if (clip != null &&
-        now.private.covers(folder: clip.folder, tags: clip.tags)) {
-      return request.staysHome();
+    for (final clip in [?request.clip, ...request.clips]) {
+      if (now.private.covers(folder: clip.folder, tags: clip.tags)) {
+        return request.staysHome();
+      }
     }
     return request;
   }
@@ -98,6 +98,14 @@ final class AiProvider {
       );
     }
     return now;
+  }
+
+  /// Whether [clip] is kept inside the home by the settings as they are
+  /// now: a batch keeps such clips apart, so one private clip does not
+  /// hold the others back.
+  Future<bool> keepsHome(AiClipRef clip) async {
+    final now = await rules?.call() ?? AiSendRules.open;
+    return now.private.covers(folder: clip.folder, tags: clip.tags);
   }
 
   /// The key for this endpoint. A key saved for another host is refused

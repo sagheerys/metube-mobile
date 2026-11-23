@@ -1,11 +1,17 @@
 import 'dart:convert';
 
 import '../models/saved_playlist.dart';
+import '../storage/auto_tag_keys.dart';
 import '../storage/key_value_store.dart';
 import '../storage/playlists_store.dart';
 import 'backup_crypto.dart';
 import '../storage/tags_index.dart';
+import '../sync/stamped_json.dart';
+import '../sync/sync_merge.dart';
+import '../sync/sync_snapshot.dart';
 import 'backup_service.dart';
+
+part 'backup_merge_pairs.dart';
 
 /// What a merge changed, for the message after it.
 class MergeResult {
@@ -14,6 +20,7 @@ class MergeResult {
     required this.playlists,
     required this.positions,
     required this.serverAddresses,
+    this.autoTagged = 0,
   });
 
   /// Clips whose tags or favourite changed.
@@ -29,7 +36,11 @@ class MergeResult {
   /// for a first-run setup, never written over an address already set.
   final List<String> serverAddresses;
 
-  bool get changedNothing => tagged == 0 && playlists == 0 && positions == 0;
+  /// Clips whose AI tags, or their rejections, changed.
+  final int autoTagged;
+
+  bool get changedNothing =>
+      tagged == 0 && playlists == 0 && positions == 0 && autoTagged == 0;
 }
 
 /// **Importing another device's backup as a union, not a replacement**:
@@ -45,6 +56,8 @@ class MergeResult {
 ///   with no date on either side their members are joined. A playlist
 ///   deleted on one side leaves no trace, so the other brings it back.
 /// - **Resume positions**, per clip by their stamp.
+/// - **The AI's tags**, their rejections and their list ([AutoTagKeys]),
+///   per stamped fact as the sync folder merges them.
 ///
 /// Nothing else is taken: the folders, the offline copies and the covers
 /// are paths on the other device, and its settings are its own.
@@ -105,6 +118,7 @@ class BackupMerge {
           key == 'tags_index' ||
           key == TagsIndex.stampsKey ||
           key == PlaylistsStore.prefsKey ||
+          AutoTagKeys.all.contains(key) ||
           key.startsWith(_positionPrefix) ||
           key.startsWith(_positionStampPrefix);
       if (!shared) continue;
@@ -146,96 +160,18 @@ class BackupMerge {
   Future<MergeResult> mergeFrom(String contents) async {
     final theirs = readPrefs(contents);
     return mutex.run(() async {
-      final tagged = await _mergeTags(theirs);
+      final tagged = await _mergeTags(store, theirs);
       final playlists = await _mergePlaylists(theirs);
       final positions = await _mergePositions(theirs);
+      final autoTagged = await _mergeAutoTags(store, theirs);
       return MergeResult(
         tagged: tagged,
         playlists: playlists,
         positions: positions,
         serverAddresses: _addresses(theirs),
+        autoTagged: autoTagged,
       );
     });
-  }
-
-  Future<int> _mergeTags(Map<String, Object> theirs) async {
-    Map<String, Set<String>> tagsOf(Object? raw) {
-      final decoded = raw is String && raw.isNotEmpty ? json.decode(raw) : {};
-      return {
-        if (decoded is Map)
-          for (final MapEntry(:key, :value) in decoded.entries)
-            if (value is List) key.toString(): {for (final t in value) '$t'},
-      };
-    }
-
-    Map<String, Map<String, int>> stampsOf(Object? raw) {
-      final decoded = raw is String && raw.isNotEmpty ? json.decode(raw) : {};
-      return {
-        if (decoded is Map)
-          for (final MapEntry(:key, :value) in decoded.entries)
-            if (value is Map)
-              key.toString(): {
-                for (final MapEntry(key: tag, value: ms) in value.entries)
-                  if (ms is int) '$tag': ms,
-              },
-      };
-    }
-
-    final mine = tagsOf(await store.getString('tags_index'));
-    final myStamps = stampsOf(await store.getString(TagsIndex.stampsKey));
-    final other = tagsOf(theirs['tags_index']);
-    final otherStamps = stampsOf(theirs[TagsIndex.stampsKey]);
-
-    final merged = <String, Set<String>>{};
-    final stamps = <String, Map<String, int>>{};
-    var changed = 0;
-    for (final url in {
-      ...mine.keys,
-      ...other.keys,
-      ...myStamps.keys,
-      ...otherStamps.keys,
-    }) {
-      final tags = <String>{};
-      for (final tag in {
-        ...?mine[url],
-        ...?other[url],
-        ...?myStamps[url]?.keys,
-        ...?otherStamps[url]?.keys,
-      }) {
-        final mineHas = mine[url]?.contains(tag) ?? false;
-        final otherHas = other[url]?.contains(tag) ?? false;
-        final mineAt = myStamps[url]?[tag];
-        final otherAt = otherStamps[url]?[tag];
-        final bool has;
-        if (mineHas == otherHas) {
-          has = mineHas;
-        } else if (mineAt == null && otherAt == null) {
-          has = true;
-        } else {
-          // The later change wins; an unknown date is the oldest.
-          has = (otherAt ?? -1) > (mineAt ?? -1) ? otherHas : mineHas;
-        }
-        if (has) tags.add(tag);
-        final at = [
-          ?mineAt,
-          ?otherAt,
-        ].fold<int?>(null, (a, b) => a == null || b > a ? b : a);
-        if (at != null) (stamps[url] ??= {})[tag] = at;
-      }
-      if (tags.isNotEmpty) merged[url] = tags;
-      if (!_sameSet(tags, mine[url] ?? const {})) changed++;
-    }
-    if (changed > 0) {
-      await store.setString(
-        'tags_index',
-        json.encode({
-          for (final MapEntry(:key, :value) in merged.entries)
-            key: value.toList(),
-        }),
-      );
-    }
-    await store.setString(TagsIndex.stampsKey, json.encode(stamps));
-    return changed;
   }
 
   Future<int> _mergePlaylists(Map<String, Object> theirs) async {

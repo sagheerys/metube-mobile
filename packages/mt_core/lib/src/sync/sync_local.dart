@@ -1,11 +1,13 @@
 import 'dart:convert';
 
 import '../models/saved_playlist.dart';
+import '../storage/auto_tag_keys.dart';
 import '../storage/key_value_store.dart';
 import '../storage/playlist_removals.dart';
 import '../storage/playlists_store.dart';
 import '../storage/private_list.dart';
 import '../storage/tags_index.dart';
+import 'stamped_json.dart';
 import 'sync_snapshot.dart';
 
 part 'sync_local_apply.dart';
@@ -19,6 +21,8 @@ part 'sync_local_apply.dart';
 /// - Lists: `saved_playlists` and [PlaylistRemovals].
 /// - The private folders and tags: [PrivateList.prefsKey]; and when "erase
 ///   everything AI made" last ran: [aiErasedKey].
+/// - The AI's tags, their rejections and their list: [AutoTagKeys], kept
+///   in the sync file's own stamped shape.
 /// - Saved searches, when [searchesKey] is given: a list of
 ///   `{id, name, query, at}` under it, and `{id: ms}` of removals under
 ///   `<searchesKey>_removed`.
@@ -100,6 +104,18 @@ class SyncLocal {
       searches: searchesKey == null ? const {} : await _searches(),
       private: PrivateList.decode(await store.getString(PrivateList.prefsKey)),
       aiErasedAt: await store.getInt(aiErasedKey) ?? 0,
+      autoTags: StampedJson.readNested(
+        StampedJson.decode(await store.getString(AutoTagKeys.index)),
+        StampedJson.object,
+      ),
+      autoTagRejections: StampedJson.readNested(
+        StampedJson.decode(await store.getString(AutoTagKeys.rejected)),
+        (v) => v == true ? true : null,
+      ),
+      autoTagVocab: StampedJson.readFlat(
+        StampedJson.decode(await store.getString(AutoTagKeys.vocab)),
+        StampedJson.object,
+      ),
     );
   }
 

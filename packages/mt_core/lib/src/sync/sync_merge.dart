@@ -17,7 +17,7 @@ class SyncOutcome {
 /// **The merge of the sync folder**, the same on every device:
 ///
 /// - For each fact (a (clip, tag) pair, a position, a list, a (list, clip)
-///   member, a saved search, a private folder or tag) **the later change
+///   member, a saved search, a private folder or tag, an AI tag) **the later change
 ///   wins**, a removal included,
 ///   so a merge never brings back what was deleted after it was written.
 /// - **Commutative and idempotent**: a ⊕ b holds what b ⊕ a holds, and
@@ -39,6 +39,9 @@ abstract final class SyncMerge {
     searches: _flat(a.searches, b.searches),
     private: _flat(a.private, b.private),
     aiErasedAt: a.aiErasedAt > b.aiErasedAt ? a.aiErasedAt : b.aiErasedAt,
+    autoTags: _nested(a.autoTags, b.autoTags),
+    autoTagRejections: _nested(a.autoTagRejections, b.autoTagRejections),
+    autoTagVocab: _flat(a.autoTagVocab, b.autoTagVocab),
   );
 
   /// The later of two versions of one fact. At the same moment a value
@@ -153,6 +156,9 @@ abstract final class SyncMerge {
       members: nested(s.members),
       searches: flat(s.searches),
       private: flat(s.private),
+      autoTags: nested(s.autoTags),
+      autoTagRejections: nested(s.autoTagRejections),
+      autoTagVocab: flat(s.autoTagVocab),
     );
   }
 }
