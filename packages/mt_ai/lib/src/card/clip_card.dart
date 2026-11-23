@@ -116,7 +116,12 @@ final class CardBasis {
     this.parts = 1,
     this.length,
     this.extra,
+    this._screen = false,
   });
+
+  /// The source of a card made from what the clip showed alone: a clip
+  /// with no speech, or none written down yet.
+  static const fromScreen = 'screen';
 
   /// The source of a card a linked assistant wrote for a clip with no text
   /// on this computer: nothing to name under it but the assistant.
@@ -138,12 +143,21 @@ final class CardBasis {
   /// The user's own instructions it was asked with, as they were sent.
   final String? extra;
 
+  /// What was written on the clip's screen went with the text, read on
+  /// the computer; always so for [fromScreen].
+  bool get screen => _screen || source == fromScreen;
+  final bool _screen;
+
+  /// Made from what was said, whether or not the screen went with it.
+  bool get spoken => source != fromScreen && source != fromAssistant;
+
   Map<String, Object?> toJson() => {
     'source': source,
     'language': language,
     if (parts > 1) 'parts': parts,
     'length': ?length?.name,
     'extra': ?extra,
+    if (screen) 'screen': true,
   };
 
   static CardBasis? fromJson(Object? raw) {
@@ -160,6 +174,7 @@ final class CardBasis {
         final String e when e.isNotEmpty && e.length <= cardExtraLimit => e,
         _ => null,
       },
+      screen: raw['screen'] == true,
     );
   }
 }

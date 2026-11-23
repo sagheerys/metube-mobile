@@ -60,6 +60,16 @@ class TranscriptView extends ConsumerWidget {
       player: player,
       findHook: ref.read(panelFindProvider),
       source: screenSourceLine(context, s),
+      sourceAction: ScreenDeleteLink(canonicalUrl: url),
+    );
+    Widget speechEmpty({bool screenOffer = true}) => Center(
+      child: SingleChildScrollView(
+        child: SpeechEmpty(
+          canonicalUrl: url,
+          duration: item.duration,
+          screenOffer: screenOffer,
+        ),
+      ),
     );
     return switch (transcript) {
       AsyncData(value: final t?) when !t.isEmpty =>
@@ -67,12 +77,14 @@ class TranscriptView extends ConsumerWidget {
             ? lines(t)
             : SaidOrShown(said: lines(t), shown: screenLines(shown)),
       AsyncLoading() => const Center(child: MTSpinner()),
-      _ when shown != null => screenLines(shown),
-      _ => Center(
-        child: SingleChildScrollView(
-          child: SpeechEmpty(canonicalUrl: url, duration: item.duration),
-        ),
+      // Only the screen so far: it shows first, and what was said keeps
+      // its way to being written down beside it.
+      _ when shown != null => SaidOrShown(
+        shownFirst: true,
+        said: speechEmpty(screenOffer: false),
+        shown: screenLines(shown),
       ),
+      _ => speechEmpty(),
     };
   }
 }
@@ -84,6 +96,7 @@ class TranscriptLines extends StatefulWidget {
     required this.player,
     required this.findHook,
     this.source,
+    this.sourceAction,
   });
 
   final List<TranscriptSegment> segments;
@@ -92,6 +105,9 @@ class TranscriptLines extends StatefulWidget {
 
   /// Which model wrote a machine transcript, and when; null for subtitles.
   final String? source;
+
+  /// Under [source]: what can be done with this text.
+  final Widget? sourceAction;
 
   @override
   State<TranscriptLines> createState() => TranscriptLinesState();
@@ -265,6 +281,11 @@ class TranscriptLinesState extends State<TranscriptLines> {
                           source,
                           style: text.labelSmall?.copyWith(color: p.ink3),
                         ),
+                      ),
+                    if (widget.sourceAction case final action?)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: action,
                       ),
                   ],
                 ),

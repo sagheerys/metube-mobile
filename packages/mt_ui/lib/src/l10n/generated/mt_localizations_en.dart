@@ -395,6 +395,9 @@ class MTLocalizationsEn extends MTLocalizations {
   String get aiMentionBook => 'book';
 
   @override
+  String get aiMentionOnScreen => 'On screen';
+
+  @override
   String get aiMentionOther => 'other';
 
   @override
@@ -1023,9 +1026,15 @@ class MTLocalizationsEn extends MTLocalizations {
   String get aiSummaryFailed => 'The summary was not made';
 
   @override
+  String get aiSummaryFromBoth => 'From what was said and the screen text';
+
+  @override
   String aiSummaryFromCaptions(String language) {
     return 'From the platform transcript ($language)';
   }
+
+  @override
+  String get aiSummaryFromScreen => 'From the screen text';
 
   @override
   String aiSummaryFromSpeech(String language) {
@@ -1154,6 +1163,24 @@ class MTLocalizationsEn extends MTLocalizations {
   String get aiSummaryReplaceTitle => 'Replace your edit?';
 
   @override
+  String get aiSummaryScreenAfter =>
+      'The screen was read after this summary, and it shows what was not said.';
+
+  @override
+  String get aiSummaryScreenAfterAction => 'Summarize it with the screen text';
+
+  @override
+  String get aiSummaryScreenNote =>
+      'The screen text was read by machine and may misspell names.';
+
+  @override
+  String get aiSummaryScreenSetting => 'What is written on screen';
+
+  @override
+  String get aiSummaryScreenSettingHint =>
+      'When a clip’s screen has been read, it is summarized from that and from what was said together. Sent as text, never as an image.';
+
+  @override
   String get aiSummaryShowInstructions => 'Show the instructions';
 
   @override
@@ -1161,6 +1188,15 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get aiSummaryStaleAction => 'Summarize again from the current text';
+
+  @override
+  String get aiSummaryTranscribeFirst =>
+      'Transcribe the speech first, to summarize both';
+
+  @override
+  String aiSummaryWithScreen(String source) {
+    return '$source and the screen text';
+  }
 
   @override
   String get aiTaskSummary => 'Summary';
@@ -3696,6 +3732,16 @@ class MTLocalizationsEn extends MTLocalizations {
   String desktopScreenBusyPercent(int percent) {
     return 'Reading the screen · $percent%';
   }
+
+  @override
+  String get desktopScreenDelete => 'Delete the screen text';
+
+  @override
+  String get desktopScreenDeleteMessage =>
+      'It is deleted from this computer. A summary made from it stays, and you can read the screen again at any time.';
+
+  @override
+  String get desktopScreenDeleteTitle => 'Delete this clip’s screen text?';
 
   @override
   String get desktopScreenFailedFrames =>

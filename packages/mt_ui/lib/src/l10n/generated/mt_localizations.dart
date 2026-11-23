@@ -662,6 +662,12 @@ abstract class MTLocalizations {
   /// **'book'**
   String get aiMentionBook;
 
+  /// No description provided for @aiMentionOnScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'On screen'**
+  String get aiMentionOnScreen;
+
   /// No description provided for @aiMentionOther.
   ///
   /// In en, this message translates to:
@@ -1658,11 +1664,23 @@ abstract class MTLocalizations {
   /// **'The summary was not made'**
   String get aiSummaryFailed;
 
+  /// No description provided for @aiSummaryFromBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'From what was said and the screen text'**
+  String get aiSummaryFromBoth;
+
   /// No description provided for @aiSummaryFromCaptions.
   ///
   /// In en, this message translates to:
   /// **'From the platform transcript ({language})'**
   String aiSummaryFromCaptions(String language);
+
+  /// No description provided for @aiSummaryFromScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'From the screen text'**
+  String get aiSummaryFromScreen;
 
   /// No description provided for @aiSummaryFromSpeech.
   ///
@@ -1874,6 +1892,36 @@ abstract class MTLocalizations {
   /// **'Replace your edit?'**
   String get aiSummaryReplaceTitle;
 
+  /// No description provided for @aiSummaryScreenAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'The screen was read after this summary, and it shows what was not said.'**
+  String get aiSummaryScreenAfter;
+
+  /// No description provided for @aiSummaryScreenAfterAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize it with the screen text'**
+  String get aiSummaryScreenAfterAction;
+
+  /// No description provided for @aiSummaryScreenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The screen text was read by machine and may misspell names.'**
+  String get aiSummaryScreenNote;
+
+  /// No description provided for @aiSummaryScreenSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'What is written on screen'**
+  String get aiSummaryScreenSetting;
+
+  /// No description provided for @aiSummaryScreenSettingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When a clip’s screen has been read, it is summarized from that and from what was said together. Sent as text, never as an image.'**
+  String get aiSummaryScreenSettingHint;
+
   /// No description provided for @aiSummaryShowInstructions.
   ///
   /// In en, this message translates to:
@@ -1891,6 +1939,18 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Summarize again from the current text'**
   String get aiSummaryStaleAction;
+
+  /// No description provided for @aiSummaryTranscribeFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribe the speech first, to summarize both'**
+  String get aiSummaryTranscribeFirst;
+
+  /// No description provided for @aiSummaryWithScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'{source} and the screen text'**
+  String aiSummaryWithScreen(String source);
 
   /// No description provided for @aiTaskSummary.
   ///
@@ -5863,6 +5923,24 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Reading the screen · {percent}%'**
   String desktopScreenBusyPercent(int percent);
+
+  /// No description provided for @desktopScreenDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the screen text'**
+  String get desktopScreenDelete;
+
+  /// No description provided for @desktopScreenDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It is deleted from this computer. A summary made from it stays, and you can read the screen again at any time.'**
+  String get desktopScreenDeleteMessage;
+
+  /// No description provided for @desktopScreenDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this clip’s screen text?'**
+  String get desktopScreenDeleteTitle;
 
   /// No description provided for @desktopScreenFailedFrames.
   ///

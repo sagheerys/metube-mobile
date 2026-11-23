@@ -13,31 +13,11 @@ import '../text/text_pack.dart';
 import 'card_check.dart';
 import 'card_join.dart';
 import 'card_prompt.dart';
+import 'card_estimate.dart';
+import 'card_text.dart';
 import 'clip_card.dart';
 
-/// Told before each request: the first part is 1. A card made in one
-/// request has one part; one made in parts has a last request that joins
-/// them.
-typedef CardProgress = void Function(int step, int steps);
-
-/// What a card is expected to take, said before it is asked for.
-final class CardEstimate {
-  const CardEstimate({
-    required this.input,
-    required this.output,
-    required this.parts,
-  });
-
-  final int input;
-
-  /// About what the answer takes, not its upper limit.
-  final int output;
-
-  /// The text's parts: more than one for a model with a short context.
-  final int parts;
-
-  int get tokens => input + output;
-}
+export 'card_estimate.dart';
 
 /// The widest a provider on the internet is sent in one request. Wider
 /// than any clip's text in practice; it is there so a five-hour stream
@@ -90,21 +70,24 @@ final class CardMaker {
     return pack.chunks(room < 500 ? 500 : room, chapterStarts: chapterStarts);
   }
 
-  /// What a card of [transcript] is expected to take, corrected by what
-  /// the provider counted for this language before.
+  /// What a card of [transcript] and [screen] is expected to take,
+  /// corrected by what the provider counted for this language before.
   Future<CardEstimate> estimate(
-    Transcript transcript, {
+    Transcript? transcript, {
+    ScreenText? screen,
     required String language,
     CardWishes wishes = const CardWishes(),
     List<Duration> chapterStarts = const [],
   }) async {
-    final pack = TextPack.of(transcript.segments);
+    final shown = _used(screen);
+    final pack = cardPack(transcript: transcript, screen: shown);
     final chunks = chunksOf(pack, wishes, chapterStarts: chapterStarts);
     final rules = estimateTokens(
       cardInstructions(
         language: languageName(language),
         length: wishes.length,
         part: chunks.length > 1,
+        screen: shown != null,
       ),
     );
     var input = pack.tokens + chunks.length * (rules + 80);
@@ -114,17 +97,20 @@ final class CardMaker {
       output += 300;
     }
     final corrected =
-        await ledger?.corrected(_host, transcript.language, input) ?? input;
+        await ledger?.corrected(_host, _textLanguage(transcript), input) ??
+        input;
     return CardEstimate(input: corrected, output: output, parts: chunks.length);
   }
 
-  /// Asks for the card of [clip] from [transcript], written in
-  /// [language], and saves it when there is a store. Throws [AiFailure]
-  /// when it cannot, and [ArtifactEditedError] over a card the user edited
-  /// unless [replaceEdited].
+  /// Asks for the card of [clip] from [transcript], with what [screen]
+  /// showed when it holds anything, written in [language], and saves it
+  /// when there is a store. Throws [AiFailure] when it cannot, and
+  /// [ArtifactEditedError] over a card the user edited unless
+  /// [replaceEdited].
   Future<ClipCard> make({
     required CardClip clip,
-    required Transcript transcript,
+    Transcript? transcript,
+    ScreenText? screen,
     required String language,
     CardWishes wishes = const CardWishes(),
     List<Duration> chapterStarts = const [],
@@ -132,18 +118,23 @@ final class CardMaker {
     CardProgress? onProgress,
     bool replaceEdited = false,
   }) async {
-    final pack = TextPack.of(transcript.segments);
+    final shown = _used(screen);
+    final textLanguage = _textLanguage(transcript);
+    final pack = cardPack(transcript: transcript, screen: shown);
     if (pack.isEmpty) {
       throw AiFailure(AiFailureKind.malformed, message: 'No text to send.');
     }
     final chunks = chunksOf(pack, wishes, chapterStarts: chapterStarts);
     final steps = chunks.length == 1 ? 1 : chunks.length + 1;
     final basis = CardBasis(
-      source: transcript.source,
-      language: transcript.language,
+      source: transcript == null || transcript.isEmpty
+          ? CardBasis.fromScreen
+          : transcript.source,
+      language: textLanguage,
       parts: chunks.length,
       length: wishes.length,
       extra: wishes.extraSent,
+      screen: shown != null,
     );
     final name = languageName(language);
     final raws = <String>[];
@@ -158,6 +149,7 @@ final class CardMaker {
         points: pointsPerPart(wishes.length, chunks.length),
         chapters: chaptersPerPart(chunks.length),
         part: chunks.length > 1,
+        screen: shown != null,
       );
       final user = cardContent(clip, chunks[i], wishes, language: name);
       final (reply, part) = await _ask(
@@ -173,7 +165,7 @@ final class CardMaker {
           task: 'summary',
         ),
         clip,
-        transcript.language,
+        textLanguage,
         cancel,
         (text) => readCard(
           text,
@@ -207,7 +199,7 @@ final class CardMaker {
           task: 'summary',
         ),
         clip,
-        transcript.language,
+        textLanguage,
         cancel,
         (text) => joinCards(
           text,
@@ -220,6 +212,9 @@ final class CardMaker {
       raws.add(reply.raw);
       answeredBy = reply.model;
       card = joined;
+    }
+    if (shown != null) {
+      card = markShownMentions(card, transcript: transcript, screen: shown);
     }
 
     // Cancelled while the last answer was on its way, as when the clip is
@@ -241,6 +236,15 @@ final class CardMaker {
     );
     return card;
   }
+
+  /// [screen] when it holds anything to send.
+  static ScreenText? _used(ScreenText? screen) =>
+      screen == null || screen.isEmpty ? null : screen;
+
+  /// The language of what was said, for the ledger's count per language;
+  /// screen text alone has none of its own.
+  static String _textLanguage(Transcript? transcript) =>
+      transcript == null || transcript.isEmpty ? 'und' : transcript.language;
 
   /// Sends one request, reads its answer with [read], and counts it: a
   /// failed request too once it left, since it may still be billed, and an

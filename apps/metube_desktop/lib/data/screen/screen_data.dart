@@ -257,6 +257,15 @@ class ScreenReader extends Notifier<Map<String, ScreenJob>> {
       _set(url, ScreenJob(ScreenPhase.failed, failure: failure));
 }
 
+/// Deletes one clip's screen text from this computer. A card made with it
+/// stays, and is told stale; the screen can be read again.
+Future<void> removeScreenText(WidgetRef ref, String canonicalUrl) async {
+  await ref.read(screenStoreProvider)?.remove(canonicalUrl);
+  ref
+    ..invalidate(screenTextForProvider(canonicalUrl))
+    ..invalidate(aiMadeProvider);
+}
+
 /// Read in main.
 Future<bool> readScreenOn(KeyValueStore store) async =>
     await store.getBool(ScreenOn.key) ?? false;

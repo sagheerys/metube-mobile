@@ -56,11 +56,13 @@ class CardJobs extends Notifier<Map<String, CardJob>> {
     url: ?job,
   };
 
-  /// Makes [clip]'s card from [transcript]. With [replaceEdited], a card
-  /// the user edited is written over (they confirmed it).
+  /// Makes [clip]'s card from [transcript], with what [screen] showed when
+  /// there is one. With [replaceEdited], a card the user edited is written
+  /// over (they confirmed it).
   Future<void> start(
     CardClip clip,
-    Transcript transcript, {
+    Transcript? transcript, {
+    ScreenText? screen,
     bool replaceEdited = false,
   }) async {
     final url = clip.canonicalUrl;
@@ -78,6 +80,7 @@ class CardJobs extends Notifier<Map<String, CardJob>> {
       await maker.make(
         clip: clip,
         transcript: transcript,
+        screen: screen,
         language: ref.read(cardLanguageProvider),
         wishes: await ref.read(summaryWishesProvider.future),
         cancel: cancel,

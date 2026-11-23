@@ -13,12 +13,16 @@ import '../../data/ai/card_data.dart';
 import '../../di.dart';
 import '../../data/ai/privacy_data.dart';
 import '../../data/library_data.dart';
+import '../../data/screen/screen_data.dart';
 import '../../data/transcripts_data.dart';
 import '../../features/ai/ai_failure_text.dart';
 import '../../router.dart';
 import '../right_panel.dart';
 import 'summary_card.dart';
+import 'summary_offer.dart';
 import 'summary_states.dart';
+
+export 'summary_offer.dart' show costLine;
 
 /// The side panel's summary of the playing clip: its card when there is
 /// one, otherwise what is missing and the way to it. A card being made
@@ -45,11 +49,18 @@ class SummaryView extends ConsumerWidget {
     final saved = ref.watch(clipCardProvider(url));
     final job = ref.watch(cardJobsProvider)[url];
     final transcript = ref.watch(transcriptForProvider(key)).valueOrNull;
+    // The reading as it is, whatever the setting: a card made with it is
+    // stale once it is read again or deleted.
+    final screenRead = ref.watch(screenTextForProvider(url)).valueOrNull;
+    final screenUsed = ref.watch(summaryScreenForProvider(url)).valueOrNull;
     final jobs = ref.read(cardJobsProvider.notifier);
 
     Future<void> make({bool overEdit = false}) async {
       final t = ref.read(transcriptForProvider(key)).valueOrNull;
-      if (t == null || t.isEmpty) return;
+      final said = t == null || t.isEmpty ? null : t;
+      final screen = await ref.read(summaryScreenForProvider(url).future);
+      if (said == null && screen == null) return;
+      if (!context.mounted) return;
       if (overEdit &&
           !await showMTConfirm(
             context,
@@ -62,7 +73,12 @@ class SummaryView extends ConsumerWidget {
       }
       final items = await ref.read(libraryItemsProvider.future);
       final entry = items.where((i) => i.canonicalUrl == url).firstOrNull;
-      await jobs.start(cardClipOf(item, entry), t, replaceEdited: overEdit);
+      await jobs.start(
+        cardClipOf(item, entry),
+        said,
+        screen: screen,
+        replaceEdited: overEdit,
+      );
     }
 
     if (job != null) {
@@ -91,69 +107,38 @@ class SummaryView extends ConsumerWidget {
     final artifact = saved.valueOrNull;
     if (artifact != null) {
       if (ClipCard.fromJson(artifact.data) case final card?) {
+        final stale = cardIsStale(
+          artifact,
+          card,
+          transcript: transcript,
+          screen: screenRead == null || screenRead.isEmpty ? null : screenRead,
+        );
         return SummaryCard(
           key: ValueKey(url),
           artifact: artifact,
           card: card,
           player: player,
-          stale: transcript != null && cardIsStale(artifact, transcript),
+          stale: stale,
+          // Read after a card made from speech alone: it shows what was
+          // not said. Not for an assistant's card, which was not asked.
+          screenAfter:
+              !stale &&
+              screenUsed != null &&
+              card.basis.spoken &&
+              !card.basis.screen &&
+              artifact.assistant == null,
           onRegenerate: () => unawaited(make(overEdit: artifact.edited)),
           onEdit: () => unawaited(_edit(context, ref, artifact, card)),
           onDelete: () => unawaited(_delete(context, ref, url)),
         );
       }
     }
-    return SingleChildScrollView(child: _offer(context, ref, key, make));
-  }
-
-  /// No card yet: what stands in the way, or the offer with its cost.
-  Widget _offer(
-    BuildContext context,
-    WidgetRef ref,
-    TranscriptKey key,
-    Future<void> Function() make,
-  ) {
-    final l = context.mtl;
-    final transcript = ref.watch(transcriptForProvider(key));
-    if (transcript is AsyncLoading) return const Center(child: MTSpinner());
-    final text = transcript.valueOrNull;
-    if (text == null || text.isEmpty) {
-      return SummaryFrame(
-        title: l.desktopNoTranscriptTitle,
-        message: l.aiSummaryNoText,
-        actions: [
-          SummaryLink(label: l.aiSummaryNoTextAction, onTap: onTranscript),
-        ],
-      );
-    }
-    final provider = ref.watch(cardProviderProvider);
-    if (provider == null) {
-      final off = ref.watch(aiOffProvider);
-      return SummaryFrame(
-        title: l.aiSummaryNone,
-        message: off ? l.aiSummaryAiOff : l.aiSummaryNoProvider,
-        actions: [
-          SummaryLink(
-            label: l.settings,
-            icon: MTIcons.settings,
-            onTap: () => context.go(EmberSettingsPane.provider.route),
-          ),
-        ],
-      );
-    }
-    final estimate = ref.watch(cardEstimateProvider(key)).valueOrNull;
-    final p = MTThemeX.of(context).palette;
-    return SummaryFrame(
-      title: l.aiSummaryNoneYet,
-      message: estimate == null ? '' : costLine(l, estimate.tokens),
-      note: mtName(provider.model),
-      actions: [
-        FilledButton.icon(
-          icon: MTIcon(MTIcons.summary, size: MTSpace.lg, color: p.onAccent),
-          label: Text(l.aiSummarize),
-          onPressed: () => unawaited(make()),
-        ),
-      ],
+    return SingleChildScrollView(
+      child: SummaryOffer(
+        textKey: key,
+        onTranscript: onTranscript,
+        onMake: () => unawaited(make()),
+      ),
     );
   }
 
@@ -256,12 +241,6 @@ class SummaryView extends ConsumerWidget {
     if (yes) await removeCard(ref, url);
   }
 }
-
-/// The line before a card is asked for, in thousands: "about 9 thousand
-/// tokens" is what a reader weighs, not "9,412".
-String costLine(MTLocalizations l, int tokens) => tokens < 1000
-    ? l.aiSummaryCostUnder
-    : l.aiSummaryCost((tokens / 1000).round());
 
 /// What the model is told about the clip besides its text. The library's
 /// entry adds the folder and tags, which only decide whether it may be

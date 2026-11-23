@@ -204,12 +204,7 @@ class _Source extends StatelessWidget {
               l.aiSummaryMade(mtName(artifact.model), day),
             // An assistant's summary of a clip with no text names no text:
             // what it read is not known.
-            ?switch (card.basis.source) {
-              CardBasis.fromAssistant => null,
-              Transcript.speech => l.aiSummaryFromSpeech(language),
-              Transcript.translation => l.aiSummaryFromTranslation(language),
-              _ => l.aiSummaryFromCaptions(language),
-            },
+            ?summaryFrom(l, card.basis, language),
           ];
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -269,4 +264,19 @@ class _Mark extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Which text a card was made from, for its foot; null for an
+/// assistant's card of a clip with no text, where it is not known. A card
+/// from the computer may have had the clip's screen text with it.
+String? summaryFrom(MTLocalizations l, CardBasis basis, String language) {
+  if (basis.source == CardBasis.fromScreen) return l.aiSummaryFromScreen;
+  final said = switch (basis.source) {
+    CardBasis.fromAssistant => null,
+    Transcript.speech => l.aiSummaryFromSpeech(language),
+    Transcript.translation => l.aiSummaryFromTranslation(language),
+    _ => l.aiSummaryFromCaptions(language),
+  };
+  if (said == null) return null;
+  return basis.screen ? l.aiSummaryWithScreen(said) : said;
 }

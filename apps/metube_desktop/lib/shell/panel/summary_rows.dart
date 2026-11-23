@@ -4,7 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_media/mt_media.dart';
+import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
+
+import 'summary_states.dart';
 
 /// A moment and what happens at it; the moment is a button that plays the
 /// clip from there.
@@ -116,6 +119,12 @@ class MentionRow extends StatelessWidget {
                   mentionKindName(l, mention.kind),
                   style: text.labelSmall?.copyWith(color: p.ink3),
                 ),
+                if (mention.evidence == MentionEvidence.screen) ...[
+                  const SizedBox(width: MTSpace.xs),
+                  // Gives way first at a large text size: the name and its
+                  // kind come before where it was seen.
+                  const Flexible(child: ShownMark()),
+                ],
                 if (url != null)
                   MTShortcutTooltip(
                     message: l.aiSummaryCopyAddress,
@@ -158,3 +167,93 @@ String mentionKindName(MTLocalizations l, MentionKind kind) => switch (kind) {
   MentionKind.person => l.aiMentionPerson,
   MentionKind.other => l.aiMentionOther,
 };
+
+/// Beside a name the screen showed and no one said: where to look for it.
+class ShownMark extends StatelessWidget {
+  const ShownMark({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = MTThemeX.of(context).palette;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: MTSpace.xs + 2),
+      decoration: BoxDecoration(
+        color: p.cardAlt,
+        borderRadius: BorderRadius.circular(MTCorners.desktop.chip),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          MTIcon(MTIcons.screenText, size: MTSpace.md - 2, color: p.ink2),
+          const SizedBox(width: MTSpace.xs / 2),
+          Flexible(
+            child: Text(
+              context.mtl.aiMentionOnScreen,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelSmall
+                  ?.copyWith(color: p.ink2),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Which text a card was made from, for its foot; null for an
+/// assistant's card of a clip with no text here, where it is not known.
+String? summaryFrom(MTLocalizations l, CardBasis basis, String language) {
+  final said = switch (basis.source) {
+    CardBasis.fromAssistant => null,
+    CardBasis.fromScreen => null,
+    Transcript.speech => l.aiSummaryFromSpeech(language),
+    Transcript.translation => l.aiSummaryFromTranslation(language),
+    _ => l.aiSummaryFromCaptions(language),
+  };
+  if (basis.source == CardBasis.fromScreen) return l.aiSummaryFromScreen;
+  if (said == null) return null;
+  return basis.screen ? l.aiSummaryWithScreen(said) : said;
+}
+
+/// Above a card made from speech alone, once the screen was read: a quiet
+/// line, not a warning, and the way to a card of both.
+class ScreenAfterNote extends StatelessWidget {
+  const ScreenAfterNote({super.key, required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.mtl;
+    final p = MTThemeX.of(context).palette;
+    return Container(
+      margin: const EdgeInsets.only(bottom: MTSpace.md),
+      padding: const EdgeInsets.fromLTRB(
+        MTSpace.md,
+        MTSpace.sm,
+        MTSpace.md,
+        MTSpace.xs,
+      ),
+      decoration: BoxDecoration(
+        color: p.cardAlt,
+        borderRadius: BorderRadius.circular(MTCorners.desktop.chip),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l.aiSummaryScreenAfter,
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: p.ink2, height: 1.6),
+          ),
+          SummaryLink(
+            label: l.aiSummaryScreenAfterAction,
+            icon: MTIcons.screenText,
+            onTap: onTap,
+          ),
+        ],
+      ),
+    );
+  }
+}

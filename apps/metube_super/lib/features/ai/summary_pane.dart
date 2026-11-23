@@ -111,7 +111,7 @@ class SummaryPane extends ConsumerWidget {
           card: card,
           onMoment: onMoment,
           controller: controller,
-          stale: transcript != null && cardIsStale(artifact, transcript),
+          stale: cardIsStale(artifact, card, transcript),
           onRegenerate: () => unawaited(make(overEdit: artifact.edited)),
           onEdit: () => unawaited(editSummary(context, ref, artifact, card)),
           onDelete: () => unawaited(deleteSummary(context, ref, _url)),

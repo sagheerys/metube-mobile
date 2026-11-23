@@ -22,9 +22,18 @@ import 'speech_words.dart';
 /// written down here; one being written shows how far it is; one found
 /// silent says so, a result and not a fault.
 class SpeechEmpty extends ConsumerWidget {
-  const SpeechEmpty({super.key, required this.canonicalUrl, this.duration});
+  const SpeechEmpty({
+    super.key,
+    required this.canonicalUrl,
+    this.duration,
+    this.screenOffer = true,
+  });
 
   final String canonicalUrl;
+
+  /// The offer to read the screen under it; off beside a screen already
+  /// read.
+  final bool screenOffer;
 
   /// The clip's length, for the expected wait; unknown, none is shown.
   final Duration? duration;
@@ -36,8 +45,10 @@ class SpeechEmpty extends ConsumerWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       _speech(context, ref),
-      const SizedBox(height: MTSpace.md),
-      ScreenAction(canonicalUrl: canonicalUrl),
+      if (screenOffer) ...[
+        const SizedBox(height: MTSpace.md),
+        ScreenAction(canonicalUrl: canonicalUrl),
+      ],
     ],
   );
 

@@ -24,6 +24,7 @@ class SummaryCard extends ConsumerWidget {
     required this.card,
     required this.player,
     required this.stale,
+    this.screenAfter = false,
     required this.onRegenerate,
     required this.onEdit,
     required this.onDelete,
@@ -35,6 +36,10 @@ class SummaryCard extends ConsumerWidget {
 
   /// The text it was made from has changed since.
   final bool stale;
+
+  /// The clip's screen was read after this card was made from what it
+  /// said: offered once more with what it showed.
+  final bool screenAfter;
   final VoidCallback onRegenerate;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -82,6 +87,7 @@ class SummaryCard extends ConsumerWidget {
           ),
           const SizedBox(height: MTSpace.sm),
         ],
+        if (screenAfter) ScreenAfterNote(onTap: onRegenerate),
         Text(
           card.summary,
           textDirection: mtTextDirectionOf(card.summary, ambient),
@@ -196,12 +202,7 @@ class _Source extends StatelessWidget {
               l.aiSummaryMade(mtName(artifact.model), day),
             // An assistant's summary of a clip with no text here names no
             // text: what it read is not known.
-            ?switch (card.basis.source) {
-              CardBasis.fromAssistant => null,
-              Transcript.speech => l.aiSummaryFromSpeech(language),
-              Transcript.translation => l.aiSummaryFromTranslation(language),
-              _ => l.aiSummaryFromCaptions(language),
-            },
+            ?summaryFrom(l, card.basis, language),
           ];
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,

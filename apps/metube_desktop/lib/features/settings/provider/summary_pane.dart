@@ -78,6 +78,13 @@ class _SummaryPaneState extends ConsumerState<SummaryPane> {
             onPressed: () => unawaited(_pickLength(length)),
           ),
         ),
+        SwitchLine(
+          title: l.aiSummaryScreenSetting,
+          hint: l.aiSummaryScreenSettingHint,
+          value: ref.watch(summaryScreenOnProvider).valueOrNull ?? true,
+          onChanged: (on) =>
+              unawaited(ref.read(summaryScreenOnProvider.notifier).set(on)),
+        ),
         const SizedBox(height: MTSpace.md),
         Text(l.aiSummaryExtra, style: text.titleSmall),
         const SizedBox(height: MTSpace.sm),

@@ -26,11 +26,15 @@ final class TextChunk {
 /// A clip's text made small enough to send: lines joined into paragraphs,
 /// one time stamp to a paragraph instead of one to a line, lines repeated
 /// back to back (a speech model looping) and sound tags (`[Music]`) left
-/// out.
+/// out. Paragraphs made elsewhere ([extra], what the screen showed) join
+/// them in time order, as they are.
 final class TextPack {
   TextPack._(this.paragraphs, this.tokens);
 
-  factory TextPack.of(List<TranscriptSegment> segments) {
+  factory TextPack.of(
+    List<TranscriptSegment> segments, {
+    List<PackedParagraph> extra = const [],
+  }) {
     final kept = <TranscriptSegment>[];
     for (final s in segments) {
       final text = s.text.trim();
@@ -38,7 +42,7 @@ final class TextPack {
       if (kept.isNotEmpty && kept.last.text.trim() == text) continue;
       kept.add(s);
     }
-    final paragraphs = [
+    final said = [
       for (final p in paragraphsOf(kept))
         (
           start: kept[p.first].start,
@@ -46,10 +50,28 @@ final class TextPack {
           text: p.text.replaceAll(RegExp(r'\s+'), ' ').trim(),
         ),
     ];
+    final paragraphs = _inTimeOrder(said, extra);
     final tokens = estimateTokens(
       paragraphs.map((p) => '[${packStamp(p.start)}] ${p.text}').join('\n'),
     );
     return TextPack._(paragraphs, tokens);
+  }
+
+  /// [a] and [b], each already in time order, as one list; at the same
+  /// second [a] comes first. Merged rather than sorted, so nothing is
+  /// reordered within either.
+  static List<PackedParagraph> _inTimeOrder(
+    List<PackedParagraph> a,
+    List<PackedParagraph> b,
+  ) {
+    if (b.isEmpty) return a;
+    final out = <PackedParagraph>[];
+    var i = 0, j = 0;
+    while (i < a.length || j < b.length) {
+      final takeA = j >= b.length || (i < a.length && a[i].start <= b[j].start);
+      out.add(takeA ? a[i++] : b[j++]);
+    }
+    return out;
   }
 
   final List<PackedParagraph> paragraphs;

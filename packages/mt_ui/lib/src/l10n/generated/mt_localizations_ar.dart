@@ -404,6 +404,9 @@ class MTLocalizationsAr extends MTLocalizations {
   String get aiMentionBook => 'كتاب';
 
   @override
+  String get aiMentionOnScreen => 'على الشاشة';
+
+  @override
   String get aiMentionOther => 'أخرى';
 
   @override
@@ -1054,9 +1057,15 @@ class MTLocalizationsAr extends MTLocalizations {
   String get aiSummaryFailed => 'لم يتمّ التلخيص';
 
   @override
+  String get aiSummaryFromBoth => 'من الكلام ونص الشاشة';
+
+  @override
   String aiSummaryFromCaptions(String language) {
     return 'من نص المنصة ($language)';
   }
+
+  @override
+  String get aiSummaryFromScreen => 'من نص الشاشة';
 
   @override
   String aiSummaryFromSpeech(String language) {
@@ -1181,6 +1190,24 @@ class MTLocalizationsAr extends MTLocalizations {
   String get aiSummaryReplaceTitle => 'أتستبدل تعديلك؟';
 
   @override
+  String get aiSummaryScreenAfter =>
+      'قُرئت الشاشة بعد هذا الملخص، وفيها ما لم يُقل.';
+
+  @override
+  String get aiSummaryScreenAfterAction => 'لخّصه مع نص الشاشة';
+
+  @override
+  String get aiSummaryScreenNote =>
+      'ما على الشاشة مقروء آلياً، وقد يخطئ في الأسماء.';
+
+  @override
+  String get aiSummaryScreenSetting => 'ما كُتب على الشاشة';
+
+  @override
+  String get aiSummaryScreenSettingHint =>
+      'حين تكون شاشة المقطع مقروءة، يُلخَّص منها ومن الكلام معاً. يُرسل نصاً لا صورة.';
+
+  @override
   String get aiSummaryShowInstructions => 'اعرض التعليمات';
 
   @override
@@ -1188,6 +1215,15 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiSummaryStaleAction => 'أعد التلخيص من النص الحالي';
+
+  @override
+  String get aiSummaryTranscribeFirst =>
+      'فرّغ الكلام أولاً، ليُلخَّص من الاثنين';
+
+  @override
+  String aiSummaryWithScreen(String source) {
+    return '$source ونص الشاشة';
+  }
 
   @override
   String get aiTaskSummary => 'الملخص';
@@ -3826,6 +3862,16 @@ class MTLocalizationsAr extends MTLocalizations {
   String desktopScreenBusyPercent(int percent) {
     return 'تُقرأ الشاشة · $percent%';
   }
+
+  @override
+  String get desktopScreenDelete => 'احذف نص الشاشة';
+
+  @override
+  String get desktopScreenDeleteMessage =>
+      'يُحذف من هذا الكمبيوتر. والملخص الذي صُنع منه يبقى، ويمكنك قراءة الشاشة من جديد متى شئت.';
+
+  @override
+  String get desktopScreenDeleteTitle => 'أتحذف نص الشاشة لهذا المقطع؟';
 
   @override
   String get desktopScreenFailedFrames => 'تعذّر أخذ لقطات من المقطع.';

@@ -1,25 +1,37 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../../data/screen/screen_data.dart';
 import '../../shell/pill.dart';
 import '../stats/stats_page.dart' show westernDigits;
 
 /// A clip's two texts side by side in the transcript tab: what was said
-/// and what was shown. The switch shows only when both exist, and what was
-/// said comes first, since it is what the tab is for.
+/// and what was shown. The switch shows whenever the screen was read, so
+/// a clip whose speech is not written down yet still offers that. What
+/// was said comes first, since it is what the tab is for, unless there is
+/// nothing of it to show yet ([shownFirst]).
 class SaidOrShown extends StatefulWidget {
-  const SaidOrShown({super.key, required this.said, required this.shown});
+  const SaidOrShown({
+    super.key,
+    required this.said,
+    required this.shown,
+    this.shownFirst = false,
+  });
 
   final Widget said;
   final Widget shown;
+  final bool shownFirst;
 
   @override
   State<SaidOrShown> createState() => _SaidOrShownState();
 }
 
 class _SaidOrShownState extends State<SaidOrShown> {
-  var _shown = false;
+  late var _shown = widget.shownFirst;
 
   @override
   Widget build(BuildContext context) {
@@ -71,4 +83,33 @@ String screenSourceLine(BuildContext context, ScreenText text) {
       ? loc.formatShortMonthDay(local)
       : loc.formatShortDate(local);
   return context.mtl.desktopScreenSourceLine(westernDigits(day));
+}
+
+/// Under a clip's screen text: deletes it, asking first, since reading it
+/// took minutes and is not undone.
+class ScreenDeleteLink extends ConsumerWidget {
+  const ScreenDeleteLink({super.key, required this.canonicalUrl});
+
+  final String canonicalUrl;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.mtl;
+    return MTLinkButton(
+      label: l.desktopScreenDelete,
+      icon: MTIcons.trash,
+      danger: true,
+      onPressed: () => unawaited(() async {
+        final yes = await showMTConfirm(
+          context,
+          title: l.desktopScreenDeleteTitle,
+          message: l.desktopScreenDeleteMessage,
+          confirmLabel: l.delete,
+          cancelLabel: l.cancel,
+          destructive: true,
+        );
+        if (yes) await removeScreenText(ref, canonicalUrl);
+      }()),
+    );
+  }
 }

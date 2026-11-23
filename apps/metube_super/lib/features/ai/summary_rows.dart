@@ -118,6 +118,12 @@ class MentionRow extends StatelessWidget {
                   mentionKindName(l, mention.kind),
                   style: text.labelMedium?.copyWith(color: p.ink3),
                 ),
+                if (mention.evidence == MentionEvidence.screen) ...[
+                  const SizedBox(width: MTSpace.xs),
+                  // Gives way first at a large text size: the name and its
+                  // kind come before where it was seen.
+                  const Flexible(child: ShownMark()),
+                ],
                 if (url != null)
                   IconButton(
                     tooltip: l.aiSummaryCopyAddress,
@@ -154,3 +160,27 @@ String mentionKindName(MTLocalizations l, MentionKind kind) => switch (kind) {
   MentionKind.person => l.aiMentionPerson,
   MentionKind.other => l.aiMentionOther,
 };
+
+/// Beside a name the clip's screen showed and no one said: where to look
+/// for it. Only the computer reads screens; the card says so here too.
+class ShownMark extends StatelessWidget {
+  const ShownMark({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = MTThemeX.of(context).palette;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: MTSpace.xs + 2),
+      decoration: BoxDecoration(
+        color: p.cardAlt,
+        borderRadius: BorderRadius.circular(MTRadius.chip),
+      ),
+      child: Text(
+        context.mtl.aiMentionOnScreen,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: p.ink2),
+      ),
+    );
+  }
+}

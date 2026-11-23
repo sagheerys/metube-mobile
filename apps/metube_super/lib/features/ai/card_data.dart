@@ -187,10 +187,8 @@ Future<void> _write(
     ..invalidate(aiMadeProvider);
 }
 
-/// Whether [card] was made from a text other than [transcript]: the text was
-/// replaced or its source switched since.
-bool cardIsStale(Artifact card, Transcript transcript) {
-  final made = card.textPrint;
-  if (made == null || transcript.isEmpty) return false;
-  return made != printOfText(TextPack.of(transcript.segments).whole.text);
-}
+/// Whether [artifact] was made from a text other than [transcript]: the
+/// text was replaced or its source switched since. The phone reads no
+/// screens, so a card the computer made with one is not called stale.
+bool cardIsStale(Artifact artifact, ClipCard card, Transcript? transcript) =>
+    cardTextChanged(artifact, card, transcript: transcript, screenKnown: false);

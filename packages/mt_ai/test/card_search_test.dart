@@ -53,7 +53,7 @@ void main() {
 
   test('folded as the transcripts are: a word typed without its hamza '
       'finds one written with it, and every word must be there', () {
-    // "الاحتياطي" typed with a bare alef.
+    // The last word typed ending in alef maqsura instead of its yeh.
     expect(searchCards(cards, 'النسخ الاحتياطى').map((h) => h.canonicalUrl), [
       'a',
     ]);

@@ -8,9 +8,11 @@ import '../appearance_data.dart';
 import '../transcripts_data.dart';
 import 'privacy_data.dart';
 import 'provider_data.dart';
+import 'summary_screen.dart';
 import 'summary_wishes.dart';
 
 export 'card_jobs.dart';
+export 'summary_screen.dart';
 export 'summary_wishes.dart';
 
 /// The language a card is written in: the app's own, so an English clip
@@ -109,16 +111,23 @@ Future<CardMaker?> cardMakerFor(Ref ref) async {
 }
 
 /// What a card of a clip is expected to take, said on the line before it
-/// is asked for. Null without a provider or a text.
+/// is asked for, with the screen text it would go with. Null without a
+/// provider or a text.
 final cardEstimateProvider = FutureProvider.autoDispose
     .family<CardEstimate?, TranscriptKey>((ref, key) async {
       ref.watch(cardProviderProvider);
       final transcript = await ref.watch(transcriptForProvider(key).future);
-      if (transcript == null || transcript.isEmpty) return null;
+      final screen = await ref.watch(
+        summaryScreenForProvider(key.canonicalUrl).future,
+      );
+      if ((transcript == null || transcript.isEmpty) && screen == null) {
+        return null;
+      }
       final wishes = await ref.watch(summaryWishesProvider.future);
       final maker = await cardMakerFor(ref);
       return maker?.estimate(
         transcript,
+        screen: screen,
         language: ref.read(cardLanguageProvider),
         wishes: wishes,
       );
@@ -176,10 +185,12 @@ Future<void> _write(
     ..invalidate(aiMadeProvider);
 }
 
-/// Whether [card] was made from a text other than [transcript]: the text was
-/// replaced or its source switched since.
-bool cardIsStale(Artifact card, Transcript transcript) {
-  final made = card.textPrint;
-  if (made == null || transcript.isEmpty) return false;
-  return made != printOfText(TextPack.of(transcript.segments).whole.text);
-}
+/// Whether [artifact] was made from a text other than the clip's now: what
+/// was said was replaced or switched, or what the screen showed was read
+/// again or deleted.
+bool cardIsStale(
+  Artifact artifact,
+  ClipCard card, {
+  Transcript? transcript,
+  ScreenText? screen,
+}) => cardTextChanged(artifact, card, transcript: transcript, screen: screen);
