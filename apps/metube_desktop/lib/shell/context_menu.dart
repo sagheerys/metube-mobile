@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 /// One line of a right-click menu; null [value] draws a divider.
@@ -10,6 +11,7 @@ class EmberMenuEntry<T> {
     this.label, {
     this.danger = false,
     this.shortcut,
+    this.live,
   }) : assert(value != null),
        heading = false;
 
@@ -19,6 +21,7 @@ class EmberMenuEntry<T> {
       icon = null,
       danger = false,
       shortcut = null,
+      live = null,
       heading = true;
 
   const EmberMenuEntry.divider()
@@ -27,6 +30,7 @@ class EmberMenuEntry<T> {
       label = '',
       danger = false,
       shortcut = null,
+      live = null,
       heading = false;
 
   final bool heading;
@@ -38,6 +42,11 @@ class EmberMenuEntry<T> {
   /// The key that does the same on a chosen clip, written as the
   /// shortcuts sheet writes it ("Ctrl C"): shown so the menu teaches it.
   final String? shortcut;
+
+  /// The label read again while the menu is open, for a line that counts
+  /// (a translation's percent): the menu is built once when it opens, and
+  /// [label] alone would stay at the number it opened with.
+  final String Function(WidgetRef ref)? live;
 
   /// Drawn in the error colour: deleting, unfollowing. Kept last.
   final bool danger;
@@ -113,11 +122,13 @@ Future<T?> showEmberMenu<T>(
                 // Filling the row sets each hint at the menu's far edge,
                 // in one column down the menu.
                 Expanded(
-                  child: Text(
-                    entry.label,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.bodySmall?.copyWith(
-                      color: entry.danger ? p.err : p.ink,
+                  child: Consumer(
+                    builder: (context, ref, _) => Text(
+                      entry.live?.call(ref) ?? entry.label,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall?.copyWith(
+                        color: entry.danger ? p.err : p.ink,
+                      ),
                     ),
                   ),
                 ),

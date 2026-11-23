@@ -49,6 +49,15 @@ List<EmberMenuEntry<String>> translateEntries(
         _stop,
         null,
         l.translateRunning(mtSpokenLanguageName(j.to), '${j.percent}'),
+        // Counts on while the menu stays open; once whole the job is gone,
+        // and the line reads its end until the menu closes.
+        live: (ref) {
+          final now = ref.watch(translateJobsProvider)[canonicalUrl];
+          return l.translateRunning(
+            mtSpokenLanguageName(j.to),
+            '${now == null ? 100 : now.percent}',
+          );
+        },
       )
     else if (job case final j? when offered && source != null)
       EmberMenuEntry(

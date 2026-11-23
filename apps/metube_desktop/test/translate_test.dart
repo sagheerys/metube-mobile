@@ -16,6 +16,7 @@ import 'package:metube_desktop/data/transcripts_data.dart';
 import 'package:metube_desktop/data/update_data.dart';
 import 'package:metube_desktop/features/clip/translate_menu.dart';
 import 'package:metube_desktop/features/speech/speech_empty.dart';
+import 'package:metube_desktop/shell/context_menu.dart';
 import 'package:metube_desktop/shell/sidebar.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
@@ -86,6 +87,18 @@ final _english = Transcript(
   ],
 );
 
+/// A translation of [_a] under way, moved on by the test.
+class _Running extends TranslateJobs {
+  @override
+  Map<String, TranslateJob> build() {
+    super.build();
+    return const {_a: TranslateJob(to: 'ar', done: 1, total: 10)};
+  }
+
+  void reach(int done) =>
+      state = {_a: TranslateJob(to: 'ar', done: done, total: 10)};
+}
+
 /// An element under the sidebar that is also a ref: inside the app's
 /// navigator, so a dialog opens from it.
 final _refAt = find.descendant(
@@ -104,7 +117,10 @@ void main() {
     store = TranscriptStore(Directory.systemTemp.createTempSync('mtf_tr'));
   });
 
-  Future<ShellHarness> harness({bool model = true}) async {
+  Future<ShellHarness> harness({
+    bool model = true,
+    bool running = false,
+  }) async {
     final h = ShellHarness(
       library: [
         LibraryItem(
@@ -123,6 +139,7 @@ void main() {
         secretStoreProvider.overrideWithValue(secrets),
         aiTransportProvider.overrideWithValue((_) => provider),
         transcriptStoreProvider.overrideWithValue(store),
+        if (running) translateJobsProvider.overrideWith(_Running.new),
       ],
     );
     await AiProviderStore(
@@ -265,6 +282,25 @@ void main() {
     await ref.read(translateOnProvider.notifier).set(false);
     await tester.pumpAndSettle();
     expect(translateEntries(ref, l, _a, kept), isEmpty);
+  });
+
+  testWidgets('**the guard**: the percent counts on while the menu stays '
+      'open, not only when it is opened again', (tester) async {
+    final h = await harness(running: true);
+    final (ref, l, kept) = await open(tester, h);
+    // The menu stays open while the count moves.
+    // ignore: discarded_futures
+    showEmberMenu(
+      tester.element(_refAt.first),
+      const Offset(200, 200),
+      translateEntries(ref, l, _a, kept),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(l.translateRunning('العربية', '10')), findsOneWidget);
+    (ref.read(translateJobsProvider.notifier) as _Running).reach(4);
+    await tester.pump();
+    expect(find.text(l.translateRunning('العربية', '40')), findsOneWidget);
+    expect(find.text(l.translateRunning('العربية', '10')), findsNothing);
   });
 
   test('never into a language the clip has, nor from a translation', () {
