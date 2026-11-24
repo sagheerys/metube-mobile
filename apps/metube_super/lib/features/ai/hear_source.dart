@@ -86,9 +86,7 @@ class HeardSource extends ConsumerWidget {
       destructive: true,
     );
     if (!yes) return;
-    await ref
-        .read(transcriptsServiceProvider)
-        .removeHeard(shown.canonicalUrl);
+    await ref.read(transcriptsServiceProvider).removeHeard(shown.canonicalUrl);
     onGone();
   }
 }

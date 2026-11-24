@@ -273,18 +273,15 @@ void main() {
     await saveKey();
     for (final setUp in [
       () => prefs.setBool(AiProviderStore.offKey(''), true),
-      () => AiProviderStore(
-        store: prefs,
-        secrets: secrets,
-        mutex: PrefsMutex(),
-      ).save(
-        AiProviderSettings(
-          templateId: 'deepseek',
-          address: AiTemplates.deepSeek.address,
-          addedAt: DateTime(2026, 11, 20),
-          localOnly: true,
-        ),
-      ),
+      () => AiProviderStore(store: prefs, secrets: secrets, mutex: PrefsMutex())
+          .save(
+            AiProviderSettings(
+              templateId: 'deepseek',
+              address: AiTemplates.deepSeek.address,
+              addedAt: DateTime(2026, 11, 20),
+              localOnly: true,
+            ),
+          ),
     ]) {
       await setUp();
       final c = ProviderContainer(
@@ -306,9 +303,7 @@ void main() {
   });
 
   testWidgets('**the guard**: the clip menu offers "Translate this clip" on '
-      'a clip with no text, and only while transcripts are on', (
-    tester,
-  ) async {
+      'a clip with no text, and only while transcripts are on', (tester) async {
     Widget menu() => Scaffold(
       body: Builder(
         builder: (context) => ItemTextTiles(item: item(), host: context),
@@ -343,7 +338,7 @@ void main() {
       approxTiming: true,
     );
     final store = TranscriptStore(Directory('${root.path}/transcripts'));
-    await store.write(said);
+    await tester.runAsync(() => store.write(said));
     var gone = false;
     await tester.pumpWidget(
       host(

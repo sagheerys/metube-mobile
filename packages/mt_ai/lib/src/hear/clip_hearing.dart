@@ -60,21 +60,20 @@ abstract final class Hearing {
 /// The instructions: one request writes down what is said and translates
 /// it, so the two share their times and a cut connection cannot leave one
 /// without the other.
-String hearingInstructions(String to) =>
-    [
-      'You write down what is said in a short video, and translate it.',
-      '',
-      'Rules:',
-      '1. Listen to the speech. Write each spoken sentence as said, in the '
-          'language spoken, with the moment it starts as MM:SS.',
-      '2. Translate each sentence into ${languageName(to)}. If the speech '
-          'is already in that language, repeat it as the translation.',
-      '3. Song lyrics, sound effects and background noise are not speech. '
-          'Never describe sounds and never invent words.',
-      '4. If nobody speaks, answer with "speech": false and no lines.',
-      '5. "language" is the code of the language spoken, such as en or ar.',
-      '6. Keep names, numbers, code and web addresses as they are said.',
-    ].join('\n');
+String hearingInstructions(String to) => [
+  'You write down what is said in a short video, and translate it.',
+  '',
+  'Rules:',
+  '1. Listen to the speech. Write each spoken sentence as said, in the '
+      'language spoken, with the moment it starts as MM:SS.',
+  '2. Translate each sentence into ${languageName(to)}. If the speech '
+      'is already in that language, repeat it as the translation.',
+  '3. Song lyrics, sound effects and background noise are not speech. '
+      'Never describe sounds and never invent words.',
+  '4. If nobody speaks, answer with "speech": false and no lines.',
+  '5. "language" is the code of the language spoken, such as en or ar.',
+  '6. Keep names, numbers, code and web addresses as they are said.',
+].join('\n');
 
 /// Hears one clip and translates what it says, in one request.
 final class ClipHearing {

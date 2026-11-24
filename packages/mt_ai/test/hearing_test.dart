@@ -154,12 +154,8 @@ void main() {
   });
 
   test('a clip already in the language asked for is not translated', () async {
-    final heard = await _hearing(_Once(_reply(_sleep))).hear(
-      clip: _clip,
-      bytes: bytes,
-      fileName: 'sleep.mp4',
-      to: 'en',
-    );
+    final heard = await _hearing(_Once(_reply(_sleep)))
+        .hear(clip: _clip, bytes: bytes, fileName: 'sleep.mp4', to: 'en');
     expect(heard.translated, isNull);
     expect(heard.said.segments, hasLength(3));
   });
@@ -175,12 +171,8 @@ void main() {
         ],
       },
     ]) {
-      final heard = await _hearing(_Once(_reply(answer))).hear(
-        clip: _clip,
-        bytes: bytes,
-        fileName: 'music.mp4',
-        to: 'ar',
-      );
+      final heard = await _hearing(_Once(_reply(answer)))
+          .hear(clip: _clip, bytes: bytes, fileName: 'music.mp4', to: 'ar');
       expect(heard.silent, isTrue);
       expect(heard.translated, isNull);
     }
@@ -190,14 +182,14 @@ void main() {
       'refused key', () async {
     final daily = await _failure(
       () => _hearing(
-        _Once(_error(429, 'quota_exceeded', 'You exceeded your daily quota.')),
+        _Once(_error(429, 'quota_exceeded', 'Resource has been exhausted.')),
       ).hear(clip: _clip, bytes: bytes, fileName: 'a.mp4', to: 'ar'),
     );
     expect(daily.kind, AiFailureKind.dailyQuota);
     final key = await _failure(
-      () => _hearing(
-        _Once(_error(401, 'authentication', 'API key not valid.')),
-      ).hear(clip: _clip, bytes: bytes, fileName: 'a.mp4', to: 'ar'),
+      () =>
+          _hearing(_Once(_error(401, 'authentication', 'API key not valid.')))
+              .hear(clip: _clip, bytes: bytes, fileName: 'a.mp4', to: 'ar'),
     );
     expect(key.kind, AiFailureKind.keyRejected);
   });
@@ -215,9 +207,9 @@ void main() {
     );
     expect(big.code, 'file_too_large');
     final mkv = await _failure(
-      () => _hearing(
-        t,
-      ).hear(clip: _clip, bytes: bytes, fileName: 'a.mkv', to: 'ar'),
+      () =>
+          _hearing(t)
+              .hear(clip: _clip, bytes: bytes, fileName: 'a.mkv', to: 'ar'),
     );
     expect(mkv.code, 'format');
     expect(t.sent, isEmpty);
@@ -251,12 +243,10 @@ void main() {
     final dir = await Directory.systemTemp.createTemp('hearing_ledger');
     addTearDown(() => dir.delete(recursive: true));
     final ledger = AiLedger(File('${dir.path}/ledger.json'));
-    await _hearing(_Once(_reply(_sleep)), ledger: ledger).hear(
-      clip: _clip,
-      bytes: bytes,
-      fileName: 'a.mp4',
-      to: 'ar',
-    );
+    await _hearing(
+      _Once(_reply(_sleep)),
+      ledger: ledger,
+    ).hear(clip: _clip, bytes: bytes, fileName: 'a.mp4', to: 'ar');
     final sent = await ledger.sent();
     expect(sent.single.task, Hearing.task);
     expect(sent.single.input, 2100);

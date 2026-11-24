@@ -77,7 +77,9 @@ HeardClip? readHeard(
   }
   found.sort((a, b) => a.$1.compareTo(b.$1));
 
-  List<TranscriptSegment> timed(String Function((Duration, String, String)) of) => [
+  List<TranscriptSegment> timed(
+    String Function((Duration, String, String)) of,
+  ) => [
     for (final (i, line) in found.indexed)
       TranscriptSegment(
         start: line.$1,
@@ -86,7 +88,9 @@ HeardClip? readHeard(
       ),
   ];
 
-  var said = json['speech'] == false ? <TranscriptSegment>[] : timed((l) => l.$2);
+  var said = json['speech'] == false
+      ? <TranscriptSegment>[]
+      : timed((l) => l.$2);
   said = cleanSpeech(said);
   if (onlySignOffs(said)) said = const [];
   final language = spoken.isEmpty ? to : spoken;

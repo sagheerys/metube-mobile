@@ -95,9 +95,8 @@ class HearCard extends ConsumerWidget {
           padding: const EdgeInsets.only(bottom: MTSpace.md),
           child: Text(
             l.hearPrivacy,
-            style: Theme.of(
-              context,
-            ).textTheme.labelSmall?.copyWith(color: p.ink3),
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: p.ink3),
           ),
         ),
       ],

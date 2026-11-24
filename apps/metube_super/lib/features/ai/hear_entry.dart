@@ -33,7 +33,8 @@ MTPlayerAction? hearAction(
       icon: MTIcons.close,
       label: l.percentValue(job.percent),
       highlighted: true,
-      onTap: () => ref.read(hearJobsProvider.notifier).cancel(item.canonicalUrl),
+      onTap: () =>
+          ref.read(hearJobsProvider.notifier).cancel(item.canonicalUrl),
     );
   }
   return MTPlayerAction(
@@ -70,10 +71,8 @@ class HearMenuTile extends ConsumerWidget {
       leading: MTIcon(MTIcons.translate, color: p.accentInk),
       title: Text(
         context.mtl.hearMenu,
-        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          color: p.accentInk,
-          fontWeight: FontWeight.w700,
-        ),
+        style: Theme.of(context).textTheme.bodyMedium
+            ?.copyWith(color: p.accentInk, fontWeight: FontWeight.w700),
       ),
       onTap: () {
         Navigator.pop(context);
@@ -218,9 +217,7 @@ class _ProblemSheet extends StatelessWidget {
           if (action case final next?)
             FilledButton(
               onPressed: () => Navigator.of(context).pop(next),
-              child: Text(
-                next == _Next.retry ? l.tryAgain : l.hearChangeKey,
-              ),
+              child: Text(next == _Next.retry ? l.tryAgain : l.hearChangeKey),
             ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(),

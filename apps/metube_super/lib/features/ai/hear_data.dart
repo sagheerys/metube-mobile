@@ -24,9 +24,9 @@ class HearOn extends AsyncNotifier<bool> {
       await ref.read(keyValueStoreProvider).getBool(key) ?? true;
 
   Future<void> set(bool on) async {
-    await ref.read(prefsMutexProvider).run(
-      () => ref.read(keyValueStoreProvider).setBool(key, on),
-    );
+    await ref
+        .read(prefsMutexProvider)
+        .run(() => ref.read(keyValueStoreProvider).setBool(key, on));
     state = AsyncData(on);
   }
 }
@@ -134,7 +134,10 @@ Future<({List<int> bytes, String name})> hearBytes(
   void Function(double share)? onPulled,
   TransferCancel? cancel,
 }) async {
-  final tooLarge = AiFailure(AiFailureKind.inputTooLong, code: 'file_too_large');
+  final tooLarge = AiFailure(
+    AiFailureKind.inputTooLong,
+    code: 'file_too_large',
+  );
   final local = item.localPath;
   if (local != null && await File(local).exists()) {
     final file = File(local);

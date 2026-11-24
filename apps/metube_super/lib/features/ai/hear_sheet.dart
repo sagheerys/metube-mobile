@@ -93,7 +93,9 @@ class HearSheetState extends ConsumerState<HearSheet> {
     final p = MTThemeX.of(context).palette;
     final text = Theme.of(context).textTheme;
     final item = widget.item;
-    final size = item.sizeBytes == null ? '' : ' (${mtFormatSize(item.sizeBytes!)})';
+    final size = item.sizeBytes == null
+        ? ''
+        : ' (${mtFormatSize(item.sizeBytes!)})';
     final interface = _to == ref.read(translateFirstLanguageProvider);
     return [
       Text(l.hearBody, style: text.bodyMedium?.copyWith(color: p.ink2)),
@@ -101,7 +103,10 @@ class HearSheetState extends ConsumerState<HearSheet> {
       ListTile(
         contentPadding: EdgeInsets.zero,
         leading: MTIcon(MTIcons.translate, color: p.ink3),
-        title: Text(l.hearInto, style: text.labelSmall?.copyWith(color: p.ink3)),
+        title: Text(
+          l.hearInto,
+          style: text.labelSmall?.copyWith(color: p.ink3),
+        ),
         subtitle: Text(
           mtMetaLine([
             mtSpokenLanguageName(_to),
@@ -209,10 +214,8 @@ class _Disclosure extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = MTThemeX.of(context).palette;
-    final style = Theme.of(context).textTheme.bodySmall?.copyWith(
-      color: p.ink2,
-      height: 1.6,
-    );
+    final style = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: p.ink2, height: 1.6);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
