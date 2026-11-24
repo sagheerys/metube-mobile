@@ -9,6 +9,7 @@ import '../transcripts/transcripts_state.dart';
 import 'ai_failure_text.dart';
 import 'hear_data.dart';
 import 'hear_phone_row.dart';
+import 'phone_speech.dart';
 import 'provider_dialogs.dart' show askText;
 import 'provider_parts.dart';
 import 'provider_sheets.dart' show KeyAction, pickKeyAction;
@@ -96,7 +97,12 @@ class HearCard extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.only(bottom: MTSpace.md),
           child: Text(
-            l.hearPrivacy,
+            // The phone's sentence only where its row shows.
+            [
+              l.hearPrivacy,
+              if (ref.watch(phoneSpeechSupportedProvider).valueOrNull ?? false)
+                l.hearPrivacyPhone,
+            ].join(' '),
             style: Theme.of(context).textTheme.labelSmall
                 ?.copyWith(color: p.ink3),
           ),

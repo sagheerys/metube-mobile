@@ -431,12 +431,14 @@ void main() {
     expect(find.byType(HearPhoneRow), findsOneWidget);
     final l = MTLocalizations.of(tester.element(find.byType(HearCard)));
     expect(find.text(l.hearPhone), findsNothing);
+    expect(find.textContaining(l.hearPrivacyPhone), findsNothing);
 
     engine = _Engine();
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(host(const Scaffold(body: HearCard())));
     await settle(tester);
     expect(find.text(l.hearPhone), findsOneWidget);
+    expect(find.textContaining(l.hearPrivacyPhone), findsOneWidget);
     expect(
       find.text(l.hearPhoneHint(mtFormatSize(phoneSpeechBytes))),
       findsOneWidget,

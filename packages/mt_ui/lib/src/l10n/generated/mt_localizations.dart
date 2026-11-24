@@ -7745,8 +7745,14 @@ abstract class MTLocalizations {
   /// No description provided for @hearPrivacy.
   ///
   /// In en, this message translates to:
-  /// **'The clip itself is sent to Google. With a free key, Google uses what it receives to improve its models. Nothing is sent with “Local only”, or from a private folder.'**
+  /// **'With Gemini, the clip’s sound is sent to Google, and with a free key Google uses what it receives to improve its models. Nothing is sent with “Local only”, or from a private folder.'**
   String get hearPrivacy;
+
+  /// No description provided for @hearPrivacyPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Heard on this phone, the sound stays on it, and only the written lines go to the translation provider.'**
+  String get hearPrivacyPhone;
 
   /// No description provided for @hearSaidOnly.
   ///

@@ -4830,7 +4830,11 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get hearPrivacy =>
-      'The clip itself is sent to Google. With a free key, Google uses what it receives to improve its models. Nothing is sent with “Local only”, or from a private folder.';
+      'With Gemini, the clip’s sound is sent to Google, and with a free key Google uses what it receives to improve its models. Nothing is sent with “Local only”, or from a private folder.';
+
+  @override
+  String get hearPrivacyPhone =>
+      'Heard on this phone, the sound stays on it, and only the written lines go to the translation provider.';
 
   @override
   String hearSaidOnly(String why) {

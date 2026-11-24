@@ -4965,7 +4965,11 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get hearPrivacy =>
-      'يُرسل المقطع نفسه إلى Google. بالمفتاح المجاني تستعمل Google ما يصلها لتحسين نماذجها. ولا يُرسل شيء مع «محلي فقط»، ولا من مجلد خاص.';
+      'مع Gemini يُرسل صوت المقطع إلى Google، وبالمفتاح المجاني تستعمل Google ما يصلها لتحسين نماذجها. ولا يُرسل شيء مع «محلي فقط»، ولا من مجلد خاص.';
+
+  @override
+  String get hearPrivacyPhone =>
+      'ومع السماع على الجوال يبقى الصوت فيه، ولا تُرسل إلا الأسطر المكتوبة إلى مزوّد الترجمة.';
 
   @override
   String hearSaidOnly(String why) {
