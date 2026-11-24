@@ -13,7 +13,6 @@ import '../data/library_data.dart';
 import '../data/library_watch.dart';
 import '../data/link/link_snapshot.dart';
 import '../data/link/link_workers.dart';
-import '../data/ai/auto_tag_runner.dart';
 import '../data/speech/speech_new_clips.dart';
 import '../data/sync_runner.dart';
 import '../data/taskbar_data.dart';
@@ -140,9 +139,7 @@ class _EmberShellState extends ConsumerState<EmberShell> {
     ref.watch(linkSnapshotWriterProvider);
     ref.listen(linkWorkersProvider, (_, _) {});
     ref.watch(speechNewClipsProvider);
-    // A library batch closed halfway goes on as Ember opens.
-    ref.watch(batchJobsProvider);
-    ref.watch(autoTagNewClipsProvider);
+    ref.watch(aiBackgroundProvider);
     // A face asked for from elsewhere: a transcribed clip from the downloads
     // panel or a notice, a clip's summary from its page.
     ref.listen(panelTabRequestProvider, (_, asked) {

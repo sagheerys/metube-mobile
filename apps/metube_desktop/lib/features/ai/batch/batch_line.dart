@@ -160,10 +160,7 @@ class _Line extends ConsumerWidget {
                   Text(title, style: text.titleSmall),
                   if (!ended) ...[
                     const SizedBox(height: MTSpace.xs),
-                    LinearProgressIndicator(
-                      value: c.total == 0 ? null : c.done / c.total,
-                      minHeight: 3,
-                    ),
+                    MTProgressBar(value: c.total == 0 ? 0 : c.done / c.total),
                   ],
                   if (note != null) ...[
                     const SizedBox(height: MTSpace.xs),

@@ -8,6 +8,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 import '../appearance_data.dart';
 import '../library_data.dart';
 import '../transcripts_data.dart';
+import 'auto_tag_new_clips.dart';
 import 'batch_plan.dart';
 import 'card_data.dart';
 import 'privacy_data.dart';
@@ -17,6 +18,15 @@ import 'translate_data.dart';
 /// `%APPDATA%\MeTube Ember\ai\queue.json`, overridden in main; null in
 /// tests that have no batches.
 final aiQueueProvider = Provider<AiQueue?>((ref) => null);
+
+/// The AI work that goes on by itself while Ember is open: new clips
+/// tagged, and a library batch closed halfway carried on. The shell
+/// watches it once.
+final aiBackgroundProvider = Provider<void>((ref) {
+  ref
+    ..watch(autoTagNewClipsProvider)
+    ..watch(batchJobsProvider);
+});
 
 /// A batch and where it stands.
 typedef BatchView = ({AiBatch batch, AiBatchCounts counts});
