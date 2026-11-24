@@ -40,7 +40,7 @@ MTPlayerAction? hearAction(
   return MTPlayerAction(
     icon: MTIcons.translate,
     label: l.hearAction,
-    onTap: () => unawaited(openHearing(context, ref, item)),
+    onTap: () => unawaited(openHearing(context, item)),
   );
 }
 
@@ -76,7 +76,7 @@ class HearMenuTile extends ConsumerWidget {
       ),
       onTap: () {
         Navigator.pop(context);
-        unawaited(openHearing(host, ref, item));
+        unawaited(openHearing(host, item));
       },
     );
   }
@@ -85,11 +85,11 @@ class HearMenuTile extends ConsumerWidget {
 /// How the last attempt ended, when it did not: said first. Otherwise the
 /// sheet, then the hearing itself, then a notice once the translation is
 /// on the video.
-Future<void> openHearing(
-  BuildContext context,
-  WidgetRef ref,
-  LibraryItem item,
-) async {
+///
+/// Read through the app's container, not a widget's ref: opened from the
+/// clip menu, the menu closes first and takes its own ref with it.
+Future<void> openHearing(BuildContext context, LibraryItem item) async {
+  final ref = ProviderScope.containerOf(context, listen: false);
   final url = item.canonicalUrl;
   final last = ref.read(hearJobsProvider)[url];
   if (last != null && !last.busy) {
@@ -132,7 +132,7 @@ Future<void> openHearing(
 /// thing to do about it. Shown once: the button then offers itself again.
 Future<void> _problem(
   BuildContext context,
-  WidgetRef ref,
+  ProviderContainer ref,
   LibraryItem item,
   HearJob job,
 ) async {
@@ -185,7 +185,7 @@ Future<void> _problem(
   if (next == _Next.changeKey) {
     await ref.read(hearKeyProvider.notifier).delete();
   }
-  if (context.mounted) await openHearing(context, ref, item);
+  if (context.mounted) await openHearing(context, item);
 }
 
 enum _Next { retry, changeKey }

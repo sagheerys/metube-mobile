@@ -93,6 +93,16 @@ final class _Cutter implements AudioCutter {
   Future<void> cancel() async {}
 }
 
+/// The phone's encrypted store answers slowly, as the real one does: long
+/// enough for the clip menu to be gone before the key is known.
+final class _SlowSecrets extends MemorySecretStore {
+  @override
+  Future<String?> read(String key) async {
+    await Future<void>.delayed(const Duration(milliseconds: 800));
+    return super.read(key);
+  }
+}
+
 AiHttpResponse _said(Object answer) => AiHttpResponse(
   status: 200,
   contentType: 'application/json',
@@ -206,7 +216,7 @@ void main() {
     body: Consumer(
       builder: (context, ref, _) => Center(
         child: TextButton(
-          onPressed: () => openHearing(context, ref, item()),
+          onPressed: () => openHearing(context, item()),
           child: const Text('open'),
         ),
       ),
@@ -454,6 +464,39 @@ void main() {
     await tester.pumpWidget(host(menu()));
     await settle(tester);
     expect(find.text(l.hearMenu), findsNothing);
+  });
+
+  testWidgets('**the guard**: "Translate this clip" in the clip menu opens '
+      'the sheet, though the menu closes first and takes its own ref with '
+      'it', (tester) async {
+    secrets = _SlowSecrets();
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(411, 914);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      host(
+        Scaffold(
+          body: Builder(
+            builder: (screen) => TextButton(
+              onPressed: () => showModalBottomSheet<void>(
+                context: screen,
+                builder: (_) => ItemTextTiles(item: item(), host: screen),
+              ),
+              child: const Text('menu'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+    final l = MTLocalizations.of(tester.element(find.text('menu')));
+    await tester.tap(find.text('menu'));
+    await settle(tester, () => find.text(l.hearMenu).evaluate().isNotEmpty);
+    // The menu slides up first; tapped mid-way the row is still off screen.
+    await settle(tester);
+    await tester.tap(find.text(l.hearMenu));
+    await settle(tester, () => find.byType(HearSheet).evaluate().isNotEmpty);
+    expect(find.byType(HearSheet), findsOneWidget);
   });
 
   testWidgets('what a phone heard says by whom and that its times are '

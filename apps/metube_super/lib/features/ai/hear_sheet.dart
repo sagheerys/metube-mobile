@@ -94,7 +94,7 @@ class HearSheetState extends ConsumerState<HearSheet> {
     final text = Theme.of(context).textTheme;
     final item = widget.item;
     String around(int? bytes) =>
-        bytes == null ? '' : ' (≈ ${mtFormatSize(bytes)})';
+        bytes == null ? '' : ' (${mtLtrRun('≈ ${mtFormatSize(bytes)}')})';
     final sound = around(hearSoundEstimate(item.duration));
     final download = item.sizeBytes == null
         ? ''
