@@ -4780,6 +4780,161 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
+  String get hearAction => 'ترجم';
+
+  @override
+  String get hearBody =>
+      'لا نص لهذا المقطع. يسمعه Gemini ويكتب ما قيل ثم يترجمه، فتظهر الترجمة على الفيديو.';
+
+  @override
+  String get hearChangeKey => 'غيّر المفتاح';
+
+  @override
+  String get hearCost => 'مجاني ضمن حدّ مفتاحك اليومي';
+
+  @override
+  String get hearDailyBody =>
+      'يعمل الزر من جديد غداً تلقائياً. أو أضف مفتاحاً مدفوعاً من Google للمزيد.';
+
+  @override
+  String get hearDailyTitle => 'بلغ المفتاح المجاني حدّ اليوم';
+
+  @override
+  String get hearDelete => 'احذف النص والترجمة';
+
+  @override
+  String get hearDeleteBody =>
+      'يُحذف النص وترجمته من هذا الجوال ومن مجلد المزامنة، ويعود زر «ترجم».';
+
+  @override
+  String get hearDeleteKey => 'احذف المفتاح';
+
+  @override
+  String get hearDeleteTitle => 'أتحذف ما كتبه Gemini لهذا المقطع؟';
+
+  @override
+  String get hearDone => 'تُرجم المقطع · الترجمة على الشاشة';
+
+  @override
+  String get hearDoneSaid => 'كُتب ما قيل · النص على الشاشة';
+
+  @override
+  String get hearFormat =>
+      'لا يقرأ Gemini هذا النوع من الملفات. فرّغه من Ember على الكمبيوتر.';
+
+  @override
+  String get hearFreeKeyNote =>
+      'بالمفتاح المجاني تستعمل Google ما يصلها لتحسين نماذجها.';
+
+  @override
+  String get hearGo => 'اسمعه وترجمه';
+
+  @override
+  String get hearGroup => 'مقاطع بلا نص';
+
+  @override
+  String get hearHide => 'إخفاء';
+
+  @override
+  String get hearInto => 'إلى';
+
+  @override
+  String get hearKeyNeeded => 'يحتاج هذا مفتاح Gemini، وتعطيه Google مجاناً.';
+
+  @override
+  String get hearKeyNote => 'يُحفظ في خزنة الجوال · مستقل عن مزوّد الملخص';
+
+  @override
+  String get hearKeyOpen => 'افتح Google AI Studio';
+
+  @override
+  String get hearKeyRejected =>
+      'رفضت Google المفتاح، وقد يكون حُذف. أضف مفتاحاً جديداً.';
+
+  @override
+  String get hearKeySave => 'احفظ المفتاح وتابع';
+
+  @override
+  String get hearKeyStep1 => 'افتح Google AI Studio وسجّل بحساب Google.';
+
+  @override
+  String get hearKeyStep2 => 'اضغط «Create API key» وانسخه.';
+
+  @override
+  String get hearKeyStep3 => 'الصقه هنا.';
+
+  @override
+  String get hearMenu => 'ترجم هذا المقطع';
+
+  @override
+  String get hearNeedsTranscripts =>
+      'يعمل حين يكون «البحث داخل المقاطع» مفعَّلاً.';
+
+  @override
+  String get hearPrivacy =>
+      'يُرسل المقطع نفسه إلى Google. بالمفتاح المجاني تستعمل Google ما يصلها لتحسين نماذجها. ولا يُرسل شيء مع «محلي فقط»، ولا من مجلد خاص.';
+
+  @override
+  String hearSends(String size) {
+    return 'يُرسل المقطع$size إلى Google Gemini.';
+  }
+
+  @override
+  String hearSendsPulled(String size) {
+    return 'يُنزَّل المقطع من السيرفر ثم يُرسل$size إلى Google Gemini.';
+  }
+
+  @override
+  String get hearSilentBody =>
+      'موسيقى أو صمت، فلا شيء يُترجم. إن كان فيه كتابة على الشاشة فملخصه منها يُصنع في Ember.';
+
+  @override
+  String get hearSilentTitle => 'لم يُسمع كلام في هذا المقطع';
+
+  @override
+  String hearSourceSaid(String model, String day) {
+    return 'سمعه $model · $day';
+  }
+
+  @override
+  String hearSourceTranslated(String model, String day) {
+    return 'سمعه وترجمه $model · $day';
+  }
+
+  @override
+  String get hearSwitch => 'اسمع وترجم';
+
+  @override
+  String get hearSwitchHint => 'زر «ترجم» على كل مقطع لا نص له';
+
+  @override
+  String hearTooLargeBody(int limit) {
+    return 'الحد $limit ميغابايت. فرّغه من Ember على الكمبيوتر، ثم يصل نصه إلى هنا بالمزامنة.';
+  }
+
+  @override
+  String get hearTooLargeTitle => 'المقطع كبير على الجوال';
+
+  @override
+  String get hearUnreachableBody =>
+      'لا اتصال بالإنترنت. لم يُحسب شيء من حدّ اليوم.';
+
+  @override
+  String get hearUnreachableTitle => 'لم يصل Gemini';
+
+  @override
+  String get hearWho => 'من يسمع';
+
+  @override
+  String get hearWhoNone => 'أضف مفتاح Gemini';
+
+  @override
+  String get hearWhoReady => 'Gemini · جاهز';
+
+  @override
+  String get hearWhoShared => 'Gemini · مفتاح المزوّد';
+
+  @override
   String get helpAboutField => 'عن هذا الحقل';
 
   @override
@@ -6019,6 +6174,9 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get transcript => 'النص';
+
+  @override
+  String get transcriptApproxTiming => 'التوقيت تقريبي';
 
   @override
   String get transcriptFind => 'ابحث في النص';

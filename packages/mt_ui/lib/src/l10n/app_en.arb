@@ -1868,6 +1868,92 @@
   "followingChannel": "Following",
   "format": "Format",
   "framesPerSecond": "{count} fps",
+  "hearAction": "Translate",
+  "hearBody": "This clip has no text. Gemini listens to it, writes down what is said, then translates it, and the translation shows on the video.",
+  "hearChangeKey": "Change the key",
+  "hearCost": "Free within your key’s daily limit",
+  "hearDailyBody": "The button works again tomorrow on its own. Or add a paid key from Google for more.",
+  "hearDailyTitle": "The free key reached today’s limit",
+  "hearDelete": "Delete the text and translation",
+  "hearDeleteBody": "The text and its translation are deleted from this phone and the sync folder, and the “Translate” button comes back.",
+  "hearDeleteKey": "Delete the key",
+  "hearDeleteTitle": "Delete what Gemini wrote for this clip?",
+  "hearDone": "Clip translated · the translation is on screen",
+  "hearDoneSaid": "What is said is written down · it is on screen",
+  "hearFormat": "Gemini does not read this kind of file. Transcribe it in Ember on the computer.",
+  "hearFreeKeyNote": "With a free key, Google uses what it receives to improve its models.",
+  "hearGo": "Listen and translate",
+  "hearGroup": "Clips with no text",
+  "hearHide": "Hide",
+  "hearInto": "Into",
+  "hearKeyNeeded": "This needs a Gemini key, which Google gives for free.",
+  "hearKeyNote": "Kept in the phone’s encrypted store · separate from the summary provider",
+  "hearKeyOpen": "Open Google AI Studio",
+  "hearKeyRejected": "Google refused the key. It may have been deleted; add a new one.",
+  "hearKeySave": "Save the key and continue",
+  "hearKeyStep1": "Open Google AI Studio and sign in with your Google account.",
+  "hearKeyStep2": "Tap “Create API key” and copy it.",
+  "hearKeyStep3": "Paste it here.",
+  "hearMenu": "Translate this clip",
+  "hearNeedsTranscripts": "Works while “Search inside clips” is on.",
+  "hearPrivacy": "The clip itself is sent to Google. With a free key, Google uses what it receives to improve its models. Nothing is sent with “Local only”, or from a private folder.",
+  "hearSends": "The clip{size} is sent to Google Gemini.",
+  "@hearSends": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "hearSendsPulled": "The clip is pulled from the server, then sent{size} to Google Gemini.",
+  "@hearSendsPulled": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "hearSilentBody": "Music or silence, so there is nothing to translate. If it has writing on screen, its summary is made from that in Ember.",
+  "hearSilentTitle": "No speech was heard in this clip",
+  "hearSourceSaid": "Heard by {model} · {day}",
+  "@hearSourceSaid": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "hearSourceTranslated": "Heard and translated by {model} · {day}",
+  "@hearSourceTranslated": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "hearSwitch": "Hear and translate",
+  "hearSwitchHint": "A “Translate” button on every clip with no text",
+  "hearTooLargeBody": "The limit is {limit} MB. Transcribe it in Ember on the computer; its text then reaches here through sync.",
+  "@hearTooLargeBody": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "hearTooLargeTitle": "The clip is too large for the phone",
+  "hearUnreachableBody": "There is no internet connection. Nothing was counted against today’s limit.",
+  "hearUnreachableTitle": "Gemini could not be reached",
+  "hearWho": "Who listens",
+  "hearWhoNone": "Add a Gemini key",
+  "hearWhoReady": "Gemini · ready",
+  "hearWhoShared": "Gemini · the provider’s key",
   "helpAboutField": "About this field",
   "inPlaylists": "In playlists",
   "invalidUrl": "Enter a valid link",
@@ -2229,6 +2315,7 @@
   "titleLabel": "Title",
   "totalDuration": "Total: {duration}",
   "transcript": "Transcript",
+  "transcriptApproxTiming": "Timing approximate",
   "transcriptFind": "Search the transcript",
   "transcriptFull": "Full transcript",
   "transcriptMatches": "{count, plural, =0{No matches} =1{1 match} other{{count} matches}}",

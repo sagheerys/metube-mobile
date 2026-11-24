@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../ai/hear_source.dart';
 import 'clip_text_tabs.dart';
 import 'transcript_heading.dart';
 import 'transcript_language.dart';
@@ -263,6 +264,11 @@ class _TranscriptSheetState extends State<TranscriptSheet> {
               ),
             ),
           ),
+          if (shown.approxTiming)
+            HeardSource(
+              shown: shown,
+              onGone: widget.onClose ?? () => Navigator.of(context).maybePop(),
+            ),
           if (_quote case final quote?) ...[
             const SizedBox(height: MTSpace.sm),
             ConstrainedBox(

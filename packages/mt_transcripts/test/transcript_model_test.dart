@@ -27,6 +27,29 @@ void main() {
       expect(back.segments.single.text, 'في سكيل أسطورية');
     });
 
+    test('times a model was asked for say so through the file, and only '
+        'then', () {
+      final heard = Transcript(
+        canonicalUrl: url,
+        language: 'ar',
+        source: Transcript.speech,
+        fetchedAt: DateTime.utc(2026, 11, 24),
+        segments: segments,
+        model: 'gemini-3.8-flash',
+        approxTiming: true,
+      );
+      expect(Transcript.fromJson(heard.toJson())!.approxTiming, isTrue);
+      final measured = Transcript(
+        canonicalUrl: url,
+        language: 'ar',
+        source: Transcript.speech,
+        fetchedAt: DateTime.utc(2026, 11, 24),
+        segments: segments,
+      );
+      expect(measured.toJson().containsKey('approx'), isFalse);
+      expect(Transcript.fromJson(measured.toJson())!.approxTiming, isFalse);
+    });
+
     test('subtitles write no model key, so the file is as before', () {
       final captions = Transcript(
         canonicalUrl: url,

@@ -23,4 +23,9 @@ abstract final class SecretKeys {
   /// it is never sent anywhere else. Never in a backup, the sync folder or
   /// a log.
   static const String aiProviderKey = 'ai_provider_key';
+
+  /// The key of the provider that hears clips with no text (Gemini), kept
+  /// apart from [aiProviderKey] so each can be another provider's. Under
+  /// the same rules.
+  static const String aiHearKey = 'ai_hear_key';
 }

@@ -20,6 +20,7 @@ import '../transcripts/transcript_openers.dart';
 import '../transcripts/transcripts_state.dart';
 import 'playback_providers.dart';
 import '../transcripts/subtitles.dart';
+import '../ai/hear_entry.dart';
 
 /// Super's reels player: it builds the shorts lane from the request itself
 /// and wires the actions (favourite, download, add to a list, share) to the
@@ -93,6 +94,8 @@ class _ReelsScreenState extends ConsumerState<ReelsScreen> {
         ref.watch(membershipIndexProvider).valueOrNull ?? const {};
 
     final transcripts = ref.watch(transcriptIndexProvider).valueOrNull;
+    // A clip heard here gains its text and button without leaving it.
+    ref.watch(transcriptsRevisionProvider);
     final summaryShown = ref.watch(summaryShownForProvider);
     final cards = ref.watch(cardUrlsProvider).valueOrNull ?? const <String>{};
     final lane = ShortsLane.from(request.items);
@@ -117,8 +120,12 @@ class _ReelsScreenState extends ConsumerState<ReelsScreen> {
       // notification silences it first.
       onLive: _setLive,
       handle: _reel,
-      captions: ref.watch(subtitlePrefsProvider).inShorts.value
-          ? (item) => subtitlesFor(ref, item, shown: _always)
+      // A reel heard and translated on this phone shows its translation
+      // even where shorts are left without subtitles: it was asked for.
+      captions: (item) =>
+          ref.read(subtitlePrefsProvider).inShorts.value ||
+              heardOnPhone(ref, item.canonicalUrl)
+          ? subtitlesFor(ref, item, shown: _always)
           : null,
       subtitleBuilder: (context, item) => mtMetaLine([
         platformLabel(l10n, MediaPlatform.detect(item.canonicalUrl)),
@@ -156,7 +163,9 @@ class _ReelsScreenState extends ConsumerState<ReelsScreen> {
               icon: MTIcons.transcript,
               label: l10n.transcript,
               onTap: () => showReelTranscript(context, _reel, item),
-            ),
+            )
+          else
+            ?hearAction(context, ref, match, hasText: false),
           // Its own button under the transcript's: the rail has the room
           // the video's row lacks. Filled once the clip has a summary.
           if (hasTranscript && summaryShown(item.canonicalUrl))

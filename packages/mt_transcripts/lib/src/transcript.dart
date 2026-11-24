@@ -96,6 +96,7 @@ class Transcript {
     this.reader = 1,
     this.model,
     this.from,
+    this.approxTiming = false,
   });
 
   /// The format written by this code. A reader meeting a higher number
@@ -145,6 +146,12 @@ class Transcript {
   /// every other transcript. Optional in the file, as [model] is.
   final String? from;
 
+  /// The times were written by a model asked for them, not measured by a
+  /// speech engine: near the words, not on them. Said beside the text, so
+  /// a reader does not take a subtitle running early for a fault. Written
+  /// to the file only when true, so an older app reads the rest unchanged.
+  final bool approxTiming;
+
   bool get isEmpty => segments.isEmpty;
 
   /// Written by a speech model rather than read from subtitles.
@@ -160,6 +167,7 @@ class Transcript {
     'reader': reader,
     'model': ?model,
     'from': ?from,
+    if (approxTiming) 'approx': true,
   };
 
   /// The language alone, as the app asks for it: `ar` from `ar-orig` or
@@ -197,6 +205,7 @@ class Transcript {
         final String f when f.isNotEmpty => baseLanguage(f),
         _ => null,
       },
+      approxTiming: raw['approx'] == true,
     );
   }
 }

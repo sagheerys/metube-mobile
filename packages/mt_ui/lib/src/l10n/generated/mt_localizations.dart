@@ -7442,6 +7442,276 @@ abstract class MTLocalizations {
   /// **'{count} fps'**
   String framesPerSecond(int count);
 
+  /// No description provided for @hearAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate'**
+  String get hearAction;
+
+  /// No description provided for @hearBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This clip has no text. Gemini listens to it, writes down what is said, then translates it, and the translation shows on the video.'**
+  String get hearBody;
+
+  /// No description provided for @hearChangeKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the key'**
+  String get hearChangeKey;
+
+  /// No description provided for @hearCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Free within your key’s daily limit'**
+  String get hearCost;
+
+  /// No description provided for @hearDailyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The button works again tomorrow on its own. Or add a paid key from Google for more.'**
+  String get hearDailyBody;
+
+  /// No description provided for @hearDailyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The free key reached today’s limit'**
+  String get hearDailyTitle;
+
+  /// No description provided for @hearDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the text and translation'**
+  String get hearDelete;
+
+  /// No description provided for @hearDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The text and its translation are deleted from this phone and the sync folder, and the “Translate” button comes back.'**
+  String get hearDeleteBody;
+
+  /// No description provided for @hearDeleteKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the key'**
+  String get hearDeleteKey;
+
+  /// No description provided for @hearDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete what Gemini wrote for this clip?'**
+  String get hearDeleteTitle;
+
+  /// No description provided for @hearDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Clip translated · the translation is on screen'**
+  String get hearDone;
+
+  /// No description provided for @hearDoneSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'What is said is written down · it is on screen'**
+  String get hearDoneSaid;
+
+  /// No description provided for @hearFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini does not read this kind of file. Transcribe it in Ember on the computer.'**
+  String get hearFormat;
+
+  /// No description provided for @hearFreeKeyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'With a free key, Google uses what it receives to improve its models.'**
+  String get hearFreeKeyNote;
+
+  /// No description provided for @hearGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen and translate'**
+  String get hearGo;
+
+  /// No description provided for @hearGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Clips with no text'**
+  String get hearGroup;
+
+  /// No description provided for @hearHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get hearHide;
+
+  /// No description provided for @hearInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Into'**
+  String get hearInto;
+
+  /// No description provided for @hearKeyNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs a Gemini key, which Google gives for free.'**
+  String get hearKeyNeeded;
+
+  /// No description provided for @hearKeyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept in the phone’s encrypted store · separate from the summary provider'**
+  String get hearKeyNote;
+
+  /// No description provided for @hearKeyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Google AI Studio'**
+  String get hearKeyOpen;
+
+  /// No description provided for @hearKeyRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Google refused the key. It may have been deleted; add a new one.'**
+  String get hearKeyRejected;
+
+  /// No description provided for @hearKeySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the key and continue'**
+  String get hearKeySave;
+
+  /// No description provided for @hearKeyStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Google AI Studio and sign in with your Google account.'**
+  String get hearKeyStep1;
+
+  /// No description provided for @hearKeyStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap “Create API key” and copy it.'**
+  String get hearKeyStep2;
+
+  /// No description provided for @hearKeyStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste it here.'**
+  String get hearKeyStep3;
+
+  /// No description provided for @hearMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate this clip'**
+  String get hearMenu;
+
+  /// No description provided for @hearNeedsTranscripts.
+  ///
+  /// In en, this message translates to:
+  /// **'Works while “Search inside clips” is on.'**
+  String get hearNeedsTranscripts;
+
+  /// No description provided for @hearPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'The clip itself is sent to Google. With a free key, Google uses what it receives to improve its models. Nothing is sent with “Local only”, or from a private folder.'**
+  String get hearPrivacy;
+
+  /// No description provided for @hearSends.
+  ///
+  /// In en, this message translates to:
+  /// **'The clip{size} is sent to Google Gemini.'**
+  String hearSends(String size);
+
+  /// No description provided for @hearSendsPulled.
+  ///
+  /// In en, this message translates to:
+  /// **'The clip is pulled from the server, then sent{size} to Google Gemini.'**
+  String hearSendsPulled(String size);
+
+  /// No description provided for @hearSilentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Music or silence, so there is nothing to translate. If it has writing on screen, its summary is made from that in Ember.'**
+  String get hearSilentBody;
+
+  /// No description provided for @hearSilentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No speech was heard in this clip'**
+  String get hearSilentTitle;
+
+  /// No description provided for @hearSourceSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Heard by {model} · {day}'**
+  String hearSourceSaid(String model, String day);
+
+  /// No description provided for @hearSourceTranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'Heard and translated by {model} · {day}'**
+  String hearSourceTranslated(String model, String day);
+
+  /// No description provided for @hearSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear and translate'**
+  String get hearSwitch;
+
+  /// No description provided for @hearSwitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A “Translate” button on every clip with no text'**
+  String get hearSwitchHint;
+
+  /// No description provided for @hearTooLargeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The limit is {limit} MB. Transcribe it in Ember on the computer; its text then reaches here through sync.'**
+  String hearTooLargeBody(int limit);
+
+  /// No description provided for @hearTooLargeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The clip is too large for the phone'**
+  String get hearTooLargeTitle;
+
+  /// No description provided for @hearUnreachableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no internet connection. Nothing was counted against today’s limit.'**
+  String get hearUnreachableBody;
+
+  /// No description provided for @hearUnreachableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini could not be reached'**
+  String get hearUnreachableTitle;
+
+  /// No description provided for @hearWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who listens'**
+  String get hearWho;
+
+  /// No description provided for @hearWhoNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a Gemini key'**
+  String get hearWhoNone;
+
+  /// No description provided for @hearWhoReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini · ready'**
+  String get hearWhoReady;
+
+  /// No description provided for @hearWhoShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini · the provider’s key'**
+  String get hearWhoShared;
+
   /// No description provided for @helpAboutField.
   ///
   /// In en, this message translates to:
@@ -9463,6 +9733,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Transcript'**
   String get transcript;
+
+  /// No description provided for @transcriptApproxTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'Timing approximate'**
+  String get transcriptApproxTiming;
 
   /// No description provided for @transcriptFind.
   ///

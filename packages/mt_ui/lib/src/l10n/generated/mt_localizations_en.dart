@@ -4644,6 +4644,164 @@ class MTLocalizationsEn extends MTLocalizations {
   }
 
   @override
+  String get hearAction => 'Translate';
+
+  @override
+  String get hearBody =>
+      'This clip has no text. Gemini listens to it, writes down what is said, then translates it, and the translation shows on the video.';
+
+  @override
+  String get hearChangeKey => 'Change the key';
+
+  @override
+  String get hearCost => 'Free within your key’s daily limit';
+
+  @override
+  String get hearDailyBody =>
+      'The button works again tomorrow on its own. Or add a paid key from Google for more.';
+
+  @override
+  String get hearDailyTitle => 'The free key reached today’s limit';
+
+  @override
+  String get hearDelete => 'Delete the text and translation';
+
+  @override
+  String get hearDeleteBody =>
+      'The text and its translation are deleted from this phone and the sync folder, and the “Translate” button comes back.';
+
+  @override
+  String get hearDeleteKey => 'Delete the key';
+
+  @override
+  String get hearDeleteTitle => 'Delete what Gemini wrote for this clip?';
+
+  @override
+  String get hearDone => 'Clip translated · the translation is on screen';
+
+  @override
+  String get hearDoneSaid => 'What is said is written down · it is on screen';
+
+  @override
+  String get hearFormat =>
+      'Gemini does not read this kind of file. Transcribe it in Ember on the computer.';
+
+  @override
+  String get hearFreeKeyNote =>
+      'With a free key, Google uses what it receives to improve its models.';
+
+  @override
+  String get hearGo => 'Listen and translate';
+
+  @override
+  String get hearGroup => 'Clips with no text';
+
+  @override
+  String get hearHide => 'Hide';
+
+  @override
+  String get hearInto => 'Into';
+
+  @override
+  String get hearKeyNeeded =>
+      'This needs a Gemini key, which Google gives for free.';
+
+  @override
+  String get hearKeyNote =>
+      'Kept in the phone’s encrypted store · separate from the summary provider';
+
+  @override
+  String get hearKeyOpen => 'Open Google AI Studio';
+
+  @override
+  String get hearKeyRejected =>
+      'Google refused the key. It may have been deleted; add a new one.';
+
+  @override
+  String get hearKeySave => 'Save the key and continue';
+
+  @override
+  String get hearKeyStep1 =>
+      'Open Google AI Studio and sign in with your Google account.';
+
+  @override
+  String get hearKeyStep2 => 'Tap “Create API key” and copy it.';
+
+  @override
+  String get hearKeyStep3 => 'Paste it here.';
+
+  @override
+  String get hearMenu => 'Translate this clip';
+
+  @override
+  String get hearNeedsTranscripts => 'Works while “Search inside clips” is on.';
+
+  @override
+  String get hearPrivacy =>
+      'The clip itself is sent to Google. With a free key, Google uses what it receives to improve its models. Nothing is sent with “Local only”, or from a private folder.';
+
+  @override
+  String hearSends(String size) {
+    return 'The clip$size is sent to Google Gemini.';
+  }
+
+  @override
+  String hearSendsPulled(String size) {
+    return 'The clip is pulled from the server, then sent$size to Google Gemini.';
+  }
+
+  @override
+  String get hearSilentBody =>
+      'Music or silence, so there is nothing to translate. If it has writing on screen, its summary is made from that in Ember.';
+
+  @override
+  String get hearSilentTitle => 'No speech was heard in this clip';
+
+  @override
+  String hearSourceSaid(String model, String day) {
+    return 'Heard by $model · $day';
+  }
+
+  @override
+  String hearSourceTranslated(String model, String day) {
+    return 'Heard and translated by $model · $day';
+  }
+
+  @override
+  String get hearSwitch => 'Hear and translate';
+
+  @override
+  String get hearSwitchHint =>
+      'A “Translate” button on every clip with no text';
+
+  @override
+  String hearTooLargeBody(int limit) {
+    return 'The limit is $limit MB. Transcribe it in Ember on the computer; its text then reaches here through sync.';
+  }
+
+  @override
+  String get hearTooLargeTitle => 'The clip is too large for the phone';
+
+  @override
+  String get hearUnreachableBody =>
+      'There is no internet connection. Nothing was counted against today’s limit.';
+
+  @override
+  String get hearUnreachableTitle => 'Gemini could not be reached';
+
+  @override
+  String get hearWho => 'Who listens';
+
+  @override
+  String get hearWhoNone => 'Add a Gemini key';
+
+  @override
+  String get hearWhoReady => 'Gemini · ready';
+
+  @override
+  String get hearWhoShared => 'Gemini · the provider’s key';
+
+  @override
   String get helpAboutField => 'About this field';
 
   @override
@@ -5853,6 +6011,9 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get transcript => 'Transcript';
+
+  @override
+  String get transcriptApproxTiming => 'Timing approximate';
 
   @override
   String get transcriptFind => 'Search the transcript';

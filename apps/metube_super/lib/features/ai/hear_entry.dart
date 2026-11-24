@@ -1,0 +1,233 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mt_ai/mt_ai.dart';
+import 'package:mt_media/library.dart';
+import 'package:mt_media/mt_media.dart' show MTPlayerAction;
+import 'package:mt_transcripts/mt_transcripts.dart';
+import 'package:mt_ui/mt_ui.dart';
+
+import '../transcripts/subtitles.dart';
+import '../transcripts/transcripts_state.dart';
+import 'ai_failure_text.dart';
+import 'hear_data.dart';
+import 'hear_jobs.dart';
+import 'hear_sheet.dart';
+import 'translate_data.dart';
+
+/// "Translate" in the slot "Transcript" leaves empty on a clip with no
+/// text: the player's row and the reels' rail. While the clip is heard it
+/// shows how far, and a tap stops it. Null when it does not apply.
+MTPlayerAction? hearAction(
+  BuildContext context,
+  WidgetRef ref,
+  LibraryItem? item, {
+  required bool hasText,
+}) {
+  if (item == null || hasText || !ref.watch(hearOfferedProvider)) return null;
+  final l = context.mtl;
+  final job = ref.watch(hearJobsProvider)[item.canonicalUrl];
+  if (job != null && job.busy) {
+    return MTPlayerAction(
+      icon: MTIcons.close,
+      label: l.percentValue(job.percent),
+      highlighted: true,
+      onTap: () => ref.read(hearJobsProvider.notifier).cancel(item.canonicalUrl),
+    );
+  }
+  return MTPlayerAction(
+    icon: MTIcons.translate,
+    label: l.hearAction,
+    onTap: () => unawaited(openHearing(context, ref, item)),
+  );
+}
+
+/// Whether a transcript of [url] was heard by a model on a phone: its
+/// times were asked for, not measured.
+bool heardOnPhone(WidgetRef ref, String url) =>
+    ref
+        .read(transcriptIndexProvider)
+        .valueOrNull
+        ?.transcriptsFor(url)
+        .any((t) => t.approxTiming) ??
+    false;
+
+/// The clip menu's row for the same, above where "Transcript" would be.
+class HearMenuTile extends ConsumerWidget {
+  const HearMenuTile({super.key, required this.item, required this.host});
+
+  final LibraryItem item;
+
+  /// The screen under the menu, which outlives it.
+  final BuildContext host;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(hearOfferedProvider)) return const SizedBox.shrink();
+    final p = MTThemeX.of(context).palette;
+    return ListTile(
+      leading: MTIcon(MTIcons.translate, color: p.accentInk),
+      title: Text(
+        context.mtl.hearMenu,
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: p.accentInk,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      onTap: () {
+        Navigator.pop(context);
+        unawaited(openHearing(host, ref, item));
+      },
+    );
+  }
+}
+
+/// How the last attempt ended, when it did not: said first. Otherwise the
+/// sheet, then the hearing itself, then a notice once the translation is
+/// on the video.
+Future<void> openHearing(
+  BuildContext context,
+  WidgetRef ref,
+  LibraryItem item,
+) async {
+  final url = item.canonicalUrl;
+  final last = ref.read(hearJobsProvider)[url];
+  if (last != null && !last.busy) {
+    await _problem(context, ref, item, last);
+    return;
+  }
+  // Loaded first: the language offered first is the user's choice, and
+  // read before it loaded it was the interface's.
+  await ref.read(hearKeyProvider.future);
+  await ref.read(translateWishesProvider.future);
+  if (!context.mounted) return;
+  final to = await showMTSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    useRootNavigator: true,
+    builder: (_) => HearSheet(item: item),
+  );
+  if (to == null) return;
+  final shown = await ref.read(hearJobsProvider.notifier).start(item, to);
+  if (!context.mounted) return;
+  final l = context.mtl;
+  if (shown != null) {
+    showMTNotice(
+      context,
+      message: shown.source == Transcript.translation
+          ? l.hearDone
+          : l.hearDoneSaid,
+      kind: MTNoticeKind.done,
+      icon: MTIcons.translate,
+      actionLabel: l.hearHide,
+      onAction: () => ref.read(subtitlePrefsProvider).shown.value = false,
+    );
+    return;
+  }
+  final job = ref.read(hearJobsProvider)[url];
+  if (job != null) await _problem(context, ref, item, job);
+}
+
+/// What stopped the hearing, in the words of its own case, with the one
+/// thing to do about it. Shown once: the button then offers itself again.
+Future<void> _problem(
+  BuildContext context,
+  WidgetRef ref,
+  LibraryItem item,
+  HearJob job,
+) async {
+  final l = context.mtl;
+  ref.read(hearJobsProvider.notifier).dismiss(item.canonicalUrl);
+  final f = job.failure;
+  final shared = ref.read(hearKeyProvider).valueOrNull?.shared ?? false;
+  final (title, body, action) = switch (f?.kind) {
+    null => (l.hearSilentTitle, l.hearSilentBody, null),
+    AiFailureKind.dailyQuota => (
+      l.hearDailyTitle,
+      l.hearDailyBody,
+      shared ? null : _Next.changeKey,
+    ),
+    AiFailureKind.inputTooLong when f?.code == 'format' => (
+      l.hearMenu,
+      l.hearFormat,
+      null,
+    ),
+    AiFailureKind.inputTooLong => (
+      l.hearTooLargeTitle,
+      l.hearTooLargeBody(Hearing.maxBytes ~/ (1024 * 1024)),
+      null,
+    ),
+    AiFailureKind.unreachable => (
+      l.hearUnreachableTitle,
+      l.hearUnreachableBody,
+      _Next.retry,
+    ),
+    AiFailureKind.keyRejected => (
+      l.hearMenu,
+      l.hearKeyRejected,
+      shared ? null : _Next.changeKey,
+    ),
+    _ => (l.hearMenu, aiFailureText(l, f!), null),
+  };
+  final next = await showMTSheet<_Next>(
+    context: context,
+    useRootNavigator: true,
+    builder: (sheet) => _ProblemSheet(title: title, body: body, action: action),
+  );
+  if (next == null || !context.mounted) return;
+  if (next == _Next.changeKey) {
+    await ref.read(hearKeyProvider.notifier).delete();
+  }
+  if (context.mounted) await openHearing(context, ref, item);
+}
+
+enum _Next { retry, changeKey }
+
+class _ProblemSheet extends StatelessWidget {
+  const _ProblemSheet({
+    required this.title,
+    required this.body,
+    required this.action,
+  });
+
+  final String title;
+  final String body;
+  final _Next? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.mtl;
+    final p = MTThemeX.of(context).palette;
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        MTSpace.xl,
+        MTSpace.lg,
+        MTSpace.xl,
+        mtSheetBottomPad(context),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(title, style: text.titleMedium),
+          const SizedBox(height: MTSpace.sm),
+          Text(body, style: text.bodyMedium?.copyWith(color: p.ink2)),
+          const SizedBox(height: MTSpace.lg),
+          if (action case final next?)
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(next),
+              child: Text(
+                next == _Next.retry ? l.tryAgain : l.hearChangeKey,
+              ),
+            ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(MaterialLocalizations.of(context).closeButtonLabel),
+          ),
+        ],
+      ),
+    );
+  }
+}

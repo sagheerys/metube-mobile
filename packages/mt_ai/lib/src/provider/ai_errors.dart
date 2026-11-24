@@ -122,7 +122,7 @@ AiFailure _classify(
         ? AiFailureKind.modelUnavailable
         : AiFailureKind.keyRejected;
   } else if (status == 429) {
-    kind = has(['per day', 'daily', 'requests per day', 'rpd'])
+    kind = has(['per day', 'daily', 'requests per day', 'rpd', 'quota_exceeded'])
         ? AiFailureKind.dailyQuota
         // Anthropic answers a monthly spend cap with a 429 that names no
         // wait: retrying it only fails again.

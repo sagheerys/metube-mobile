@@ -132,6 +132,11 @@ ICONS = {
     # approved transcription mockup.
     "mic": '<rect x="9" y="3.5" width="6" height="10.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/>'
            '<path d="M12 18v2.5"/>',
+    # A clip heard and translated by a model (Super), as drawn in the
+    # approved phone translation mockup: a script letter and a Latin one.
+    "translate": '<path d="M4 5.6h9"/><path d="M8.5 3.6v2"/><path d="M6.2 5.6c.6 3 2.6 5.3 5.3 6.5"/>'
+                 '<path d="M11 5.6c-.8 3.4-3.2 6.2-6.6 7.4"/><path d="M13 20.4l4-9 4 9"/>'
+                 '<path d="M14.4 17.4h5.2"/>',
     # actions
     # The phones' filled Material download, like pause.
     "download": '<g class="f"><path d="M16.59 9H15V4c0-.55-.45-1-1-1h-4c-.55 0-1 .45-1 1v5H7.41c-.89 0-1.34 1.08-.71 1.71l4.59 4.59c.39.39 1.02.39 1.41 0l4.59-4.59c.63-.63.19-1.71-.7-1.71zM5 19c0 .55.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1H6c-.55 0-1 .45-1 1z"/></g>',

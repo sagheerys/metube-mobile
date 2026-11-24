@@ -11,6 +11,7 @@ import 'privacy_screen.dart' show AiOffBanner;
 import '../settings/settings_sections.dart';
 import 'auto_tags_data.dart';
 import 'auto_tags_screen.dart';
+import 'hear_card.dart';
 import 'summary_screen.dart';
 import 'translate_screen.dart';
 import 'provider_data.dart';
@@ -133,7 +134,7 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
       child: state == null
           ? const SizedBox.shrink()
           : s == null
-          ? const NoProvider()
+          ? const Column(children: [NoProvider(), HearCard()])
           : _rows(context, state, s),
     );
   }
@@ -271,6 +272,7 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
               ),
           ],
         ),
+        const HearCard(),
         _Usage(
           state: state,
           onCap: (current) => _editTokens(

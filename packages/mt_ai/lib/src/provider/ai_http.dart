@@ -84,6 +84,8 @@ const _allowedHeaders = {
   'authorization',
   'content-type',
   'x-api-key',
+  // Gemini's own API takes its key here, not as a bearer token.
+  'x-goog-api-key',
 };
 
 /// Replies larger than this are not a provider's answer to one request.

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mt_ai/mt_ai.dart' show hearingModelName;
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
@@ -145,6 +146,18 @@ String? speechSourceLine(BuildContext context, Transcript t) {
   final day = local.year == DateTime.now().year
       ? loc.formatShortMonthDay(local)
       : loc.formatShortDate(local);
+  // Heard by a model on a phone and synced here: its times were asked for,
+  // not measured, and the reader is told so.
+  if (t.approxTiming) {
+    final model = mtLtrRun(hearingModelName(t.model));
+    final date = westernDigits(day);
+    return mtMetaLine([
+      t.source == Transcript.translation
+          ? l.hearSourceTranslated(model, date)
+          : l.hearSourceSaid(model, date),
+      l.transcriptApproxTiming,
+    ]);
+  }
   if (t.source == Transcript.translation) {
     return l.translateSourceLine(
       mtSpokenLanguageName(t.from ?? ''),

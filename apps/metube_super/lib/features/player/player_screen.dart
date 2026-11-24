@@ -23,6 +23,7 @@ import 'playback_providers.dart';
 import '../transcripts/subtitles.dart';
 import '../subscriptions/widgets/follow_line.dart';
 import '../shared/open_web_link.dart';
+import '../ai/hear_entry.dart';
 
 /// Super's video player (rule 4): it feeds `MTVideoScreen` with the app's
 /// actions, available offline, continue as audio, share, and open the
@@ -176,7 +177,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           icon: MTIcons.transcript,
           label: l10n.transcript,
           onTap: () => showVideoTranscript(context, session, item),
-        ),
+        )
+      else
+        ?hearAction(context, ref, _libraryItemOf(item), hasText: false),
       MTPlayerAction(
         icon: MTIcons.headphones,
         label: l10n.continueAsAudio,

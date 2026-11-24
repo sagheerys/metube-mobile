@@ -143,6 +143,29 @@ class TranscriptsService {
     if (fetched) unawaited(_ref.read(phoneSyncProvider).publish(transcript));
   }
 
+  /// Deletes what a model heard on a phone for [canonicalUrl]: the text
+  /// and its translation, here and in the sync folder. Whatever else the
+  /// clip keeps stays, and the index is rebuilt for it.
+  Future<void> removeHeard(String canonicalUrl) async {
+    final store = await _ref.read(transcriptStoreProvider.future);
+    final heard = [
+      for (final t in await store.readFor(canonicalUrl))
+        if (t.approxTiming) t,
+    ];
+    await store.removeWhere(
+      (t) => t.canonicalUrl == canonicalUrl && t.approxTiming,
+    );
+    final index = await _ref.read(transcriptIndexProvider.future);
+    index.remove(canonicalUrl);
+    for (final t in await store.readFor(canonicalUrl)) {
+      index.add(t);
+    }
+    _ref.read(transcriptsRevisionProvider.notifier).state++;
+    for (final t in heard) {
+      await _ref.read(phoneSyncProvider).unpublish(t);
+    }
+  }
+
   /// Everything, as one file's text.
   Future<String> exportAll() async {
     final store = await _ref.read(transcriptStoreProvider.future);

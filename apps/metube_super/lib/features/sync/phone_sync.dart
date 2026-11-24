@@ -243,6 +243,23 @@ class PhoneSync {
     }
   }
 
+  /// A transcript the user deleted here, taken back out of the sync
+  /// folder; nothing when sync is off.
+  Future<void> unpublish(Transcript transcript) async {
+    final settings = _ref.read(phoneSyncSettingsProvider).valueOrNull;
+    final folder = settings == null ? null : _folder(settings);
+    if (folder == null) return;
+    try {
+      await SyncTranscripts(
+        folder: folder,
+        myId: settings!.deviceId!,
+      ).unpublish(transcript);
+    } on Object catch (e) {
+      if (e is! PlatformException && e is! SyncStorageException) rethrow;
+      // Out of reach: the copy stays there, and is not brought back here.
+    }
+  }
+
   /// **"Forget this device"**: its transcripts move to this phone's folder,
   /// then its folder goes.
   Future<void> forget(SyncDevice device) async {
