@@ -77,6 +77,11 @@ void main() {
       'Yasir',
       'Sagheer',
       'YouTube',
+      // The provider that hears clips on the phone, and where its key is made.
+      'Google',
+      'Gemini',
+      'AI',
+      'Studio',
       'A',
       'Z',
       'I',

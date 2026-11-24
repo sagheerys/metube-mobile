@@ -25,7 +25,14 @@ class HeardSource extends ConsumerWidget {
     final p = MTThemeX.of(context).palette;
     final text = Theme.of(context).textTheme;
     final loc = MaterialLocalizations.of(context);
-    final day = loc.formatShortMonthDay(shown.fetchedAt.toLocal());
+    // The app's figures are Western ones, as the summary's foot writes
+    // its date.
+    final day = loc
+        .formatShortMonthDay(shown.fetchedAt.toLocal())
+        .replaceAllMapped(
+          RegExp('[٠-٩]'),
+          (m) => '${m[0]!.codeUnitAt(0) - 0x0660}',
+        );
     final model = mtLtrRun(hearingModelName(shown.model));
     final style = text.labelSmall?.copyWith(color: p.ink3);
     return Padding(

@@ -182,6 +182,8 @@ class HearSheetState extends ConsumerState<HearSheet> {
         textDirection: TextDirection.ltr,
         decoration: InputDecoration(
           hintText: 'AIza…',
+          // The key is Latin: its hint reads left to right in Arabic too.
+          hintTextDirection: TextDirection.ltr,
           errorText: _keyProblem,
           errorMaxLines: 3,
         ),
