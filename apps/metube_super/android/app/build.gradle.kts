@@ -57,6 +57,8 @@ android {
             // name at runtime, and release builds then have no media
             // notification at all.
             isShrinkResources = false
+            // Names the speech engine's native code looks up stay as they are.
+            proguardFiles("proguard-rules.pro")
         }
     }
 }

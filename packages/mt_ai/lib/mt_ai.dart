@@ -13,6 +13,7 @@
 library;
 
 export 'provider.dart';
+export 'src/asr/speech_voice.dart';
 export 'src/asr/whisper_job.dart';
 export 'src/asr/whisper_output.dart';
 export 'src/card/card_check.dart';

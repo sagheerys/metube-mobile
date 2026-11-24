@@ -13,7 +13,10 @@ import '../transcripts/transcripts_state.dart';
 import 'ai_failure_text.dart';
 import 'hear_data.dart';
 import 'hear_jobs.dart';
+import 'hear_phone.dart' show phoneHearMaxMinutes;
 import 'hear_sheet.dart';
+import 'hear_sheet_phone.dart' show HearChoice;
+import 'phone_speech_files.dart';
 import 'translate_data.dart';
 
 /// "Translate" in the slot "Transcript" leaves empty on a clip with no
@@ -44,14 +47,14 @@ MTPlayerAction? hearAction(
   );
 }
 
-/// Whether a transcript of [url] was heard by a model on a phone: its
-/// times were asked for, not measured.
+/// Whether a transcript of [url] was heard on a phone: by Gemini, whose
+/// times were asked for, not measured, or by the phone's own model.
 bool heardOnPhone(WidgetRef ref, String url) =>
     ref
         .read(transcriptIndexProvider)
         .valueOrNull
         ?.transcriptsFor(url)
-        .any((t) => t.approxTiming) ??
+        .any((t) => t.approxTiming || t.model == phoneSpeechModel.id) ??
     false;
 
 /// The clip menu's row for the same, above where "Transcript" would be.
@@ -99,22 +102,30 @@ Future<void> openHearing(BuildContext context, LibraryItem item) async {
   // Loaded first: the language offered first is the user's choice, and
   // read before it loaded it was the interface's.
   await ref.read(hearKeyProvider.future);
+  await ref.read(phoneSpeechProvider.future);
   await ref.read(translateWishesProvider.future);
   if (!context.mounted) return;
-  final to = await showMTSheet<String>(
+  final choice = await showMTSheet<HearChoice>(
     context: context,
     isScrollControlled: true,
     useRootNavigator: true,
     builder: (_) => HearSheet(item: item),
   );
-  if (to == null) return;
-  final shown = await ref.read(hearJobsProvider.notifier).start(item, to);
+  if (choice == null) return;
+  final shown = await ref
+      .read(hearJobsProvider.notifier)
+      .start(item, choice.to, phone: choice.phone);
   if (!context.mounted) return;
   final l = context.mtl;
   if (shown != null) {
+    // On the phone, what was said is kept when only its translation fails.
+    final untranslated = ref.read(hearJobsProvider)[url]?.failure;
+    if (untranslated != null) ref.read(hearJobsProvider.notifier).dismiss(url);
     showMTNotice(
       context,
-      message: shown.source == Transcript.translation
+      message: untranslated != null
+          ? l.hearSaidOnly(aiFailureText(l, untranslated))
+          : shown.source == Transcript.translation
           ? l.hearDone
           : l.hearDoneSaid,
       kind: MTNoticeKind.done,
@@ -142,6 +153,22 @@ Future<void> _problem(
   final shared = ref.read(hearKeyProvider).valueOrNull?.shared ?? false;
   final (title, body, action) = switch (f?.kind) {
     null => (l.hearSilentTitle, l.hearSilentBody, null),
+    _ when f?.code == 'phone_model' => (
+      l.hearPhone,
+      l.hearPhoneModelGone,
+      null,
+    ),
+    _ when f?.code == 'phone_engine' => (l.hearPhone, l.hearPhoneEngine, null),
+    _ when f?.code == 'phone_audio' => (
+      l.hearPhone,
+      l.hearPhoneAudio,
+      _Next.retry,
+    ),
+    _ when f?.code == 'phone_length' => (
+      l.hearTooLargeTitle,
+      l.hearTooLargeBody(phoneHearMaxMinutes),
+      null,
+    ),
     AiFailureKind.dailyQuota => (
       l.hearDailyTitle,
       l.hearDailyBody,

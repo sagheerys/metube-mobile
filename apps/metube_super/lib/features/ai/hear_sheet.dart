@@ -9,15 +9,18 @@ import 'package:mt_ui/mt_ui.dart';
 import '../shared/open_web_link.dart';
 import 'ai_failure_text.dart';
 import 'hear_data.dart';
+import 'hear_sheet_phone.dart';
+import 'phone_speech_files.dart';
 import 'translate_data.dart';
 import 'translate_sheet.dart' show pickTranslationLanguage;
 
 /// Where a Gemini key is made.
 const hearKeysPage = 'https://aistudio.google.com/apikey';
 
-/// "Translate this clip": into which language, and one line saying where
-/// the clip goes; or, before a key is saved, how to get the free one.
-/// Pops with the language chosen, or null.
+/// "Translate this clip": into which language, who hears it when both the
+/// phone and Gemini can, and plain lines saying where the clip goes; or,
+/// with neither, how to get Gemini's free key. Pops with a [HearChoice],
+/// or null.
 class HearSheet extends ConsumerStatefulWidget {
   const HearSheet({super.key, required this.item});
 
@@ -66,6 +69,10 @@ class HearSheetState extends ConsumerState<HearSheet> {
     final l = context.mtl;
     final text = Theme.of(context).textTheme;
     final key = ref.watch(hearKeyProvider);
+    final onPhone =
+        ref.watch(phoneSpeechProvider).valueOrNull is PhoneSpeechReady;
+    final byPhone = ref.watch(hearByPhoneProvider).valueOrNull ?? true;
+    final hasKey = key.valueOrNull != null;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         MTSpace.xl,
@@ -79,7 +86,12 @@ class HearSheetState extends ConsumerState<HearSheet> {
           Text(l.hearMenu, style: text.titleMedium),
           const SizedBox(height: MTSpace.sm),
           ...switch (key) {
-            AsyncData(value: _?) => _ask(context),
+            AsyncData() when onPhone => _ask(
+              context,
+              phone: !hasKey || byPhone,
+              both: hasKey,
+            ),
+            AsyncData(value: _?) => _ask(context, phone: false, both: false),
             AsyncData() => _setUp(context),
             _ => [const Center(child: MTSpinner())],
           },
@@ -88,7 +100,11 @@ class HearSheetState extends ConsumerState<HearSheet> {
     );
   }
 
-  List<Widget> _ask(BuildContext context) {
+  List<Widget> _ask(
+    BuildContext context, {
+    required bool phone,
+    required bool both,
+  }) {
     final l = context.mtl;
     final p = MTThemeX.of(context).palette;
     final text = Theme.of(context).textTheme;
@@ -103,8 +119,12 @@ class HearSheetState extends ConsumerState<HearSheet> {
         : ' (${mtFormatSize(item.sizeBytes!)})';
     final interface = _to == ref.read(translateFirstLanguageProvider);
     return [
-      Text(l.hearBody, style: text.bodyMedium?.copyWith(color: p.ink2)),
+      Text(
+        phone ? l.hearPhoneBody : l.hearBody,
+        style: text.bodyMedium?.copyWith(color: p.ink2),
+      ),
       const SizedBox(height: MTSpace.md),
+      if (both) HearWhoTile(phone: phone),
       ListTile(
         contentPadding: EdgeInsets.zero,
         leading: MTIcon(MTIcons.translate, color: p.ink3),
@@ -124,22 +144,30 @@ class HearSheetState extends ConsumerState<HearSheet> {
       ),
       const SizedBox(height: MTSpace.sm),
       _Disclosure(
-        lines: [
-          item.isOffline
-              ? l.hearSends(sound)
-              : l.hearSendsPulled(download, sound),
-          l.hearFreeKeyNote,
-        ],
+        lines: phone
+            ? phoneHearLines(
+                l,
+                item,
+                to: _to,
+                translator: ref.watch(hearTranslatorNameProvider),
+              )
+            : [
+                item.isOffline
+                    ? l.hearSends(sound)
+                    : l.hearSendsPulled(download, sound),
+                l.hearFreeKeyNote,
+              ],
       ),
       const SizedBox(height: MTSpace.lg),
       FilledButton.icon(
-        onPressed: () => Navigator.of(context).pop(_to),
+        onPressed: () =>
+            Navigator.of(context).pop(HearChoice(_to, phone: phone)),
         icon: const MTIcon(MTIcons.translate, size: 18),
         label: Text(l.hearGo),
       ),
       const SizedBox(height: MTSpace.sm),
       Text(
-        l.hearCost,
+        phone ? l.hearPhoneCost : l.hearCost,
         textAlign: TextAlign.center,
         style: text.bodySmall?.copyWith(color: p.ink3),
       ),

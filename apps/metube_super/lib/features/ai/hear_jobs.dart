@@ -10,6 +10,8 @@ import '../transcripts/subtitles.dart';
 import '../transcripts/transcripts_state.dart';
 import 'audio_cut.dart';
 import 'hear_data.dart';
+import 'hear_phone.dart';
+import 'phone_speech.dart';
 import 'privacy_data.dart';
 import 'provider_data.dart';
 import 'translate_data.dart';
@@ -22,6 +24,7 @@ final class HearJob {
     this.silent = false,
     this.cancel,
     this.pull,
+    this.said = false,
   });
 
   final int percent;
@@ -31,6 +34,10 @@ final class HearJob {
   final bool silent;
   final AiCancel? cancel;
   final TransferCancel? pull;
+
+  /// What was said is kept, and only its translation failed: [failure]
+  /// is the translation's.
+  final bool said;
 
   bool get busy => failure == null && !silent;
 }
@@ -54,6 +61,9 @@ const _atLeast = Duration(seconds: 20);
 /// closing it or moving to another clip stops nothing.
 class HearJobs extends Notifier<Map<String, HearJob>> {
   final _heldBy = <String, AiBlockedBy>{};
+
+  /// The clips the phone's model is hearing: stopping one stops it.
+  final _onPhone = <String>{};
 
   @override
   Map<String, HearJob> build() {
@@ -81,8 +91,14 @@ class HearJobs extends Notifier<Map<String, HearJob>> {
   /// Hears [item] and translates it into [to]. What was said and its
   /// translation are kept and synced as transcripts, and the translation
   /// goes on the subtitles at once. Returns the transcript the subtitles
-  /// now show; null when it stopped, failed or heard nobody.
-  Future<Transcript?> start(LibraryItem item, String to) async {
+  /// now show; null when it stopped, failed or heard nobody. On the
+  /// [phone], its own model hears the clip and the provider translates
+  /// what was said.
+  Future<Transcript?> start(
+    LibraryItem item,
+    String to, {
+    bool phone = false,
+  }) async {
     final url = item.canonicalUrl;
     if (state[url]?.busy ?? false) return null;
     final cancel = AiCancel();
@@ -96,6 +112,26 @@ class HearJobs extends Notifier<Map<String, HearJob>> {
     _put(url, HearJob(cancel: cancel, pull: pull));
     Timer? ticks;
     try {
+      if (phone) {
+        _onPhone.add(url);
+        final done = await hearOnPhone(
+          ref,
+          item,
+          to,
+          onPercent: set,
+          pull: pull,
+          cancel: cancel,
+        );
+        if (done == null) {
+          _put(url, const HearJob(silent: true));
+          return null;
+        }
+        _put(url, switch (done.translateFailure) {
+          final f? => HearJob(failure: f, said: true),
+          null => null,
+        });
+        return await _show(done.translated ?? done.said);
+      }
       final key = await ref.read(hearKeyProvider.future);
       if (key == null) {
         throw AiFailure(AiFailureKind.keyRejected, code: 'no_key');
@@ -137,14 +173,9 @@ class HearJobs extends Notifier<Map<String, HearJob>> {
       }
       final service = ref.read(transcriptsServiceProvider);
       await service.save(heard.said, fetched: true);
-      final shown = heard.translated ?? heard.said;
       if (heard.translated case final t?) await service.save(t, fetched: true);
       _put(url, null);
-      final prefs = ref.read(subtitlePrefsProvider);
-      await prefs.ready;
-      prefs.language.value = shown.language;
-      prefs.shown.value = true;
-      return shown;
+      return await _show(heard.translated ?? heard.said);
     } on NoSoundTrack {
       // No sound at all: said as silence, and nothing was sent.
       _put(url, const HearJob(silent: true));
@@ -162,11 +193,21 @@ class HearJobs extends Notifier<Map<String, HearJob>> {
     } finally {
       ticks?.cancel();
       _heldBy.remove(url);
+      _onPhone.remove(url);
       ref
         ..invalidate(aiUsageProvider)
         ..invalidate(aiSentProvider)
         ..invalidate(aiMadeProvider);
     }
+  }
+
+  /// [shown] on the subtitles at once, in its language.
+  Future<Transcript> _show(Transcript shown) async {
+    final prefs = ref.read(subtitlePrefsProvider);
+    await prefs.ready;
+    prefs.language.value = shown.language;
+    prefs.shown.value = true;
+    return shown;
   }
 
   static Duration _expected(Duration? length) {
@@ -178,6 +219,9 @@ class HearJobs extends Notifier<Map<String, HearJob>> {
     state[url]?.pull?.cancel();
     state[url]?.cancel?.cancel();
     unawaited(ref.read(audioCutterProvider)?.cancel());
+    if (_onPhone.contains(url)) {
+      unawaited(ref.read(phoneSpeechEngineProvider)?.cancel());
+    }
   }
 
   /// Stops every hearing under way, each to say [by] stopped it.

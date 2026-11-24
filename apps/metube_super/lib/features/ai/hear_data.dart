@@ -186,11 +186,16 @@ Future<({List<int> bytes, String name})> hearBytes(
       throw tooLarge;
     }
     final ext = server.contains('.') ? server.split('.').last : 'mp4';
-    source = await _pull(api, server, '${folder.path}/clip.$ext', cancel, (
-      share,
-    ) {
-      onPulled?.call(cutter == null ? share : share * _pullPart);
-    }, whole: cutter != null);
+    source = await pullForHearing(
+      api,
+      server,
+      '${folder.path}/clip.$ext',
+      cancel,
+      (share) {
+        onPulled?.call(cutter == null ? share : share * _pullPart);
+      },
+      whole: cutter != null,
+    );
     name = server;
     pulled = true;
   }
@@ -208,7 +213,7 @@ Future<({List<int> bytes, String name})> hearBytes(
     if (await file.length() > Hearing.maxBytes) throw tooLarge;
     return (bytes: await file.readAsBytes(), name: name);
   } finally {
-    if (pulled) await _remove(File(source));
+    if (pulled) await removeHeardFile(File(source));
   }
 }
 
@@ -233,7 +238,7 @@ Future<({List<int> bytes, String name})?> _cut(
     );
     final file = File(cut.path);
     final bytes = await file.readAsBytes();
-    await _remove(file);
+    await removeHeardFile(file);
     return (bytes: bytes, name: file.uri.pathSegments.last);
   } on AudioCutFailed catch (e) {
     if (e.reason == 'cancelled') throw AiFailure(AiFailureKind.cancelled);
@@ -241,10 +246,11 @@ Future<({List<int> bytes, String name})?> _cut(
   }
 }
 
-/// [server]'s file into [path]. Unless the file is to be pulled [whole]
+/// [server]'s file into [path], for hearing here or by the provider.
+/// Unless the file is to be pulled [whole]
 /// and its sound cut after, it stops once the server says it is past the
 /// limit, where its size is known.
-Future<String> _pull(
+Future<String> pullForHearing(
   MeTubeApiClient api,
   String server,
   String path,
@@ -276,7 +282,8 @@ Future<String> _pull(
   }
 }
 
-Future<void> _remove(File file) async {
+/// Deletes a scratch file of a hearing; a file that stays is no failure.
+Future<void> removeHeardFile(File file) async {
   try {
     if (await file.exists()) await file.delete();
   } on FileSystemException {

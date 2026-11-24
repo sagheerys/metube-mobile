@@ -4794,6 +4794,15 @@ class MTLocalizationsAr extends MTLocalizations {
   String get hearBusyTitle => 'Gemini مشغول الآن';
 
   @override
+  String get hearByGeminiHint => 'كل اللغات · يُرسل صوت المقطع إلى Google';
+
+  @override
+  String get hearByPhone => 'هذا الجوال';
+
+  @override
+  String get hearByPhoneHint => 'الإنجليزية وحدها · لا يغادر الصوت الجوال';
+
+  @override
   String get hearChangeKey => 'غيّر المفتاح';
 
   @override
@@ -4878,8 +4887,90 @@ class MTLocalizationsAr extends MTLocalizations {
       'يعمل حين يكون «البحث داخل المقاطع» مفعَّلاً.';
 
   @override
+  String get hearPhone => 'السماع على الجوال';
+
+  @override
+  String get hearPhoneAudio => 'تعذّر على الجوال قراءة صوت هذا المقطع.';
+
+  @override
+  String get hearPhoneBody =>
+      'لا نص لهذا المقطع. يسمعه جوالك ويكتب ما قيل، ثم يُترجم فتظهر الترجمة على الفيديو.';
+
+  @override
+  String get hearPhoneCost => 'السماع مجاني وعلى جوالك';
+
+  @override
+  String get hearPhoneEngine => 'لا يعمل السماع على هذا الجوال.';
+
+  @override
+  String get hearPhoneFetchFailed => 'لم يكتمل التنزيل. جرّب ثانيةً.';
+
+  @override
+  String hearPhoneFetching(String percent) {
+    return 'يُنزَّل النموذج… $percent';
+  }
+
+  @override
+  String hearPhoneHint(String size) {
+    return 'للمقاطع الإنجليزية، ولا يغادر صوتها الجوال · يُنزَّل $size عند التشغيل';
+  }
+
+  @override
+  String get hearPhoneModelGone =>
+      'نموذج السماع ليس على الجوال. شغّل «السماع على الجوال» من جديد في إعدادات الذكاء.';
+
+  @override
+  String get hearPhoneNoTranslator => 'ولا مزوّد للترجمة، فيُكتب ما قيل وحده.';
+
+  @override
+  String hearPhoneOffBody(String size) {
+    return 'يُحذف النموذج من الجوال ($size)، ويُنزَّل من جديد إن شغّلته ثانيةً.';
+  }
+
+  @override
+  String get hearPhoneOffTitle => 'أتحذف نموذج السماع؟';
+
+  @override
+  String hearPhonePulled(String download) {
+    return 'يُنزَّل المقطع من السيرفر$download أولاً.';
+  }
+
+  @override
+  String hearPhoneReady(String size) {
+    return 'جاهز · $size على الجوال';
+  }
+
+  @override
+  String get hearPhoneSends =>
+      'يسمعه جوالك نفسه، ولا يغادره الصوت. ويفهم الإنجليزية وحدها.';
+
+  @override
+  String hearPhoneTime(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'نحو $minutes دقيقة على هذا الجوال.',
+      many: 'نحو $minutes دقيقة على هذا الجوال.',
+      few: 'نحو $minutes دقائق على هذا الجوال.',
+      two: 'نحو دقيقتين على هذا الجوال.',
+      one: 'نحو دقيقة على هذا الجوال.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hearPhoneTranslates(String provider) {
+    return 'وتُرسل الأسطر المكتوبة إلى $provider لترجمتها.';
+  }
+
+  @override
   String get hearPrivacy =>
       'يُرسل المقطع نفسه إلى Google. بالمفتاح المجاني تستعمل Google ما يصلها لتحسين نماذجها. ولا يُرسل شيء مع «محلي فقط»، ولا من مجلد خاص.';
+
+  @override
+  String hearSaidOnly(String why) {
+    return 'كُتب ما قيل، ولم يُترجم: $why';
+  }
 
   @override
   String hearSends(String size) {

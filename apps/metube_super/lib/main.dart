@@ -13,6 +13,7 @@ import 'app.dart';
 import 'di.dart';
 import 'features/ai/privacy_data.dart';
 import 'features/ai/provider_data.dart';
+import 'features/ai/speech_license.dart';
 import 'features/library/library_actions.dart';
 import 'features/library/share_flow.dart';
 import 'features/settings/auto_switch.dart';
@@ -25,6 +26,7 @@ import 'features/player/square_art.dart';
 /// player, runApp.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerSpeechEngineLicense();
   // **On a phone the app is portrait and only the player rotates**
   // (decision 2026-09-05); `MTRotationScope` releases this lock while the
   // video player is open. A tablet is left free.

@@ -7466,6 +7466,24 @@ abstract class MTLocalizations {
   /// **'Gemini is busy right now'**
   String get hearBusyTitle;
 
+  /// No description provided for @hearByGeminiHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every language · the clip’s sound goes to Google'**
+  String get hearByGeminiHint;
+
+  /// No description provided for @hearByPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone'**
+  String get hearByPhone;
+
+  /// No description provided for @hearByPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'English only · the sound stays on the phone'**
+  String get hearByPhoneHint;
+
   /// No description provided for @hearChangeKey.
   ///
   /// In en, this message translates to:
@@ -7622,11 +7640,119 @@ abstract class MTLocalizations {
   /// **'Works while “Search inside clips” is on.'**
   String get hearNeedsTranscripts;
 
+  /// No description provided for @hearPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear on this phone'**
+  String get hearPhone;
+
+  /// No description provided for @hearPhoneAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone could not read this clip’s sound.'**
+  String get hearPhoneAudio;
+
+  /// No description provided for @hearPhoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This clip has no text. Your phone hears it and writes down what was said, then it is translated and shown on the video.'**
+  String get hearPhoneBody;
+
+  /// No description provided for @hearPhoneCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Hearing is free, on your phone'**
+  String get hearPhoneCost;
+
+  /// No description provided for @hearPhoneEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'Hearing does not run on this phone.'**
+  String get hearPhoneEngine;
+
+  /// No description provided for @hearPhoneFetchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The download did not finish. Try again.'**
+  String get hearPhoneFetchFailed;
+
+  /// No description provided for @hearPhoneFetching.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the model… {percent}'**
+  String hearPhoneFetching(String percent);
+
+  /// No description provided for @hearPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'English clips, whose sound never leaves the phone · downloads {size} when turned on'**
+  String hearPhoneHint(String size);
+
+  /// No description provided for @hearPhoneModelGone.
+  ///
+  /// In en, this message translates to:
+  /// **'The hearing model is not on the phone. Turn on “Hear on this phone” again in the AI settings.'**
+  String get hearPhoneModelGone;
+
+  /// No description provided for @hearPhoneNoTranslator.
+  ///
+  /// In en, this message translates to:
+  /// **'No provider is set up to translate, so only what was said is written.'**
+  String get hearPhoneNoTranslator;
+
+  /// No description provided for @hearPhoneOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The model is deleted from the phone ({size}). Turning this on again downloads it again.'**
+  String hearPhoneOffBody(String size);
+
+  /// No description provided for @hearPhoneOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the hearing model?'**
+  String get hearPhoneOffTitle;
+
+  /// No description provided for @hearPhonePulled.
+  ///
+  /// In en, this message translates to:
+  /// **'The clip is downloaded from the server{download} first.'**
+  String hearPhonePulled(String download);
+
+  /// No description provided for @hearPhoneReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready · {size} on the phone'**
+  String hearPhoneReady(String size);
+
+  /// No description provided for @hearPhoneSends.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone hears it itself, and the sound never leaves it. It understands English only.'**
+  String get hearPhoneSends;
+
+  /// No description provided for @hearPhoneTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{About a minute on this phone.} other{About {minutes} minutes on this phone.}}'**
+  String hearPhoneTime(int minutes);
+
+  /// No description provided for @hearPhoneTranslates.
+  ///
+  /// In en, this message translates to:
+  /// **'The written lines go to {provider} to be translated.'**
+  String hearPhoneTranslates(String provider);
+
   /// No description provided for @hearPrivacy.
   ///
   /// In en, this message translates to:
   /// **'The clip itself is sent to Google. With a free key, Google uses what it receives to improve its models. Nothing is sent with “Local only”, or from a private folder.'**
   String get hearPrivacy;
+
+  /// No description provided for @hearSaidOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'What was said is written, but not translated: {why}'**
+  String hearSaidOnly(String why);
 
   /// No description provided for @hearSends.
   ///

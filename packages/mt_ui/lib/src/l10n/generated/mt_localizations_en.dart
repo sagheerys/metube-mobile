@@ -4658,6 +4658,16 @@ class MTLocalizationsEn extends MTLocalizations {
   String get hearBusyTitle => 'Gemini is busy right now';
 
   @override
+  String get hearByGeminiHint =>
+      'Every language · the clip’s sound goes to Google';
+
+  @override
+  String get hearByPhone => 'This phone';
+
+  @override
+  String get hearByPhoneHint => 'English only · the sound stays on the phone';
+
+  @override
   String get hearChangeKey => 'Change the key';
 
   @override
@@ -4744,8 +4754,88 @@ class MTLocalizationsEn extends MTLocalizations {
   String get hearNeedsTranscripts => 'Works while “Search inside clips” is on.';
 
   @override
+  String get hearPhone => 'Hear on this phone';
+
+  @override
+  String get hearPhoneAudio => 'The phone could not read this clip’s sound.';
+
+  @override
+  String get hearPhoneBody =>
+      'This clip has no text. Your phone hears it and writes down what was said, then it is translated and shown on the video.';
+
+  @override
+  String get hearPhoneCost => 'Hearing is free, on your phone';
+
+  @override
+  String get hearPhoneEngine => 'Hearing does not run on this phone.';
+
+  @override
+  String get hearPhoneFetchFailed => 'The download did not finish. Try again.';
+
+  @override
+  String hearPhoneFetching(String percent) {
+    return 'Downloading the model… $percent';
+  }
+
+  @override
+  String hearPhoneHint(String size) {
+    return 'English clips, whose sound never leaves the phone · downloads $size when turned on';
+  }
+
+  @override
+  String get hearPhoneModelGone =>
+      'The hearing model is not on the phone. Turn on “Hear on this phone” again in the AI settings.';
+
+  @override
+  String get hearPhoneNoTranslator =>
+      'No provider is set up to translate, so only what was said is written.';
+
+  @override
+  String hearPhoneOffBody(String size) {
+    return 'The model is deleted from the phone ($size). Turning this on again downloads it again.';
+  }
+
+  @override
+  String get hearPhoneOffTitle => 'Delete the hearing model?';
+
+  @override
+  String hearPhonePulled(String download) {
+    return 'The clip is downloaded from the server$download first.';
+  }
+
+  @override
+  String hearPhoneReady(String size) {
+    return 'Ready · $size on the phone';
+  }
+
+  @override
+  String get hearPhoneSends =>
+      'Your phone hears it itself, and the sound never leaves it. It understands English only.';
+
+  @override
+  String hearPhoneTime(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'About $minutes minutes on this phone.',
+      one: 'About a minute on this phone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hearPhoneTranslates(String provider) {
+    return 'The written lines go to $provider to be translated.';
+  }
+
+  @override
   String get hearPrivacy =>
       'The clip itself is sent to Google. With a free key, Google uses what it receives to improve its models. Nothing is sent with “Local only”, or from a private folder.';
+
+  @override
+  String hearSaidOnly(String why) {
+    return 'What was said is written, but not translated: $why';
+  }
 
   @override
   String hearSends(String size) {

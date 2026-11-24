@@ -8,6 +8,7 @@ import 'package:mt_ui/mt_ui.dart';
 import '../transcripts/transcripts_state.dart';
 import 'ai_failure_text.dart';
 import 'hear_data.dart';
+import 'hear_phone_row.dart';
 import 'provider_dialogs.dart' show askText;
 import 'provider_parts.dart';
 import 'provider_sheets.dart' show KeyAction, pickKeyAction;
@@ -89,6 +90,7 @@ class HearCard extends ConsumerWidget {
                     : _keyActions(context, ref),
               ),
             ),
+            const HearPhoneRow(),
           ],
         ),
         Padding(

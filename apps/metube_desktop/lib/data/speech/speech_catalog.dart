@@ -1,5 +1,8 @@
 import 'package:mt_core/mt_core.dart';
 
+// The voice detector is the phone's too, so it is pinned in one place.
+export 'package:mt_ai/mt_ai.dart' show speechVoiceModel;
+
 /// The speech models Ember offers. Two, chosen by measurement on the
 /// owner's laptop (no graphics card) over Arabic reels in three dialects
 /// and English talks, 2026-11-18. The rest were dropped: the base model
@@ -61,18 +64,6 @@ enum SpeechModel {
     return null;
   }
 }
-
-/// The voice detector, which keeps silence and music away from the model.
-const speechVoiceModel = (
-  name: 'ggml-silero-v5.1.2.bin',
-  file: PinnedFile(
-    url:
-        'https://huggingface.co/ggml-org/whisper-vad/resolve/'
-        '9ffd54a1e1ee413ddf265af9913beaf518d1639b/ggml-silero-v5.1.2.bin',
-    size: 885098,
-    sha256: '29940d98d42b91fbd05ce489f3ecf7c72f0a42f027e4875919a28fb4c04ea2cf',
-  ),
-);
 
 /// whisper.cpp's Windows build, as its project publishes it. Version
 /// 1.9.5's binaries are attached to the build tag `b5454` only.
