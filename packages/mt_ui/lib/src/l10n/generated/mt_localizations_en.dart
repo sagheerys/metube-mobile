@@ -1866,13 +1866,154 @@ class MTLocalizationsEn extends MTLocalizations {
   }
 
   @override
+  String get batchCap => 'Cap';
+
+  @override
+  String batchCapValue(String tokens) {
+    return '$tokens tokens remain of this month’s cap.';
+  }
+
+  @override
+  String get batchClips => 'Clips';
+
+  @override
+  String batchClipsSummary(int all, int work) {
+    return '$all here. $work will be summarised.';
+  }
+
+  @override
+  String batchClipsTranslate(int all, int work) {
+    return '$all here. $work will be translated.';
+  }
+
+  @override
+  String get batchCost => 'Cost';
+
+  @override
+  String batchCostAmount(String tokens, String amount) {
+    return 'About $tokens tokens, roughly $amount by your price table.';
+  }
+
+  @override
+  String batchCostValue(String tokens) {
+    return 'About $tokens tokens.';
+  }
+
+  @override
+  String batchDone(int done, int total) {
+    return 'Finished: $done of $total';
+  }
+
+  @override
+  String batchDoneMissed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count clips did not finish: their text could not be read, or the provider refused them.',
+      one: '1 clip did not finish: its text could not be read, or the provider refused it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get batchDownloadSelected => 'Download selected';
+
+  @override
+  String batchGoSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Summarise $count clips',
+      one: 'Summarise 1 clip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String batchGoTranslate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Translate $count clips',
+      one: 'Translate 1 clip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String batchLarge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'This job is above 50 thousand tokens, because it covers $count clips.',
+      one:
+          'This job is above 50 thousand tokens, because its one clip is long.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String batchLinePaused(int done, int total) {
+    return 'Paused: $done of $total';
+  }
+
+  @override
+  String get batchLinePausedNote =>
+      'What finished is kept, and nothing is counted until you go on.';
+
+  @override
+  String get batchLineRunningNote =>
+      'Each clip shows its result as it finishes. Close the app and it goes on from here next time.';
+
+  @override
+  String batchLineStopped(String why) {
+    return 'Stopped: $why';
+  }
+
+  @override
+  String batchLineSummary(int done, int total) {
+    return 'Summarising: $done of $total';
+  }
+
+  @override
+  String batchLineTranslate(int done, int total) {
+    return 'Translating: $done of $total';
+  }
 
   @override
   String get batchLoading => 'Reading the playlist…';
 
   @override
+  String get batchMenu => 'AI work';
+
+  @override
+  String get batchModel => 'Model';
+
+  @override
+  String get batchNothing => 'Nothing here needs it.';
+
+  @override
   String get batchNothingSelected => 'Select at least one item';
+
+  @override
+  String get batchOpenNote =>
+      'It runs while the app is open. If you close it, it resumes where it stopped when you open it again.';
+
+  @override
+  String get batchPause => 'Pause';
+
+  @override
+  String batchProgress(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get batchResume => 'Continue';
+
+  @override
+  String get batchRunningNow => 'Running now';
 
   @override
   String get batchSaveToDevice => 'Save a copy on the device';
@@ -1883,10 +2024,79 @@ class MTLocalizationsEn extends MTLocalizations {
   }
 
   @override
+  String get batchSkipped => 'Skipped';
+
+  @override
+  String batchSkippedHad(int count) {
+    return '$count already have a summary';
+  }
+
+  @override
+  String batchSkippedHadLanguage(int count) {
+    return '$count are in that language already';
+  }
+
+  @override
+  String batchSkippedNoText(int count) {
+    return '$count have no transcript';
+  }
+
+  @override
+  String get batchSkippedNone => 'None';
+
+  @override
+  String batchSkippedPrivate(int count) {
+    return '$count are in your private folders and tags';
+  }
+
+  @override
+  String get batchStop => 'Stop the rest';
+
+  @override
+  String get batchSummarise => 'Summarise the clips…';
+
+  @override
   String get batchThisVideoOnly => 'Download this video only';
 
   @override
   String get batchTitle => 'Batch download';
+
+  @override
+  String batchTitleSummary(String where) {
+    return 'Summarise $where';
+  }
+
+  @override
+  String batchTitleTranslate(String where, String language) {
+    return 'Translate $where into $language';
+  }
+
+  @override
+  String get batchTranslate => 'Translate the clips…';
+
+  @override
+  String batchTrialDone(int done, int total) {
+    return 'The trial is done: $done of $total';
+  }
+
+  @override
+  String get batchTrialRest => 'Do the rest…';
+
+  @override
+  String get batchTryFive => 'Try on five';
+
+  @override
+  String batchWhereFolder(String name) {
+    return 'the “$name” folder';
+  }
+
+  @override
+  String get batchWhereLibrary => 'the library';
+
+  @override
+  String batchWhereList(String name) {
+    return 'the “$name” list';
+  }
 
   @override
   String bitrateKbps(String value) {

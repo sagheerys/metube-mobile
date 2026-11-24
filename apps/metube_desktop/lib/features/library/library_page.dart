@@ -13,6 +13,9 @@ import '../../router.dart';
 import '../add/add_dialog.dart';
 import '../clip/clip_state.dart';
 import '../setup/setup_dialog.dart';
+import '../ai/batch/batch_button.dart';
+import '../ai/batch/batch_line.dart';
+import '../../data/ai/batch_plan.dart' show BatchWhere;
 import 'library_chips.dart';
 import 'library_heading.dart';
 import 'library_skeleton.dart';
@@ -50,6 +53,17 @@ class LibraryPage extends ConsumerWidget {
       _ => l.navLibrary,
     };
     final offline = all.where((i) => i.isOffline).length;
+    // "AI work" acts on the open folder, or on the whole library.
+    final folder = options.folder;
+    final BatchWhere where = folder == null
+        ? (scope: 'library', label: '')
+        : (scope: 'folder:$folder', label: folder.split('/').last);
+    final batchClips = folder == null
+        ? all
+        : [
+            for (final i in all)
+              if (i.isIn(folder)) i,
+          ];
     // What this place holds before any chip: its own count, and the
     // message when it holds nothing yet.
     final held = switch (scope) {
@@ -84,6 +98,9 @@ class LibraryPage extends ConsumerWidget {
                   onSort: (s) => unawaited(
                     ref.read(libraryViewProvider.notifier).setSort(s),
                   ),
+                  ai: scope == LibraryScope.all
+                      ? BatchButton(where: where, clips: batchClips)
+                      : null,
                 ),
               ),
             ),
@@ -96,6 +113,8 @@ class LibraryPage extends ConsumerWidget {
               ),
               sliver: SliverList.list(
                 children: [
+                  if (scope == LibraryScope.all)
+                    BatchLine(where: where, clips: batchClips),
                   LibraryChips(scope: scope),
                   if (serverMissing && all.isNotEmpty) ...[
                     const SizedBox(height: MTSpace.md),

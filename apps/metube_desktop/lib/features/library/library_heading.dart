@@ -84,6 +84,7 @@ class LibraryHeading extends StatelessWidget {
     required this.onMode,
     required this.sort,
     required this.onSort,
+    this.ai,
   });
 
   final String title;
@@ -92,6 +93,9 @@ class LibraryHeading extends StatelessWidget {
   final ValueChanged<LibraryViewMode> onMode;
   final LibrarySort sort;
   final ValueChanged<LibrarySort> onSort;
+
+  /// "AI work" for this place's clips, beside the figures.
+  final Widget? ai;
 
   @override
   Widget build(BuildContext context) {
@@ -130,6 +134,7 @@ class LibraryHeading extends StatelessWidget {
             label: l.desktopStatsLink,
             onTap: () => GoRouter.of(context).go(EmberRoutes.stats),
           ),
+          ?ai,
           const SizedBox(width: MTSpace.sm),
         ],
         for (final (m, icon, label) in [

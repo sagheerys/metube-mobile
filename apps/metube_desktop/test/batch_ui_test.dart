@@ -1,0 +1,266 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:metube_desktop/data/ai/batch_jobs.dart';
+import 'package:metube_desktop/data/ai/batch_plan.dart';
+import 'package:metube_desktop/data/ai/card_data.dart';
+import 'package:metube_desktop/data/ai/provider_data.dart';
+import 'package:metube_desktop/data/ai/translate_data.dart';
+import 'package:metube_desktop/features/ai/batch/batch_button.dart';
+import 'package:metube_desktop/features/ai/batch/batch_dialog.dart';
+import 'package:metube_desktop/features/ai/batch/batch_line.dart';
+import 'package:metube_desktop/features/ai/batch/batch_running.dart';
+import 'package:metube_desktop/shell/player_controls.dart';
+import 'package:mt_ai/mt_ai.dart';
+import 'package:mt_ui/mt_ui.dart';
+
+import 'desktop_matrix.dart';
+
+const BatchWhere _courses = (scope: 'folder:Courses', label: 'Courses');
+
+BatchPlan _plan({int work = 71, int tokens = 640000}) => BatchPlan(
+  task: BatchTask.summary,
+  where: _courses,
+  language: 'ar',
+  clips: 96,
+  urls: [for (var i = 0; i < work; i++) 'u$i'],
+  had: 12,
+  noText: 9,
+  private: 4,
+  input: tokens - 40000,
+  output: 40000,
+  host: 'api.anthropic.com',
+  model: 'claude-haiku-5-5',
+);
+
+/// The batches as a test sets them, nothing running.
+final class _Fixed extends BatchJobs {
+  _Fixed(this.fixed);
+
+  final BatchesState fixed;
+
+  @override
+  BatchesState build() => fixed;
+}
+
+BatchView _view({
+  int done = 23,
+  int waiting = 48,
+  int failed = 0,
+  bool paused = false,
+  bool trial = false,
+}) => (
+  batch: AiBatch(
+    id: 'b1',
+    task: 'summary',
+    scope: _courses.scope,
+    label: _courses.label,
+    language: 'ar',
+    total: done + waiting + failed,
+    createdAt: DateTime(2026, 11, 24),
+    done: done,
+    paused: paused,
+    trial: trial,
+  ),
+  counts: (
+    total: done + waiting + failed,
+    done: done,
+    waiting: waiting,
+    failed: failed,
+    cancelled: 0,
+  ),
+);
+
+/// Keyed afresh each time: a scope's overrides are fixed once it is built.
+Widget _host(Widget child, {List<Override> overrides = const []}) =>
+    ProviderScope(
+      key: UniqueKey(),
+      overrides: [
+        aiUsageProvider.overrideWith((ref) async => null),
+        ...overrides,
+      ],
+      child: MaterialApp(
+        localizationsDelegates: MTLocalizations.localizationsDelegates,
+        supportedLocales: MTLocalizations.supportedLocales,
+        theme: mtTheme(MTVariant.superApp, Brightness.light),
+        home: Scaffold(body: SingleChildScrollView(child: child)),
+      ),
+    );
+
+MTLocalizations _l(WidgetTester tester) =>
+    MTLocalizations.of(tester.element(find.byType(Scaffold)));
+
+void main() {
+  testWidgets('**the guard**: no "AI work" before a provider is set up', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        const BatchButton(where: _courses, clips: []),
+        overrides: [
+          cardProviderProvider.overrideWithValue(null),
+          translateModelProvider.overrideWithValue(null),
+        ],
+      ),
+    );
+    expect(find.byType(EmberPlayerControl), findsNothing);
+    await tester.pumpWidget(
+      _host(
+        const BatchButton(where: _courses, clips: []),
+        overrides: [
+          translateModelProvider.overrideWithValue('deepseek-flash'),
+          cardProviderProvider.overrideWithValue(null),
+        ],
+      ),
+    );
+    expect(find.byType(EmberPlayerControl), findsOneWidget);
+  });
+
+  testWidgets('**the guard**: the dialog says what is worked on, what is '
+      'left out and why, the cost, and a warning when it is large', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_host(BatchDialog(plan: _plan())));
+    await tester.pump();
+    final l = _l(tester);
+    expect(find.text(l.batchClipsSummary(96, 71)), findsOneWidget);
+    expect(
+      find.text(
+        [
+          l.batchSkippedHad(12),
+          l.batchSkippedNoText(9),
+          l.batchSkippedPrivate(4),
+        ].join(' · '),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(l.batchLarge(71)), findsOneWidget);
+    expect(find.text(l.batchTryFive), findsOneWidget);
+    expect(find.text(l.batchGoSummary(71)), findsOneWidget);
+  });
+
+  testWidgets('a small batch has no warning and no trial, and an empty one '
+      'only says so', (tester) async {
+    await tester.pumpWidget(
+      _host(BatchDialog(plan: _plan(work: 3, tokens: 9000))),
+    );
+    await tester.pump();
+    final l = _l(tester);
+    expect(find.text(l.batchLarge(3)), findsNothing);
+    expect(find.text(l.batchTryFive), findsNothing);
+    await tester.pumpWidget(
+      _host(BatchDialog(plan: _plan(work: 0, tokens: 0))),
+    );
+    await tester.pump();
+    expect(find.text(l.batchNothing), findsOneWidget);
+    expect(find.text(l.batchGoSummary(0)), findsNothing);
+  });
+
+  testWidgets('**the guard**: the line follows the batch: running, paused, '
+      'held by a setting, and how it ended', (tester) async {
+    Future<MTLocalizations> line(BatchesState s) async {
+      await tester.pumpWidget(
+        _host(
+          const BatchLine(where: _courses, clips: []),
+          overrides: [batchJobsProvider.overrideWith(() => _Fixed(s))],
+        ),
+      );
+      await tester.pump();
+      return _l(tester);
+    }
+
+    var l = await line((views: [_view()], stop: null));
+    expect(find.text(l.batchLineSummary(23, 71)), findsOneWidget);
+    expect(find.text(l.batchPause), findsOneWidget);
+    l = await line((views: [_view(paused: true)], stop: null));
+    expect(find.text(l.batchLinePaused(23, 71)), findsOneWidget);
+    expect(find.text(l.batchResume), findsOneWidget);
+    l = await line((
+      views: [_view()],
+      stop: (
+        kind: AiFailureKind.blockedBySetting,
+        at: DateTime(2026, 11, 24),
+        until: null,
+      ),
+    ));
+    expect(find.textContaining(l.batchLineStopped('')), findsOneWidget);
+    l = await line((
+      views: [_view(done: 69, waiting: 0, failed: 2)],
+      stop: null,
+    ));
+    expect(find.text(l.batchDone(69, 71)), findsOneWidget);
+    expect(find.text(l.batchDoneMissed(2)), findsOneWidget);
+    l = await line((
+      views: [_view(done: 5, waiting: 0, trial: true)],
+      stop: null,
+    ));
+    expect(find.text(l.batchTrialRest), findsOneWidget);
+    // A batch asked from another place is not this place's line.
+    await tester.pumpWidget(
+      _host(
+        const BatchLine(where: (scope: 'library', label: ''), clips: []),
+        overrides: [
+          batchJobsProvider.overrideWith(
+            () => _Fixed((views: [_view()], stop: null)),
+          ),
+        ],
+      ),
+    );
+    expect(find.text(l.batchLineSummary(23, 71)), findsNothing);
+  });
+
+  testWidgets('**the guard**: "Running now" lists the batches still going, '
+      'not the ended ones', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        const BatchRunning(),
+        overrides: [
+          batchJobsProvider.overrideWith(
+            () => _Fixed((
+              views: [_view(), _view(done: 9, waiting: 0)],
+              stop: null,
+            )),
+          ),
+        ],
+      ),
+    );
+    final l = _l(tester);
+    expect(find.text(l.batchRunningNow), findsOneWidget);
+    expect(find.text(l.batchProgress(23, 71)), findsOneWidget);
+    expect(find.text(l.batchProgress(9, 9)), findsNothing);
+    await tester.pumpWidget(
+      _host(
+        const BatchRunning(),
+        overrides: [
+          batchJobsProvider.overrideWith(
+            () => _Fixed((views: [_view(done: 9, waiting: 0)], stop: null)),
+          ),
+        ],
+      ),
+    );
+    expect(find.text(l.batchRunningNow), findsNothing);
+  });
+
+  testWidgets('the dialog and the line fit every window and text size', (
+    tester,
+  ) async {
+    await expectNoOverflow(tester, () => _host(BatchDialog(plan: _plan())));
+    for (final v in [
+      _view(),
+      _view(paused: true),
+      _view(done: 69, waiting: 0, failed: 2),
+    ]) {
+      await expectNoOverflow(
+        tester,
+        () => _host(
+          const BatchLine(where: _courses, clips: []),
+          overrides: [
+            batchJobsProvider.overrideWith(
+              () => _Fixed((views: [v], stop: null)),
+            ),
+          ],
+        ),
+      );
+    }
+  });
+}

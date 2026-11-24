@@ -10,6 +10,7 @@ import '../../../data/ai/auto_tags_data.dart';
 import '../../../data/ai/provider_data.dart';
 import '../../../router.dart';
 import '../../ai/ai_failure_text.dart';
+import '../../ai/batch/batch_running.dart';
 import '../assistant/assistant_pane.dart' show LinkHeading;
 import '../privacy/ai_off_line.dart';
 import '../simple_panes.dart';
@@ -236,6 +237,7 @@ class _ProviderPaneState extends ConsumerState<ProviderPane> {
               ),
             ),
           ),
+        const BatchRunning(),
         ProviderUsage(state: state),
         const DailyCapLine(),
         ProviderDisclosure(settings: s),

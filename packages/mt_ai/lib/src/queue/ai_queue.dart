@@ -4,9 +4,11 @@ import 'dart:io';
 import 'dart:math';
 
 import '../provider/ai_failure.dart';
+import 'ai_batch.dart';
 import 'ai_job.dart';
 
 part 'ai_queue_auto.dart';
+part 'ai_queue_batch.dart';
 
 /// A running job that has said nothing for this long was cut short.
 const staleAfter = Duration(minutes: 2);
@@ -28,6 +30,7 @@ final class AiQueue {
   final DateTime Function() _clock;
   final Random _random;
   List<AiJob>? _jobs;
+  final _batches = <AiBatch>[];
   AiQueueStop? _stop;
   int _droppedProblems = 0;
   String? _autoDay;
@@ -62,9 +65,7 @@ final class AiQueue {
   }) async {
     final jobs = await _load();
     final fresh = AiJob(
-      id:
-          '${now.microsecondsSinceEpoch.toRadixString(36)}'
-          '${_random.nextInt(1 << 30).toRadixString(36)}',
+      id: _newId(),
       task: task,
       canonicalUrl: canonicalUrl,
       language: language,
@@ -84,12 +85,17 @@ final class AiQueue {
     return fresh;
   }
 
+  String _newId() =>
+      '${now.microsecondsSinceEpoch.toRadixString(36)}'
+      '${_random.nextInt(1 << 30).toRadixString(36)}';
+
   Future<void> put(AiJob job) async {
     final jobs = await _load();
     final i = jobs.indexWhere((j) => j.id == job.id);
     if (i < 0) return;
     if (job.state == AiJobState.done) {
       jobs.removeAt(i);
+      if (job.batch case final batch?) _countDone(batch);
     } else {
       jobs[i] = job;
     }
@@ -102,6 +108,7 @@ final class AiQueue {
     if (await stopped() != null) return null;
     for (final j in await _load()) {
       if (j.state != AiJobState.waiting || j.held) continue;
+      if (_batchPaused(j.batch)) continue;
       if (j.nextAt == null || !now.isBefore(j.nextAt!)) return j;
     }
     return null;
@@ -213,6 +220,9 @@ final class AiQueue {
             _autoDay = day;
             _autoCount = count;
           }
+          for (final raw in (json['batches'] as List?) ?? const []) {
+            if (AiBatch.fromJson(raw) case final b?) _batches.add(b);
+          }
         }
       } on FormatException {
         await file.rename('${file.path}.damaged');
@@ -255,6 +265,8 @@ final class AiQueue {
         },
       if (_droppedProblems > 0) 'dropped': _droppedProblems,
       if (_autoDay case final day?) 'auto': {'day': day, 'count': _autoCount},
+      if (_batches.isNotEmpty)
+        'batches': [for (final b in _batches) b.toJson()],
     });
     final write = _writes.then((_) async {
       await file.parent.create(recursive: true);

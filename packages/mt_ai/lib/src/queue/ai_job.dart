@@ -27,6 +27,7 @@ final class AiJob {
     this.automatic = false,
     this.held = false,
     this.approved = false,
+    this.batch,
   });
 
   final String id;
@@ -69,6 +70,10 @@ final class AiJob {
   /// The user said yes to it beyond the cap.
   final bool approved;
 
+  /// The library batch it belongs to, when the user asked for a folder,
+  /// a list or the whole library at once; null for a single clip.
+  final String? batch;
+
   /// Two jobs with one key never run side by side: a second request joins
   /// the first.
   String get key => '$task|$canonicalUrl|$language|${source ?? ''}';
@@ -105,6 +110,7 @@ final class AiJob {
     automatic: automatic,
     held: held ?? this.held,
     approved: approved ?? this.approved,
+    batch: batch,
   );
 
   Map<String, Object?> toJson() => {
@@ -126,6 +132,7 @@ final class AiJob {
     if (automatic) 'auto': true,
     if (held) 'held': true,
     if (approved) 'approved': true,
+    'batch': ?batch,
   };
 
   static AiJob? fromJson(Object? raw) {
@@ -155,6 +162,7 @@ final class AiJob {
       automatic: raw['auto'] == true,
       held: raw['held'] == true,
       approved: raw['approved'] == true,
+      batch: s('batch'),
     );
   }
 }

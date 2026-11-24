@@ -1929,13 +1929,162 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
+  String get batchCap => 'السقف';
+
+  @override
+  String batchCapValue(String tokens) {
+    return 'يبقى من سقف هذا الشهر $tokens توكن.';
+  }
+
+  @override
+  String get batchClips => 'المقاطع';
+
+  @override
+  String batchClipsSummary(int all, int work) {
+    return '$all هنا. يُلخَّص منها $work.';
+  }
+
+  @override
+  String batchClipsTranslate(int all, int work) {
+    return '$all هنا. يُترجَم منها $work.';
+  }
+
+  @override
+  String get batchCost => 'الكلفة';
+
+  @override
+  String batchCostAmount(String tokens, String amount) {
+    return 'نحو $tokens توكن، أي قرابة $amount بجدول أسعارك.';
+  }
+
+  @override
+  String batchCostValue(String tokens) {
+    return 'نحو $tokens توكن.';
+  }
+
+  @override
+  String batchDone(int done, int total) {
+    return 'اكتمل: $done من $total';
+  }
+
+  @override
+  String batchDoneMissed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مقطع لم تتمّ: تعذّرت قراءة نصوصها أو رفضها المزوّد.',
+      many: '$count مقطعاً لم تتمّ: تعذّرت قراءة نصوصها أو رفضها المزوّد.',
+      few: '$count مقاطع لم تتمّ: تعذّرت قراءة نصوصها أو رفضها المزوّد.',
+      two: 'مقطعان لم يتمّا: تعذّرت قراءة نصهما أو رفضهما المزوّد.',
+      one: 'مقطع واحد لم يتمّ: تعذّرت قراءة نصه أو رفضه المزوّد.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get batchDownloadSelected => 'تحميل المحدد';
+
+  @override
+  String batchGoSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لخّص $count مقطع',
+      many: 'لخّص $count مقطعاً',
+      few: 'لخّص $count مقاطع',
+      two: 'لخّص مقطعين',
+      one: 'لخّص مقطعاً واحداً',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String batchGoTranslate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ترجم $count مقطع',
+      many: 'ترجم $count مقطعاً',
+      few: 'ترجم $count مقاطع',
+      two: 'ترجم مقطعين',
+      one: 'ترجم مقطعاً واحداً',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String batchLarge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'هذا العمل فوق 50 ألف توكن، لأنه يشمل $count مقطع.',
+      many: 'هذا العمل فوق 50 ألف توكن، لأنه يشمل $count مقطعاً.',
+      few: 'هذا العمل فوق 50 ألف توكن، لأنه يشمل $count مقاطع.',
+      two: 'هذا العمل فوق 50 ألف توكن، لأنه يشمل مقطعين.',
+      one: 'هذا العمل فوق 50 ألف توكن، لأن مقطعه طويل.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String batchLinePaused(int done, int total) {
+    return 'متوقف مؤقتاً: $done من $total';
+  }
+
+  @override
+  String get batchLinePausedNote => 'ما اكتمل محفوظ، ولا يُحسب شيء حتى تكمل.';
+
+  @override
+  String get batchLineRunningNote =>
+      'كل مقطع يظهر ناتجه حين يكتمل. وإن أغلقت التطبيق أكمل من هنا عند فتحه.';
+
+  @override
+  String batchLineStopped(String why) {
+    return 'توقّف: $why';
+  }
+
+  @override
+  String batchLineSummary(int done, int total) {
+    return 'يُلخَّص: $done من $total';
+  }
+
+  @override
+  String batchLineTranslate(int done, int total) {
+    return 'يُترجَم: $done من $total';
+  }
 
   @override
   String get batchLoading => 'جارٍ قراءة القائمة…';
 
   @override
+  String get batchMenu => 'أعمال الذكاء الاصطناعي';
+
+  @override
+  String get batchModel => 'النموذج';
+
+  @override
+  String get batchNothing => 'لا مقطع هنا يحتاجه.';
+
+  @override
   String get batchNothingSelected => 'اختر عنصراً واحداً على الأقل';
+
+  @override
+  String get batchOpenNote =>
+      'يعمل والتطبيق مفتوح. وإن أغلقته استُؤنف من حيث وقف عند فتحه.';
+
+  @override
+  String get batchPause => 'أوقف مؤقتاً';
+
+  @override
+  String batchProgress(int done, int total) {
+    return '$done من $total';
+  }
+
+  @override
+  String get batchResume => 'أكمل';
+
+  @override
+  String get batchRunningNow => 'يعمل الآن';
 
   @override
   String get batchSaveToDevice => 'احفظ نسخة على الجهاز';
@@ -1946,10 +2095,79 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
+  String get batchSkipped => 'يُتخطّى';
+
+  @override
+  String batchSkippedHad(int count) {
+    return '$count لها ملخص';
+  }
+
+  @override
+  String batchSkippedHadLanguage(int count) {
+    return '$count بهذه اللغة أصلاً';
+  }
+
+  @override
+  String batchSkippedNoText(int count) {
+    return '$count بلا نص';
+  }
+
+  @override
+  String get batchSkippedNone => 'لا شيء';
+
+  @override
+  String batchSkippedPrivate(int count) {
+    return '$count في مجلداتك ووسومك الخاصة';
+  }
+
+  @override
+  String get batchStop => 'ألغِ الباقي';
+
+  @override
+  String get batchSummarise => 'لخّص المقاطع…';
+
+  @override
   String get batchThisVideoOnly => 'تحميل هذا المقطع فقط';
 
   @override
   String get batchTitle => 'التحميل الدفعي';
+
+  @override
+  String batchTitleSummary(String where) {
+    return 'تلخيص $where';
+  }
+
+  @override
+  String batchTitleTranslate(String where, String language) {
+    return 'ترجمة $where إلى $language';
+  }
+
+  @override
+  String get batchTranslate => 'ترجم المقاطع…';
+
+  @override
+  String batchTrialDone(int done, int total) {
+    return 'اكتملت التجربة: $done من $total';
+  }
+
+  @override
+  String get batchTrialRest => 'أكمل الباقي…';
+
+  @override
+  String get batchTryFive => 'جرّب على خمسة';
+
+  @override
+  String batchWhereFolder(String name) {
+    return 'مجلد «$name»';
+  }
+
+  @override
+  String get batchWhereLibrary => 'المكتبة';
+
+  @override
+  String batchWhereList(String name) {
+    return 'قائمة «$name»';
+  }
 
   @override
   String bitrateKbps(String value) {

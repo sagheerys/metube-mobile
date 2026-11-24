@@ -14,6 +14,10 @@ import '../../shell/pill.dart';
 import 'list_actions.dart';
 import 'list_dialogs.dart';
 import 'playlist_line.dart';
+import '../../data/ai/batch_plan.dart' show BatchWhere;
+import '../../data/library_data.dart';
+import '../ai/batch/batch_button.dart';
+import '../ai/batch/batch_line.dart';
 
 /// One saved list: its actions, then its clips in its order, which a drag
 /// by the grip changes. A click plays the list from that clip.
@@ -154,6 +158,14 @@ class _Header extends ConsumerWidget {
     final actions = ref.read(listActionsProvider);
     final list = view.playlist!;
     final playable = view.playable.isNotEmpty;
+    // "AI work" acts on the list's clips that are in the library.
+    final library = ref.watch(libraryItemsProvider).valueOrNull ?? const [];
+    final inList = {for (final i in view.playable) i.canonicalUrl};
+    final clips = [
+      for (final i in library)
+        if (inList.contains(i.canonicalUrl)) i,
+    ];
+    final BatchWhere where = (scope: 'list:${list.id}', label: list.name);
 
     Future<void> rename() async {
       final name = await promptPlaylistName(context, initial: list.name);
@@ -236,6 +248,8 @@ class _Header extends ConsumerWidget {
                   onTap: () =>
                       unawaited(actions.removeMissing(list.id, view.missing)),
                 ),
+              if (clips.isNotEmpty)
+                BatchButton(where: where, clips: clips, pill: true),
               EmberPill(
                 label: l.delete,
                 icon: MTIcons.trash,
@@ -243,6 +257,11 @@ class _Header extends ConsumerWidget {
                 onTap: () => unawaited(delete()),
               ),
             ],
+          ),
+          BatchLine(
+            where: where,
+            clips: clips,
+            gap: const EdgeInsets.only(top: MTSpace.md),
           ),
           if (list.items.isEmpty) ...[
             const SizedBox(height: MTSpace.xxl),

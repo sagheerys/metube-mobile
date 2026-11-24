@@ -3026,11 +3026,125 @@ abstract class MTLocalizations {
   /// **'{count} backups kept'**
   String backupsKept(int count);
 
+  /// No description provided for @batchCap.
+  ///
+  /// In en, this message translates to:
+  /// **'Cap'**
+  String get batchCap;
+
+  /// No description provided for @batchCapValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{tokens} tokens remain of this month’s cap.'**
+  String batchCapValue(String tokens);
+
+  /// No description provided for @batchClips.
+  ///
+  /// In en, this message translates to:
+  /// **'Clips'**
+  String get batchClips;
+
+  /// No description provided for @batchClipsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{all} here. {work} will be summarised.'**
+  String batchClipsSummary(int all, int work);
+
+  /// No description provided for @batchClipsTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'{all} here. {work} will be translated.'**
+  String batchClipsTranslate(int all, int work);
+
+  /// No description provided for @batchCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get batchCost;
+
+  /// No description provided for @batchCostAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'About {tokens} tokens, roughly {amount} by your price table.'**
+  String batchCostAmount(String tokens, String amount);
+
+  /// No description provided for @batchCostValue.
+  ///
+  /// In en, this message translates to:
+  /// **'About {tokens} tokens.'**
+  String batchCostValue(String tokens);
+
+  /// No description provided for @batchDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished: {done} of {total}'**
+  String batchDone(int done, int total);
+
+  /// No description provided for @batchDoneMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 clip did not finish: its text could not be read, or the provider refused it.} other{{count} clips did not finish: their text could not be read, or the provider refused them.}}'**
+  String batchDoneMissed(int count);
+
   /// No description provided for @batchDownloadSelected.
   ///
   /// In en, this message translates to:
   /// **'Download selected'**
   String get batchDownloadSelected;
+
+  /// No description provided for @batchGoSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Summarise 1 clip} other{Summarise {count} clips}}'**
+  String batchGoSummary(int count);
+
+  /// No description provided for @batchGoTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Translate 1 clip} other{Translate {count} clips}}'**
+  String batchGoTranslate(int count);
+
+  /// No description provided for @batchLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{This job is above 50 thousand tokens, because its one clip is long.} other{This job is above 50 thousand tokens, because it covers {count} clips.}}'**
+  String batchLarge(int count);
+
+  /// No description provided for @batchLinePaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: {done} of {total}'**
+  String batchLinePaused(int done, int total);
+
+  /// No description provided for @batchLinePausedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'What finished is kept, and nothing is counted until you go on.'**
+  String get batchLinePausedNote;
+
+  /// No description provided for @batchLineRunningNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Each clip shows its result as it finishes. Close the app and it goes on from here next time.'**
+  String get batchLineRunningNote;
+
+  /// No description provided for @batchLineStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped: {why}'**
+  String batchLineStopped(String why);
+
+  /// No description provided for @batchLineSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarising: {done} of {total}'**
+  String batchLineSummary(int done, int total);
+
+  /// No description provided for @batchLineTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating: {done} of {total}'**
+  String batchLineTranslate(int done, int total);
 
   /// No description provided for @batchLoading.
   ///
@@ -3038,11 +3152,59 @@ abstract class MTLocalizations {
   /// **'Reading the playlist…'**
   String get batchLoading;
 
+  /// No description provided for @batchMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'AI work'**
+  String get batchMenu;
+
+  /// No description provided for @batchModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get batchModel;
+
+  /// No description provided for @batchNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here needs it.'**
+  String get batchNothing;
+
   /// No description provided for @batchNothingSelected.
   ///
   /// In en, this message translates to:
   /// **'Select at least one item'**
   String get batchNothingSelected;
+
+  /// No description provided for @batchOpenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'It runs while the app is open. If you close it, it resumes where it stopped when you open it again.'**
+  String get batchOpenNote;
+
+  /// No description provided for @batchPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get batchPause;
+
+  /// No description provided for @batchProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String batchProgress(int done, int total);
+
+  /// No description provided for @batchResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get batchResume;
+
+  /// No description provided for @batchRunningNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Running now'**
+  String get batchRunningNow;
 
   /// No description provided for @batchSaveToDevice.
   ///
@@ -3056,6 +3218,54 @@ abstract class MTLocalizations {
   /// **'{selected} of {total} selected'**
   String batchSelectedOf(int selected, int total);
 
+  /// No description provided for @batchSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get batchSkipped;
+
+  /// No description provided for @batchSkippedHad.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} already have a summary'**
+  String batchSkippedHad(int count);
+
+  /// No description provided for @batchSkippedHadLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} are in that language already'**
+  String batchSkippedHadLanguage(int count);
+
+  /// No description provided for @batchSkippedNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} have no transcript'**
+  String batchSkippedNoText(int count);
+
+  /// No description provided for @batchSkippedNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get batchSkippedNone;
+
+  /// No description provided for @batchSkippedPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} are in your private folders and tags'**
+  String batchSkippedPrivate(int count);
+
+  /// No description provided for @batchStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the rest'**
+  String get batchStop;
+
+  /// No description provided for @batchSummarise.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarise the clips…'**
+  String get batchSummarise;
+
   /// No description provided for @batchThisVideoOnly.
   ///
   /// In en, this message translates to:
@@ -3067,6 +3277,60 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Batch download'**
   String get batchTitle;
+
+  /// No description provided for @batchTitleSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarise {where}'**
+  String batchTitleSummary(String where);
+
+  /// No description provided for @batchTitleTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate {where} into {language}'**
+  String batchTitleTranslate(String where, String language);
+
+  /// No description provided for @batchTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate the clips…'**
+  String get batchTranslate;
+
+  /// No description provided for @batchTrialDone.
+  ///
+  /// In en, this message translates to:
+  /// **'The trial is done: {done} of {total}'**
+  String batchTrialDone(int done, int total);
+
+  /// No description provided for @batchTrialRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Do the rest…'**
+  String get batchTrialRest;
+
+  /// No description provided for @batchTryFive.
+  ///
+  /// In en, this message translates to:
+  /// **'Try on five'**
+  String get batchTryFive;
+
+  /// No description provided for @batchWhereFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'the “{name}” folder'**
+  String batchWhereFolder(String name);
+
+  /// No description provided for @batchWhereLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'the library'**
+  String get batchWhereLibrary;
+
+  /// No description provided for @batchWhereList.
+  ///
+  /// In en, this message translates to:
+  /// **'the “{name}” list'**
+  String batchWhereList(String name);
 
   /// No description provided for @bitrateKbps.
   ///

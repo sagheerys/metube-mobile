@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 
+import '../data/ai/batch_jobs.dart';
 import '../data/ai/privacy_data.dart';
 import '../data/ai/provider_data.dart';
 
@@ -27,6 +28,8 @@ Future<List<Override>> aiProviderOverrides(
     aiBadRepliesProvider.overrideWithValue(
       AiBadReplies(Directory('$ai${sep}bad_replies')),
     ),
+    // This computer's alone, like the ledger: never synced.
+    aiQueueProvider.overrideWithValue(AiQueue(File('$ai${sep}queue.json'))),
     initialAiOffProvider.overrideWithValue(
       await store.getBool(AiProviderStore.offKey('ember_')) ?? false,
     ),

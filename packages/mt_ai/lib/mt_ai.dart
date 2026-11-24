@@ -39,6 +39,7 @@ export 'src/link/prepare_files.dart';
 export 'src/link/prepare_status.dart';
 export 'src/link/save_requests.dart';
 export 'src/link/summary_draft.dart';
+export 'src/queue/ai_batch.dart';
 export 'src/queue/ai_job.dart';
 export 'src/queue/ai_queue.dart';
 export 'src/queue/ai_queue_runner.dart';
