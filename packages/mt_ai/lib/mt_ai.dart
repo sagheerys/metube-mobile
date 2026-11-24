@@ -24,6 +24,8 @@ export 'src/card/card_search.dart';
 export 'src/card/card_text.dart';
 export 'src/card/clip_card.dart';
 export 'src/hear/clip_hearing.dart';
+export 'src/hear/hear_models.dart';
+export 'src/hear/hear_request.dart';
 export 'src/hear/heard_clip.dart';
 export 'src/link/assistant_setup.dart';
 export 'src/link/library_snapshot.dart';

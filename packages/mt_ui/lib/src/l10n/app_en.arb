@@ -1870,6 +1870,8 @@
   "framesPerSecond": "{count} fps",
   "hearAction": "Translate",
   "hearBody": "This clip has no text. Gemini listens to it, writes down what is said, then translates it, and the translation shows on the video.",
+  "hearBusyBody": "Many people are asking Gemini at this moment, and its other models were tried too. Try again in a few minutes.",
+  "hearBusyTitle": "Gemini is busy right now",
   "hearChangeKey": "Change the key",
   "hearCost": "Free within your key’s daily limit",
   "hearDailyBody": "The button works again tomorrow on its own. Or add a paid key from Google for more.",

@@ -157,6 +157,13 @@ Future<void> _problem(
       l.hearTooLargeBody(Hearing.maxBytes ~/ (1024 * 1024)),
       null,
     ),
+    // Busy at the provider, or held past the wait: each model in the
+    // key's list was tried, and later it usually answers.
+    AiFailureKind.providerDown || AiFailureKind.cutAfterSend => (
+      l.hearBusyTitle,
+      l.hearBusyBody,
+      _Next.retry,
+    ),
     AiFailureKind.unreachable => (
       l.hearUnreachableTitle,
       l.hearUnreachableBody,

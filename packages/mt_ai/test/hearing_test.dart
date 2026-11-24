@@ -30,6 +30,44 @@ final class _Once implements AiTransport {
   }
 }
 
+/// Hands back [replies] in turn, and the key's model list to every GET.
+final class _Script implements AiTransport {
+  _Script(this.replies, {this.models = const []});
+
+  final List<AiHttpResponse> replies;
+  final List<String> models;
+  final sent = <AiHttpRequest>[];
+  var _next = 0;
+
+  /// The model each request for a clip asked for, in order.
+  List<String> get asked => [
+    for (final r in sent)
+      if (r.method == 'POST')
+        (jsonDecode(r.body!) as Map<String, Object?>)['model']! as String,
+  ];
+
+  @override
+  Future<AiHttpResponse> send(
+    AiHttpRequest request, {
+    AiCancel? cancel,
+    void Function(String line)? onLine,
+  }) async {
+    sent.add(request);
+    if (request.method == 'GET') {
+      return AiHttpResponse(
+        status: 200,
+        contentType: 'application/json',
+        body: jsonEncode({
+          'models': [
+            for (final m in models) {'name': 'models/$m'},
+          ],
+        }),
+      );
+    }
+    return replies[_next++];
+  }
+}
+
 /// The provider's reply around [answer], shaped as its reference shows.
 AiHttpResponse _reply(Object answer, {String model = 'gemini-3.8-flash'}) =>
     AiHttpResponse(
@@ -250,6 +288,102 @@ void main() {
     final sent = await ledger.sent();
     expect(sent.single.task, Hearing.task);
     expect(sent.single.input, 2100);
+  });
+
+  // The key's list as Google served it on 2026-11-24, where three Flash
+  // models were busy and the preview answered.
+  const keyModels = [
+    'gemini-2.5-flash',
+    'gemini-flash-latest',
+    'gemini-3-flash-preview',
+    'gemini-3.1-flash-lite',
+    'gemini-3.1-flash-image',
+    'gemini-3.5-flash',
+    'gemini-3.5-flash-lite',
+  ];
+  AiHttpResponse busy(String model) => _error(
+    503,
+    'service_unavailable',
+    '$model is currently experiencing high demand.',
+  );
+
+  test('**the guard**: a busy model hands the clip to the next one in the '
+      'list of the key, and the text names the one that heard it', () async {
+    final t = _Script([
+      busy('gemini-3.5-flash'),
+      _reply(_sleep, model: 'gemini-2.5-flash'),
+    ], models: keyModels);
+    final heard = await ClipHearing(
+      key: AiKey(Hearing.endpoint.host, AiSecret('AQ.Ab8RN6Jx0123456789')),
+      transport: t,
+      model: 'gemini-3.5-flash',
+    ).hear(clip: _clip, bytes: bytes, fileName: 'a.mp4', to: 'ar');
+    expect(t.asked, ['gemini-3.5-flash', 'gemini-2.5-flash']);
+    expect(heard.said.model, 'gemini-2.5-flash');
+  });
+
+  test('a model gone for new users is passed over without counting, so the '
+      'preview that answers is still reached', () async {
+    final t = _Script([
+      busy('gemini-3.5-flash'),
+      _error(
+        404,
+        'not_found',
+        'This model models/gemini-2.5-flash is no longer available to new '
+            'users.',
+      ),
+      busy('gemini-flash-latest'),
+      _reply(_sleep, model: 'gemini-3-flash-preview'),
+    ], models: keyModels);
+    final heard = await ClipHearing(
+      key: AiKey(Hearing.endpoint.host, AiSecret('AQ.Ab8RN6Jx0123456789')),
+      transport: t,
+      model: 'gemini-3.5-flash',
+    ).hear(clip: _clip, bytes: bytes, fileName: 'a.mp4', to: 'ar');
+    expect(t.asked, [
+      'gemini-3.5-flash',
+      'gemini-2.5-flash',
+      'gemini-flash-latest',
+      'gemini-3-flash-preview',
+    ]);
+    expect(heard.said.model, 'gemini-3-flash-preview');
+  });
+
+  test('the tries stop after three busy models, saying the refusal', () async {
+    final t = _Script([for (final m in keyModels) busy(m)], models: keyModels);
+    final f = await _failure(
+      () => ClipHearing(
+        key: AiKey(Hearing.endpoint.host, AiSecret('AQ.Ab8RN6Jx0123456789')),
+        transport: t,
+        model: 'gemini-3.5-flash',
+      ).hear(clip: _clip, bytes: bytes, fileName: 'a.mp4', to: 'ar'),
+    );
+    expect(t.asked, hasLength(3));
+    expect(f.kind, AiFailureKind.providerDown);
+  });
+
+  test('a refused key is said at once: no other model is tried', () async {
+    final t = _Script([
+      _error(401, 'authentication', 'API key not valid'),
+    ], models: keyModels);
+    final f = await _failure(
+      () =>
+          _hearing(t)
+              .hear(clip: _clip, bytes: bytes, fileName: 'a.mp4', to: 'ar'),
+    );
+    expect(t.asked, hasLength(1));
+    expect(f.kind, AiFailureKind.keyRejected);
+  });
+
+  test('the next models: stable Flash newest first, then latest, then '
+      'previews, then light ones; never image or speech models', () {
+    expect(hearingFallbacks(keyModels, tried: ['gemini-3.5-flash']), [
+      'gemini-2.5-flash',
+      'gemini-flash-latest',
+      'gemini-3-flash-preview',
+      'gemini-3.5-flash-lite',
+      'gemini-3.1-flash-lite',
+    ]);
   });
 
   test('moments are read as models write them', () {

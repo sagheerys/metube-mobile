@@ -7454,6 +7454,18 @@ abstract class MTLocalizations {
   /// **'This clip has no text. Gemini listens to it, writes down what is said, then translates it, and the translation shows on the video.'**
   String get hearBody;
 
+  /// No description provided for @hearBusyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Many people are asking Gemini at this moment, and its other models were tried too. Try again in a few minutes.'**
+  String get hearBusyBody;
+
+  /// No description provided for @hearBusyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini is busy right now'**
+  String get hearBusyTitle;
+
   /// No description provided for @hearChangeKey.
   ///
   /// In en, this message translates to:

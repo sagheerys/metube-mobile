@@ -8,7 +8,8 @@ import '../provider/ai_provider.dart';
 import '../provider/ai_reply.dart';
 import '../provider/ai_secret.dart';
 import '../store/ai_ledger.dart';
-import '../card/card_prompt.dart' show languageName;
+import 'hear_models.dart';
+import 'hear_request.dart';
 import 'heard_clip.dart';
 
 /// The provider that hears: Google's Gemini, through its own API. The
@@ -29,51 +30,19 @@ abstract final class Hearing {
   /// The ledger's name for this work.
   static const task = 'hearing';
 
+  /// Busy models asked for one clip at most: the chosen one, then others
+  /// from the key's list. Models that are gone are passed over freely.
+  static const attempts = 3;
+
   static final endpoint = AiEndpoint.parse(
     address,
     protocol: AiProtocol.openAiCompatible,
-    // The clip goes up whole and is heard before a word comes back.
-    replyTimeout: const Duration(minutes: 4),
+    // The clip goes up whole and is heard before a word comes back: a
+    // 30 s clip took 16 s (2026-11-24). A busy model has been seen to hold
+    // the request without a word; waiting past this only delays the next.
+    replyTimeout: const Duration(minutes: 2),
   );
 }
-
-/// What a clip file is, by its name, for the provider: `video` or `audio`
-/// and its MIME type. Null for a container the provider does not read.
-({String kind, String mime})? hearingFormat(String fileName) {
-  final ext = fileName.toLowerCase().split('.').last;
-  return switch (ext) {
-    'mp4' || 'm4v' => (kind: 'video', mime: 'video/mp4'),
-    'webm' => (kind: 'video', mime: 'video/webm'),
-    'mov' => (kind: 'video', mime: 'video/mov'),
-    '3gp' => (kind: 'video', mime: 'video/3gpp'),
-    'm4a' => (kind: 'audio', mime: 'audio/m4a'),
-    'mp3' => (kind: 'audio', mime: 'audio/mp3'),
-    'aac' => (kind: 'audio', mime: 'audio/aac'),
-    'ogg' || 'oga' => (kind: 'audio', mime: 'audio/ogg'),
-    'opus' => (kind: 'audio', mime: 'audio/opus'),
-    'wav' => (kind: 'audio', mime: 'audio/wav'),
-    'flac' => (kind: 'audio', mime: 'audio/flac'),
-    _ => null,
-  };
-}
-
-/// The instructions: one request writes down what is said and translates
-/// it, so the two share their times and a cut connection cannot leave one
-/// without the other.
-String hearingInstructions(String to) => [
-  'You write down what is said in a short video, and translate it.',
-  '',
-  'Rules:',
-  '1. Listen to the speech. Write each spoken sentence as said, in the '
-      'language spoken, with the moment it starts as MM:SS.',
-  '2. Translate each sentence into ${languageName(to)}. If the speech '
-      'is already in that language, repeat it as the translation.',
-  '3. Song lyrics, sound effects and background noise are not speech. '
-      'Never describe sounds and never invent words.',
-  '4. If nobody speaks, answer with "speech": false and no lines.',
-  '5. "language" is the code of the language spoken, such as en or ar.',
-  '6. Keep names, numbers, code and web addresses as they are said.',
-].join('\n');
 
 /// Hears one clip and translates what it says, in one request.
 final class ClipHearing {
@@ -135,6 +104,53 @@ final class ClipHearing {
     if (bytes.length > Hearing.maxBytes) {
       throw AiFailure(AiFailureKind.inputTooLong, code: 'file_too_large');
     }
+    final tried = <String>[];
+    var next = model;
+    List<String>? names;
+    // A model gone answers at once, so only a busy one or a silent wait
+    // counts against the limit.
+    var waited = 0;
+    while (true) {
+      tried.add(next);
+      try {
+        return await _hearOnce(next, clip, bytes, format, to, length, cancel);
+      } on AiFailure catch (f) {
+        if (f.kind != AiFailureKind.modelUnavailable) waited++;
+        if (!_tryAnother(f) ||
+            waited >= Hearing.attempts ||
+            (cancel?.isCancelled ?? false)) {
+          rethrow;
+        }
+        try {
+          names ??= await _models(cancel);
+        } on AiFailure {
+          // No list to choose from: the first refusal is the one to say.
+          throw f;
+        }
+        final other = hearingFallbacks(names, tried: tried).firstOrNull;
+        if (other == null) rethrow;
+        next = other;
+      }
+    }
+  }
+
+  /// Busy, gone, or silent past the wait: another model may answer.
+  static bool _tryAnother(AiFailure f) => switch (f.kind) {
+    AiFailureKind.providerDown ||
+    AiFailureKind.modelUnavailable ||
+    AiFailureKind.cutAfterSend => true,
+    _ => false,
+  };
+
+  Future<HeardClip> _hearOnce(
+    String model,
+    AiClipRef clip,
+    List<int> bytes,
+    ({String kind, String mime}) format,
+    String to,
+    Duration? length,
+    AiCancel? cancel,
+  ) async {
     final watch = Stopwatch()..start();
     var usage = const AiUsage();
     try {
@@ -177,17 +193,17 @@ final class ClipHearing {
         _text(body),
         canonicalUrl: clip.canonicalUrl,
         to: to,
-        model: _model(body),
+        model: _model(body, model),
         at: DateTime.now(),
         length: length,
       );
       if (heard == null) {
         throw AiFailure(AiFailureKind.malformed, model: model, sent: true);
       }
-      await _count(clip, usage, 'ok', watch);
+      await _count(model, clip, usage, 'ok', watch);
       return heard;
     } on AiFailure catch (f) {
-      if (f.sent) await _count(clip, usage, f.kind.name, watch);
+      if (f.sent) await _count(model, clip, usage, f.kind.name, watch);
       rethrow;
     } on Object catch (e) {
       throw AiFailure(
@@ -200,7 +216,11 @@ final class ClipHearing {
   /// The model the key reaches: [model] when the key's list has it, else
   /// the newest Flash there. Throws when the key is refused, so saving a
   /// key tests it without spending any of its quota.
-  Future<String> check({AiCancel? cancel}) async {
+  Future<String> check({AiCancel? cancel}) async =>
+      pickHearingModel(await _models(cancel), preferred: model);
+
+  /// The models the key reaches, by id.
+  Future<List<String>> _models(AiCancel? cancel) async {
     final reply = await transport.send(
       AiHttpRequest(
         'GET',
@@ -210,11 +230,10 @@ final class ClipHearing {
       cancel: cancel,
     );
     final body = checkedBody(reply, _endpoint, model: model);
-    final names = [
+    return [
       for (final m in (body['models'] as List?) ?? const [])
         if (m is Map) '${m['name'] ?? ''}'.replaceFirst('models/', ''),
     ];
-    return pickHearingModel(names, preferred: model);
   }
 
   String _text(Map<String, Object?> body) => [
@@ -224,10 +243,11 @@ final class ClipHearing {
           if (c is Map && c['type'] == 'text') '${c['text'] ?? ''}',
   ].join();
 
-  String _model(Map<String, Object?> body) => switch (body['model']) {
-    final String m when m.isNotEmpty => m,
-    _ => model,
-  };
+  static String _model(Map<String, Object?> body, String asked) =>
+      switch (body['model']) {
+        final String m when m.isNotEmpty => m,
+        _ => asked,
+      };
 
   static AiUsage _usage(Object? raw) => raw is Map
       ? AiUsage(
@@ -240,6 +260,7 @@ final class ClipHearing {
       : const AiUsage();
 
   Future<void> _count(
+    String model,
     AiClipRef clip,
     AiUsage usage,
     String outcome,
@@ -264,31 +285,4 @@ final class ClipHearing {
       // A count that cannot be written must not fail the clip it counts.
     }
   }
-}
-
-/// A model's id as a name: `gemini-3.8-flash` as "Gemini 3.8 Flash", for
-/// the line under what it heard, on the phone that asked and on the
-/// computer the text reaches by sync.
-String hearingModelName(String? id) => (id ?? '')
-    .split('-')
-    .where((w) => w.isNotEmpty)
-    .map((w) => '${w[0].toUpperCase()}${w.substring(1)}')
-    .join(' ');
-
-/// [preferred] when [names] has it; else the newest stable Flash among
-/// them, by its version number; else [preferred], for the request to say
-/// what is wrong.
-String pickHearingModel(List<String> names, {required String preferred}) {
-  if (names.contains(preferred)) return preferred;
-  final flash = RegExp(r'^gemini-(\d+(?:\.\d+)?)-flash$');
-  String? best;
-  var bestVersion = -1.0;
-  for (final n in names) {
-    final v = double.tryParse(flash.firstMatch(n)?.group(1) ?? '');
-    if (v != null && v > bestVersion) {
-      best = n;
-      bestVersion = v;
-    }
-  }
-  return best ?? preferred;
 }

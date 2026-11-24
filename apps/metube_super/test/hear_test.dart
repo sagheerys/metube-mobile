@@ -255,6 +255,30 @@ void main() {
     expect(await tester.runAsync(kept), isEmpty);
   });
 
+  testWidgets('**the guard**: Gemini busy says so and offers to try again, '
+      'not a bare failure with only a close button', (tester) async {
+    await saveKey();
+    gemini.answer = AiHttpResponse(
+      status: 503,
+      contentType: 'application/json',
+      body: jsonEncode({
+        'error': {
+          'code': 'service_unavailable',
+          'message': 'gemini-3.8-flash is currently experiencing high demand.',
+        },
+      }),
+    );
+    final l = await open(tester);
+    await tester.tap(find.text(l.hearGo));
+    await settle(
+      tester,
+      () => find.text(l.hearBusyTitle).evaluate().isNotEmpty,
+    );
+    expect(find.text(l.hearBusyTitle), findsOneWidget);
+    expect(find.text(l.tryAgain), findsOneWidget);
+    expect(await tester.runAsync(kept), isEmpty);
+  });
+
   testWidgets('**the guard**: a clip nobody speaks in says so, and keeps '
       'nothing', (tester) async {
     await saveKey();

@@ -4787,6 +4787,13 @@ class MTLocalizationsAr extends MTLocalizations {
       'لا نص لهذا المقطع. يسمعه Gemini ويكتب ما قيل ثم يترجمه، فتظهر الترجمة على الفيديو.';
 
   @override
+  String get hearBusyBody =>
+      'الطلب على Gemini كثير في هذه اللحظة، وجُرّبت نماذجه الأخرى أيضاً. أعد المحاولة بعد دقائق.';
+
+  @override
+  String get hearBusyTitle => 'Gemini مشغول الآن';
+
+  @override
   String get hearChangeKey => 'غيّر المفتاح';
 
   @override

@@ -4651,6 +4651,13 @@ class MTLocalizationsEn extends MTLocalizations {
       'This clip has no text. Gemini listens to it, writes down what is said, then translates it, and the translation shows on the video.';
 
   @override
+  String get hearBusyBody =>
+      'Many people are asking Gemini at this moment, and its other models were tried too. Try again in a few minutes.';
+
+  @override
+  String get hearBusyTitle => 'Gemini is busy right now';
+
+  @override
   String get hearChangeKey => 'Change the key';
 
   @override
