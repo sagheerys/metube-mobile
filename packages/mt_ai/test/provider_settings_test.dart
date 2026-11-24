@@ -27,6 +27,9 @@ void main() {
       expect(AiTemplates.anthropic.looksForeign('sk-proj-abc'), isTrue);
       expect(AiTemplates.anthropic.looksForeign('sk-ant-api03-abc'), isFalse);
       expect(AiTemplates.gemini.looksForeign('AIzaSyAbc'), isFalse);
+      // AI Studio's new keys: a Gemini key, not another provider's.
+      expect(AiTemplates.gemini.looksForeign('AQ.Ab8RN6Jx01'), isFalse);
+      expect(AiTemplates.gemini.looksForeign('sk-abc'), isTrue);
     });
   });
 

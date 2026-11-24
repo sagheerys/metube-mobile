@@ -181,7 +181,7 @@ class HearSheetState extends ConsumerState<HearSheet> {
         obscureText: true,
         textDirection: TextDirection.ltr,
         decoration: InputDecoration(
-          hintText: 'AIza…',
+          hintText: 'AQ.…',
           // The key is Latin: its hint reads left to right in Arabic too.
           hintTextDirection: TextDirection.ltr,
           errorText: _keyProblem,

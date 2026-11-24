@@ -42,8 +42,9 @@ String cleanPastedKey(String raw) {
 final List<RegExp> _keyPatterns = [
   // OpenAI, Anthropic (sk-ant-), DeepSeek, OpenRouter (sk-or-).
   RegExp(r'\bsk-[A-Za-z0-9_\-]{8,}'),
-  // Google (Gemini).
+  // Google (Gemini): the older keys, and AI Studio's new ones.
   RegExp(r'\bAIza[0-9A-Za-z_\-]{20,}'),
+  RegExp(r'\bAQ\.[0-9A-Za-z_\-]{20,}'),
   // Groq.
   RegExp(r'\bgsk_[A-Za-z0-9]{16,}'),
   // A key some providers echo back half-hidden.

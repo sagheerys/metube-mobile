@@ -37,6 +37,7 @@ void main() {
         'Authorization: Bearer $raw': raw,
         'GET /v1/models?key=AIzaSyA1234567890abcdefghijklmnop': 'AIzaSy',
         'gsk_ABCDEFGHIJKLMNOPQRSTUV rejected': 'gsk_ABC',
+        'API key AQ.Ab8RN6Jx0123456789abcdefghijkl not valid': 'Ab8RN6',
         'sk-ant-api03-AbCdEf123456_-xyz': 'AbCdEf',
         'sk-or-v1-0123456789abcdef': '0123456789',
         'key ****abcd invalid': 'abcd',

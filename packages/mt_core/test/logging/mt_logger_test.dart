@@ -201,11 +201,12 @@ void main() {
         'Authentication Fails, Your api key: $key is invalid',
         'GET https://generativelanguage.googleapis.com/v1/models?key=AIzaSyA1234567890abcdefghijklmnopqrst',
         'groq said gsk_ABCDEFGHIJKLMNOPQRSTUV',
+        'API key AQ.Ab8RN6Jx0123456789abcdefghijklmnopqrst not valid',
       ]) {
         await logger.clear();
         await logger.log(line, tag: 'ai');
         final shown = await logger.readAll();
-        for (final secret in ['aaaa1111', 'AIzaSy', 'gsk_ABC']) {
+        for (final secret in ['aaaa1111', 'AIzaSy', 'gsk_ABC', 'Ab8RN6']) {
           expect(shown, isNot(contains(secret)), reason: line);
         }
         expect(shown, contains('[AUTH]'), reason: line);

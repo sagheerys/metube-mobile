@@ -57,7 +57,8 @@ class MTLogger {
     caseSensitive: false,
   );
   static final RegExp _keyShapePattern = RegExp(
-    r'\bsk-[A-Za-z0-9_\-]{12,}|\bAIza[0-9A-Za-z_\-]{30,}|\bgsk_[A-Za-z0-9]{20,}',
+    r'\bsk-[A-Za-z0-9_\-]{12,}|\bAIza[0-9A-Za-z_\-]{30,}|\bAQ\.[0-9A-Za-z_\-]{30,}'
+    r'|\bgsk_[A-Za-z0-9]{20,}',
   );
   static final RegExp _urlPattern = RegExp(
     r'(?:https?|content|file)://[^\s<>"]+',

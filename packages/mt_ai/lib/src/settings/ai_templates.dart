@@ -41,7 +41,7 @@ final class AiTemplate {
     this.structured = AiStructuredOutput.none,
     this.extraBody = const {},
     this.keysPage,
-    this.keyPrefix,
+    this.keyPrefixes = const [],
     this.models = const {},
   });
 
@@ -65,8 +65,9 @@ final class AiTemplate {
   final Uri? keysPage;
 
   /// How this provider's keys begin, to notice a key pasted into another
-  /// provider's template. A hint, never a refusal.
-  final String? keyPrefix;
+  /// provider's template. A hint, never a refusal. A provider may issue
+  /// more than one shape at once while it changes its format.
+  final List<String> keyPrefixes;
 
   /// Suggested models. The list itself is read from the provider; these
   /// are preselected when the provider offers them.
@@ -89,9 +90,8 @@ final class AiTemplate {
 
   /// True when [key] looks like another provider's key.
   bool looksForeign(String key) {
-    final prefix = keyPrefix;
-    if (prefix == null || key.isEmpty) return false;
-    return !key.startsWith(prefix);
+    if (keyPrefixes.isEmpty || key.isEmpty) return false;
+    return !keyPrefixes.any(key.startsWith);
   }
 }
 
@@ -109,7 +109,7 @@ abstract final class AiTemplates {
     policy: AiPolicy.noTraining30Days,
     structured: AiStructuredOutput.schema,
     keysPage: Uri.parse('https://platform.claude.com/settings/keys'),
-    keyPrefix: 'sk-ant-',
+    keyPrefixes: const ['sk-ant-'],
     models: const {
       AiTask.summary: 'claude-opus-5-5',
       AiTask.tags: 'claude-haiku-5-5',
@@ -125,7 +125,7 @@ abstract final class AiTemplates {
     policy: AiPolicy.noTrainingAbuseCheck,
     structured: AiStructuredOutput.schema,
     keysPage: Uri.parse('https://platform.openai.com/api-keys'),
-    keyPrefix: 'sk-',
+    keyPrefixes: const ['sk-'],
   );
 
   /// Measured: its fast model thinks before every answer unless told not
@@ -142,7 +142,7 @@ abstract final class AiTemplates {
       'thinking': {'type': 'disabled'},
     },
     keysPage: Uri.parse('https://platform.deepseek.com/api_keys'),
-    keyPrefix: 'sk-',
+    keyPrefixes: const ['sk-'],
     models: const {
       AiTask.summary: 'deepseek-flash',
       AiTask.tags: 'deepseek-flash',
@@ -158,7 +158,9 @@ abstract final class AiTemplates {
     policy: AiPolicy.freeKeyTrains,
     structured: AiStructuredOutput.schema,
     keysPage: Uri.parse('https://aistudio.google.com/apikey'),
-    keyPrefix: 'AIza',
+    // AI Studio's new keys begin with AQ. and the older ones with AIza;
+    // both are still served.
+    keyPrefixes: const ['AQ.', 'AIza'],
   );
 
   static final openRouter = AiTemplate(
@@ -173,7 +175,7 @@ abstract final class AiTemplates {
       'provider': {'data_collection': 'deny'},
     },
     keysPage: Uri.parse('https://openrouter.ai/settings/keys'),
-    keyPrefix: 'sk-or-',
+    keyPrefixes: const ['sk-or-'],
   );
 
   static final groq = AiTemplate(
@@ -184,7 +186,7 @@ abstract final class AiTemplates {
     policy: AiPolicy.unchecked,
     structured: AiStructuredOutput.jsonObject,
     keysPage: Uri.parse('https://console.groq.com/keys'),
-    keyPrefix: 'gsk_',
+    keyPrefixes: const ['gsk_'],
   );
 
   static const ollama = AiTemplate(
