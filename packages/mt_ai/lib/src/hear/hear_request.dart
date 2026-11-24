@@ -1,4 +1,5 @@
 import '../card/card_prompt.dart' show languageName;
+import '../provider/ai_reply.dart' show AiUsage;
 
 /// What a clip file is, by its name, for the provider: `video` or `audio`
 /// and its MIME type. Null for a container the provider does not read.
@@ -37,3 +38,29 @@ String hearingInstructions(String to) => [
   '5. "language" is the code of the language spoken, such as en or ar.',
   '6. Keep names, numbers, code and web addresses as they are said.',
 ].join('\n');
+
+/// The answer's text, from an interaction's model output steps.
+String interactionText(Map<String, Object?> body) => [
+  for (final step in (body['steps'] as List?) ?? const [])
+    if (step is Map && step['type'] == 'model_output')
+      for (final c in (step['content'] as List?) ?? const [])
+        if (c is Map && c['type'] == 'text') '${c['text'] ?? ''}',
+].join();
+
+/// The model that answered, else the one [asked].
+String interactionModel(Map<String, Object?> body, String asked) =>
+    switch (body['model']) {
+      final String m when m.isNotEmpty => m,
+      _ => asked,
+    };
+
+/// An interaction's counts; thinking is paid as output.
+AiUsage interactionUsage(Object? raw) => raw is Map
+    ? AiUsage(
+        input: (raw['total_input_tokens'] as num?)?.toInt() ?? 0,
+        output:
+            ((raw['total_output_tokens'] as num?)?.toInt() ?? 0) +
+            ((raw['total_thought_tokens'] as num?)?.toInt() ?? 0),
+        thinking: (raw['total_thought_tokens'] as num?)?.toInt() ?? 0,
+      )
+    : const AiUsage();

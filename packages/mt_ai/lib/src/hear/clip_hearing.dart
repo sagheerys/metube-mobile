@@ -113,6 +113,25 @@ final class ClipHearing {
     if (bytes.length > Hearing.maxBytes) {
       throw AiFailure(AiFailureKind.inputTooLong, code: 'file_too_large');
     }
+    final first = await _hearAny(clip, bytes, format, to, length, cancel);
+    if (!heardLooksCut(first, length)) return first;
+    try {
+      final again = await _hearAny(clip, bytes, format, to, length, cancel);
+      return heardReach(again) > heardReach(first) ? again : first;
+    } on AiFailure {
+      return first;
+    }
+  }
+
+  /// One answer, from the chosen model or the next ones while busy.
+  Future<HeardClip> _hearAny(
+    AiClipRef clip,
+    List<int> bytes,
+    ({String kind, String mime}) format,
+    String to,
+    Duration? length,
+    AiCancel? cancel,
+  ) async {
     final tried = <String>[];
     var next = model;
     List<String>? names;
@@ -194,15 +213,15 @@ final class ClipHearing {
         cancel: cancel,
       );
       final body = checkedBody(reply, _endpoint, model: model);
-      usage = _usage(body['usage']);
+      usage = interactionUsage(body['usage']);
       if (body['status'] == 'failed') {
         throw AiFailure(AiFailureKind.refused, model: model, sent: true);
       }
       final heard = readHeard(
-        _text(body),
+        interactionText(body),
         canonicalUrl: clip.canonicalUrl,
         to: to,
-        model: _model(body, model),
+        model: interactionModel(body, model),
         at: DateTime.now(),
         length: length,
       );
@@ -244,29 +263,6 @@ final class ClipHearing {
         if (m is Map) '${m['name'] ?? ''}'.replaceFirst('models/', ''),
     ];
   }
-
-  String _text(Map<String, Object?> body) => [
-    for (final step in (body['steps'] as List?) ?? const [])
-      if (step is Map && step['type'] == 'model_output')
-        for (final c in (step['content'] as List?) ?? const [])
-          if (c is Map && c['type'] == 'text') '${c['text'] ?? ''}',
-  ].join();
-
-  static String _model(Map<String, Object?> body, String asked) =>
-      switch (body['model']) {
-        final String m when m.isNotEmpty => m,
-        _ => asked,
-      };
-
-  static AiUsage _usage(Object? raw) => raw is Map
-      ? AiUsage(
-          input: (raw['total_input_tokens'] as num?)?.toInt() ?? 0,
-          output:
-              ((raw['total_output_tokens'] as num?)?.toInt() ?? 0) +
-              ((raw['total_thought_tokens'] as num?)?.toInt() ?? 0),
-          thinking: (raw['total_thought_tokens'] as num?)?.toInt() ?? 0,
-        )
-      : const AiUsage();
 
   Future<void> _count(
     String model,

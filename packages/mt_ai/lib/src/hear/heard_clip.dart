@@ -18,6 +18,21 @@ final class HeardClip {
   bool get silent => said.isEmpty;
 }
 
+/// How far into the clip [heard] reaches: where its last line starts.
+Duration heardReach(HeardClip heard) => heard.said.segments.isEmpty
+    ? Duration.zero
+    : heard.said.segments.last.start;
+
+/// True when the lines stop well short of a long clip. A model has been
+/// seen to write 79 s of a 17-minute clip and call it done, then all of it
+/// when asked again (2026-11-24). A clip whose speech really ends early
+/// answers short twice, and the second answer is kept as it is.
+bool heardLooksCut(HeardClip heard, Duration? length) =>
+    length != null &&
+    length >= const Duration(minutes: 3) &&
+    !heard.silent &&
+    heardReach(heard) * 2 < length;
+
 /// The answer's shape, sent with the request so the model is held to it.
 /// Each line gives its start only, as the provider's own transcription
 /// example does; a line ends where the next begins.

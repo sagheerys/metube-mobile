@@ -404,6 +404,62 @@ void main() {
     );
   });
 
+  // Lines over the whole of a 17-minute clip, one every 100 s.
+  final whole = {
+    'language': 'en',
+    'speech': true,
+    'lines': [
+      for (var i = 0; i < 10; i++)
+        {
+          'start':
+              '${(i * 100) ~/ 60}:${((i * 100) % 60).toString().padLeft(2, '0')}',
+          'text': 'Line $i.',
+          'translation': 'سطر $i.',
+        },
+    ],
+  };
+  const long = Duration(minutes: 17);
+
+  test('**the guard**: an answer that stops far short of a long clip is '
+      'asked for once more, and the fuller one is kept', () async {
+    final t = _Script([_reply(_sleep), _reply(whole)]);
+    final heard = await _hearing(t).hear(
+      clip: _clip,
+      bytes: bytes,
+      fileName: 'a.m4a',
+      to: 'ar',
+      length: long,
+    );
+    expect(t.asked, hasLength(2));
+    expect(heard.said.segments, hasLength(10));
+  });
+
+  test('a clip whose speech really ends early answers short twice, and that '
+      'answer is kept, not refused', () async {
+    final t = _Script([_reply(_sleep), _reply(_sleep)]);
+    final heard = await _hearing(t).hear(
+      clip: _clip,
+      bytes: bytes,
+      fileName: 'a.m4a',
+      to: 'ar',
+      length: long,
+    );
+    expect(t.asked, hasLength(2));
+    expect(heard.said.segments, hasLength(3));
+  });
+
+  test('a short clip is never asked twice', () async {
+    final t = _Script([_reply(_sleep)]);
+    await _hearing(t).hear(
+      clip: _clip,
+      bytes: bytes,
+      fileName: 'a.m4a',
+      to: 'ar',
+      length: const Duration(minutes: 2),
+    );
+    expect(t.asked, hasLength(1));
+  });
+
   test('moments are read as models write them', () {
     expect(readMoment('01:15'), const Duration(seconds: 75));
     expect(readMoment('1:02:03'), const Duration(seconds: 3723));

@@ -5,13 +5,13 @@ import android.media.MediaCodecInfo
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMuxer
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.nio.ByteBuffer
-import java.nio.ByteOrder
 
 /**
  * A clip's sound alone, on the `mt/audio_cut` channel, for the model that
@@ -78,13 +78,15 @@ object AudioCut {
             val format = extractor.getTrackFormat(track)
             extractor.selectTrack(track)
             val out = File(output)
-            if (format.getString(MediaFormat.KEY_MIME) == MediaFormat.MIMETYPE_AUDIO_AAC) {
-                copy(extractor, format, out)
+            val copyAs = copyTarget(format.getString(MediaFormat.KEY_MIME))
+            if (copyAs != null) {
+                val copied = File(output.substringBeforeLast('.') + copyAs.second)
+                val ok = runCatching { copy(extractor, format, copied, copyAs.first) }.isSuccess
                 if (cancelled) return mapOf("error" to "cancelled")
-                if (maxBytes <= 0 || out.length() <= maxBytes) {
-                    return mapOf("path" to output, "bytes" to out.length(), "compressed" to false)
+                if (ok && (maxBytes <= 0 || copied.length() <= maxBytes)) {
+                    return mapOf("path" to copied.path, "bytes" to copied.length(), "compressed" to false)
                 }
-                out.delete()
+                copied.delete()
                 extractor.seekTo(0, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
             }
             compress(extractor, format, out, bitRate, progress)
@@ -99,8 +101,24 @@ object AudioCut {
     }
 
     /** The AAC samples as they are, into an M4A. */
-    private fun copy(extractor: MediaExtractor, format: MediaFormat, out: File) {
-        val muxer = MediaMuxer(out.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+    /**
+     * Where a sound is copied as it is, with no decoding: AAC into an M4A,
+     * and Opus into an OGG where the platform can write one (Android 10).
+     * Decoding is the slow part: Opus comes in 20 ms frames, each a round
+     * trip through the codec service, so 17 minutes took 214 s compressed
+     * on the emulator and seconds copied.
+     */
+    private fun copyTarget(mime: String?): Pair<Int, String>? = when {
+        mime == MediaFormat.MIMETYPE_AUDIO_AAC ->
+            MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4 to ".m4a"
+        mime == MediaFormat.MIMETYPE_AUDIO_OPUS &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ->
+            MediaMuxer.OutputFormat.MUXER_OUTPUT_OGG to ".ogg"
+        else -> null
+    }
+
+    private fun copy(extractor: MediaExtractor, format: MediaFormat, out: File, container: Int) {
+        val muxer = MediaMuxer(out.path, container)
         try {
             val target = muxer.addTrack(format)
             muxer.start()
@@ -146,7 +164,11 @@ object AudioCut {
         val rate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
         val decoder = MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME)!!)
         decoder.configure(format, null, null, 0)
-        val encoded = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, rate, 1).apply {
+        val encoded = MediaFormat.createAudioFormat(
+            MediaFormat.MIMETYPE_AUDIO_AAC,
+            AudioPipe.outRateFor(rate),
+            1,
+        ).apply {
             setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
             setInteger(MediaFormat.KEY_BIT_RATE, bitRate)
             setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 1 shl 16)
@@ -157,124 +179,13 @@ object AudioCut {
         decoder.start()
         encoder.start()
         try {
-            Pipe(extractor, decoder, encoder, muxer, rate, duration, progress).run { cancelled }
+            AudioPipe(extractor, decoder, encoder, muxer, rate, duration, progress).run { cancelled }
         } finally {
             runCatching { decoder.stop() }
             runCatching { encoder.stop() }
             decoder.release()
             encoder.release()
             runCatching { muxer.release() }
-        }
-    }
-
-    /** One pass of samples through decoder, mixer and encoder into the muxer. */
-    private class Pipe(
-        val extractor: MediaExtractor,
-        val decoder: MediaCodec,
-        val encoder: MediaCodec,
-        val muxer: MediaMuxer,
-        val rate: Int,
-        val duration: Long,
-        val progress: (Double) -> Unit,
-    ) {
-        private val info = MediaCodec.BufferInfo()
-        private var channels = decoder.inputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-        private var pcm = ShortArray(0)
-        private var pcmLength = 0
-        private var written = 0L
-        private var track = -1
-        private var readDone = false
-        private var decodeDone = false
-        private var endSent = false
-        private var lastShare = -1.0
-
-        fun run(stop: () -> Boolean) {
-            var encodeDone = false
-            while (!encodeDone && !stop()) {
-                if (!readDone) feedDecoder()
-                if (!decodeDone) drainDecoder()
-                feedEncoder()
-                encodeDone = drainEncoder()
-            }
-            if (track >= 0) muxer.stop()
-        }
-
-        private fun feedDecoder() {
-            val i = decoder.dequeueInputBuffer(TIMEOUT)
-            if (i < 0) return
-            val size = extractor.readSampleData(decoder.getInputBuffer(i)!!, 0)
-            if (size < 0) {
-                decoder.queueInputBuffer(i, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
-                readDone = true
-            } else {
-                decoder.queueInputBuffer(i, 0, size, extractor.sampleTime, 0)
-                if (duration > 0) {
-                    val share = extractor.sampleTime.toDouble() / duration
-                    if (share - lastShare >= 0.02) {
-                        lastShare = share
-                        progress(share.coerceIn(0.0, 1.0))
-                    }
-                }
-                extractor.advance()
-            }
-        }
-
-        private fun drainDecoder() {
-            val i = decoder.dequeueOutputBuffer(info, TIMEOUT)
-            if (i == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-                channels = decoder.outputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-                return
-            }
-            if (i < 0) return
-            val shorts = decoder.getOutputBuffer(i)!!.order(ByteOrder.nativeOrder()).asShortBuffer()
-            val frames = info.size / 2 / channels
-            if (pcm.size < pcmLength + frames) pcm = pcm.copyOf(pcmLength + frames + 4096)
-            for (f in 0 until frames) {
-                var sum = 0
-                for (c in 0 until channels) sum += shorts.get(f * channels + c)
-                pcm[pcmLength + f] = (sum / channels).toShort()
-            }
-            pcmLength += frames
-            if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) decodeDone = true
-            decoder.releaseOutputBuffer(i, false)
-        }
-
-        private fun feedEncoder() {
-            if (endSent || pcmLength == 0 && !decodeDone) return
-            val i = encoder.dequeueInputBuffer(TIMEOUT)
-            if (i < 0) return
-            val buffer = encoder.getInputBuffer(i)!!.order(ByteOrder.nativeOrder())
-            val frames = minOf(pcmLength, buffer.capacity() / 2)
-            buffer.asShortBuffer().put(pcm, 0, frames)
-            System.arraycopy(pcm, frames, pcm, 0, pcmLength - frames)
-            pcmLength -= frames
-            val time = written * 1_000_000L / rate
-            written += frames
-            val last = decodeDone && pcmLength == 0
-            val flags = if (last) MediaCodec.BUFFER_FLAG_END_OF_STREAM else 0
-            if (last) endSent = true
-            encoder.queueInputBuffer(i, 0, frames * 2, time, flags)
-        }
-
-        /** True once the encoder's last sample is in the muxer. */
-        private fun drainEncoder(): Boolean {
-            val i = encoder.dequeueOutputBuffer(info, TIMEOUT)
-            if (i == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-                track = muxer.addTrack(encoder.outputFormat)
-                muxer.start()
-                return false
-            }
-            if (i < 0) return false
-            val done = info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
-            if (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0 && info.size > 0 && track >= 0) {
-                muxer.writeSampleData(track, encoder.getOutputBuffer(i)!!, info)
-            }
-            encoder.releaseOutputBuffer(i, false)
-            return done
-        }
-
-        companion object {
-            const val TIMEOUT = 10_000L
         }
     }
 }

@@ -200,8 +200,8 @@ Future<({List<int> bytes, String name})> hearBytes(
         onPulled?.call(pulled ? _pullPart + share * (1 - _pullPart) : share);
       });
       if (sound != null) {
-        if (sound.length > Hearing.maxBytes) throw tooLarge;
-        return (bytes: sound, name: 'sound.m4a');
+        if (sound.bytes.length > Hearing.maxBytes) throw tooLarge;
+        return sound;
       }
     }
     final file = File(source);
@@ -215,9 +215,10 @@ Future<({List<int> bytes, String name})> hearBytes(
 /// The share of the progress the pull takes when the sound is cut after.
 const _pullPart = 0.7;
 
-/// The sound of [source], read and deleted; null when the phone could not
-/// read it, and the file itself goes instead.
-Future<List<int>?> _cut(
+/// The sound of [source], read and deleted, named as its container (M4A,
+/// or OGG for Opus copied as it is); null when the phone could not read
+/// it, and the file itself goes instead.
+Future<({List<int> bytes, String name})?> _cut(
   AudioCutter cutter,
   String source,
   Directory folder,
@@ -233,7 +234,7 @@ Future<List<int>?> _cut(
     final file = File(cut.path);
     final bytes = await file.readAsBytes();
     await _remove(file);
-    return bytes;
+    return (bytes: bytes, name: file.uri.pathSegments.last);
   } on AudioCutFailed catch (e) {
     if (e.reason == 'cancelled') throw AiFailure(AiFailureKind.cancelled);
     return null;

@@ -93,8 +93,10 @@ class HearSheetState extends ConsumerState<HearSheet> {
     final p = MTThemeX.of(context).palette;
     final text = Theme.of(context).textTheme;
     final item = widget.item;
-    String around(int? bytes) =>
-        bytes == null ? '' : ' (${mtLtrRun('≈ ${mtFormatSize(bytes)}')})';
+    String around(int? bytes) => bytes == null
+        ? ''
+        // One unbroken run: a line never ends between the sign and the size.
+        : ' (${mtLtrRun('≈ ${mtFormatSize(bytes)}'.replaceAll(' ', '\u00A0'))})';
     final sound = around(hearSoundEstimate(item.duration));
     final download = item.sizeBytes == null
         ? ''
