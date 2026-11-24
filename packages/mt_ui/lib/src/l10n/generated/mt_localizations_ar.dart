@@ -4883,12 +4883,12 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String hearSends(String size) {
-    return 'يُرسل المقطع$size إلى Google Gemini.';
+    return 'يُرسل صوت المقطع وحده$size إلى Google Gemini.';
   }
 
   @override
-  String hearSendsPulled(String size) {
-    return 'يُنزَّل المقطع من السيرفر ثم يُرسل$size إلى Google Gemini.';
+  String hearSendsPulled(String download, String size) {
+    return 'يُنزَّل المقطع من السيرفر$download، ثم يُرسل صوته وحده$size إلى Google Gemini.';
   }
 
   @override
@@ -4916,11 +4916,11 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String hearTooLargeBody(int limit) {
-    return 'الحد $limit ميغابايت. فرّغه من Ember على الكمبيوتر، ثم يصل نصه إلى هنا بالمزامنة.';
+    return 'الحد نحو $limit دقيقة. فرّغه من Ember على الكمبيوتر، ثم يصل نصه إلى هنا بالمزامنة.';
   }
 
   @override
-  String get hearTooLargeTitle => 'المقطع كبير على الجوال';
+  String get hearTooLargeTitle => 'المقطع طويل على الجوال';
 
   @override
   String get hearUnreachableBody =>

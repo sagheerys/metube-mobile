@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_super/di.dart';
+import 'package:metube_super/features/ai/audio_cut.dart';
 import 'package:metube_super/features/ai/hear_card.dart';
+import 'package:metube_super/features/ai/hear_data.dart';
 import 'package:metube_super/features/ai/hear_entry.dart';
 import 'package:metube_super/features/ai/hear_jobs.dart';
 import 'package:metube_super/features/ai/hear_sheet.dart';
@@ -62,6 +64,35 @@ final class _Gemini implements AiTransport {
   }
 }
 
+/// Cuts a clip's sound as the phone would: writes a small M4A, or says
+/// there is no sound, or that it cannot read the file.
+final class _Cutter implements AudioCutter {
+  _Cutter({this.fail, this.silent = false});
+
+  final String? fail;
+  final bool silent;
+  final inputs = <String>[];
+  static final sound = List<int>.filled(32, 9);
+
+  @override
+  Future<CutAudio> cut(
+    String input, {
+    required String output,
+    required int maxBytes,
+    void Function(double share)? onProgress,
+  }) async {
+    inputs.add(input);
+    if (silent) throw const NoSoundTrack();
+    if (fail != null) throw AudioCutFailed(fail!);
+    File(output).writeAsBytesSync(sound);
+    onProgress?.call(1);
+    return CutAudio(output, sound.length, compressed: false);
+  }
+
+  @override
+  Future<void> cancel() async {}
+}
+
 AiHttpResponse _said(Object answer) => AiHttpResponse(
   status: 200,
   contentType: 'application/json',
@@ -104,6 +135,8 @@ void main() {
   late Directory root;
   late File clip;
   late _Gemini gemini;
+  AudioCutter? cutter;
+  var length = const Duration(seconds: 9);
 
   setUp(() async {
     prefs = MemoryKeyValueStore();
@@ -111,6 +144,8 @@ void main() {
     root = Directory.systemTemp.createTempSync('mtf_hear');
     clip = File('${root.path}/sleep.mp4')..writeAsBytesSync(List.filled(64, 7));
     gemini = _Gemini(_said(_tips));
+    cutter = null;
+    length = const Duration(seconds: 9);
     await prefs.setBool(TranscriptsEnabled.prefsKey, true);
     await prefs.setString(TranslateWishes.firstKey, 'ar');
   });
@@ -129,7 +164,7 @@ void main() {
     serverFilename: 'Reels/sleep.mp4',
     localPath: local ? clip.path : null,
     sizeBytes: 64,
-    duration: const Duration(seconds: 9),
+    duration: length,
     timestamp: DateTime(2026, 11, 24),
   );
 
@@ -145,6 +180,10 @@ void main() {
           secretStoreProvider.overrideWithValue(secrets),
           initialSettingsProvider.overrideWithValue(const SuperSettings()),
           aiTransportProvider.overrideWithValue((_) => gemini),
+          audioCutterProvider.overrideWithValue(cutter),
+          hearFolderProvider.overrideWith(
+            (ref) async => Directory('${root.path}/hear'),
+          ),
           libraryItemsProvider.overrideWith((ref) async => [item()]),
           transcriptsRootProvider.overrideWith(
             (ref) async => Directory('${root.path}/transcripts'),
@@ -232,6 +271,79 @@ void main() {
     expect(subtitles.language.value, 'ar');
     expect(subtitles.shown.value, isTrue);
     expect(find.text(l.hearDone), findsOneWidget);
+  });
+
+  /// The first input of the one clip request: what Gemini was given.
+  Map<String, Object?> sent() =>
+      ((jsonDecode(gemini.heard.single.body!) as Map)['input'] as List).first
+          as Map<String, Object?>;
+
+  testWidgets('**the guard**: only the sound of the clip goes, cut on the '
+      'phone and deleted after, not the whole video', (tester) async {
+    await saveKey();
+    final cut = _Cutter();
+    cutter = cut;
+    final l = await open(tester);
+    await tester.tap(find.text(l.hearGo));
+    await settle(tester, () => find.text(l.hearDone).evaluate().isNotEmpty);
+    expect(cut.inputs, [clip.path]);
+    expect(sent()['type'], 'audio');
+    expect(sent()['mime_type'], 'audio/m4a');
+    expect(base64Decode(sent()['data']! as String), _Cutter.sound);
+    expect(File('${root.path}/hear/sound.m4a').existsSync(), isFalse);
+    expect(clip.existsSync(), isTrue, reason: 'the copy on the phone stays');
+  });
+
+  testWidgets('**the guard**: a clip longer than the phone can send is '
+      'refused in minutes, before anything is pulled or sent', (tester) async {
+    await saveKey();
+    final cut = _Cutter();
+    cutter = cut;
+    length = const Duration(minutes: hearMaxMinutes + 5);
+    final l = await open(tester);
+    await tester.tap(find.text(l.hearGo));
+    await settle(
+      tester,
+      () => find.text(l.hearTooLargeTitle).evaluate().isNotEmpty,
+    );
+    expect(find.text(l.hearTooLargeBody(hearMaxMinutes)), findsOneWidget);
+    expect(cut.inputs, isEmpty);
+    expect(gemini.heard, isEmpty);
+  });
+
+  testWidgets('**the guard**: a clip with no sound at all says nobody spoke, '
+      'and nothing is sent', (tester) async {
+    await saveKey();
+    cutter = _Cutter(silent: true);
+    final l = await open(tester);
+    await tester.tap(find.text(l.hearGo));
+    await settle(
+      tester,
+      () => find.text(l.hearSilentTitle).evaluate().isNotEmpty,
+    );
+    expect(gemini.heard, isEmpty);
+  });
+
+  testWidgets('a sound the phone cannot read sends the small file as it is, '
+      'as before', (tester) async {
+    await saveKey();
+    cutter = _Cutter(fail: 'decoder');
+    final l = await open(tester);
+    await tester.tap(find.text(l.hearGo));
+    await settle(tester, () => find.text(l.hearDone).evaluate().isNotEmpty);
+    expect(sent()['type'], 'video');
+    expect(sent()['mime_type'], 'video/mp4');
+  });
+
+  test('the sheet estimates the sound sent: copied when it fits, compressed '
+      'past the limit', () {
+    expect(hearSoundEstimate(null), isNull);
+    expect(hearSoundEstimate(const Duration(minutes: 5)), 5 * 60 * 16000);
+    expect(hearSoundEstimate(const Duration(minutes: 30)), 30 * 60 * 4000);
+    expect(
+      hearSoundEstimate(const Duration(minutes: hearMaxMinutes))!,
+      lessThan(Hearing.maxBytes),
+    );
   });
 
   testWidgets('**the guard**: the free key\'s daily limit says so, and '

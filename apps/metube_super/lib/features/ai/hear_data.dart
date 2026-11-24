@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../di.dart';
 import '../transcripts/transcripts_state.dart';
+import 'audio_cut.dart';
 import 'privacy_data.dart';
 import 'provider_data.dart';
 
@@ -104,30 +105,54 @@ final hearOfferedProvider = Provider<bool>(
 
 /// A hearing with [key], under the user's privacy settings as they are at
 /// the moment of sending.
-ClipHearing hearingWith(Ref ref, AiKey key, String model) => ClipHearing(
-  key: key,
-  model: model,
-  transport:
-      ref.read(aiTransportProvider)?.call(Hearing.endpoint) ??
-      AiHttp(Hearing.endpoint),
-  rules: ref.read(aiProviderStoreProvider).rules,
-  ledger: ref.read(aiLedgerProvider),
-  log: (line, {required failed}) => unawaited(
-    ref
-        .read(loggerProvider)
-        .log(line, level: failed ? LogLevel.warn : LogLevel.info, tag: 'ai'),
-  ),
-);
+ClipHearing hearingWith(Ref ref, AiKey key, String model, {Duration? length}) =>
+    ClipHearing(
+      key: key,
+      model: model,
+      transport:
+          ref.read(aiTransportProvider)?.call(Hearing.endpointFor(length)) ??
+          AiHttp(Hearing.endpointFor(length)),
+      rules: ref.read(aiProviderStoreProvider).rules,
+      ledger: ref.read(aiLedgerProvider),
+      log: (line, {required failed}) => unawaited(
+        ref
+            .read(loggerProvider)
+            .log(
+              line,
+              level: failed ? LogLevel.warn : LogLevel.info,
+              tag: 'ai',
+            ),
+      ),
+    );
 
 /// Where a clip waits between the server and the provider; emptied after.
 final hearFolderProvider = FutureProvider<Directory>(
   (ref) async => Directory('${(await getTemporaryDirectory()).path}/hear'),
 );
 
-/// The clip's file as bytes: its copy on this phone, else pulled from the
-/// server into [hearFolderProvider] and deleted once read. A file past
-/// [Hearing.maxBytes] stops before it is pulled whole, where its size is
-/// known. [onPulled] is told the share pulled so far.
+/// The longest clip heard on a phone. Its compressed sound would fit the
+/// request limit for about an hour, but the answer is the bound: every
+/// line comes back in one reply, and 33 minutes of dense speech took 48k
+/// of the model's output tokens (measured 2026-11-24). Past this, a reply
+/// could be cut short.
+const hearMaxMinutes = 40;
+
+/// What the provider receives for [length]: the sound copied as it is
+/// (about 128 kbps), or compressed when that would pass the limit. An
+/// estimate for the sheet, before anything is pulled.
+int? hearSoundEstimate(Duration? length) {
+  if (length == null) return null;
+  final copied = length.inSeconds * 16000;
+  return copied <= Hearing.maxBytes
+      ? copied
+      : length.inSeconds * ChannelAudioCutter.bitRate ~/ 8;
+}
+
+/// The clip's sound as bytes, for the provider: cut from its copy on this
+/// phone, else from the file pulled from the server into
+/// [hearFolderProvider], which is deleted once read. Where the phone
+/// cannot cut, the whole file goes as it is, under [Hearing.maxBytes].
+/// [onPulled] is told the share done, pulling then cutting.
 Future<({List<int> bytes, String name})> hearBytes(
   Ref ref,
   LibraryItem item, {
@@ -138,45 +163,122 @@ Future<({List<int> bytes, String name})> hearBytes(
     AiFailureKind.inputTooLong,
     code: 'file_too_large',
   );
-  final local = item.localPath;
-  if (local != null && await File(local).exists()) {
-    final file = File(local);
-    if (await file.length() > Hearing.maxBytes) throw tooLarge;
-    return (bytes: await file.readAsBytes(), name: local);
+  final cutter = ref.read(audioCutterProvider);
+  if (cutter != null && (item.duration?.inMinutes ?? 0) >= hearMaxMinutes) {
+    throw tooLarge;
   }
-  final server = item.serverFilename;
-  final api = ref.read(apiClientProvider);
-  if (server == null || api == null) {
-    throw AiFailure(AiFailureKind.unreachable, code: 'no_file');
-  }
-  if ((item.sizeBytes ?? 0) > Hearing.maxBytes) throw tooLarge;
   final folder = await ref.read(hearFolderProvider.future);
   await folder.create(recursive: true);
-  final ext = server.contains('.') ? server.split('.').last : 'mp4';
-  final path = '${folder.path}/clip.$ext';
+  final local = item.localPath;
+  final String source;
+  final String name;
+  var pulled = false;
+  if (local != null && await File(local).exists()) {
+    source = local;
+    name = local;
+  } else {
+    final server = item.serverFilename;
+    final api = ref.read(apiClientProvider);
+    if (server == null || api == null) {
+      throw AiFailure(AiFailureKind.unreachable, code: 'no_file');
+    }
+    if (cutter == null && (item.sizeBytes ?? 0) > Hearing.maxBytes) {
+      throw tooLarge;
+    }
+    final ext = server.contains('.') ? server.split('.').last : 'mp4';
+    source = await _pull(api, server, '${folder.path}/clip.$ext', cancel, (
+      share,
+    ) {
+      onPulled?.call(cutter == null ? share : share * _pullPart);
+    }, whole: cutter != null);
+    name = server;
+    pulled = true;
+  }
+  try {
+    if (cutter != null) {
+      final sound = await _cut(cutter, source, folder, (share) {
+        onPulled?.call(pulled ? _pullPart + share * (1 - _pullPart) : share);
+      });
+      if (sound != null) {
+        if (sound.length > Hearing.maxBytes) throw tooLarge;
+        return (bytes: sound, name: 'sound.m4a');
+      }
+    }
+    final file = File(source);
+    if (await file.length() > Hearing.maxBytes) throw tooLarge;
+    return (bytes: await file.readAsBytes(), name: name);
+  } finally {
+    if (pulled) await _remove(File(source));
+  }
+}
+
+/// The share of the progress the pull takes when the sound is cut after.
+const _pullPart = 0.7;
+
+/// The sound of [source], read and deleted; null when the phone could not
+/// read it, and the file itself goes instead.
+Future<List<int>?> _cut(
+  AudioCutter cutter,
+  String source,
+  Directory folder,
+  void Function(double share) onProgress,
+) async {
+  try {
+    final cut = await cutter.cut(
+      source,
+      output: '${folder.path}/sound.m4a',
+      maxBytes: Hearing.maxBytes,
+      onProgress: onProgress,
+    );
+    final file = File(cut.path);
+    final bytes = await file.readAsBytes();
+    await _remove(file);
+    return bytes;
+  } on AudioCutFailed catch (e) {
+    if (e.reason == 'cancelled') throw AiFailure(AiFailureKind.cancelled);
+    return null;
+  }
+}
+
+/// [server]'s file into [path]. Unless the file is to be pulled [whole]
+/// and its sound cut after, it stops once the server says it is past the
+/// limit, where its size is known.
+Future<String> _pull(
+  MeTubeApiClient api,
+  String server,
+  String path,
+  TransferCancel? cancel,
+  void Function(double share) onShare, {
+  required bool whole,
+}) async {
   var over = false;
   try {
-    final saved = await Transfer(api: api).pull(
+    return await Transfer(api: api).pull(
       serverFilename: server,
       savePath: path,
       cancel: cancel,
       onBytes: (received, total) {
-        if (total > 0) onPulled?.call(received / total);
-        if (total > Hearing.maxBytes && !over) {
+        if (total > 0) onShare(received / total);
+        if (!whole && total > Hearing.maxBytes && !over) {
           over = true;
           cancel?.cancel();
         }
       },
     );
-    final file = File(saved);
-    final bytes = await file.readAsBytes();
-    await file.delete();
-    if (bytes.length > Hearing.maxBytes) throw tooLarge;
-    return (bytes: bytes, name: server);
   } on CancelledException {
-    if (over) throw tooLarge;
+    if (over) {
+      throw AiFailure(AiFailureKind.inputTooLong, code: 'file_too_large');
+    }
     throw AiFailure(AiFailureKind.cancelled);
   } on MTApiException catch (e) {
     throw AiFailure(AiFailureKind.unreachable, code: e.runtimeType.toString());
+  }
+}
+
+Future<void> _remove(File file) async {
+  try {
+    if (await file.exists()) await file.delete();
+  } on FileSystemException {
+    // A file left in the cache folder is cleared with it; never a failure.
   }
 }

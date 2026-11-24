@@ -31,6 +31,7 @@ class MainActivity : AudioServiceActivity() {
         UpdateInstaller.register(this, engine)
         syncTree.register(engine.dartExecutor.binaryMessenger)
         ShareInbox.register(engine.dartExecutor.binaryMessenger)
+        AudioCut.register(engine.dartExecutor.binaryMessenger)
         MethodChannel(engine.dartExecutor.binaryMessenger, channel)
             .setMethodCallHandler { call, result ->
                 when (call.method) {

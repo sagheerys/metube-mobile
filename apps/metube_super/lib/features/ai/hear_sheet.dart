@@ -93,7 +93,10 @@ class HearSheetState extends ConsumerState<HearSheet> {
     final p = MTThemeX.of(context).palette;
     final text = Theme.of(context).textTheme;
     final item = widget.item;
-    final size = item.sizeBytes == null
+    String around(int? bytes) =>
+        bytes == null ? '' : ' (≈ ${mtFormatSize(bytes)})';
+    final sound = around(hearSoundEstimate(item.duration));
+    final download = item.sizeBytes == null
         ? ''
         : ' (${mtFormatSize(item.sizeBytes!)})';
     final interface = _to == ref.read(translateFirstLanguageProvider);
@@ -120,7 +123,9 @@ class HearSheetState extends ConsumerState<HearSheet> {
       const SizedBox(height: MTSpace.sm),
       _Disclosure(
         lines: [
-          item.isOffline ? l.hearSends(size) : l.hearSendsPulled(size),
+          item.isOffline
+              ? l.hearSends(sound)
+              : l.hearSendsPulled(download, sound),
           l.hearFreeKeyNote,
         ],
       ),

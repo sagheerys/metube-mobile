@@ -386,6 +386,24 @@ void main() {
     ]);
   });
 
+  test('**the guard**: a long clip is waited for longer, since its whole '
+      'answer comes back at once', () {
+    expect(Hearing.replyTimeoutFor(null), const Duration(minutes: 2));
+    expect(
+      Hearing.replyTimeoutFor(const Duration(seconds: 30)),
+      const Duration(minutes: 2),
+    );
+    // The measured 17 minutes answered in 118 s: waited for well past it.
+    expect(
+      Hearing.replyTimeoutFor(const Duration(minutes: 17)),
+      greaterThan(const Duration(seconds: 118 * 2)),
+    );
+    expect(
+      Hearing.endpointFor(const Duration(minutes: 30)).replyTimeout,
+      Hearing.replyTimeoutFor(const Duration(minutes: 30)),
+    );
+  });
+
   test('moments are read as models write them', () {
     expect(readMoment('01:15'), const Duration(seconds: 75));
     expect(readMoment('1:02:03'), const Duration(seconds: 3723));

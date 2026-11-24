@@ -8,6 +8,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 
 import '../transcripts/subtitles.dart';
 import '../transcripts/transcripts_state.dart';
+import 'audio_cut.dart';
 import 'hear_data.dart';
 import 'privacy_data.dart';
 import 'provider_data.dart';
@@ -42,11 +43,12 @@ final hearJobsProvider = NotifierProvider<HearJobs, Map<String, HearJob>>(
 /// provider's, which says nothing until it answers.
 const _pullShare = 30;
 
-/// About how long the provider takes per second of clip, for a bar that
-/// moves while it listens (measured on nothing yet: a guess, never shown
-/// as a time, and the bar stops short of the end until the answer).
-const _perSecond = Duration(milliseconds: 600);
-const _atLeast = Duration(seconds: 8);
+/// About how long the provider takes per second of sound, for a bar that
+/// moves while it listens: never shown as a time, and the bar stops short
+/// of the end until the answer. Measured 2026-11-24 on the sound alone:
+/// 30 s answered in 22 s, 17 minutes in 118 s.
+const _perSecond = Duration(milliseconds: 120);
+const _atLeast = Duration(seconds: 20);
 
 /// The clips being heard, by clip. Kept here rather than in a sheet, so
 /// closing it or moving to another clip stops nothing.
@@ -98,7 +100,12 @@ class HearJobs extends Notifier<Map<String, HearJob>> {
       if (key == null) {
         throw AiFailure(AiFailureKind.keyRejected, code: 'no_key');
       }
-      final hearing = hearingWith(ref, key.key, key.model);
+      final hearing = hearingWith(
+        ref,
+        key.key,
+        key.model,
+        length: item.duration,
+      );
       final clip = translateClipOf([item], url);
       // Refused before a byte is pulled, not after.
       await hearing.admit(clip);
@@ -138,6 +145,10 @@ class HearJobs extends Notifier<Map<String, HearJob>> {
       prefs.language.value = shown.language;
       prefs.shown.value = true;
       return shown;
+    } on NoSoundTrack {
+      // No sound at all: said as silence, and nothing was sent.
+      _put(url, const HearJob(silent: true));
+      return null;
     } on AiFailure catch (f) {
       final by = _heldBy[url];
       _put(url, switch (f.kind) {
@@ -166,6 +177,7 @@ class HearJobs extends Notifier<Map<String, HearJob>> {
   void cancel(String url) {
     state[url]?.pull?.cancel();
     state[url]?.cancel?.cancel();
+    unawaited(ref.read(audioCutterProvider)?.cancel());
   }
 
   /// Stops every hearing under way, each to say [by] stopped it.

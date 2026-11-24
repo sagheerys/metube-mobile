@@ -154,7 +154,7 @@ Future<void> _problem(
     ),
     AiFailureKind.inputTooLong => (
       l.hearTooLargeTitle,
-      l.hearTooLargeBody(Hearing.maxBytes ~/ (1024 * 1024)),
+      l.hearTooLargeBody(hearMaxMinutes),
       null,
     ),
     // Busy at the provider, or held past the wait: each model in the

@@ -1899,7 +1899,7 @@
   "hearMenu": "Translate this clip",
   "hearNeedsTranscripts": "Works while “Search inside clips” is on.",
   "hearPrivacy": "The clip itself is sent to Google. With a free key, Google uses what it receives to improve its models. Nothing is sent with “Local only”, or from a private folder.",
-  "hearSends": "The clip{size} is sent to Google Gemini.",
+  "hearSends": "Only the clip’s sound{size} is sent to Google Gemini.",
   "@hearSends": {
     "placeholders": {
       "size": {
@@ -1907,9 +1907,12 @@
       }
     }
   },
-  "hearSendsPulled": "The clip is pulled from the server, then sent{size} to Google Gemini.",
+  "hearSendsPulled": "The clip is pulled from the server{download}, then only its sound{size} is sent to Google Gemini.",
   "@hearSendsPulled": {
     "placeholders": {
+      "download": {
+        "type": "String"
+      },
       "size": {
         "type": "String"
       }
@@ -1941,7 +1944,7 @@
   },
   "hearSwitch": "Hear and translate",
   "hearSwitchHint": "A “Translate” button on every clip with no text",
-  "hearTooLargeBody": "The limit is {limit} MB. Transcribe it in Ember on the computer; its text then reaches here through sync.",
+  "hearTooLargeBody": "The limit is about {limit} minutes. Transcribe it in Ember on the computer; its text then reaches here through sync.",
   "@hearTooLargeBody": {
     "placeholders": {
       "limit": {
@@ -1949,7 +1952,7 @@
       }
     }
   },
-  "hearTooLargeTitle": "The clip is too large for the phone",
+  "hearTooLargeTitle": "The clip is too long for the phone",
   "hearUnreachableBody": "There is no internet connection. Nothing was counted against today’s limit.",
   "hearUnreachableTitle": "Gemini could not be reached",
   "hearWho": "Who listens",

@@ -79,7 +79,7 @@ object AudioCut {
             extractor.selectTrack(track)
             val out = File(output)
             if (format.getString(MediaFormat.KEY_MIME) == MediaFormat.MIMETYPE_AUDIO_AAC) {
-                copy(extractor, track, format, out)
+                copy(extractor, format, out)
                 if (cancelled) return mapOf("error" to "cancelled")
                 if (maxBytes <= 0 || out.length() <= maxBytes) {
                     return mapOf("path" to output, "bytes" to out.length(), "compressed" to false)
@@ -99,7 +99,7 @@ object AudioCut {
     }
 
     /** The AAC samples as they are, into an M4A. */
-    private fun copy(extractor: MediaExtractor, track: Int, format: MediaFormat, out: File) {
+    private fun copy(extractor: MediaExtractor, format: MediaFormat, out: File) {
         val muxer = MediaMuxer(out.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
         try {
             val target = muxer.addTrack(format)
@@ -128,8 +128,6 @@ object AudioCut {
         } finally {
             muxer.release()
         }
-        extractor.unselectTrack(track)
-        extractor.selectTrack(track)
     }
 
     /** Decoded, mixed down to one channel, and encoded again as AAC. */
@@ -180,13 +178,14 @@ object AudioCut {
         val progress: (Double) -> Unit,
     ) {
         private val info = MediaCodec.BufferInfo()
-        private var channels = 1
+        private var channels = decoder.inputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
         private var pcm = ShortArray(0)
         private var pcmLength = 0
         private var written = 0L
         private var track = -1
         private var readDone = false
         private var decodeDone = false
+        private var endSent = false
         private var lastShare = -1.0
 
         fun run(stop: () -> Boolean) {
@@ -241,7 +240,7 @@ object AudioCut {
         }
 
         private fun feedEncoder() {
-            if (pcmLength == 0 && !decodeDone) return
+            if (endSent || pcmLength == 0 && !decodeDone) return
             val i = encoder.dequeueInputBuffer(TIMEOUT)
             if (i < 0) return
             val buffer = encoder.getInputBuffer(i)!!.order(ByteOrder.nativeOrder())
@@ -253,6 +252,7 @@ object AudioCut {
             written += frames
             val last = decodeDone && pcmLength == 0
             val flags = if (last) MediaCodec.BUFFER_FLAG_END_OF_STREAM else 0
+            if (last) endSent = true
             encoder.queueInputBuffer(i, 0, frames * 2, time, flags)
         }
 

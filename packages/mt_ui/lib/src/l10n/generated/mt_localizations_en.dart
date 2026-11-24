@@ -4749,12 +4749,12 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String hearSends(String size) {
-    return 'The clip$size is sent to Google Gemini.';
+    return 'Only the clip’s sound$size is sent to Google Gemini.';
   }
 
   @override
-  String hearSendsPulled(String size) {
-    return 'The clip is pulled from the server, then sent$size to Google Gemini.';
+  String hearSendsPulled(String download, String size) {
+    return 'The clip is pulled from the server$download, then only its sound$size is sent to Google Gemini.';
   }
 
   @override
@@ -4783,11 +4783,11 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String hearTooLargeBody(int limit) {
-    return 'The limit is $limit MB. Transcribe it in Ember on the computer; its text then reaches here through sync.';
+    return 'The limit is about $limit minutes. Transcribe it in Ember on the computer; its text then reaches here through sync.';
   }
 
   @override
-  String get hearTooLargeTitle => 'The clip is too large for the phone';
+  String get hearTooLargeTitle => 'The clip is too long for the phone';
 
   @override
   String get hearUnreachableBody =>

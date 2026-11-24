@@ -7631,14 +7631,14 @@ abstract class MTLocalizations {
   /// No description provided for @hearSends.
   ///
   /// In en, this message translates to:
-  /// **'The clip{size} is sent to Google Gemini.'**
+  /// **'Only the clip’s sound{size} is sent to Google Gemini.'**
   String hearSends(String size);
 
   /// No description provided for @hearSendsPulled.
   ///
   /// In en, this message translates to:
-  /// **'The clip is pulled from the server, then sent{size} to Google Gemini.'**
-  String hearSendsPulled(String size);
+  /// **'The clip is pulled from the server{download}, then only its sound{size} is sent to Google Gemini.'**
+  String hearSendsPulled(String download, String size);
 
   /// No description provided for @hearSilentBody.
   ///
@@ -7679,13 +7679,13 @@ abstract class MTLocalizations {
   /// No description provided for @hearTooLargeBody.
   ///
   /// In en, this message translates to:
-  /// **'The limit is {limit} MB. Transcribe it in Ember on the computer; its text then reaches here through sync.'**
+  /// **'The limit is about {limit} minutes. Transcribe it in Ember on the computer; its text then reaches here through sync.'**
   String hearTooLargeBody(int limit);
 
   /// No description provided for @hearTooLargeTitle.
   ///
   /// In en, this message translates to:
-  /// **'The clip is too large for the phone'**
+  /// **'The clip is too long for the phone'**
   String get hearTooLargeTitle;
 
   /// No description provided for @hearUnreachableBody.

@@ -34,14 +34,23 @@ abstract final class Hearing {
   /// from the key's list. Models that are gone are passed over freely.
   static const attempts = 3;
 
-  static final endpoint = AiEndpoint.parse(
+  static final endpoint = endpointFor(null);
+
+  /// The endpoint for a clip of [length]: the whole answer comes back at
+  /// once, after the model has written every line, so a longer clip is
+  /// waited for longer.
+  static AiEndpoint endpointFor(Duration? length) => AiEndpoint.parse(
     address,
     protocol: AiProtocol.openAiCompatible,
-    // The clip goes up whole and is heard before a word comes back: a
-    // 30 s clip took 16 s (2026-11-24). A busy model has been seen to hold
-    // the request without a word; waiting past this only delays the next.
-    replyTimeout: const Duration(minutes: 2),
+    replyTimeout: replyTimeoutFor(length),
   );
+
+  /// Two minutes, and ten seconds more for each minute of the clip.
+  /// Measured 2026-11-24: 30 s of sound answered in 16-52 s, 17 minutes
+  /// in 118 s. A busy model has been seen to hold a request without a
+  /// word; waiting far past this only delays the next model.
+  static Duration replyTimeoutFor(Duration? length) =>
+      Duration(seconds: 120 + 10 * (length?.inMinutes ?? 0));
 }
 
 /// Hears one clip and translates what it says, in one request.
