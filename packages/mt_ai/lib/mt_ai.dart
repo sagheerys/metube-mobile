@@ -55,6 +55,7 @@ export 'src/store/ai_ledger.dart';
 export 'src/store/ai_made.dart';
 export 'src/store/artifact_store.dart';
 export 'src/store/cards_on_text.dart';
+export 'src/store/sync_results.dart';
 export 'src/tags/auto_tag_check.dart';
 export 'src/tags/auto_tag_prompt.dart';
 export 'src/tags/auto_tag_run.dart';

@@ -4,6 +4,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 
 import '../../../data/ai/card_data.dart';
 import '../../../data/ai/privacy_data.dart';
+import '../../../data/ai/results_sync.dart';
 import '../../../data/library_data.dart';
 import '../../../data/transcripts_data.dart';
 import '../transcripts_pane.dart';
@@ -52,7 +53,12 @@ Future<(int, int)> deleteTexts(
   WidgetRef ref,
   List<TranscriptEntry> texts,
 ) async {
-  final cards = await ref.read(aiArtifactStoreProvider)?.removeCardsOn(texts);
+  final results = ref.read(aiArtifactStoreProvider);
+  // Marked first, so the other devices drop their copies of them too.
+  await forgetResults(ref.read, [
+    for (final a in await results?.cardsOn(texts) ?? const <Artifact>[]) a.id,
+  ]);
+  final cards = await results?.removeCardsOn(texts);
   final gone = await ref
       .read(transcriptStoreProvider)
       ?.removeEntriesEverywhere(texts, ref.read(transcriptsGoneProvider));

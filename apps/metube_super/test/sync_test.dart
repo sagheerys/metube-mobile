@@ -5,12 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_super/di.dart';
+import 'package:metube_super/features/ai/privacy_data.dart';
 import 'package:metube_super/features/playlists/playlists_providers.dart';
 import 'package:metube_super/features/settings/settings_state.dart';
 import 'package:metube_super/features/sync/phone_sync.dart';
 import 'package:metube_super/features/sync/sync_screen.dart';
 import 'package:metube_super/features/sync/sync_tree.dart';
 import 'package:metube_super/features/transcripts/transcripts_state.dart';
+import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
@@ -52,7 +54,18 @@ void main() {
     root = Directory.systemTemp.createTempSync('super_sync_');
     folder = SyncFolder.at('${root.path}/Sync');
   });
-  tearDown(() => root.deleteSync(recursive: true));
+  // Windows may still hold a file just written (an indexer, the virus
+  // scan) for a moment: the temporary folder is asked again, then left.
+  tearDown(() async {
+    for (var i = 0; i < 5; i++) {
+      try {
+        root.deleteSync(recursive: true);
+        return;
+      } on FileSystemException {
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      }
+    }
+  });
 
   ProviderContainer make() {
     final c = ProviderContainer(
@@ -72,11 +85,34 @@ void main() {
         transcriptsRootProvider.overrideWith(
           (ref) async => Directory('${root.path}/transcripts'),
         ),
+        aiArtifactStoreProvider.overrideWithValue(
+          ArtifactStore(Directory('${root.path}/results')),
+        ),
       ],
     );
     addTearDown(c.dispose);
     return c;
   }
+
+  Artifact card(String summary, {int day = 20}) => Artifact(
+    id: ArtifactId(ClipCard.kind, _trip, 'ar'),
+    model: 'm',
+    createdAt: DateTime.utc(2026, 11, day),
+    data: ClipCard(
+      summary: summary,
+      basis: const CardBasis(source: 'captions', language: 'en'),
+    ).toJson(),
+  );
+
+  Future<void> computerFile({Map<String, Stamped<bool>> gone = const {}}) =>
+      folder.write(
+        SyncSnapshot(
+          deviceId: _ember,
+          deviceKind: 'ember',
+          writtenAt: DateTime.now().millisecondsSinceEpoch,
+          transcriptsGone: gone,
+        ),
+      );
 
   /// The computer already wrote its file: one tag on the trip, one list.
   Future<void> computerWrote() async {
@@ -165,6 +201,37 @@ void main() {
       contains(name),
       reason: 'kept, so the phone tells any device it meets',
     );
+  });
+
+  test('**the guard**: a summary made on the computer shows on the phone '
+      'after a sync', () async {
+    final theirs = card('made on the computer');
+    await folder.writeResult(
+      _ember,
+      ClipCard.kind,
+      theirs.id.fileName,
+      jsonEncode(theirs.toJson()),
+    );
+    await computerFile();
+    final c = make();
+    await c.read(phoneSyncSettingsProvider.notifier).choose();
+    await c.read(phoneSyncProvider).run();
+    final kept = await c.read(aiArtifactStoreProvider)!.read(theirs.id);
+    expect(ClipCard.fromJson(kept!.data)!.summary, 'made on the computer');
+  });
+
+  test('**the guard**: a summary deleted on the computer leaves the phone '
+      'at the next sync', () async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await computerFile(
+      gone: {SyncResults.goneKey(card('').id): Stamped(true, now)},
+    );
+    final c = make();
+    final results = c.read(aiArtifactStoreProvider)!;
+    await results.write(card('to go', day: 5));
+    await c.read(phoneSyncSettingsProvider.notifier).choose();
+    await c.read(phoneSyncProvider).run();
+    expect(await results.read(card('').id), isNull);
   });
 
   test('**the guard**: choosing a folder forgets the last merge with the '

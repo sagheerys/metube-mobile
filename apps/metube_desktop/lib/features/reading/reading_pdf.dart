@@ -57,6 +57,7 @@ Future<Uint8List> pdfOf({
   required List<ReadingParagraph> paragraphs,
   required List<TranscriptSegment> segments,
   required TextDirection fallback,
+  ExportSummary? summary,
 }) {
   title = withoutMarks(title);
   meta = withoutMarks(meta);
@@ -118,6 +119,31 @@ Future<Uint8List> pdfOf({
           ),
         ),
         pw.Divider(color: quiet, thickness: 0.4, height: 24),
+        if (summary != null) ...[
+          for (final (text, size, colour) in [
+            (summary.heading, 14.0, ink),
+            (withoutMarks(summary.label), 9.0, quiet),
+            (summary.text, 11.0, ink),
+          ])
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(bottom: 6),
+              child: pw.Text(
+                text,
+                textDirection: direction(text),
+                style: styleFor(text, size, colour),
+              ),
+            ),
+          for (final point in summary.points)
+            _paragraph(
+              ReadingParagraph(0, [point.text]),
+              at: point.at,
+              link: timedLink(canonicalUrl, point.at),
+              direction: direction(point.text),
+              style: styleFor(point.text, 10, ink),
+              accent: accent,
+            ),
+          pw.Divider(color: quiet, thickness: 0.4, height: 24),
+        ],
         for (final paragraph in paragraphs)
           _paragraph(
             paragraph,

@@ -2,13 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mt_ai/mt_ai.dart' show ClipCard;
 import 'package:mt_media/mt_media.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../../data/ai/card_data.dart';
 import '../../data/folders_data.dart';
 import '../../shell/context_menu.dart';
 import '../../shell/pill.dart';
+import '../stats/stats_page.dart' show westernDigits;
 import 'reading_export.dart';
 import 'reading_pdf.dart';
 
@@ -87,6 +90,7 @@ class ReadingExportPill extends ConsumerWidget {
     final name = exportName(item.title, form);
     final segments = transcript.segments;
     final fallback = Directionality.of(context);
+    final summary = await _summary(context, ref);
     final String? saved;
     if (form == ReadingExport.pdf) {
       final bytes = await pdfOf(
@@ -97,6 +101,7 @@ class ReadingExportPill extends ConsumerWidget {
         paragraphs: paragraphs,
         segments: segments,
         fallback: fallback,
+        summary: summary,
       );
       saved = await folders.saveBytes(name: name, bytes: bytes);
     } else {
@@ -111,6 +116,7 @@ class ReadingExportPill extends ConsumerWidget {
             canonicalUrl: item.canonicalUrl,
             paragraphs: paragraphs,
             segments: segments,
+            summary: summary,
           ),
         },
       );
@@ -122,6 +128,26 @@ class ReadingExportPill extends ConsumerWidget {
       message: l.desktopExported(name),
       actionLabel: l.desktopShowInFolder,
       onAction: () => unawaited(folders.reveal(saved!)),
+    );
+  }
+
+  /// The clip's summary in the reader's language, when it has one, for
+  /// the Markdown and the PDF; the phone's file and the subtitles carry
+  /// the transcript alone.
+  Future<ExportSummary?> _summary(BuildContext context, WidgetRef ref) async {
+    final made = await ref.read(clipCardProvider(item.canonicalUrl).future);
+    final card = made == null ? null : ClipCard.fromJson(made.data);
+    if (made == null || card == null || !context.mounted) return null;
+    final l = context.mtl;
+    final day = westernDigits(
+      MaterialLocalizations.of(context)
+          .formatShortMonthDay(made.createdAt.toLocal()),
+    );
+    return (
+      heading: l.aiSummary,
+      label: l.aiSummaryMade(made.assistant ?? made.model, day),
+      text: card.summary,
+      points: [for (final p in card.points) (at: p.at, text: p.text)],
     );
   }
 }

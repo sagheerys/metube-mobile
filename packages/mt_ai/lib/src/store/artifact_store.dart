@@ -150,6 +150,14 @@ final class ArtifactStore {
 
   static final _fileName = RegExp(r'^[0-9a-f]{16}\.json$');
 
+  /// The largest result file read: a summary is a few kilobytes, and one
+  /// from the sync folder is checked against the same ceiling.
+  static const largestFile = _largest;
+
+  /// Whether [name] is a result file's name, as [ArtifactId.fileName]
+  /// makes them.
+  static bool isFileName(String name) => _fileName.hasMatch(name);
+
   Directory _dir(String kind) =>
       Directory('${root.path}${Platform.pathSeparator}$kind');
 

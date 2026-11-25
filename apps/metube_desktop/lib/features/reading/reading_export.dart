@@ -69,14 +69,27 @@ String _srtTime(Duration at) {
       '${two(at.inSeconds % 60)},$ms';
 }
 
-/// The article as Markdown: the title, [meta] and the clip's link, then
-/// every paragraph led by its time, which links to that moment.
+/// A clip's summary as it leaves with its transcript: its heading, the
+/// line that says a model wrote it and which, the paragraph, and its
+/// points at their moments. The export is the user's own act, so a
+/// summary kept private on screen goes out here, marked for what it is.
+typedef ExportSummary = ({
+  String heading,
+  String label,
+  String text,
+  List<({Duration at, String text})> points,
+});
+
+/// The article as Markdown: the title, [meta] and the clip's link, its
+/// [summary] when it has one, then every paragraph led by its time, which
+/// links to that moment.
 String markdownOf({
   required String title,
   required String meta,
   required String canonicalUrl,
   required List<ReadingParagraph> paragraphs,
   required List<TranscriptSegment> segments,
+  ExportSummary? summary,
 }) {
   final out = StringBuffer()
     ..writeln('# ${_plain(title)}')
@@ -84,6 +97,25 @@ String markdownOf({
     ..writeln(withoutMarks(meta))
     ..writeln()
     ..writeln('<$canonicalUrl>');
+  if (summary != null) {
+    out
+      ..writeln()
+      ..writeln('## ${_plain(summary.heading)}')
+      ..writeln()
+      ..writeln('_${_plain(withoutMarks(summary.label))}_')
+      ..writeln()
+      ..writeln(_plain(summary.text));
+    if (summary.points.isNotEmpty) out.writeln();
+    for (final point in summary.points) {
+      out.writeln(
+        '- [${mtFormatDuration(point.at)}]'
+        '(${timedLink(canonicalUrl, point.at)}) ${_plain(point.text)}',
+      );
+    }
+    out
+      ..writeln()
+      ..writeln('---');
+  }
   for (final paragraph in paragraphs) {
     final at = segments[paragraph.first].start;
     out

@@ -8,6 +8,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 
 import '../../di.dart';
 import '../ai/privacy_data.dart';
+import '../ai/results_sync.dart';
 import '../library/library_providers.dart';
 import '../playlists/playlists_providers.dart';
 import '../transcripts/transcripts_state.dart';
@@ -100,6 +101,7 @@ class PhoneSync {
         _written = data;
       }
       await _transcripts(folder, myId, others, outcome.snapshot);
+      await syncResults(_ref, folder, myId, others, outcome.snapshot);
       await store.setInt(
         PhoneSyncSettingsNotifier.lastKey,
         now.millisecondsSinceEpoch,

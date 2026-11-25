@@ -168,6 +168,10 @@ class SyncFolder {
   static const libraryFile = 'library.json';
   static const transcriptsFolder = 'transcripts';
 
+  /// What a model made for a clip (a summary, say), each kind in its own
+  /// folder under this one.
+  static const resultsFolder = 'results';
+
   /// A new device's name: its kind, readable in the folder, and a random
   /// part made once and kept.
   static String newDeviceId(String kind, {Random? random}) {
@@ -231,6 +235,26 @@ class SyncFolder {
 
   Future<void> removeTranscript(String deviceId, String name) =>
       storage.remove([deviceId, transcriptsFolder, name]);
+
+  /// The [kind] result files in a device's folder, conflict copies left
+  /// out. [kind] is a plain lower-case word, never a path.
+  Future<List<String>> resultFiles(String deviceId, String kind) async => [
+    for (final name in await storage.files([deviceId, resultsFolder, kind]))
+      if (name.endsWith('.json') && !isConflictCopy(name)) name,
+  ];
+
+  Future<String?> readResult(String deviceId, String kind, String name) =>
+      storage.read([deviceId, resultsFolder, kind, name]);
+
+  Future<void> writeResult(
+    String deviceId,
+    String kind,
+    String name,
+    String text,
+  ) => storage.write([deviceId, resultsFolder, kind, name], text);
+
+  Future<void> removeResult(String deviceId, String kind, String name) =>
+      storage.remove([deviceId, resultsFolder, kind, name]);
 
   /// Removes a device's folder, for "forget this device".
   Future<void> removeDevice(String deviceId) => storage.remove([deviceId]);

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/mt_media.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
@@ -9,6 +10,7 @@ import '../../shell/open_web_link.dart';
 
 import '../../data/ai/card_data.dart';
 import '../../data/ai/privacy_data.dart';
+import '../../data/ai/results_sync.dart';
 import '../../data/ai/translate_jobs.dart';
 import '../../data/library_data.dart';
 import '../../data/lists_data.dart';
@@ -65,9 +67,13 @@ class ClipActions {
     if (_ref.exists(translateJobsProvider)) {
       _ref.read(translateJobsProvider.notifier).forget(url);
     }
-    await _ref
-        .read(aiArtifactStoreProvider)
-        ?.removeWhere((a) => a.id.canonicalUrl == url);
+    final results = _ref.read(aiArtifactStoreProvider);
+    // Marked first, or the other devices would hand its summary back.
+    await forgetResults(_ref.read, [
+      for (final a in await results?.readFor(url) ?? const <Artifact>[])
+        if (SyncResults.kinds.contains(a.id.kind)) a.id,
+    ]);
+    await results?.removeWhere((a) => a.id.canonicalUrl == url);
     _ref.invalidate(cardUrlsProvider);
     // Its transcripts go with it on every synced device, and what was read
     // off its screen here.

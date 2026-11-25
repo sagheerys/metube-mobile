@@ -7,6 +7,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 
 import '../di.dart';
 import 'ai/privacy_data.dart';
+import 'ai/results_sync.dart';
 import 'library_data.dart';
 import 'lists_data.dart';
 import 'saved_searches.dart';
@@ -165,6 +166,7 @@ class EmberSync {
         _written = data;
       }
       await _transcripts(folder, myId, others, outcome.snapshot);
+      await syncResults(_ref, folder, myId, others, outcome.snapshot);
       await store.setInt(
         SyncSettingsNotifier.lastKey,
         now.millisecondsSinceEpoch,

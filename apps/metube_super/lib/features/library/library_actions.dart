@@ -9,6 +9,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 import '../../di.dart';
 import '../ai/card_data.dart';
 import '../ai/privacy_data.dart';
+import '../ai/results_sync.dart';
 import '../ai/translate_jobs.dart';
 import '../settings/auto_backup.dart';
 import '../home/network_gate.dart';
@@ -229,6 +230,8 @@ class LibraryActions {
     if (_ref.exists(translateJobsProvider)) {
       gone.forEach(_ref.read(translateJobsProvider.notifier).forget);
     }
+    // Marked first, or the other devices would hand their summaries back.
+    await forgetClipResults(_ref.read, gone.toSet());
     await _ref
         .read(aiArtifactStoreProvider)
         ?.removeWhere((a) => gone.contains(a.id.canonicalUrl));

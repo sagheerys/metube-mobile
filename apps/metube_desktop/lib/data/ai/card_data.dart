@@ -7,6 +7,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 import '../appearance_data.dart';
 import '../transcripts_data.dart';
 import 'privacy_data.dart';
+import 'results_sync.dart';
 import 'provider_data.dart';
 import 'summary_screen.dart';
 import 'summary_wishes.dart';
@@ -136,10 +137,8 @@ final cardEstimateProvider = FutureProvider.autoDispose
 /// The card as the user changed it by hand: no model writes over it unasked
 /// afterwards.
 Future<void> saveEditedCard(WidgetRef ref, Artifact card, ClipCard edited) =>
-    _write(
-      ref,
-      card.id.canonicalUrl,
-      () async => ref
+    _write(ref, card.id.canonicalUrl, () async {
+      await ref
           .read(aiArtifactStoreProvider)
           ?.write(
             Artifact(
@@ -152,8 +151,10 @@ Future<void> saveEditedCard(WidgetRef ref, Artifact card, ClipCard edited) =>
               promptVersion: card.promptVersion,
               assistant: card.assistant,
             ),
-          ),
-    );
+          );
+      // Edited by hand, it beats every device's copy.
+      await publishResult(ref.read, card.id);
+    });
 
 /// Puts back the card [id] replaced, as it was before.
 Future<void> undoCard(WidgetRef ref, ArtifactId id) => _write(
@@ -162,21 +163,25 @@ Future<void> undoCard(WidgetRef ref, ArtifactId id) => _write(
   () async => ref.read(aiArtifactStoreProvider)?.undo(id),
 );
 
-/// Removes a clip's card in every language, with its earlier versions.
-Future<void> removeCard(WidgetRef ref, String canonicalUrl) => _write(
-  ref,
-  canonicalUrl,
-  () async => ref
-      .read(aiArtifactStoreProvider)
-      ?.removeWhere(
-        (a) => a.id.kind == ClipCard.kind && a.id.canonicalUrl == canonicalUrl,
-      ),
-);
+/// Removes a clip's card in every language, with its earlier versions,
+/// here and on the other devices.
+Future<void> removeCard(WidgetRef ref, String canonicalUrl) =>
+    _write(ref, canonicalUrl, () async {
+      final store = ref.read(aiArtifactStoreProvider);
+      if (store == null) return;
+      bool mine(Artifact a) =>
+          a.id.kind == ClipCard.kind && a.id.canonicalUrl == canonicalUrl;
+      await forgetResults(ref.read, [
+        for (final a in await store.readFor(canonicalUrl))
+          if (mine(a)) a.id,
+      ]);
+      await store.removeWhere(mine);
+    });
 
 Future<void> _write(
   WidgetRef ref,
   String url,
-  Future<Object?> Function() write,
+  Future<void> Function() write,
 ) async {
   await write();
   ref

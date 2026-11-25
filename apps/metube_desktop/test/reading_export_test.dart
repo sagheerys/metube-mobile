@@ -98,6 +98,34 @@ void main() {
     expect(md, contains('[1:02:05]($_url&t=3725s) An hour later.'));
   });
 
+  test('**the guard**: the summary leaves with the transcript, before it, '
+      'saying a model wrote it and which; without one nothing is added', () {
+    String md({ExportSummary? summary}) => markdownOf(
+      title: 'Pools',
+      meta: 'Field Notes',
+      canonicalUrl: _url,
+      paragraphs: paragraphsOf(_segments),
+      segments: _segments,
+      summary: summary,
+    );
+    final withIt = md(
+      summary: (
+        heading: 'Summary',
+        label: 'Made by AI · deepseek-flash · Nov 24',
+        text: 'Two pools and a river.',
+        points: [(at: const Duration(seconds: 10), text: 'The first pool')],
+      ),
+    );
+    expect(withIt, contains('## Summary'));
+    expect(withIt, contains('_Made by AI · deepseek-flash · Nov 24_'));
+    expect(withIt, contains('- [0:10]($_url&t=10s) The first pool'));
+    expect(
+      withIt.indexOf('Two pools and a river.'),
+      lessThan(withIt.indexOf('The first pool goes on here.')),
+    );
+    expect(md(), isNot(contains('##')));
+  });
+
   test('**the guard**: no direction marks reach a file, where they print '
       'as boxes', () {
     expect(

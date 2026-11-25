@@ -5,6 +5,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 import 'ai_ends.dart';
 import 'card_data.dart';
 import 'privacy_data.dart';
+import 'results_sync.dart';
 import 'provider_data.dart';
 
 /// A card being made, or the last attempt that failed.
@@ -79,11 +80,12 @@ class CardJobs extends Notifier<Map<String, CardJob>> {
           blockedBy: AiBlockedBy.aiOff,
         );
       }
+      final language = ref.read(cardLanguageProvider);
       await maker.make(
         clip: clip,
         transcript: transcript,
         screen: screen,
-        language: ref.read(cardLanguageProvider),
+        language: language,
         wishes: await ref.read(summaryWishesProvider.future),
         cancel: cancel,
         replaceEdited: replaceEdited,
@@ -94,6 +96,8 @@ class CardJobs extends Notifier<Map<String, CardJob>> {
         },
       );
       _put(url, null);
+      // To the other devices, where it beats a copy they made before.
+      await publishResult(ref.read, ArtifactId(ClipCard.kind, url, language));
       _ended(clip, started);
     } on AiFailure catch (f) {
       final by = _heldBy[url];

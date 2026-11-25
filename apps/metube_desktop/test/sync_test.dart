@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:metube_desktop/data/ai/privacy_data.dart';
 import 'package:metube_desktop/data/backup_data.dart';
 import 'package:metube_desktop/data/library_data.dart';
 import 'package:metube_desktop/data/lists_data.dart';
@@ -12,6 +13,7 @@ import 'package:metube_desktop/data/sync_data.dart';
 import 'package:metube_desktop/data/transcripts_data.dart';
 import 'package:metube_desktop/di.dart';
 import 'package:metube_desktop/shell/sidebar.dart';
+import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 
@@ -70,20 +72,34 @@ void main() {
     root = Directory.systemTemp.createTempSync('ember_sync_');
     folder = SyncFolder.at('${root.path}/Sync');
   });
-  tearDown(() => root.deleteSync(recursive: true));
+  // Windows may still hold a file just written (an indexer, the virus
+  // scan) for a moment: the temporary folder is asked again, then left.
+  tearDown(() async {
+    for (var i = 0; i < 5; i++) {
+      try {
+        root.deleteSync(recursive: true);
+        return;
+      } on FileSystemException {
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      }
+    }
+  });
 
   group('a run', () {
     late ProviderContainer c;
     late MemoryKeyValueStore store;
     late TranscriptStore transcripts;
+    late ArtifactStore results;
 
     setUp(() async {
       store = MemoryKeyValueStore();
       transcripts = TranscriptStore(Directory('${root.path}/transcripts'));
+      results = ArtifactStore(Directory('${root.path}/results'));
       c = ProviderContainer(
         overrides: [
           keyValueStoreProvider.overrideWithValue(store),
           transcriptStoreProvider.overrideWithValue(transcripts),
+          aiArtifactStoreProvider.overrideWithValue(results),
           loggerProvider.overrideWithValue(
             MTLogger(filePath: '${root.path}/log.txt'),
           ),
@@ -152,6 +168,63 @@ void main() {
       await transcripts.write(talk);
       await c.read(emberSyncProvider).run();
       expect(await transcripts.read(talk.canonicalUrl, 'en'), isNull);
+    });
+
+    Artifact card(String summary, {int day = 20}) => Artifact(
+      id: ArtifactId(ClipCard.kind, _trip, 'ar'),
+      model: 'm',
+      createdAt: DateTime.utc(2026, 11, day),
+      data: ClipCard(
+        summary: summary,
+        basis: const CardBasis(source: 'captions', language: 'en'),
+      ).toJson(),
+    );
+
+    Future<void> phoneFile({Map<String, Stamped<bool>> gone = const {}}) {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      return folder.write(
+        SyncSnapshot(
+          deviceId: _phone,
+          deviceKind: 'phone',
+          writtenAt: now,
+          transcriptsGone: gone,
+        ),
+      );
+    }
+
+    test('**the guard**: a summary made on the phone arrives here, and one '
+        'made here before sync was on goes to the folder', () async {
+      final theirs = card('made on the phone');
+      await folder.writeResult(
+        _phone,
+        ClipCard.kind,
+        theirs.id.fileName,
+        jsonEncode(theirs.toJson()),
+      );
+      await phoneFile();
+      final other = Artifact(
+        id: ArtifactId(ClipCard.kind, _said('mine0000000').canonicalUrl, 'ar'),
+        model: 'm',
+        createdAt: DateTime.utc(2026, 11, 21),
+        data: card('made here').data,
+      );
+      await results.write(other);
+      await c.read(emberSyncProvider).run();
+      final kept = await results.read(theirs.id);
+      expect(ClipCard.fromJson(kept!.data)!.summary, 'made on the phone');
+      final id = c.read(syncSettingsProvider).value!.deviceId!;
+      expect(await folder.resultFiles(id, ClipCard.kind), [other.id.fileName]);
+    });
+
+    test('**the guard**: a summary deleted on the phone leaves this '
+        'computer at the next sync', () async {
+      await results.write(card('to go', day: 5));
+      final now = DateTime.now().millisecondsSinceEpoch;
+      await phoneFile(
+        gone: {SyncResults.goneKey(card('').id): Stamped(true, now)},
+      );
+      await c.read(emberSyncProvider).run();
+      expect(await results.read(card('').id), isNull);
     });
 
     test('**the guard**: choosing a folder forgets the last merge with the '
