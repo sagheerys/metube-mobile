@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_super/di.dart';
 import 'package:metube_super/features/ai/provider_data.dart';
+import 'package:metube_super/features/ai/provider_parts.dart';
 import 'package:metube_super/features/ai/provider_screen.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
@@ -77,20 +78,22 @@ void main() {
         mutex: PrefsMutex(),
       ).save(s, key: key ? AiSecret(_key) : null);
 
-  Widget host({Locale locale = const Locale('en')}) => ProviderScope(
-    overrides: [
-      keyValueStoreProvider.overrideWithValue(prefs),
-      secretStoreProvider.overrideWithValue(secrets),
-      aiTransportProvider.overrideWithValue((_) => replies),
-    ],
-    child: MaterialApp(
-      theme: mtTheme(MTVariant.superApp, Brightness.light),
-      locale: locale,
-      localizationsDelegates: MTLocalizations.localizationsDelegates,
-      supportedLocales: MTLocalizations.supportedLocales,
-      home: const ProviderScreen(),
-    ),
-  );
+  Widget host({Locale locale = const Locale('en'), AiMonth? month}) =>
+      ProviderScope(
+        overrides: [
+          keyValueStoreProvider.overrideWithValue(prefs),
+          secretStoreProvider.overrideWithValue(secrets),
+          aiTransportProvider.overrideWithValue((_) => replies),
+          if (month != null) aiUsageProvider.overrideWith((ref) => month),
+        ],
+        child: MaterialApp(
+          theme: mtTheme(MTVariant.superApp, Brightness.light),
+          locale: locale,
+          localizationsDelegates: MTLocalizations.localizationsDelegates,
+          supportedLocales: MTLocalizations.supportedLocales,
+          home: const ProviderScreen(),
+        ),
+      );
 
   final deepseek = AiProviderSettings(
     templateId: 'deepseek',
@@ -120,11 +123,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<MTLocalizations> open(WidgetTester tester) async {
+  Future<MTLocalizations> open(WidgetTester tester, {AiMonth? month}) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(411, 914);
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(host());
+    await tester.pumpWidget(host(month: month));
     await tester.pumpAndSettle();
     return MTLocalizations.of(tester.element(find.byType(ProviderScreen)));
   }
@@ -224,6 +227,34 @@ void main() {
     final host = mtName('api.deepseek.com');
     expect(find.text(l.aiCheckReachFailed(host)), findsOneWidget);
     expect(find.text(l.aiCheckReach(host)), findsNothing);
+  });
+
+  testWidgets('**the guard**: the month, its bar and its warning are one '
+      'entry of the usage card, with no divider inside it', (tester) async {
+    await saved(deepseek);
+    await prefs.setInt('ai_budget_tokens', 100000);
+    AiMonth spent(int tokens) => AiMonth(
+      {'tags': AiTally(requests: 1, input: tokens)},
+      {'deepseek-flash': AiTally(requests: 1, input: tokens)},
+    );
+    for (final (tokens, box) in [(50000, false), (120000, true)]) {
+      // A fresh scope: a rebuilt one keeps the overrides it started with.
+      await tester.pumpWidget(const SizedBox());
+      final l = await open(tester, month: spent(tokens));
+      final card = find.ancestor(
+        of: find.text(l.aiProviderThisMonthPhone),
+        matching: find.byType(ProviderCard),
+      );
+      await tester.ensureVisible(card);
+      await tester.pumpAndSettle();
+      expect(find.byType(MTWarningBox), box ? findsOneWidget : findsNothing);
+      // One divider: between the month and the cap row below it.
+      expect(
+        find.descendant(of: card, matching: find.byType(Divider)),
+        findsOneWidget,
+        reason: '$tokens tokens',
+      );
+    }
   });
 
   testWidgets('a program on the network: no key, its context, no cap', (

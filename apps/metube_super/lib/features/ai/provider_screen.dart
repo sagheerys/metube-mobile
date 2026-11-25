@@ -334,20 +334,36 @@ class _Usage extends ConsumerWidget {
     return ProviderCard(
       title: l.aiProviderSectionUsage,
       children: [
-        ProviderRow(
-          title: l.aiProviderThisMonthPhone,
-          value: cap != null && !local
-              ? l.aiProviderUsedOfCap(groupedTokens(total), groupedTokens(cap))
-              : l.aiProviderUsedTokens(groupedTokens(total)),
-          hint: hint,
+        // The month, its bar and its warning read as one entry: the card
+        // draws a divider between children, and one between a figure and
+        // its own bar split them (two in a row while the warning was empty).
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ProviderRow(
+              title: l.aiProviderThisMonthPhone,
+              value: cap != null && !local
+                  ? l.aiProviderUsedOfCap(
+                      groupedTokens(total),
+                      groupedTokens(cap),
+                    )
+                  : l.aiProviderUsedTokens(groupedTokens(total)),
+              hint: hint,
+            ),
+            if (used != null && !local) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  MTSpace.md,
+                  0,
+                  MTSpace.md,
+                  MTSpace.sm,
+                ),
+                child: MTProgressBar(value: used.clamp(0, 1).toDouble()),
+              ),
+              CapWarning(used: used, cap: cap, onRaise: () => onCap(cap)),
+            ],
+          ],
         ),
-        if (used != null && !local)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: MTSpace.md),
-            child: MTProgressBar(value: used.clamp(0, 1).toDouble()),
-          ),
-        if (used != null && !local)
-          CapWarning(used: used, cap: cap, onRaise: () => onCap(cap)),
         if (!local)
           ProviderRow(
             title: l.aiProviderCap,
