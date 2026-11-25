@@ -185,12 +185,10 @@ class _Source extends StatelessWidget {
     final p = MTThemeX.of(context).palette;
     // Western digits, as in the moments beside it and the rest of the app:
     // the Arabic date format would mix two numeral systems in one line.
-    final day = MaterialLocalizations.of(context)
-        .formatShortMonthDay(artifact.createdAt.toLocal())
-        .replaceAllMapped(
-          RegExp('[٠-٩]'),
-          (m) => '${m[0]!.codeUnitAt(0) - 0x0660}',
-        );
+    final day = mtWesternDigits(
+      MaterialLocalizations.of(context)
+          .formatShortMonthDay(artifact.createdAt.toLocal()),
+    );
     final language = mtLanguageName(
       Transcript.baseLanguage(card.basis.language),
     );

@@ -6815,6 +6815,19 @@ class MTLocalizationsAr extends MTLocalizations {
   String get transcriptPreviousMatch => 'الموضع السابق';
 
   @override
+  String get transcriptRefetch => 'أعد جلب النص';
+
+  @override
+  String get transcriptRefetchDone => 'جُلب النص من جديد.';
+
+  @override
+  String get transcriptRefetchHint =>
+      'حذفتَ نص هذا المقطع، فلا يُجلب من تلقاء نفسه.';
+
+  @override
+  String get transcriptRefetchNone => 'لا يجد السيرفر نصاً لهذا المقطع.';
+
+  @override
   String transcriptSaidMore(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

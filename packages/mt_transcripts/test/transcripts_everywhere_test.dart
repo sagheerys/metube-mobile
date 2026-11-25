@@ -61,4 +61,30 @@ void main() {
       TranscriptStore.nameFor(_t('bbb').canonicalUrl, 'en'),
     });
   });
+
+  test('**the guard**: "fetch it again" lifts the deletion of the '
+      "clip's languages it names and no other", () async {
+    final url = _t('aaa').canonicalUrl;
+    await store.write(_t('aaa'));
+    await store.write(_t('aaa', language: 'ar'));
+    await store.write(_t('bbb'));
+    await store.removeEverywhere({url, _t('bbb').canonicalUrl}, gone);
+    expect(
+      TranscriptsEverywhere.goneLanguages(await gone.since(), url, [
+        'ar',
+        'en',
+        'fr',
+      ]),
+      ['ar', 'en'],
+    );
+    await TranscriptsEverywhere.allowAgain(url, ['en'], gone);
+    final since = await gone.since();
+    expect(TranscriptsEverywhere.goneLanguages(since, url, ['ar', 'en']), [
+      'ar',
+    ]);
+    expect(
+      since.containsKey(TranscriptStore.nameFor(_t('bbb').canonicalUrl, 'en')),
+      isTrue,
+    );
+  });
 }

@@ -216,6 +216,18 @@ void main() {
     expect(find.text(l.transcriptsManageOrphan), findsOneWidget);
   });
 
+  testWidgets("**the guard**: in Arabic a transcript's date reads in "
+      'Western digits, as the rest of the app writes them', (tester) async {
+    final entries = [for (final t in _kept) TranscriptEntry.of(t, 4200)];
+    await tester.pumpWidget(host(locale: const Locale('ar'), fixed: entries));
+    await tester.pumpAndSettle();
+    final l = MTLocalizations.of(tester.element(find.byType(Scaffold)));
+    await tester.tap(find.text(l.transcriptsManagePlatform));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('20 '), findsWidgets);
+    expect(find.textContaining('٢٠'), findsNothing);
+  });
+
   group('fits every phone, tablet and text size', () {
     final entries = [for (final t in _kept) TranscriptEntry.of(t, 4200)];
 

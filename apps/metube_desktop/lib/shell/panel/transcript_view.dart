@@ -8,6 +8,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../data/transcripts_data.dart';
+import '../../features/clip/transcript_actions.dart';
 import '../../features/reading/reading_find.dart';
 import '../../features/reading/reading_room.dart';
 import '../../data/screen/screen_data.dart';
@@ -15,8 +16,7 @@ import '../../features/screen/screen_switch.dart';
 import '../../features/speech/speech_empty.dart';
 import 'transcript_line.dart';
 
-/// Where Ctrl+F goes while the side panel shows a transcript: its find
-/// bar. The reading room's own comes first; elsewhere the window's search.
+/// Where Ctrl+F goes while the side panel shows a transcript: its find bar.
 final panelFindProvider = Provider<ValueNotifier<VoidCallback?>>((ref) {
   final hook = ValueNotifier<VoidCallback?>(null);
   ref.onDispose(hook.dispose);
@@ -53,7 +53,7 @@ class TranscriptView extends ConsumerWidget {
       player: player,
       findHook: ref.read(panelFindProvider),
       source: speechSourceLine(context, t),
-      sourceAction: t.isSpeech ? SpeechDeleteLink(canonicalUrl: url) : null,
+      sourceAction: TranscriptAction(transcript: t),
     );
     Widget screenLines(ScreenText s) => TranscriptLines(
       key: ValueKey('$url screen'),

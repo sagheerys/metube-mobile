@@ -140,8 +140,8 @@ final readingLanguageProvider = StateProvider.family<String?, String>(
   (ref, canonicalUrl) => null,
 );
 
-/// Deletes what this computer wrote down from one clip's speech, here and
-/// from the sync folder. Subtitles and translations stay: only the speech
+/// Deletes what this computer wrote down from one clip's speech, here, in
+/// the sync folder and on the other devices. Subtitles and translations stay: only the speech
 /// model can hear a clip wrong, and the clip can be transcribed again.
 Future<void> removeSpeech(WidgetRef ref, String canonicalUrl) async {
   final store = ref.read(transcriptStoreProvider);
@@ -150,6 +150,10 @@ Future<void> removeSpeech(WidgetRef ref, String canonicalUrl) async {
     for (final t in await store.readFor(canonicalUrl))
       if (t.isSpeech) t,
   ];
+  // Marked first, so the other devices drop the copies they took of it.
+  await ref.read(transcriptsGoneProvider).mark([
+    for (final t in spoken) TranscriptStore.nameFor(t.canonicalUrl, t.language),
+  ]);
   await store.removeWhere((t) => t.canonicalUrl == canonicalUrl && t.isSpeech);
   for (final t in spoken) {
     await ref.read(emberSyncProvider).unpublish(t);

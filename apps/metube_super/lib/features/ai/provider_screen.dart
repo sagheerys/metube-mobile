@@ -151,8 +151,9 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
     final local = s.local;
     final check = s.check;
     final failure = _lastFailure;
-    final added = MaterialLocalizations.of(context)
-        .formatShortMonthDay(s.addedAt);
+    final added = mtWesternDigits(
+      MaterialLocalizations.of(context).formatShortMonthDay(s.addedAt),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

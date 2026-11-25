@@ -61,6 +61,32 @@ extension TranscriptsEverywhere on TranscriptStore {
     }
   }
 
+  /// The languages among [languages] the user deleted from
+  /// [canonicalUrl]: the clip offers "fetch it again" for them, since
+  /// nothing fetches them on its own.
+  static List<String> goneLanguages(
+    Map<String, int> since,
+    String canonicalUrl,
+    Iterable<String> languages,
+  ) => [
+    for (final language in languages)
+      if (since.containsKey(TranscriptStore.nameFor(canonicalUrl, language)))
+        language,
+  ];
+
+  /// "Fetch it again" for [canonicalUrl] in [languages]: the deletions are
+  /// lifted first, so the fetch that follows keeps what it finds and the
+  /// other devices take it again.
+  static Future<void> allowAgain(
+    String canonicalUrl,
+    Iterable<String> languages,
+    TranscriptsGone gone,
+  ) async {
+    for (final language in languages) {
+      await gone.clear(TranscriptStore.nameFor(canonicalUrl, language));
+    }
+  }
+
   static String _nameOf(Transcript t) =>
       TranscriptStore.nameFor(t.canonicalUrl, t.language);
 }

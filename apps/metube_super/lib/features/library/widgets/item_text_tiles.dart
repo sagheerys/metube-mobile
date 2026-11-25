@@ -5,6 +5,7 @@ import 'package:mt_ui/mt_ui.dart';
 
 import '../../ai/card_data.dart';
 import '../../ai/hear_entry.dart';
+import '../../transcripts/refetch.dart';
 import '../../transcripts/transcript_openers.dart';
 import '../../transcripts/transcripts_state.dart';
 
@@ -27,7 +28,15 @@ class ItemTextTiles extends ConsumerWidget {
     final url = item.canonicalUrl;
     final hasText =
         ref.watch(transcriptIndexProvider).valueOrNull?.contains(url) ?? false;
-    if (!hasText) return HearMenuTile(item: item, host: host);
+    if (!hasText) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RefetchTile(item: item, host: host),
+          HearMenuTile(item: item, host: host),
+        ],
+      );
+    }
     final has = ref.watch(cardUrlsProvider).valueOrNull?.contains(url) ?? false;
     void open({required bool summary}) {
       Navigator.pop(context);

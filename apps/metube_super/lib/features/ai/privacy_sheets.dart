@@ -60,8 +60,10 @@ List<Widget> sentRows(
       ProviderRow(
         title: '${_job(l, s.task)} · ${titles[s.clip] ?? s.clip ?? '—'}',
         value: mtMetaLine([
-          m.formatShortMonthDay(s.at.toLocal()),
-          m.formatTimeOfDay(TimeOfDay.fromDateTime(s.at.toLocal())),
+          mtWesternDigits(m.formatShortMonthDay(s.at.toLocal())),
+          mtWesternDigits(
+            m.formatTimeOfDay(TimeOfDay.fromDateTime(s.at.toLocal())),
+          ),
           l.aiProviderSentLine(_job(l, s.task), s.input + s.output),
           if (withHost) s.host,
         ]),

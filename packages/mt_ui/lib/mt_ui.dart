@@ -11,6 +11,7 @@ export 'src/icons/mt_icon_licenses.dart';
 export 'src/icons/mt_icons.dart';
 export 'src/l10n/app_locale.dart';
 export 'src/l10n/bidi.dart';
+export 'src/l10n/digits.dart';
 export 'src/l10n/file_size.dart';
 export 'src/l10n/l10n.dart';
 export 'src/l10n/language_names.dart';

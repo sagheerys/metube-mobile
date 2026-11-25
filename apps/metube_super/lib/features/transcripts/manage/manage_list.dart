@@ -123,9 +123,11 @@ class _Text extends StatelessWidget {
       mtSpokenLanguageName(entry.language),
       if (entry.source == Transcript.translation && entry.model != null)
         mtLtrRun(entry.model!),
-      local.year == DateTime.now().year
-          ? dates.formatShortMonthDay(local)
-          : dates.formatShortDate(local),
+      mtWesternDigits(
+        local.year == DateTime.now().year
+            ? dates.formatShortMonthDay(local)
+            : dates.formatShortDate(local),
+      ),
     ]);
     return DecoratedBox(
       decoration: BoxDecoration(

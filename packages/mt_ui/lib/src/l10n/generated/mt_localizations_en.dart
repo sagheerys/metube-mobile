@@ -6622,6 +6622,20 @@ class MTLocalizationsEn extends MTLocalizations {
   String get transcriptPreviousMatch => 'Previous match';
 
   @override
+  String get transcriptRefetch => 'Fetch the transcript again';
+
+  @override
+  String get transcriptRefetchDone => 'The transcript was fetched again.';
+
+  @override
+  String get transcriptRefetchHint =>
+      'You deleted this clip\'s transcript, so it is not fetched on its own.';
+
+  @override
+  String get transcriptRefetchNone =>
+      'The server has no transcript for this clip.';
+
+  @override
   String transcriptSaidMore(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

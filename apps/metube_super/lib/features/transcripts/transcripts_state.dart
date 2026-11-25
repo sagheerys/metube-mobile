@@ -153,7 +153,8 @@ class TranscriptsService {
   }
 
   /// Deletes what a model heard on a phone for [canonicalUrl]: the text
-  /// and its translation, here and in the sync folder. Whatever else the
+  /// and its translation, here, in the sync folder and on the other
+  /// devices. Whatever else the
   /// clip keeps stays, and the index is rebuilt for it.
   Future<void> removeHeard(String canonicalUrl) async {
     final store = await _ref.read(transcriptStoreProvider.future);
@@ -161,6 +162,11 @@ class TranscriptsService {
       for (final t in await store.readFor(canonicalUrl))
         if (t.approxTiming) t,
     ];
+    // Marked first, so the other devices drop the copies they took of it.
+    await _ref.read(transcriptsGoneProvider).mark([
+      for (final t in heard)
+        TranscriptStore.nameFor(t.canonicalUrl, t.language),
+    ]);
     await store.removeWhere(
       (t) => t.canonicalUrl == canonicalUrl && t.approxTiming,
     );

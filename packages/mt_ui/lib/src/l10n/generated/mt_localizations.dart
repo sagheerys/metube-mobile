@@ -10532,6 +10532,30 @@ abstract class MTLocalizations {
   /// **'Previous match'**
   String get transcriptPreviousMatch;
 
+  /// No description provided for @transcriptRefetch.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch the transcript again'**
+  String get transcriptRefetch;
+
+  /// No description provided for @transcriptRefetchDone.
+  ///
+  /// In en, this message translates to:
+  /// **'The transcript was fetched again.'**
+  String get transcriptRefetchDone;
+
+  /// No description provided for @transcriptRefetchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You deleted this clip\'s transcript, so it is not fetched on its own.'**
+  String get transcriptRefetchHint;
+
+  /// No description provided for @transcriptRefetchNone.
+  ///
+  /// In en, this message translates to:
+  /// **'The server has no transcript for this clip.'**
+  String get transcriptRefetchNone;
+
   /// No description provided for @transcriptSaidMore.
   ///
   /// In en, this message translates to:

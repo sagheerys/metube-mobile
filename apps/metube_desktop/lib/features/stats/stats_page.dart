@@ -211,10 +211,7 @@ String _countAndSize(MTLocalizations l, int count, int bytes) =>
     mtMetaLine([l.transcriptsClips(count), if (bytes > 0) mtFormatSize(bytes)]);
 
 /// Arabic-Indic digits as the rest of the app writes digits.
-String westernDigits(String text) => text.replaceAllMapped(
-  RegExp('[٠-٩]'),
-  (m) => '${m[0]!.codeUnitAt(0) - 0x0660}',
-);
+String westernDigits(String text) => mtWesternDigits(text);
 
 /// The title, what the page is for, and the library in five figures.
 class _Heading extends StatelessWidget {

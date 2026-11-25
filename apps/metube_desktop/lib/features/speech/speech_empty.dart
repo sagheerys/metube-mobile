@@ -14,6 +14,7 @@ import '../../data/speech/speech_settings.dart';
 import '../../data/speech/speech_setup.dart';
 import '../../data/speech/speech_task.dart';
 import '../../router.dart';
+import '../clip/transcript_actions.dart';
 import '../screen/screen_action.dart';
 import '../stats/stats_page.dart' show westernDigits;
 import 'speech_words.dart';
@@ -45,6 +46,7 @@ class SpeechEmpty extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
+      RefetchOffer(canonicalUrl: canonicalUrl),
       _speech(context, ref),
       if (screenOffer) ...[
         const SizedBox(height: MTSpace.md),
