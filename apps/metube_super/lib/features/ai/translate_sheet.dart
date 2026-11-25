@@ -238,7 +238,7 @@ class TranslateAskSheetState extends ConsumerState<TranslateAskSheet> {
           ),
           const SizedBox(height: MTSpace.lg),
           FilledButton(
-            onPressed: ready == null
+            onPressed: ready == null || refused
                 ? null
                 : () => Navigator.of(context).pop(_to),
             child: Text(
