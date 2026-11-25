@@ -10,6 +10,7 @@ import '../../../data/ai/auto_tags_data.dart';
 import '../../../data/ai/batch_jobs.dart';
 import '../../../data/ai/batch_plan.dart';
 import '../../../data/ai/card_data.dart';
+import '../../../data/ai/folder_rules.dart';
 import '../../../data/ai/translate_data.dart';
 import '../../../shell/context_menu.dart';
 import '../../../shell/pill.dart';
@@ -17,6 +18,7 @@ import '../../../shell/player_controls.dart';
 import '../../clip/translate_dialogs.dart';
 import 'batch_dialog.dart';
 import 'retag_dialog.dart';
+import 'rule_dialog.dart';
 
 /// "AI work" in the library's heading and on a list's page: summarise or
 /// translate every clip of the library, the open folder or the list. Not
@@ -47,6 +49,17 @@ class BatchButton extends ConsumerWidget {
     Future<void> open(BuildContext context) async {
       final box = context.findRenderObject()! as RenderBox;
       final at = box.localToGlobal(box.size.bottomCenter(Offset.zero));
+      // A folder's own rule, under its batches: on with a check, and said
+      // when it has spent its cap for the month.
+      final folder = summary ? folderOfScope(where.scope) : null;
+      final rule = folder == null
+          ? null
+          : (await ref.read(folderRulesProvider.future))[folder];
+      final capped =
+          rule != null &&
+          await ref.read(folderRulesProvider.notifier).spent(folder!) >=
+              rule.cap;
+      if (!context.mounted) return;
       final choice = await showEmberMenu<_Choice>(context, at, [
         if (summary)
           EmberMenuEntry(_Choice.summarise, MTIcons.summary, l.batchSummarise),
@@ -64,6 +77,15 @@ class BatchButton extends ConsumerWidget {
             MTIcons.translate,
             l.batchTranslate,
           ),
+        if (folder != null) ...[
+          const EmberMenuEntry.divider(),
+          EmberMenuEntry(
+            _Choice.rule,
+            rule == null ? null : MTIcons.check,
+            l.batchRuleMenu,
+            note: capped ? l.batchRuleCapped : null,
+          ),
+        ],
       ]);
       if (choice == null || !context.mounted) return;
       await switch (choice) {
@@ -82,6 +104,7 @@ class BatchButton extends ConsumerWidget {
           clips,
         ),
         _Choice.retag => runRetagFlow(context, ref, where, clips),
+        _Choice.rule => toggleFolderRule(context, ref, where, clips),
       };
     }
 
@@ -103,7 +126,7 @@ class BatchButton extends ConsumerWidget {
   }
 }
 
-enum _Choice { summarise, retag, translate }
+enum _Choice { summarise, retag, translate, rule }
 
 /// The language for a translation, then the dialog with its count and
 /// cost, then the batch, whole or its first five.

@@ -7,6 +7,7 @@ import 'package:mt_media/library.dart';
 import 'auto_tag_new_clips.dart';
 import 'batch_plan.dart';
 import 'batch_work.dart';
+import 'folder_rules.dart';
 import 'privacy_data.dart';
 import 'provider_data.dart';
 
@@ -20,7 +21,8 @@ final aiQueueProvider = Provider<AiQueue?>((ref) => null);
 final aiBackgroundProvider = Provider<void>((ref) {
   ref
     ..watch(autoTagNewClipsProvider)
-    ..watch(batchJobsProvider);
+    ..watch(batchJobsProvider)
+    ..watch(folderRuleWorkProvider);
 });
 
 /// A batch and where it stands.
@@ -126,6 +128,12 @@ class BatchJobs extends Notifier<BatchesState> {
     await _refresh();
   }
 
+  /// Picks up jobs queued from elsewhere (a folder's rule).
+  Future<void> wake() async {
+    await _refresh();
+    _pump();
+  }
+
   /// Lets a stopped queue go on, once the user has seen why it stopped.
   Future<void> resumeQueue() async {
     await _queue?.resume();
@@ -149,8 +157,13 @@ class BatchJobs extends Notifier<BatchesState> {
     await _refresh();
   }
 
-  AiQueueRunner _newRunner(AiQueue queue) =>
-      AiQueueRunner(queue, (job, cancel) => runBatchJob(ref, job, cancel));
+  AiQueueRunner _newRunner(AiQueue queue) => AiQueueRunner(
+    queue,
+    (job, cancel) => runBatchJob(ref, job, cancel),
+    // A folder's rule queues automatic work: it counts against the day's
+    // cap and the rest waits for a yes. A batch the user asked for does not.
+    autoPerDay: ref.read(aiProviderStoreProvider).autoPerDay,
+  );
 
   void _pump() {
     final queue = _queue;

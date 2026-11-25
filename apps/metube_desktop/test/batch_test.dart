@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_desktop/data/ai/batch_jobs.dart';
 import 'package:metube_desktop/data/ai/batch_plan.dart';
 import 'package:metube_desktop/data/ai/card_data.dart';
+import 'package:metube_desktop/data/ai/folder_rules.dart';
 import 'package:metube_desktop/data/ai/privacy_data.dart';
 import 'package:metube_desktop/data/ai/provider_data.dart';
 import 'package:metube_desktop/data/library_data.dart';
@@ -299,6 +300,50 @@ void main() {
       return v.isNotEmpty && v.single.counts.finished;
     });
     expect(c.read(batchJobsProvider).views.single.counts.done, 2);
+  });
+
+  Future<void> rule(String since, {int cap = 200000}) => kv.setString(
+    FolderRules.key,
+    jsonEncode({
+      'Courses': {'since': since, 'model': 'deepseek-flash', 'cap': cap},
+    }),
+  );
+
+  test('**the guard**: a folder\'s rule summarises its new clips that have '
+      'a text, by itself, and no other folder\'s', () async {
+    await rule('2026-11-01T00:00:00Z');
+    final c = open();
+    await c.read(aiProviderStateProvider.future);
+    c.read(folderRuleWorkProvider);
+    await settle(c, () => wire.asked >= 2);
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    // a1 and a2 have texts; a3 has none; k1 is in another folder.
+    expect(wire.asked, 2);
+    for (final id in ['a1', 'a2']) {
+      expect(
+        await results.read(ArtifactId(ClipCard.kind, _u(id), 'en')),
+        isNotNull,
+      );
+    }
+    final spent = await c.read(folderRulesProvider.notifier).spent('Courses');
+    expect(spent, greaterThan(0), reason: 'counted against its own cap');
+  });
+
+  test('**the guard**: a rule leaves the clips that came before it, and '
+      'stops at its own cap', () async {
+    await rule('2026-11-30T00:00:00Z');
+    final before = open();
+    await before.read(aiProviderStateProvider.future);
+    before.read(folderRuleWorkProvider);
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    expect(wire.asked, 0, reason: 'older than the rule');
+    before.dispose();
+    await rule('2026-11-01T00:00:00Z', cap: 1);
+    final capped = open();
+    await capped.read(aiProviderStateProvider.future);
+    capped.read(folderRuleWorkProvider);
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    expect(wire.asked, 0, reason: 'a clip costs more than the cap');
   });
 
   test('**the guard**: "stop all AI" holds a batch, and it goes on when AI '

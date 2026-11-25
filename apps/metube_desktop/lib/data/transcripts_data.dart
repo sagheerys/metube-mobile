@@ -42,10 +42,15 @@ Future<void> keepTranscript(
   if (fetched) unawaited(ref.read(emberSyncProvider).publish(transcript));
 }
 
+/// Counts the transcripts kept this session, for work that waits on a
+/// clip's text arriving (a folder's "summarise every new clip").
+final transcriptArrivalsProvider = StateProvider<int>((ref) => 0);
+
 /// Adds a transcript already on disk to the search index when the index is
 /// built. One still being built is started again, since it may have read
 /// the folder before this file was in it.
 void noteTranscript(Ref ref, Transcript transcript) {
+  ref.read(transcriptArrivalsProvider.notifier).state++;
   if (!ref.exists(transcriptIndexProvider)) return;
   final index = ref.read(transcriptIndexProvider);
   if (index.valueOrNull case final built?) {

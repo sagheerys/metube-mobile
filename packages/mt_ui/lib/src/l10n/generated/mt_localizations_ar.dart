@@ -2153,6 +2153,77 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
+  String get batchRuleCap => 'سقف القاعدة';
+
+  @override
+  String get batchRuleCapNote =>
+      'عند بلوغه تقف القاعدة وحدها حتى الشهر التالي.';
+
+  @override
+  String batchRuleCapValue(String tokens) {
+    return '$tokens توكن في الشهر';
+  }
+
+  @override
+  String get batchRuleCapped => 'بلغت سقفها';
+
+  @override
+  String batchRuleCostValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'يُحسب لكل مقطع حين يصل. دخل المجلد $count مقطع في آخر ثلاثين يوماً.',
+      many:
+          'يُحسب لكل مقطع حين يصل. دخل المجلد $count مقطعاً في آخر ثلاثين يوماً.',
+      few:
+          'يُحسب لكل مقطع حين يصل. دخل المجلد $count مقاطع في آخر ثلاثين يوماً.',
+      two: 'يُحسب لكل مقطع حين يصل. دخل المجلد مقطعان في آخر ثلاثين يوماً.',
+      one: 'يُحسب لكل مقطع حين يصل. دخل المجلد مقطع واحد في آخر ثلاثين يوماً.',
+      zero: 'يُحسب لكل مقطع حين يصل. لم يدخل المجلد مقطع في آخر ثلاثين يوماً.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get batchRuleDay => 'في اليوم';
+
+  @override
+  String batchRuleDayValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'داخلة في حدّ العمل التلقائي: حتى $count مقطع في اليوم، وما زاد ينتظر موافقتك.',
+      many:
+          'داخلة في حدّ العمل التلقائي: حتى $count مقطعاً في اليوم، وما زاد ينتظر موافقتك.',
+      few:
+          'داخلة في حدّ العمل التلقائي: حتى $count مقاطع في اليوم، وما زاد ينتظر موافقتك.',
+      two: 'داخلة في حدّ العمل التلقائي: حتى مقطعين في اليوم، وما زاد ينتظر موافقتك.',
+      one: 'داخلة في حدّ العمل التلقائي: حتى مقطع واحد في اليوم، وما زاد ينتظر موافقتك.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get batchRuleGo => 'فعّل القاعدة';
+
+  @override
+  String get batchRuleMenu => 'لخّص كل جديد في هذا المجلد';
+
+  @override
+  String batchRuleTitle(String where) {
+    return 'تلخيص كل جديد في $where';
+  }
+
+  @override
+  String get batchRuleWhen => 'متى';
+
+  @override
+  String get batchRuleWhenValue =>
+      'كل مقطع جديد يدخل هذا المجلد يُلخَّص حين يصل نصه، بلا سؤال.';
+
+  @override
   String get batchRunningNow => 'يعمل الآن';
 
   @override

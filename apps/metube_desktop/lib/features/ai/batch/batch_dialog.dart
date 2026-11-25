@@ -125,7 +125,7 @@ class _BatchDialogState extends ConsumerState<BatchDialog> {
                   '',
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: _ModelPill(
+                    child: BatchModelPill(
                       model: plan.model,
                       onTap: () => unawaited(_pickModel()),
                     ),
@@ -217,8 +217,8 @@ class BatchFact extends StatelessWidget {
 
 /// The model, and the way to choose another: a plain pill, since the pill
 /// of the toolbars measures its room, which a dialog's content may not.
-class _ModelPill extends StatelessWidget {
-  const _ModelPill({required this.model, required this.onTap});
+class BatchModelPill extends StatelessWidget {
+  const BatchModelPill({super.key, required this.model, required this.onTap});
 
   final String model;
   final VoidCallback onTap;

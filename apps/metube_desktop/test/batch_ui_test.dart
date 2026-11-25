@@ -6,12 +6,15 @@ import 'package:metube_desktop/data/ai/auto_tags_data.dart';
 import 'package:metube_desktop/data/ai/batch_jobs.dart';
 import 'package:metube_desktop/data/ai/batch_plan.dart';
 import 'package:metube_desktop/data/ai/card_data.dart';
+import 'package:metube_desktop/data/ai/folder_rules.dart';
 import 'package:metube_desktop/data/ai/provider_data.dart';
 import 'package:metube_desktop/data/ai/translate_data.dart';
 import 'package:metube_desktop/features/ai/batch/batch_button.dart';
 import 'package:metube_desktop/features/ai/batch/batch_dialog.dart';
 import 'package:metube_desktop/features/ai/batch/batch_line.dart';
 import 'package:metube_desktop/features/ai/batch/batch_running.dart';
+import 'package:metube_desktop/features/ai/batch/retag_dialog.dart';
+import 'package:metube_desktop/features/ai/batch/rule_dialog.dart';
 import 'package:metube_desktop/features/settings/provider/provider_usage.dart';
 import 'package:metube_desktop/shell/player_controls.dart';
 import 'package:mt_ai/mt_ai.dart';
@@ -44,6 +47,20 @@ final class _Fixed extends BatchJobs {
 
   @override
   BatchesState build() => fixed;
+}
+
+/// The folders' rules as a test sets them, with what each spent.
+final class _Rules extends FolderRules {
+  _Rules(this.rules, this.spentNow);
+
+  final Map<String, FolderRule> rules;
+  final int spentNow;
+
+  @override
+  Future<Map<String, FolderRule>> build() async => rules;
+
+  @override
+  Future<int> spent(String folder) async => spentNow;
 }
 
 /// Automatic tags on or off, nothing read from storage.
@@ -404,6 +421,51 @@ void main() {
     expect(find.text(l.batchRetagOff), findsNothing);
   });
 
+  testWidgets('**the guard**: a folder has its "summarise every new clip", '
+      'said when its cap is spent; the whole library has none', (tester) async {
+    Future<MTLocalizations> menu(
+      BatchWhere where, {
+      Map<String, FolderRule> rules = const {},
+      int spent = 0,
+    }) async {
+      await tester.pumpWidget(
+        _host(
+          BatchButton(where: where, clips: const []),
+          overrides: [
+            cardProviderProvider.overrideWithValue(
+              CardProvider(
+                AiProviderSettings(
+                  templateId: 'deepseek',
+                  address: 'https://api.deepseek.com',
+                  addedAt: DateTime(2026, 11, 25),
+                ),
+                'deepseek-flash',
+              ),
+            ),
+            translateModelProvider.overrideWithValue(null),
+            autoTagModelProvider.overrideWithValue(null),
+            folderRulesProvider.overrideWith(() => _Rules(rules, spent)),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(EmberPlayerControl));
+      await tester.pumpAndSettle();
+      return _l(tester);
+    }
+
+    var l = await menu(_courses);
+    expect(find.text(l.batchRuleMenu), findsOneWidget);
+    expect(find.text(l.batchRuleCapped), findsNothing);
+    final on = {
+      'Courses': (since: DateTime(2026, 11, 1), model: 'm', cap: 1000),
+    };
+    l = await menu(_courses, rules: on, spent: 1000);
+    expect(find.text(l.batchRuleCapped), findsOneWidget);
+    l = await menu((scope: 'library', label: ''));
+    expect(find.text(l.batchRuleMenu), findsNothing);
+  });
+
   testWidgets('**the guard**: the "tag again" line follows its run, here '
       'and nowhere else', (tester) async {
     Future<MTLocalizations> line(
@@ -448,6 +510,28 @@ void main() {
     tester,
   ) async {
     await expectNoOverflow(tester, () => _host(BatchDialog(plan: _plan())));
+    await expectNoOverflow(
+      tester,
+      () => _host(
+        const RetagDialog(
+          where: _courses,
+          clips: 96,
+          tokens: 48000,
+          private: 4,
+        ),
+      ),
+    );
+    await expectNoOverflow(
+      tester,
+      () => _host(
+        const RuleDialog(
+          where: _courses,
+          model: 'claude-haiku-5-5',
+          perDay: 50,
+          recent: 14,
+        ),
+      ),
+    );
     await expectNoOverflow(
       tester,
       () => _host(

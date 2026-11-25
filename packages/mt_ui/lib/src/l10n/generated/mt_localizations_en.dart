@@ -2080,6 +2080,67 @@ class MTLocalizationsEn extends MTLocalizations {
   }
 
   @override
+  String get batchRuleCap => 'Rule\'s cap';
+
+  @override
+  String get batchRuleCapNote =>
+      'When it is reached, the rule alone stops until next month.';
+
+  @override
+  String batchRuleCapValue(String tokens) {
+    return '$tokens tokens a month';
+  }
+
+  @override
+  String get batchRuleCapped => 'Its cap is spent';
+
+  @override
+  String batchRuleCostValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Worked out for each clip as it arrives. $count clips came into the folder in the last thirty days.',
+      one: 'Worked out for each clip as it arrives. 1 clip came into the folder in the last thirty days.',
+      zero: 'Worked out for each clip as it arrives. No clip came into the folder in the last thirty days.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get batchRuleDay => 'A day';
+
+  @override
+  String batchRuleDayValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Within the daily limit on automatic work: up to $count clips a day; beyond that waits for your approval.',
+      one: 'Within the daily limit on automatic work: up to 1 clip a day; beyond that waits for your approval.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get batchRuleGo => 'Turn the rule on';
+
+  @override
+  String get batchRuleMenu => 'Summarise every new clip in this folder';
+
+  @override
+  String batchRuleTitle(String where) {
+    return 'Summarise every new clip in $where';
+  }
+
+  @override
+  String get batchRuleWhen => 'When';
+
+  @override
+  String get batchRuleWhenValue =>
+      'Each new clip that comes into this folder is summarised once its text arrives, without asking.';
+
+  @override
   String get batchRunningNow => 'Running now';
 
   @override

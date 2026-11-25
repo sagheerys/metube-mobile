@@ -3284,6 +3284,78 @@ abstract class MTLocalizations {
   /// **'Tag {where} again'**
   String batchRetagTitle(String where);
 
+  /// No description provided for @batchRuleCap.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule\'s cap'**
+  String get batchRuleCap;
+
+  /// No description provided for @batchRuleCapNote.
+  ///
+  /// In en, this message translates to:
+  /// **'When it is reached, the rule alone stops until next month.'**
+  String get batchRuleCapNote;
+
+  /// No description provided for @batchRuleCapValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{tokens} tokens a month'**
+  String batchRuleCapValue(String tokens);
+
+  /// No description provided for @batchRuleCapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Its cap is spent'**
+  String get batchRuleCapped;
+
+  /// No description provided for @batchRuleCostValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Worked out for each clip as it arrives. No clip came into the folder in the last thirty days.} =1{Worked out for each clip as it arrives. 1 clip came into the folder in the last thirty days.} other{Worked out for each clip as it arrives. {count} clips came into the folder in the last thirty days.}}'**
+  String batchRuleCostValue(int count);
+
+  /// No description provided for @batchRuleDay.
+  ///
+  /// In en, this message translates to:
+  /// **'A day'**
+  String get batchRuleDay;
+
+  /// No description provided for @batchRuleDayValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Within the daily limit on automatic work: up to 1 clip a day; beyond that waits for your approval.} other{Within the daily limit on automatic work: up to {count} clips a day; beyond that waits for your approval.}}'**
+  String batchRuleDayValue(int count);
+
+  /// No description provided for @batchRuleGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the rule on'**
+  String get batchRuleGo;
+
+  /// No description provided for @batchRuleMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarise every new clip in this folder'**
+  String get batchRuleMenu;
+
+  /// No description provided for @batchRuleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarise every new clip in {where}'**
+  String batchRuleTitle(String where);
+
+  /// No description provided for @batchRuleWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get batchRuleWhen;
+
+  /// No description provided for @batchRuleWhenValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Each new clip that comes into this folder is summarised once its text arrives, without asking.'**
+  String get batchRuleWhenValue;
+
   /// No description provided for @batchRunningNow.
   ///
   /// In en, this message translates to:
