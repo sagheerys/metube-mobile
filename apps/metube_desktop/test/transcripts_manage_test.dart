@@ -92,8 +92,17 @@ void main() {
       Directory('${dir.path}${Platform.pathSeparator}ai'),
     );
   });
-  tearDown(() {
-    if (dir.existsSync()) dir.deleteSync(recursive: true);
+  // Windows may still hold a file just written for a moment: the
+  // temporary folder is asked again, then left.
+  tearDown(() async {
+    for (var i = 0; i < 5; i++) {
+      try {
+        if (dir.existsSync()) dir.deleteSync(recursive: true);
+        return;
+      } on FileSystemException {
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      }
+    }
   });
 
   List<Override> common() => [
@@ -177,9 +186,12 @@ void main() {
     final cards = (await tester.runAsync(() => results.readAll().toList()))!;
     expect(cards.single.id.canonicalUrl, _talk);
     final gone = TranscriptsGone(store: h.store, mutex: PrefsMutex());
-    expect((await tester.runAsync(gone.since))!.keys, [
+    // The transcript, and the summary made from it, so no device hands
+    // either back.
+    expect((await tester.runAsync(gone.since))!.keys, {
       TranscriptStore.nameFor(_song, 'en'),
-    ]);
+      SyncResults.goneKey(_card(_song, Transcript.speech).id),
+    });
     expect(find.text(l.transcriptsManageDeleted(one)), findsNothing);
     expect(
       find.text(

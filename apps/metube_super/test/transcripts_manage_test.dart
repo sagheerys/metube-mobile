@@ -185,9 +185,12 @@ void main() {
     final cards = (await tester.runAsync(() => results.readAll().toList()))!;
     expect(cards.single.id.canonicalUrl, _talk);
     final gone = TranscriptsGone(store: prefs, mutex: PrefsMutex());
-    expect((await tester.runAsync(gone.since))!.keys, [
+    // The transcript, and the summary made from it, so no device hands
+    // either back.
+    expect((await tester.runAsync(gone.since))!.keys, {
       TranscriptStore.nameFor(_song, 'en'),
-    ]);
+      SyncResults.goneKey(_card(_song, Transcript.speech).id),
+    });
   });
 
   testWidgets('**the guard**: "delete every machine-made one" leaves the '
