@@ -5945,6 +5945,71 @@ class MTLocalizationsAr extends MTLocalizations {
   String get previous => 'السابق';
 
   @override
+  String processingHearFailed(String reason) {
+    return 'لم يتمّ السماع · $reason';
+  }
+
+  @override
+  String get processingHeard => 'سُمع';
+
+  @override
+  String get processingHearing => 'يسمع المقطع على الجوال';
+
+  @override
+  String get processingOpen => 'افتح';
+
+  @override
+  String get processingSection => 'قيد المعالجة';
+
+  @override
+  String get processingStop => 'أوقف';
+
+  @override
+  String get processingSummarised => 'لُخّص';
+
+  @override
+  String get processingSummarising => 'يُلخَّص';
+
+  @override
+  String processingSummarisingPart(int step, int steps) {
+    return 'يُلخَّص · الجزء $step من $steps';
+  }
+
+  @override
+  String processingSummaryFailed(String reason) {
+    return 'لم يتمّ التلخيص · $reason';
+  }
+
+  @override
+  String get processingTagged => 'اقتُرحت وسومه';
+
+  @override
+  String get processingTagging => 'تُقترح وسومه';
+
+  @override
+  String processingTagsFailed(String reason) {
+    return 'لم تُقترح الوسوم · $reason';
+  }
+
+  @override
+  String processingTranslateFailed(String reason) {
+    return 'لم تتمّ الترجمة · $reason';
+  }
+
+  @override
+  String get processingTranslated => 'تُرجم';
+
+  @override
+  String processingTranslating(String language, int done, int total) {
+    return 'يُترجَم إلى $language · $done من $total';
+  }
+
+  @override
+  String processingTranslatingStart(String language) {
+    return 'يُترجَم إلى $language';
+  }
+
+  @override
   String get pullingToDevice => 'جارٍ الحفظ في الجهاز…';
 
   @override

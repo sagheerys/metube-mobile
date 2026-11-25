@@ -4,6 +4,8 @@ import 'package:mt_core/mt_core.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../../di.dart';
+import '../../ai/processing_rows.dart';
+import '../../ai/processing_section.dart';
 import '../../home/add_flow.dart';
 import '../server_failures.dart';
 import '../device_pulls.dart';
@@ -86,6 +88,7 @@ class _DownloadsSheetState extends ConsumerState<_DownloadsSheet> {
     // Super alone: Lite's copy of this sheet has no copies to the phone
     // outside its download tasks.
     final phone = ref.watch(devicePullsProvider).values.toList();
+    final processing = ref.watch(processingRowsProvider).isNotEmpty;
 
     Widget section(
       String title,
@@ -192,7 +195,8 @@ class _DownloadsSheetState extends ConsumerState<_DownloadsSheet> {
         shown.isEmpty &&
         serverFailed.isEmpty &&
         finishing.isEmpty &&
-        phone.isEmpty;
+        phone.isEmpty &&
+        !processing;
     if (nothing && !_framed) {
       return Padding(
         padding: EdgeInsets.fromLTRB(
@@ -267,6 +271,7 @@ class _DownloadsSheetState extends ConsumerState<_DownloadsSheet> {
                             key: _failuresKey,
                             items: serverFailed,
                           ),
+                        const ProcessingSection(),
                       ],
                     ),
             ),

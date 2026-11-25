@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mt_ui/mt_ui.dart';
 import 'package:mt_media/library.dart';
+import 'package:mt_ui/mt_ui.dart';
 
+import '../../ai/processing_rows.dart';
 import '../../playlists/add_to_playlist_sheet.dart';
 import '../../tags/item_tags_sheet.dart';
 import '../library_providers.dart';
@@ -55,7 +56,12 @@ AppBar libraryMainBar(
       IconButton(
         tooltip: l10n.activeDownloadsSheet,
         onPressed: () => showDownloadsSheet(context),
-        icon: MTDownloadsIcon(active: activeCount),
+        icon: MTDownloadsIcon(
+          active: activeCount,
+          processing: ref.watch(
+            processingRowsProvider.select((rows) => rows.any((r) => r.running)),
+          ),
+        ),
       ),
       // One button for sorting, the view mode and the filters that have
       // no row of their own; a dot while one of those is on.

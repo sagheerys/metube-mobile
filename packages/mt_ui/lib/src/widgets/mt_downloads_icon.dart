@@ -24,10 +24,18 @@ import '../icons/mt_icons.dart';
 /// identity's rules: no bounce, durations and curves from [MTMotion], and
 /// perfectly still when the system asks to reduce motion.
 class MTDownloadsIcon extends StatefulWidget {
-  const MTDownloadsIcon({super.key, required this.active});
+  const MTDownloadsIcon({
+    super.key,
+    required this.active,
+    this.processing = false,
+  });
 
   /// How many downloads are running.
   final int active;
+
+  /// Other work under way in the same sheet (a translation, say): a small
+  /// still dot, while the arrow keeps moving for downloads alone.
+  final bool processing;
 
   /// One drop: long enough to read as calm, short enough to read as busy.
   static const Duration period = Duration(milliseconds: 1600);
@@ -83,31 +91,35 @@ class _MTDownloadsIconState extends State<MTDownloadsIcon>
   @override
   Widget build(BuildContext context) {
     final p = MTThemeX.of(context).palette;
+    final counting = widget.active > 0;
     return Badge(
-      isLabelVisible: widget.active > 0,
-      label: AnimatedSwitcher(
-        duration: _still
-            ? Duration.zero
-            : _desktop
-            ? MTMotion.tap
-            : MTMotion.page,
-        switchInCurve: MTMotion.entrance,
-        switchOutCurve: MTMotion.exit,
-        // On a phone the new count rises from below.
-        transitionBuilder: _desktop
-            ? AnimatedSwitcher.defaultTransitionBuilder
-            : (child, animation) => FadeTransition(
-                opacity: animation,
-                child: SlideTransition(
-                  position: Tween(
-                    begin: const Offset(0, 0.6),
-                    end: Offset.zero,
-                  ).animate(animation),
-                  child: child,
-                ),
-              ),
-        child: Text('${widget.active}', key: ValueKey(widget.active)),
-      ),
+      isLabelVisible: counting || widget.processing,
+      // No label is the small dot.
+      label: !counting
+          ? null
+          : AnimatedSwitcher(
+              duration: _still
+                  ? Duration.zero
+                  : _desktop
+                  ? MTMotion.tap
+                  : MTMotion.page,
+              switchInCurve: MTMotion.entrance,
+              switchOutCurve: MTMotion.exit,
+              // On a phone the new count rises from below.
+              transitionBuilder: _desktop
+                  ? AnimatedSwitcher.defaultTransitionBuilder
+                  : (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween(
+                          begin: const Offset(0, 0.6),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
+                    ),
+              child: Text('${widget.active}', key: ValueKey(widget.active)),
+            ),
       backgroundColor: p.accent,
       textColor: p.onAccent,
       // **Only the arrow moves; the line under it stays** (field report

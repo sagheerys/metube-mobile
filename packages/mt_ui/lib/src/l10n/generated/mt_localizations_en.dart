@@ -5779,6 +5779,71 @@ class MTLocalizationsEn extends MTLocalizations {
   String get previous => 'Previous';
 
   @override
+  String processingHearFailed(String reason) {
+    return 'Listening stopped · $reason';
+  }
+
+  @override
+  String get processingHeard => 'Heard';
+
+  @override
+  String get processingHearing => 'Listening on this phone';
+
+  @override
+  String get processingOpen => 'Open';
+
+  @override
+  String get processingSection => 'Processing';
+
+  @override
+  String get processingStop => 'Stop';
+
+  @override
+  String get processingSummarised => 'Summarised';
+
+  @override
+  String get processingSummarising => 'Summarising';
+
+  @override
+  String processingSummarisingPart(int step, int steps) {
+    return 'Summarising · part $step of $steps';
+  }
+
+  @override
+  String processingSummaryFailed(String reason) {
+    return 'Summary stopped · $reason';
+  }
+
+  @override
+  String get processingTagged => 'Tags suggested';
+
+  @override
+  String get processingTagging => 'Suggesting tags';
+
+  @override
+  String processingTagsFailed(String reason) {
+    return 'Tags stopped · $reason';
+  }
+
+  @override
+  String processingTranslateFailed(String reason) {
+    return 'Translation stopped · $reason';
+  }
+
+  @override
+  String get processingTranslated => 'Translated';
+
+  @override
+  String processingTranslating(String language, int done, int total) {
+    return 'Translating into $language · $done of $total';
+  }
+
+  @override
+  String processingTranslatingStart(String language) {
+    return 'Translating into $language';
+  }
+
+  @override
   String get pullingToDevice => 'Saving to device…';
 
   @override

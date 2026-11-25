@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../data/downloads_data.dart';
+import '../ai/processing_panel.dart';
 import 'download_glyph.dart';
 import 'downloads_panel.dart';
 
@@ -46,6 +47,22 @@ class DownloadsButton extends ConsumerWidget {
                   top: -MTSpace.xs,
                   end: -MTSpace.sm,
                   child: ExcludeSemantics(child: _Count(active)),
+                )
+              else if (ref.watch(processingRunningProvider))
+                PositionedDirectional(
+                  top: -MTSpace.xxs,
+                  end: -MTSpace.xxs,
+                  child: ExcludeSemantics(
+                    child: Container(
+                      width: MTSpace.sm,
+                      height: MTSpace.sm,
+                      decoration: BoxDecoration(
+                        color: p.accent,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: p.bg, width: MTSpace.xxs / 2),
+                      ),
+                    ),
+                  ),
                 ),
             ],
           ),

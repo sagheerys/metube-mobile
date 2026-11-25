@@ -9170,6 +9170,108 @@ abstract class MTLocalizations {
   /// **'Previous'**
   String get previous;
 
+  /// No description provided for @processingHearFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening stopped · {reason}'**
+  String processingHearFailed(String reason);
+
+  /// No description provided for @processingHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'Heard'**
+  String get processingHeard;
+
+  /// No description provided for @processingHearing.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening on this phone'**
+  String get processingHearing;
+
+  /// No description provided for @processingOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get processingOpen;
+
+  /// No description provided for @processingSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get processingSection;
+
+  /// No description provided for @processingStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get processingStop;
+
+  /// No description provided for @processingSummarised.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarised'**
+  String get processingSummarised;
+
+  /// No description provided for @processingSummarising.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarising'**
+  String get processingSummarising;
+
+  /// No description provided for @processingSummarisingPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarising · part {step} of {steps}'**
+  String processingSummarisingPart(int step, int steps);
+
+  /// No description provided for @processingSummaryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary stopped · {reason}'**
+  String processingSummaryFailed(String reason);
+
+  /// No description provided for @processingTagged.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags suggested'**
+  String get processingTagged;
+
+  /// No description provided for @processingTagging.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggesting tags'**
+  String get processingTagging;
+
+  /// No description provided for @processingTagsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags stopped · {reason}'**
+  String processingTagsFailed(String reason);
+
+  /// No description provided for @processingTranslateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation stopped · {reason}'**
+  String processingTranslateFailed(String reason);
+
+  /// No description provided for @processingTranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'Translated'**
+  String get processingTranslated;
+
+  /// No description provided for @processingTranslating.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating into {language} · {done} of {total}'**
+  String processingTranslating(String language, int done, int total);
+
+  /// No description provided for @processingTranslatingStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating into {language}'**
+  String processingTranslatingStart(String language);
+
   /// No description provided for @pullingToDevice.
   ///
   /// In en, this message translates to:

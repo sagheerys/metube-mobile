@@ -8,10 +8,9 @@ import 'package:mt_ui/mt_ui.dart';
 import '../../data/downloads_data.dart';
 import '../../data/folders_data.dart';
 import '../../data/local_copies.dart';
-import '../../data/speech/speech_queue.dart';
 import '../../shell/section_header.dart';
 import '../add/links_view.dart';
-import '../speech/speech_panel_section.dart';
+import '../ai/processing_panel.dart';
 import 'panel_line.dart';
 
 /// The downloads, opened from the button above the content and drawn at
@@ -57,7 +56,7 @@ class DownloadsPanel extends ConsumerWidget {
     final engine = ref.watch(downloadEngineProvider);
     final tasks = ref.watch(engineTasksProvider).valueOrNull ?? const [];
     final copies = ref.watch(localCopiesProvider);
-    final speech = SpeechPanelSection.shown(ref.watch(speechQueueProvider));
+    final processing = ProcessingPanelSection.shown(ref);
     final working = [
       for (final t in tasks)
         if (!t.isFinished && t.phase != TaskPhase.queued) t,
@@ -72,19 +71,19 @@ class DownloadsPanel extends ConsumerWidget {
     ];
     // Only lines the panel shows: a clip the server finished has no line
     // here, so it never offers to hide what cannot be seen.
-    final finished = copies.any((c) => !c.isActive) || speech.finished;
+    final finished = copies.any((c) => !c.isActive) || processing.finished;
     final empty =
         working.isEmpty &&
         waiting.isEmpty &&
         failed.isEmpty &&
         copies.isEmpty &&
-        !speech.any;
+        !processing.any;
 
     // Hides finished lines from this panel; nothing is deleted, here or on
     // the server.
     void clearFinished() {
       ref.read(localCopiesProvider.notifier).clearFinished();
-      ref.read(speechQueueProvider.notifier).clearFinished();
+      ProcessingPanelSection.clearFinished(ref);
       for (final t in tasks) {
         if (t.isFinished && t.phase != TaskPhase.failed) engine?.forget(t.id);
       }
@@ -171,7 +170,7 @@ class DownloadsPanel extends ConsumerWidget {
                               },
                       ),
                   ],
-                  const SpeechPanelSection(),
+                  const ProcessingPanelSection(),
                 ],
               ),
             ),

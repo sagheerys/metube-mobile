@@ -39,7 +39,7 @@ class AiEnds extends Notifier<AiEnd?> {
     if (failure?.blockedBy case AiBlockedBy.aiOff || AiBlockedBy.localOnly) {
       return;
     }
-    state = (
+    final end = (
       work: work,
       canonicalUrl: canonicalUrl,
       title: title,
@@ -47,5 +47,29 @@ class AiEnds extends Notifier<AiEnd?> {
       failure: failure,
       language: language,
     );
+    ref.read(aiDoneProvider.notifier).add(end);
+    state = end;
   }
+}
+
+/// The work that ended since the user last cleared it, the newest first,
+/// for "Processing" in the downloads panel: what finished stays there with
+/// a way to open it until "Clear finished", as transcription does.
+final aiDoneProvider = NotifierProvider<AiDone, List<AiEnd>>(AiDone.new);
+
+class AiDone extends Notifier<List<AiEnd>> {
+  /// Enough for a long session; the oldest go first.
+  static const kept = 20;
+
+  @override
+  List<AiEnd> build() => const [];
+
+  /// [end] replaces an earlier one of the same work on the same clip.
+  void add(AiEnd end) => state = [
+    end,
+    for (final e in state)
+      if (e.work != end.work || e.canonicalUrl != end.canonicalUrl) e,
+  ].take(kept).toList();
+
+  void clear() => state = const [];
 }

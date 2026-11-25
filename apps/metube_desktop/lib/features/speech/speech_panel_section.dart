@@ -19,7 +19,10 @@ import 'speech_words.dart';
 /// playing, with the transcript in front; one under way is not opened by a
 /// click, since playing would only hold it.
 class SpeechPanelSection extends ConsumerWidget {
-  const SpeechPanelSection({super.key});
+  const SpeechPanelSection({super.key, this.heading = true});
+
+  /// Its own heading; off under "Processing", which heads it.
+  final bool heading;
 
   /// Whether the section has anything to show, for the panel's "nothing
   /// here" line and its "clear finished".
@@ -44,7 +47,7 @@ class SpeechPanelSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        EmberSectionHeader(title: l.desktopSpeechTitle),
+        if (heading) EmberSectionHeader(title: l.desktopSpeechTitle),
         for (final task in queue.tasks)
           PanelLine(
             title: task.title,
