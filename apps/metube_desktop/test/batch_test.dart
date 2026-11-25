@@ -42,6 +42,19 @@ LibraryItem _clip(String id, {String folder = 'Courses'}) => LibraryItem(
   timestamp: DateTime(2026, 11, 24),
 );
 
+/// The texts folder, counting how often it is read through.
+final class _CountingTexts extends TranscriptStore {
+  _CountingTexts(super.root);
+
+  var passes = 0;
+
+  @override
+  Stream<Transcript> readAll() {
+    passes++;
+    return super.readAll();
+  }
+}
+
 /// A provider that answers every request with a card, and counts them.
 final class _Cards implements AiTransport {
   var asked = 0;
@@ -136,14 +149,14 @@ void main() {
     }
   });
 
-  ProviderContainer open() {
+  ProviderContainer open({TranscriptStore? store}) {
     final c = ProviderContainer(
       overrides: [
         keyValueStoreProvider.overrideWithValue(kv),
         secretStoreProvider.overrideWithValue(secrets),
         aiTransportProvider.overrideWithValue((_) => wire),
         aiArtifactStoreProvider.overrideWithValue(results),
-        transcriptStoreProvider.overrideWithValue(texts),
+        transcriptStoreProvider.overrideWithValue(store ?? texts),
         aiQueueProvider.overrideWithValue(
           AiQueue(File('${dir.path}${sep}queue.json')),
         ),
@@ -189,6 +202,18 @@ void main() {
     expect(plan.private, 1);
     expect(plan.tokens, greaterThan(0));
     expect(wire.asked, 0, reason: 'nothing is sent to plan');
+  });
+
+  test('**the guard**: the plan reads the kept texts once, not once per '
+      'clip: a library of a thousand clips planned for minutes', () async {
+    final counting = _CountingTexts(texts.root);
+    final c = open(store: counting);
+    await c.read(aiProviderStateProvider.future);
+    final plan = (await c
+        .read(batchJobsProvider.notifier)
+        .plan(BatchTask.summary, clips, where: courses))!;
+    expect(plan.urls, hasLength(2));
+    expect(counting.passes, 1);
   });
 
   test('**the guard**: a batch summarises its clips one after another and '

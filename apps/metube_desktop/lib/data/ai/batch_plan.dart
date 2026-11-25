@@ -120,11 +120,18 @@ Future<BatchPlan?> planBatch(
       : const <String>{};
   final wishes = await ref.read(summaryWishesProvider.future);
   final terms = ref.read(translateWishesProvider).valueOrNull?.terms ?? [];
+  // One pass over the kept texts. Asking the store clip by clip opens and
+  // parses every file once per clip, which on a library of a thousand
+  // clips and a few hundred texts runs for minutes.
+  final byClip = <String, List<Transcript>>{};
+  await for (final t in store.readAll()) {
+    (byClip[t.canonicalUrl] ??= []).add(t);
+  }
   final urls = <String>[];
   var had = 0, noText = 0, private = 0, input = 0, output = 0;
   for (final clip in clips) {
     final url = clip.canonicalUrl;
-    final kept = await store.readFor(url);
+    final kept = byClip[url] ?? const <Transcript>[];
     if (task == BatchTask.summary) {
       if (cards.contains(url)) {
         had++;
