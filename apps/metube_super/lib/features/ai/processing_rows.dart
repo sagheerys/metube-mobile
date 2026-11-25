@@ -53,7 +53,7 @@ final class ProcessingRow {
 /// **What "Processing" shows**: the AI work under way on this phone, then
 /// what ended since "Clear finished", the newest first. A clip being
 /// worked on again shows once, as running.
-final processingRowsProvider = Provider.autoDispose<List<ProcessingRow>>((ref) {
+final processingRowsProvider = Provider<List<ProcessingRow>>((ref) {
   final items = ref.watch(libraryItemsProvider).valueOrNull ?? const [];
   final titles = {for (final i in items) i.canonicalUrl: i.title};
   String title(String url) => titles[url] ?? url;

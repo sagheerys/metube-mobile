@@ -221,15 +221,20 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('shows transcription in a section of its own', (tester) async {
+    testWidgets('shows transcription under "Processing", with no heading '
+        'of its own', (tester) async {
       ShellHarness.useWindow(tester, const Size(1440, 900));
       await tester.pumpWidget(harness(queue: ended).app());
       await tester.pumpAndSettle();
       await openPanel(tester);
       final panel = find.byType(DownloadsPanel);
       expect(
-        find.descendant(of: panel, matching: find.text('Transcription')),
+        find.descendant(of: panel, matching: find.text('Processing')),
         findsOneWidget,
+      );
+      expect(
+        find.descendant(of: panel, matching: find.text('Transcription')),
+        findsNothing,
       );
       expect(
         find.descendant(of: panel, matching: find.text('Transcribed')),
