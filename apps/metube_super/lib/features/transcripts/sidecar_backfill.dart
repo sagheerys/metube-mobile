@@ -79,11 +79,18 @@ class SidecarBackfill {
       }
       if (_stopped) return;
       final reader = SidecarReader(api, listing: listing);
+      // A transcript the user deleted is not read back by itself.
+      final gone = await _ref.read(transcriptsGoneProvider).since();
       for (final item in candidates) {
         if (_stopped) return;
         _tried.add(item.canonicalUrl);
         var found = false;
         for (final language in service.languages) {
+          if (gone.containsKey(
+            TranscriptStore.nameFor(item.canonicalUrl, language),
+          )) {
+            continue;
+          }
           final result = await reader.read(
             canonicalUrl: item.canonicalUrl,
             filename: item.serverFilename!,

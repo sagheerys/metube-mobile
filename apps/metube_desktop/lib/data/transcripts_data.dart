@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mt_core/mt_core.dart' show TranscriptsGone;
 import 'package:mt_transcripts/mt_transcripts.dart';
 
+import '../di.dart';
 import 'ai/privacy_data.dart' show aiMadeProvider;
 import 'appearance_data.dart';
 import 'library_data.dart';
@@ -60,6 +62,15 @@ void noteTranscript(Ref ref, Transcript transcript) {
   }
 }
 
+/// The transcripts the user deleted, so no device keeps or fetches them
+/// back by itself.
+final transcriptsGoneProvider = Provider(
+  (ref) => TranscriptsGone(
+    store: ref.watch(keyValueStoreProvider),
+    mutex: ref.watch(prefsMutexProvider),
+  ),
+);
+
 /// Which clip's transcript to show: its key, and its file on the server,
 /// beside which the server keeps the subtitles it downloaded.
 typedef TranscriptKey = ({String canonicalUrl, String? serverFilename});
@@ -90,7 +101,15 @@ final transcriptForProvider = FutureProvider.family<Transcript?, TranscriptKey>(
     final filename = key.serverFilename;
     if (api == null || filename == null) return null;
     final reader = SidecarReader(api);
+    // A transcript the user deleted is not read back from the server's
+    // file by itself; "fetch it again" does that.
+    final gone = await ref.read(transcriptsGoneProvider).since();
     for (final language in languages) {
+      if (gone.containsKey(
+        TranscriptStore.nameFor(key.canonicalUrl, language),
+      )) {
+        continue;
+      }
       final result = await reader.read(
         canonicalUrl: key.canonicalUrl,
         filename: filename,

@@ -8,6 +8,7 @@ import 'package:metube_super/features/library/cover_keeping.dart';
 import 'package:metube_super/features/library/library_actions.dart';
 import 'package:metube_super/features/library/library_providers.dart';
 import 'package:metube_super/features/settings/settings_state.dart';
+import 'package:metube_super/features/transcripts/transcripts_state.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
 
@@ -35,6 +36,9 @@ void main() {
     );
     final c = ProviderContainer(
       overrides: [
+        transcriptsRootProvider.overrideWith(
+          (ref) async => Directory('${temp.path}/transcripts'),
+        ),
         keyValueStoreProvider.overrideWithValue(MemoryKeyValueStore()),
         secretStoreProvider.overrideWithValue(MemorySecretStore()),
         prefsMutexProvider.overrideWithValue(PrefsMutex()),

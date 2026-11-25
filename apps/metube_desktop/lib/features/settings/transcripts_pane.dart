@@ -143,7 +143,11 @@ class TranscriptsPane extends ConsumerWidget {
       destructive: true,
     );
     if (!sure) return;
-    await ref.read(transcriptStoreProvider)?.clear();
+    // On every synced device: each is marked, so the sync takes the other
+    // devices' copies away rather than hand them back.
+    await ref
+        .read(transcriptStoreProvider)
+        ?.clearEverywhere(ref.read(transcriptsGoneProvider));
     ref
       ..invalidate(transcriptIndexProvider)
       ..invalidate(transcriptForProvider)

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:mt_core/mt_core.dart';
@@ -168,5 +169,82 @@ void main() {
     );
     await File('${dir.path}/half.json.tmp').writeAsString('{');
     expect(await ember.collect(await othersOf('ember-c3d4')), hasLength(1));
+  });
+
+  group('what the user deleted', () {
+    final deletedAt = DateTime.utc(2026, 10, 26).millisecondsSinceEpoch;
+    String nameOf(Transcript t) =>
+        TranscriptStore.nameFor(t.canonicalUrl, t.language);
+
+    test('**the guard**: a transcript deleted on the phone is not collected '
+        'back from the computer, and the phone drops its copy', () async {
+      final talk = _t('aaa', 'Hello');
+      await emberLocal.write(talk);
+      await ember.publish(talk);
+      final others = await othersOf('phone-a1b2');
+      await phone.collect(others);
+      expect(await phoneLocal.read(talk.canonicalUrl, 'en'), isNotNull);
+      final gone = {nameOf(talk): deletedAt};
+      final dropped = await phone.dropGone(gone);
+      expect(dropped.single.canonicalUrl, talk.canonicalUrl);
+      expect(await phoneLocal.read(talk.canonicalUrl, 'en'), isNull);
+      await phone.collect(others, gone: gone);
+      expect(
+        await phoneLocal.read(talk.canonicalUrl, 'en'),
+        isNull,
+        reason: 'the sync would bring it back',
+      );
+    });
+
+    test('**the guard**: the device that fetched it takes it out of its own '
+        'folder too, so a third device never collects it', () async {
+      final talk = _t('aaa', 'Hello');
+      await emberLocal.write(talk);
+      await ember.publish(talk);
+      await ember.dropGone({nameOf(talk): deletedAt});
+      expect(_files(folder, 'ember-c3d4'), isEmpty);
+      expect(await emberLocal.read(talk.canonicalUrl, 'en'), isNull);
+    });
+
+    test('**the guard**: a copy fetched after the deletion is kept and '
+        'collected', () async {
+      final again = Transcript(
+        canonicalUrl: _t('aaa', '').canonicalUrl,
+        language: 'en',
+        source: 'captions',
+        fetchedAt: DateTime.utc(2026, 10, 27),
+        segments: _t('aaa', 'Hello again').segments,
+      );
+      await emberLocal.write(again);
+      await ember.publish(again);
+      final gone = {nameOf(again): deletedAt};
+      expect(await ember.dropGone(gone), isEmpty);
+      await phone.collect(await othersOf('phone-a1b2'), gone: gone);
+      expect(await phoneLocal.read(again.canonicalUrl, 'en'), isNotNull);
+    });
+
+    test('**the guard**: a name from another device that is not a '
+        "transcript's never reaches a path", () async {
+      final outside = File('${root.path}/phone/../victim.json')
+        ..createSync(recursive: true)
+        ..writeAsStringSync(jsonEncode(_t('zzz', 'x').toJson()));
+      expect(
+        await phone.dropGone({'../victim.json': deletedAt, '': deletedAt}),
+        isEmpty,
+      );
+      expect(outside.existsSync(), isTrue);
+      expect(TranscriptStore.isName(nameOf(_t('aaa', ''))), isTrue);
+      expect(TranscriptStore.isName('../victim.json'), isFalse);
+    });
+
+    test('another language of the same clip is untouched', () async {
+      final en = _t('aaa', 'Hello');
+      final ar = _t('aaa', 'مرحبا', language: 'ar');
+      await phoneLocal.write(en);
+      await phoneLocal.write(ar);
+      await phone.dropGone({nameOf(en): deletedAt});
+      expect(await phoneLocal.read(en.canonicalUrl, 'en'), isNull);
+      expect(await phoneLocal.read(ar.canonicalUrl, 'ar'), isNotNull);
+    });
   });
 }

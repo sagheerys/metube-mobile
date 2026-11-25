@@ -51,9 +51,13 @@ class SyncTranscripts {
   /// What a model wrote before [aiErasedAt] (epoch milliseconds) is left
   /// where it is: the user erased it, and a device that has not caught up
   /// yet must not hand it back.
+  ///
+  /// Nor is what the user deleted on any device since it was fetched
+  /// ([gone], from [TranscriptsGone.since]).
   Future<List<Transcript>> collect(
     Iterable<SyncDevice> others, {
     int aiErasedAt = 0,
+    Map<String, int> gone = const {},
   }) async {
     final local = this.local;
     if (local == null) return const [];
@@ -64,6 +68,7 @@ class SyncTranscripts {
         if (!seen.add(name)) continue;
         final transcript = await _read(device.id, name);
         if (transcript == null || erased(transcript, aiErasedAt)) continue;
+        if (TranscriptsGone.isGone(gone, name, transcript.fetchedAt)) continue;
         if (await local.read(transcript.canonicalUrl, transcript.language) !=
             null) {
           continue;
@@ -92,6 +97,30 @@ class SyncTranscripts {
       }
     }
     return count;
+  }
+
+  /// **What the user deleted on any device** ([gone], from
+  /// [TranscriptsGone.since]): this device's copy fetched before then
+  /// goes, and so does the one in its own folder, so a device yet to
+  /// collect it never does. Returns the copies removed here, for the
+  /// search index. A name that is not a transcript's is passed over: it
+  /// came from another device's file.
+  Future<List<Transcript>> dropGone(Map<String, int> gone) async {
+    final dropped = <Transcript>[];
+    for (final MapEntry(key: name, value: at) in gone.entries) {
+      if (!TranscriptStore.isName(name)) continue;
+      bool before(Transcript t) => t.fetchedAt.millisecondsSinceEpoch <= at;
+      if (await _read(myId, name) case final t? when before(t)) {
+        await folder.removeTranscript(myId, name);
+      }
+      final local = this.local;
+      if (local == null) continue;
+      if (await local.readNamed(name) case final t? when before(t)) {
+        await local.removeNamed(name);
+        dropped.add(t);
+      }
+    }
+    return dropped;
   }
 
   /// Publishes, once, the transcripts this device had before sync was

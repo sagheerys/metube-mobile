@@ -275,6 +275,32 @@ void main() {
     ]);
     expect(server.asked.first, startsWith('new.'));
   });
+
+  test('**the guard**: a transcript the user deleted is not read back from '
+      "the server's file by itself", () async {
+    server.texts['a.ar.vtt'] = vtt;
+    final c = await container();
+    await c.read(transcriptsGoneProvider).mark([
+      TranscriptStore.nameFor('https://www.youtube.com/watch?v=a', 'ar'),
+    ]);
+    await c.read(sidecarBackfillProvider).run([onServer('a')]);
+    final index = await c.read(transcriptIndexProvider.future);
+    expect(index.search('elephants'), isEmpty);
+    expect(server.asked, isNot(contains('a.ar.vtt')));
+  });
+
+  test('**the guard**: a transcript the user deleted is not read back from '
+      "the server's file by itself", () async {
+    server.texts['a.ar.vtt'] = vtt;
+    final c = await container();
+    await c.read(transcriptsGoneProvider).mark([
+      TranscriptStore.nameFor('https://www.youtube.com/watch?v=a', 'ar'),
+    ]);
+    await c.read(sidecarBackfillProvider).run([onServer('a')]);
+    final index = await c.read(transcriptIndexProvider.future);
+    expect(index.search('elephants'), isEmpty);
+    expect(server.asked, isNot(contains('a.ar.vtt')));
+  });
 }
 
 class _FakeServer implements MeTubeApi {

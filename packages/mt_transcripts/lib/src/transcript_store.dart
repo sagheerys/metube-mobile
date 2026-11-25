@@ -74,6 +74,28 @@ class TranscriptStore {
     return null;
   }
 
+  /// Whether [name] is one [nameFor] could have made. A name read from
+  /// another device's sync file is checked with it before it is joined to
+  /// a path: one such as `../x` must not reach outside the folder.
+  static bool isName(String name) => _name.hasMatch(name);
+
+  static final _name = RegExp(r'^[0-9a-f]{16}\.json$');
+
+  /// The transcript kept in the file [name], or null; null for a name
+  /// [isName] refuses.
+  Future<Transcript?> readNamed(String name) async {
+    if (!isName(name)) return null;
+    final file = _file(name);
+    return await file.exists() ? _decode(await file.readAsString()) : null;
+  }
+
+  /// Deletes the file [name]; nothing for a name [isName] refuses.
+  Future<void> removeNamed(String name) async {
+    if (!isName(name)) return;
+    final file = _file(name);
+    if (await file.exists()) await file.delete();
+  }
+
   /// Every language kept for one clip.
   Future<List<Transcript>> readFor(String canonicalUrl) async => [
     await for (final t in readAll())

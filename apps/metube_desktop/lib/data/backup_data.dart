@@ -101,6 +101,11 @@ class EmberBackups {
     final transcripts = TranscriptBundle.decode(contents);
     final store = _ref.read(transcriptStoreProvider);
     if (transcripts == null || store == null) return const NotABackup();
+    // Imported on the user's word: each beats a deletion of it.
+    await TranscriptsEverywhere.takeBack(
+      transcripts,
+      _ref.read(transcriptsGoneProvider),
+    );
     var added = 0;
     for (final t in transcripts) {
       final mine = await store.read(t.canonicalUrl, t.language);

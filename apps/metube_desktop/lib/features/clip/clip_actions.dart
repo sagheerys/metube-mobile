@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/mt_media.dart';
+import 'package:mt_transcripts/mt_transcripts.dart';
 
 import '../../shell/open_web_link.dart';
 
@@ -11,6 +12,8 @@ import '../../data/ai/privacy_data.dart';
 import '../../data/ai/translate_jobs.dart';
 import '../../data/library_data.dart';
 import '../../data/lists_data.dart';
+import '../../data/screen/screen_data.dart';
+import '../../data/transcripts_data.dart';
 import '../../di.dart';
 
 /// What can be done to one clip, as the phone's item actions do it, with
@@ -66,6 +69,18 @@ class ClipActions {
         .read(aiArtifactStoreProvider)
         ?.removeWhere((a) => a.id.canonicalUrl == url);
     _ref.invalidate(cardUrlsProvider);
+    // Its transcripts go with it on every synced device, and what was read
+    // off its screen here.
+    final transcripts = _ref.read(transcriptStoreProvider);
+    if (transcripts != null &&
+        (await transcripts.removeEverywhere({
+          url,
+        }, _ref.read(transcriptsGoneProvider))).isNotEmpty) {
+      _ref
+        ..invalidate(transcriptIndexProvider)
+        ..invalidate(transcriptForProvider);
+    }
+    await _ref.read(screenStoreProvider)?.remove(url);
     await _ref.read(artworkIndexProvider).removeKeysAndFiles([url]);
     await _ref.read(keptCoverIndexProvider).removeKeysAndFiles([url]);
     await _ref.read(tagsIndexProvider).removeKey(url);

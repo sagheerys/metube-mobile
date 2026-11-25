@@ -2,7 +2,10 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:metube_desktop/data/library_data.dart';
 import 'package:metube_desktop/data/transcripts_data.dart';
+import 'package:metube_desktop/di.dart';
+import 'package:mt_core/mt_core.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 
 void main() {
@@ -66,4 +69,57 @@ void main() {
     expect(await read(store), isNull);
     expect(await read(null), isNull);
   });
+
+  group("the server's file, when the clip opens", () {
+    const url = 'https://youtu.be/aaaaaaaaaaa';
+    late _Server server;
+    late ProviderContainer c;
+
+    setUp(() {
+      server = _Server();
+      c = ProviderContainer(
+        overrides: [
+          transcriptStoreProvider.overrideWithValue(store),
+          apiClientProvider.overrideWithValue(server),
+          keyValueStoreProvider.overrideWithValue(MemoryKeyValueStore()),
+        ],
+      );
+      addTearDown(c.dispose);
+    });
+
+    Future<Transcript?> open() => c.read(
+      transcriptForProvider((canonicalUrl: url, serverFilename: 'a.mp4'))
+          .future,
+    );
+
+    test('is read and kept when nothing was deleted', () async {
+      expect((await open())!.segments.single.text, 'the elephants');
+      expect(server.asked, isNotEmpty);
+    });
+
+    test('**the guard**: a transcript the user deleted is not read back '
+        'from it by itself', () async {
+      await c.read(transcriptsGoneProvider).mark([
+        for (final language in ['en', 'ar'])
+          TranscriptStore.nameFor(url, language),
+      ]);
+      expect(await open(), isNull);
+      expect(server.asked, isEmpty);
+    });
+  });
+}
+
+/// The server's files: one subtitles file beside every clip.
+class _Server implements MeTubeApiClient {
+  final asked = <String>[];
+
+  @override
+  Future<String> fetchText(String serverFilename, {int maxBytes = 0}) async {
+    asked.add(serverFilename);
+    return 'WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nthe elephants\n';
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }

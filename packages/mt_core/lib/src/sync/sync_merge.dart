@@ -42,6 +42,7 @@ abstract final class SyncMerge {
     autoTags: _nested(a.autoTags, b.autoTags),
     autoTagRejections: _nested(a.autoTagRejections, b.autoTagRejections),
     autoTagVocab: _flat(a.autoTagVocab, b.autoTagVocab),
+    transcriptsGone: _flat(a.transcriptsGone, b.transcriptsGone),
   );
 
   /// The later of two versions of one fact. At the same moment a value
@@ -159,6 +160,7 @@ abstract final class SyncMerge {
       autoTags: nested(s.autoTags),
       autoTagRejections: nested(s.autoTagRejections),
       autoTagVocab: flat(s.autoTagVocab),
+      transcriptsGone: flat(s.transcriptsGone),
     );
   }
 }

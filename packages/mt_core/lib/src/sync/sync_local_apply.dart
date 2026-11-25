@@ -78,6 +78,11 @@ Future<bool> _apply(SyncLocal l, SyncSnapshot merged) => l.mutex.run(() async {
     merged.autoTagVocab.isNotEmpty,
     StampedJson.flat(merged.autoTagVocab, same),
   );
+  await putOnce(
+    TranscriptsGone.prefsKey,
+    merged.transcriptsGone.isNotEmpty,
+    StampedJson.flat(merged.transcriptsGone, same),
+  );
   if (merged.aiErasedAt > (await l.store.getInt(SyncLocal.aiErasedKey) ?? 0)) {
     await l.store.setInt(SyncLocal.aiErasedKey, merged.aiErasedAt);
     changed = true;

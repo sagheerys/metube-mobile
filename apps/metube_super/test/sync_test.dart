@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -134,6 +135,35 @@ void main() {
     expect(
       await folder.readTranscript(id, files.single),
       contains('fetched0000'),
+    );
+  });
+
+  test('**the guard**: a transcript deleted on the computer leaves the '
+      'phone at the next sync, and no folder hands it back', () async {
+    final talk = _said('deleted0000');
+    final name = TranscriptStore.nameFor(talk.canonicalUrl, talk.language);
+    // Another copy still sits in the computer's folder, older than the
+    // deletion the computer's file records.
+    await folder.writeTranscript(_ember, name, jsonEncode(talk.toJson()));
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await folder.write(
+      SyncSnapshot(
+        deviceId: _ember,
+        deviceKind: 'ember',
+        writtenAt: now,
+        transcriptsGone: {name: Stamped(true, now)},
+      ),
+    );
+    final c = make();
+    final local = await c.read(transcriptStoreProvider.future);
+    await local.write(talk);
+    await c.read(phoneSyncSettingsProvider.notifier).choose();
+    await c.read(phoneSyncProvider).run();
+    expect(await local.read(talk.canonicalUrl, 'en'), isNull);
+    expect(
+      (await c.read(transcriptsGoneProvider).since()).keys,
+      contains(name),
+      reason: 'kept, so the phone tells any device it meets',
     );
   });
 

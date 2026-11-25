@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -132,6 +133,25 @@ void main() {
       ).listSync().whereType<File>().toList();
       expect(published, hasLength(1));
       expect(await published.single.readAsString(), contains('fetched0000'));
+    });
+
+    test('**the guard**: a transcript deleted on the phone leaves this '
+        'computer at the next sync, and no folder hands it back', () async {
+      final talk = _said('deleted0000');
+      final name = TranscriptStore.nameFor(talk.canonicalUrl, 'en');
+      await folder.writeTranscript(_phone, name, jsonEncode(talk.toJson()));
+      final now = DateTime.now().millisecondsSinceEpoch;
+      await folder.write(
+        SyncSnapshot(
+          deviceId: _phone,
+          deviceKind: 'phone',
+          writtenAt: now,
+          transcriptsGone: {name: Stamped(true, now)},
+        ),
+      );
+      await transcripts.write(talk);
+      await c.read(emberSyncProvider).run();
+      expect(await transcripts.read(talk.canonicalUrl, 'en'), isNull);
     });
 
     test('**the guard**: choosing a folder forgets the last merge with the '

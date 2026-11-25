@@ -48,6 +48,15 @@ final transcriptStoreProvider = FutureProvider<TranscriptStore>(
 
 /// The search index, built from the files at launch. Empty while the
 /// feature is off, so a phone that never turns it on never reads the folder.
+/// The transcripts the user deleted, so no device keeps or fetches them
+/// back by itself.
+final transcriptsGoneProvider = Provider(
+  (ref) => TranscriptsGone(
+    store: ref.watch(keyValueStoreProvider),
+    mutex: ref.watch(prefsMutexProvider),
+  ),
+);
+
 final transcriptIndexProvider = FutureProvider<TranscriptIndex>((ref) async {
   final index = TranscriptIndex();
   if (!await ref.watch(transcriptsEnabledProvider.future)) return index;
@@ -177,14 +186,27 @@ class TranscriptsService {
   Future<int?> importAll(String raw) async {
     final transcripts = TranscriptBundle.decode(raw);
     if (transcripts == null || transcripts.isEmpty) return null;
+    // Imported on the user's word: each beats a deletion of it.
+    await TranscriptsEverywhere.takeBack(
+      transcripts,
+      _ref.read(transcriptsGoneProvider),
+    );
     for (final transcript in transcripts) {
       await save(transcript);
     }
     return transcripts.length;
   }
 
-  Future<void> deleteAll() async {
-    await (await _ref.read(transcriptStoreProvider.future)).clear();
+  /// [everywhere]: "delete every transcript", marked so the sync takes
+  /// them off the other devices too. Without it ("stop and delete"), only
+  /// this phone is emptied and the others keep theirs.
+  Future<void> deleteAll({bool everywhere = false}) async {
+    final store = await _ref.read(transcriptStoreProvider.future);
+    if (everywhere) {
+      await store.clearEverywhere(_ref.read(transcriptsGoneProvider));
+    } else {
+      await store.clear();
+    }
     (await _ref.read(transcriptIndexProvider.future)).clear();
     _ref.read(transcriptsRevisionProvider.notifier).state++;
   }

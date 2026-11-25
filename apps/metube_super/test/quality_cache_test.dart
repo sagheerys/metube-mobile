@@ -7,6 +7,7 @@ import 'package:metube_super/features/library/library_actions.dart';
 import 'package:metube_super/features/library/media_probe.dart';
 import 'package:metube_super/features/library/quality_cache.dart';
 import 'package:metube_super/features/settings/settings_state.dart';
+import 'package:metube_super/features/transcripts/transcripts_state.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/mt_media.dart';
 
@@ -28,6 +29,9 @@ void main() {
     final c = ProviderContainer(
       overrides: [
         keyValueStoreProvider.overrideWithValue(store),
+        transcriptsRootProvider.overrideWith(
+          (ref) async => Directory.systemTemp.createTempSync('mtf_quality_t'),
+        ),
         secretStoreProvider.overrideWithValue(MemorySecretStore()),
         prefsMutexProvider.overrideWithValue(PrefsMutex()),
         initialSettingsProvider.overrideWithValue(const SuperSettings()),

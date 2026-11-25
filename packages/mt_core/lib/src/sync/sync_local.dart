@@ -7,6 +7,7 @@ import '../storage/playlist_removals.dart';
 import '../storage/playlists_store.dart';
 import '../storage/private_list.dart';
 import '../storage/tags_index.dart';
+import '../storage/transcripts_gone.dart';
 import 'stamped_json.dart';
 import 'sync_snapshot.dart';
 
@@ -22,7 +23,8 @@ part 'sync_local_apply.dart';
 /// - The private folders and tags: [PrivateList.prefsKey]; and when "erase
 ///   everything AI made" last ran: [aiErasedKey].
 /// - The AI's tags, their rejections and their list: [AutoTagKeys], kept
-///   in the sync file's own stamped shape.
+///   in the sync file's own stamped shape; and the transcripts deleted:
+///   [TranscriptsGone.prefsKey], in the same shape.
 /// - Saved searches, when [searchesKey] is given: a list of
 ///   `{id, name, query, at}` under it, and `{id: ms}` of removals under
 ///   `<searchesKey>_removed`.
@@ -115,6 +117,9 @@ class SyncLocal {
       autoTagVocab: StampedJson.readFlat(
         StampedJson.decode(await store.getString(AutoTagKeys.vocab)),
         StampedJson.object,
+      ),
+      transcriptsGone: TranscriptsGone.decode(
+        await store.getString(TranscriptsGone.prefsKey),
       ),
     );
   }

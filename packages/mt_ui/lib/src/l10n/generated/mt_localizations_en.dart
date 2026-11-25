@@ -4788,7 +4788,7 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopTranscriptsDeleteBody =>
-      'They are removed from this computer. Only a file you exported, or another device through sync, can bring them back.';
+      'They are removed from this computer, and from your other devices at their next sync. Only a file you exported can bring them back.';
 
   @override
   String get desktopTranscriptsExportHint =>
@@ -6643,7 +6643,7 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get transcriptsDeleteBody =>
-      'They are removed from this phone. Only a file you exported can bring them back.';
+      'They are removed from this phone, and from your other devices at their next sync. Only a file you exported can bring them back.';
 
   @override
   String get transcriptsDeleteTitle => 'Delete every transcript?';

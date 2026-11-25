@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
+import 'package:mt_transcripts/mt_transcripts.dart';
 
 import '../../di.dart';
 import '../ai/card_data.dart';
@@ -12,6 +13,7 @@ import '../ai/translate_jobs.dart';
 import '../settings/auto_backup.dart';
 import '../home/network_gate.dart';
 import '../transcripts/sidecar_backfill.dart';
+import '../transcripts/transcripts_state.dart';
 import 'device_pulls.dart';
 import 'library_providers.dart';
 import 'quality_cache.dart';
@@ -250,6 +252,17 @@ class LibraryActions {
     // something else when tapped.
     await _ref.read(playlistsStoreProvider).removeFromAll(gone);
     _ref.read(playlistsRevisionProvider.notifier).state++;
+    // Its transcripts go with it on every synced device.
+    final transcripts = await _ref.read(transcriptStoreProvider.future);
+    final removed = await transcripts.removeEverywhere(
+      gone.toSet(),
+      _ref.read(transcriptsGoneProvider),
+    );
+    if (removed.isNotEmpty) {
+      final index = await _ref.read(transcriptIndexProvider.future);
+      gone.forEach(index.remove);
+      _ref.read(transcriptsRevisionProvider.notifier).state++;
+    }
   }
 
   /// Removes only the local copy; the item stays on the server.

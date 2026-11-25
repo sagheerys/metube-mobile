@@ -4950,7 +4950,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopTranscriptsDeleteBody =>
-      'تُحذف من هذا الكمبيوتر، ولا يعيدها إلا ملف صدّرته أو جهاز آخر عبر المزامنة.';
+      'تُحذف من هذا الكمبيوتر، ومن أجهزتك الأخرى عند مزامنتها التالية، ولا يعيدها إلا ملف صدّرته.';
 
   @override
   String get desktopTranscriptsExportHint => 'كلها في ملف واحد يستورده الجوال.';
@@ -6842,7 +6842,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get transcriptsDeleteBody =>
-      'تُحذف من هذا الجوال، ولا يعيدها إلا ملف صدّرته.';
+      'تُحذف من هذا الجوال، ومن أجهزتك الأخرى عند مزامنتها التالية، ولا يعيدها إلا ملف صدّرته.';
 
   @override
   String get transcriptsDeleteTitle => 'حذف كل النصوص؟';

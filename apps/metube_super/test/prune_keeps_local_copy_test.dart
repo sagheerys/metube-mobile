@@ -6,9 +6,11 @@ import 'package:metube_super/di.dart';
 import 'package:metube_super/features/ai/privacy_data.dart';
 import 'package:metube_super/features/library/library_actions.dart';
 import 'package:metube_super/features/settings/settings_state.dart';
+import 'package:metube_super/features/transcripts/transcripts_state.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
+import 'package:mt_transcripts/mt_transcripts.dart';
 
 /// **Found by reading the code 2026-09-19**, while auditing what deleting
 /// on the server touches.
@@ -32,6 +34,9 @@ void main() {
     final c = ProviderContainer(
       overrides: [
         aiArtifactStoreProvider.overrideWithValue(results),
+        transcriptsRootProvider.overrideWith(
+          (ref) async => Directory('${temp.path}/transcripts'),
+        ),
         keyValueStoreProvider.overrideWithValue(MemoryKeyValueStore()),
         secretStoreProvider.overrideWithValue(MemorySecretStore()),
         prefsMutexProvider.overrideWithValue(PrefsMutex()),
@@ -176,6 +181,40 @@ void main() {
 
       expect(await results.readFor(onServer), isEmpty);
       expect(await results.readFor(alsoLocal), hasLength(1));
+    });
+
+    test('**the guard**: a deleted clip takes its transcripts with it, '
+        'marked for the other devices; a clip still on the phone keeps its '
+        'own', () async {
+      final c = container();
+      final path = saveFile('kept.mp4');
+      await c.read(offlineIndexProvider).put(alsoLocal, path);
+      final store = await c.read(transcriptStoreProvider.future);
+      for (final u in [onServer, alsoLocal]) {
+        await store.write(
+          Transcript(
+            canonicalUrl: u,
+            language: 'en',
+            source: 'captions',
+            fetchedAt: DateTime(2026, 11, 20),
+            segments: const [
+              TranscriptSegment(
+                start: Duration.zero,
+                end: Duration(seconds: 2),
+                text: 'Hello',
+              ),
+            ],
+          ),
+        );
+      }
+
+      await c.read(libraryActionsProvider).pruneItemData([onServer, alsoLocal]);
+
+      expect(await store.readFor(onServer), isEmpty);
+      expect(await store.readFor(alsoLocal), hasLength(1));
+      expect((await c.read(transcriptsGoneProvider).since()).keys, {
+        TranscriptStore.nameFor(onServer, 'en'),
+      });
     });
   });
 }

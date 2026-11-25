@@ -1,6 +1,9 @@
 import 'dart:convert';
 
 import 'stamped_json.dart';
+import 'sync_items.dart';
+
+export 'sync_items.dart';
 
 /// One synced fact and when it last changed: a value that is there, or a
 /// removal ([removed]) that must beat any older value from another device.
@@ -30,84 +33,6 @@ class Stamped<T> {
   String toString() => removed ? 'removed@$at' : '$value@$at';
 }
 
-/// A saved list's own fields, apart from who is in it.
-class SyncList {
-  const SyncList({
-    required this.name,
-    this.pinned = false,
-    this.createdAt = 0,
-    this.order = const [],
-  });
-
-  final String name;
-  final bool pinned;
-  final int createdAt;
-
-  /// The members' keys in the list's order; members missing from it go
-  /// after, by when they joined.
-  final List<String> order;
-
-  Map<String, Object?> toJson() => {
-    'name': name,
-    'pinned': pinned,
-    'createdAt': createdAt,
-    'order': order,
-  };
-
-  static SyncList? fromJson(Object? json) => json is Map
-      ? SyncList(
-          name: '${json['name'] ?? ''}',
-          pinned: json['pinned'] == true,
-          createdAt: StampedJson.integer(json['createdAt']) ?? 0,
-          order: [
-            if (json['order'] case final List order)
-              for (final key in order) '$key',
-          ],
-        )
-      : null;
-}
-
-/// What a list keeps about one member besides its key, so a device that
-/// has never seen the clip can still show it.
-class SyncMember {
-  const SyncMember({this.title, this.thumbnail, this.serverFilename});
-
-  final String? title;
-  final String? thumbnail;
-  final String? serverFilename;
-
-  Map<String, Object?> toJson() => {
-    'title': ?title,
-    'thumbnail': ?thumbnail,
-    'serverFilename': ?serverFilename,
-  };
-
-  static SyncMember fromJson(Object? json) => json is Map
-      ? SyncMember(
-          title: json['title']?.toString(),
-          thumbnail: json['thumbnail']?.toString(),
-          serverFilename: json['serverFilename']?.toString(),
-        )
-      : const SyncMember();
-}
-
-/// A saved search: its name and the query it runs.
-class SyncSearch {
-  const SyncSearch({required this.name, required this.query});
-
-  final String name;
-  final String query;
-
-  Map<String, Object?> toJson() => {'name': name, 'query': query};
-
-  static SyncSearch? fromJson(Object? json) => json is Map
-      ? SyncSearch(
-          name: '${json['name'] ?? ''}',
-          query: '${json['query'] ?? ''}',
-        )
-      : null;
-}
-
 /// **One device's file in the sync folder** (`<device>/library.json`):
 /// everything it shares, each fact with its own time.
 ///
@@ -135,6 +60,7 @@ class SyncSnapshot {
     this.autoTags = const {},
     this.autoTagRejections = const {},
     this.autoTagVocab = const {},
+    this.transcriptsGone = const {},
   });
 
   /// The format this version writes. A file with a higher number is still
@@ -186,6 +112,11 @@ class SyncSnapshot {
   /// so every device tags from the same list.
   final Map<String, Stamped<Map<String, Object?>>> autoTagVocab;
 
+  /// The transcripts the user deleted, by their file name: a value is
+  /// "gone since", and no device keeps or hands back a copy older than it;
+  /// a removal is a fetch the user asked for after, which beats it.
+  final Map<String, Stamped<bool>> transcriptsGone;
+
   SyncSnapshot copyWith({
     String? deviceId,
     String? deviceKind,
@@ -201,6 +132,7 @@ class SyncSnapshot {
     Map<String, Map<String, Stamped<Map<String, Object?>>>>? autoTags,
     Map<String, Map<String, Stamped<bool>>>? autoTagRejections,
     Map<String, Stamped<Map<String, Object?>>>? autoTagVocab,
+    Map<String, Stamped<bool>>? transcriptsGone,
   }) => SyncSnapshot(
     deviceId: deviceId ?? this.deviceId,
     deviceKind: deviceKind ?? this.deviceKind,
@@ -216,6 +148,7 @@ class SyncSnapshot {
     autoTags: autoTags ?? this.autoTags,
     autoTagRejections: autoTagRejections ?? this.autoTagRejections,
     autoTagVocab: autoTagVocab ?? this.autoTagVocab,
+    transcriptsGone: transcriptsGone ?? this.transcriptsGone,
   );
 
   String encode() => const JsonEncoder.withIndent(' ').convert({
@@ -235,6 +168,8 @@ class SyncSnapshot {
       'autoTagRejections': StampedJson.nested(autoTagRejections, _same),
     if (autoTagVocab.isNotEmpty)
       'autoTagVocab': StampedJson.flat(autoTagVocab, _same),
+    if (transcriptsGone.isNotEmpty)
+      'transcriptsGone': StampedJson.flat(transcriptsGone, (v) => v),
   });
 
   static Object? _same(Object? v) => v;
@@ -292,6 +227,10 @@ class SyncSnapshot {
       autoTagVocab: StampedJson.readFlat(
         json['autoTagVocab'],
         StampedJson.object,
+      ),
+      transcriptsGone: StampedJson.readFlat(
+        json['transcriptsGone'],
+        (v) => v == true ? true : null,
       ),
     );
   }

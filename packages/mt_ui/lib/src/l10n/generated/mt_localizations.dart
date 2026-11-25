@@ -7475,7 +7475,7 @@ abstract class MTLocalizations {
   /// No description provided for @desktopTranscriptsDeleteBody.
   ///
   /// In en, this message translates to:
-  /// **'They are removed from this computer. Only a file you exported, or another device through sync, can bring them back.'**
+  /// **'They are removed from this computer, and from your other devices at their next sync. Only a file you exported can bring them back.'**
   String get desktopTranscriptsDeleteBody;
 
   /// No description provided for @desktopTranscriptsExportHint.
@@ -10547,7 +10547,7 @@ abstract class MTLocalizations {
   /// No description provided for @transcriptsDeleteBody.
   ///
   /// In en, this message translates to:
-  /// **'They are removed from this phone. Only a file you exported can bring them back.'**
+  /// **'They are removed from this phone, and from your other devices at their next sync. Only a file you exported can bring them back.'**
   String get transcriptsDeleteBody;
 
   /// No description provided for @transcriptsDeleteTitle.

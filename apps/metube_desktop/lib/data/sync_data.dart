@@ -164,7 +164,7 @@ class EmberSync {
         );
         _written = data;
       }
-      await _transcripts(folder, myId, others, outcome.snapshot.aiErasedAt);
+      await _transcripts(folder, myId, others, outcome.snapshot);
       await store.setInt(
         SyncSettingsNotifier.lastKey,
         now.millisecondsSinceEpoch,
@@ -180,12 +180,21 @@ class EmberSync {
     SyncFolder folder,
     String myId,
     List<SyncDevice> others,
-    int aiErasedAt,
+    SyncSnapshot merged,
   ) async {
     final store = _ref.read(transcriptStoreProvider);
     if (store == null) return;
+    final aiErasedAt = merged.aiErasedAt;
+    final gone = TranscriptsGone.sinceIn(merged.transcriptsGone);
     final sync = SyncTranscripts(folder: folder, myId: myId, local: store);
     await _ref.read(aiEraserProvider).catchUp(sync, aiErasedAt);
+    // What was deleted on any device goes here too, before collecting, so
+    // it is not taken back from another's folder.
+    if ((await sync.dropGone(gone)).isNotEmpty) {
+      _ref
+        ..invalidate(transcriptIndexProvider)
+        ..invalidate(transcriptForProvider);
+    }
     final keys = _ref.read(keyValueStoreProvider);
     if (await keys.getBool(SyncSettingsNotifier.publishedKey) != true) {
       await sync.publishMissing(others);
@@ -194,6 +203,7 @@ class EmberSync {
     for (final transcript in await sync.collect(
       others,
       aiErasedAt: aiErasedAt,
+      gone: gone,
     )) {
       noteTranscript(_ref, transcript);
     }

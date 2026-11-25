@@ -208,7 +208,7 @@ class TranscriptsSection extends ConsumerWidget {
       ),
     );
     if (confirmed ?? false) {
-      await ref.read(transcriptsServiceProvider).deleteAll();
+      await ref.read(transcriptsServiceProvider).deleteAll(everywhere: true);
     }
   }
 }

@@ -3,10 +3,12 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_desktop/data/ai/privacy_data.dart';
+import 'package:metube_desktop/data/transcripts_data.dart';
 import 'package:metube_desktop/features/clip/clip_actions.dart';
 import 'package:metube_desktop/shell/sidebar.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
+import 'package:mt_transcripts/mt_transcripts.dart';
 
 import 'support/shell_harness.dart';
 
@@ -47,5 +49,51 @@ void main() {
     });
     expect(await tester.runAsync(() => store.readFor(url)), isEmpty);
     expect(await tester.runAsync(() => store.readFor(other)), hasLength(1));
+  });
+
+  testWidgets('**the guard**: deleting a clip deletes its transcripts, '
+      'marked so the sync takes them off the other devices too', (
+    tester,
+  ) async {
+    const url = 'https://www.youtube.com/watch?v=aaaaaaaaaaa';
+    const other = 'https://www.youtube.com/watch?v=bbbbbbbbbbb';
+    final store = TranscriptStore(Directory('${dir.path}/transcripts'));
+    final h = ShellHarness(
+      server: ServerConfig(baseUrl: 'http://nas:8081'),
+      overrides: [transcriptStoreProvider.overrideWithValue(store)],
+    );
+    await tester.pumpWidget(h.app());
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(EmberSidebar)),
+    );
+    Transcript talk(String u, String language) => Transcript(
+      canonicalUrl: u,
+      language: language,
+      source: 'captions',
+      fetchedAt: DateTime(2026, 11, 20),
+      segments: const [
+        TranscriptSegment(
+          start: Duration.zero,
+          end: Duration(seconds: 2),
+          text: 'Hello',
+        ),
+      ],
+    );
+    await tester.runAsync(() async {
+      await store.write(talk(url, 'en'));
+      await store.write(talk(url, 'ar'));
+      await store.write(talk(other, 'en'));
+      await container.read(clipActionsProvider).deleteFromServer(url);
+    });
+    expect(await tester.runAsync(() => store.readFor(url)), isEmpty);
+    expect(await tester.runAsync(() => store.readFor(other)), hasLength(1));
+    final gone = await tester.runAsync(
+      () => container.read(transcriptsGoneProvider).since(),
+    );
+    expect(gone!.keys, {
+      TranscriptStore.nameFor(url, 'en'),
+      TranscriptStore.nameFor(url, 'ar'),
+    });
   });
 }

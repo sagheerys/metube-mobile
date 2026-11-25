@@ -257,6 +257,34 @@ void main() {
       expect(cloud, contains(rule), reason: folder);
     }
   });
+
+  test('**the guard**: "delete every transcript" marks each for the other '
+      'devices; "stop and delete" empties this phone alone', () async {
+    final c = await container();
+    final service = c.read(transcriptsServiceProvider);
+    await service.fetchBeforeAdd(task(watch), server);
+    await service.deleteAll();
+    expect(await c.read(transcriptsGoneProvider).since(), isEmpty);
+    await service.fetchBeforeAdd(task(watch), server);
+    await service.deleteAll(everywhere: true);
+    expect((await c.read(transcriptsGoneProvider).since()).keys, {
+      TranscriptStore.nameFor(watch, 'ar'),
+      TranscriptStore.nameFor(watch, 'en'),
+    });
+  });
+
+  test('**the guard**: an exported file taken back beats the deletion, or '
+      'the next sync would take it away again', () async {
+    final c = await container();
+    final service = c.read(transcriptsServiceProvider);
+    await service.fetchBeforeAdd(task(watch), server);
+    final exported = TranscriptBundle.encode(
+      await (await c.read(transcriptStoreProvider.future)).readFor(watch),
+    );
+    await service.deleteAll(everywhere: true);
+    await service.importAll(exported);
+    expect(await c.read(transcriptsGoneProvider).since(), isEmpty);
+  });
 }
 
 /// A MeTube server that answers subtitles jobs at once: each finishes as a
