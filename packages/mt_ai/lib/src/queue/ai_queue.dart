@@ -124,9 +124,13 @@ final class AiQueue {
     return soonest;
   }
 
-  Future<void> stop(AiFailureKind kind, {DateTime? until}) async {
+  Future<void> stop(
+    AiFailureKind kind, {
+    DateTime? until,
+    AiBlockedBy? blockedBy,
+  }) async {
     await _load();
-    _stop = (kind: kind, at: now, until: until);
+    _stop = (kind: kind, at: now, until: until, blockedBy: blockedBy);
     await _save();
   }
 
@@ -248,7 +252,12 @@ final class AiQueue {
     final kind = AiFailureKind.values.asNameMap()['${raw['kind']}'];
     final at = DateTime.tryParse('${raw['at']}');
     if (kind == null || at == null) return null;
-    return (kind: kind, at: at, until: DateTime.tryParse('${raw['until']}'));
+    return (
+      kind: kind,
+      at: at,
+      until: DateTime.tryParse('${raw['until']}'),
+      blockedBy: AiBlockedBy.values.asNameMap()['${raw['by']}'],
+    );
   }
 
   Future<void> _save() {
@@ -262,6 +271,7 @@ final class AiQueue {
           'kind': stop.kind.name,
           'at': stop.at.toUtc().toIso8601String(),
           'until': ?stop.until?.toUtc().toIso8601String(),
+          'by': ?stop.blockedBy?.name,
         },
       if (_droppedProblems > 0) 'dropped': _droppedProblems,
       if (_autoDay case final day?) 'auto': {'day': day, 'count': _autoCount},

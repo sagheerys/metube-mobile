@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:test/test.dart';
@@ -88,6 +90,48 @@ void main() {
     await store.remove();
     expect(await store.read(), isNull);
     expect(await secrets.read(SecretKeys.aiProviderKey), isNull);
+  });
+
+  test('**the guard**: the cap is read from the month at every send; a '
+      'provider at home has none', () async {
+    final dir = Directory.systemTemp.createTempSync('ai_cap');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final ledger = AiLedger(File('${dir.path}/ledger.json'));
+    store = AiProviderStore(
+      store: prefs,
+      secrets: secrets,
+      mutex: PrefsMutex(),
+      prefix: 'ember_',
+      ledger: ledger,
+    );
+    await store.save(deepseek(), key: AiSecret(raw));
+    expect((await store.rules()).capReached, isFalse, reason: 'no cap');
+    await store.setBudget(1000);
+    await ledger.record(
+      task: 'summary',
+      host: 'api.deepseek.com',
+      model: 'deepseek-flash',
+      usage: const AiUsage(input: 700, output: 200),
+    );
+    expect((await store.rules()).capReached, isFalse, reason: '900 of 1000');
+    await ledger.record(
+      task: 'tags',
+      host: 'api.deepseek.com',
+      model: 'deepseek-flash',
+      usage: const AiUsage(input: 80, output: 20),
+    );
+    expect((await store.rules()).capReached, isTrue);
+    await store.setBudget(5000);
+    expect((await store.rules()).capReached, isFalse, reason: 'raised');
+    await store.setBudget(1000);
+    await store.save(
+      AiProviderSettings(
+        templateId: 'ollama',
+        address: 'http://192.168.2.87:11434',
+        addedAt: DateTime.utc(2026, 11, 20),
+      ),
+    );
+    expect((await store.rules()).capReached, isFalse, reason: 'at home');
   });
 
   test('cap and prices', () async {

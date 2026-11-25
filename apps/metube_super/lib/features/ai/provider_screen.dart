@@ -346,6 +346,8 @@ class _Usage extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: MTSpace.md),
             child: MTProgressBar(value: used.clamp(0, 1).toDouble()),
           ),
+        if (used != null && !local)
+          CapWarning(used: used, cap: cap, onRaise: () => onCap(cap)),
         if (!local)
           ProviderRow(
             title: l.aiProviderCap,

@@ -145,5 +145,26 @@ void main() {
       }
       expect(transport.sent, isEmpty);
     });
+
+    test('**the guard**: a month at its cap sends no work, but the model '
+        'list still answers, to check the provider after raising it', () async {
+      final p = provider();
+      rules = const AiSendRules(capReached: true);
+      for (final run in [
+        () => p.complete(_ask(_music)),
+        () => p.stream(_ask(null)),
+      ]) {
+        final f = await failureOf(run);
+        expect(f.blockedBy, AiBlockedBy.monthlyCap);
+        expect(f.sent, isFalse);
+      }
+      expect(transport.sent, isEmpty);
+      try {
+        await p.models();
+      } on AiFailure catch (f) {
+        expect(f.blockedBy, isNot(AiBlockedBy.monthlyCap));
+      }
+      expect(transport.sent, hasLength(1), reason: 'the model list went');
+    });
   });
 }

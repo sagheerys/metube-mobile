@@ -14,6 +14,7 @@ final aiProviderStoreProvider = Provider<AiProviderStore>(
     store: ref.watch(keyValueStoreProvider),
     secrets: ref.watch(secretStoreProvider),
     mutex: ref.watch(prefsMutexProvider),
+    ledger: ref.watch(aiLedgerProvider),
   ),
 );
 

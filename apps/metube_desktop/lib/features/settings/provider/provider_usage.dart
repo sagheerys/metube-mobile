@@ -92,7 +92,7 @@ class ProviderUsage extends ConsumerWidget {
               ? null
               : MTLinkButton(
                   label: l.aiProviderPrices,
-                  onPressed: () => unawaited(_editPrices(context, ref)),
+                  onPressed: () => unawaited(_editPrices(context, ref, state)),
                 ),
         ),
         if (used != null && !local)
@@ -100,6 +100,7 @@ class ProviderUsage extends ConsumerWidget {
             padding: const EdgeInsets.only(top: MTSpace.xs),
             child: MTProgressBar(value: used.clamp(0, 1).toDouble()),
           ),
+        CapWarning(state: state),
         if (!local)
           SettingLine(
             title: l.aiProviderCap,
@@ -109,39 +110,82 @@ class ProviderUsage extends ConsumerWidget {
             hint: l.aiProviderCapHint,
             trailing: MTLinkButton(
               label: l.aiProviderEdit,
-              onPressed: () => unawaited(_editCap(context, ref, cap)),
+              onPressed: () => unawaited(editMonthlyCap(context, ref)),
             ),
           ),
       ],
     );
   }
+}
 
-  Future<void> _editCap(BuildContext context, WidgetRef ref, int? cap) async {
+/// The monthly cap's dialog, from the usage section and from wherever the
+/// cap stopped work. A raised cap lets a queue the cap stopped go on.
+Future<void> editMonthlyCap(BuildContext context, WidgetRef ref) async {
+  final l = context.mtl;
+  final n = await askTokens(
+    context,
+    title: l.aiCapTitle,
+    field: l.aiCapField,
+    current: ref.read(aiProviderStateProvider).valueOrNull?.budget.tokens,
+    clearLabel: l.aiCapRemove,
+  );
+  if (n == null) return;
+  await ref.read(aiProviderStateProvider.notifier).setBudget(n == 0 ? null : n);
+}
+
+/// How near the month is to its cap: a line from 80%, and at the cap a
+/// box that says nothing more is sent, with the way to raise it. Nothing
+/// for a provider at home or with no cap.
+class CapWarning extends ConsumerWidget {
+  const CapWarning({super.key, required this.state});
+
+  final AiProviderState state;
+
+  /// Where the line starts, as a share of the cap.
+  static const near = 0.8;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.mtl;
-    final n = await askTokens(
-      context,
-      title: l.aiCapTitle,
-      field: l.aiCapField,
-      current: cap,
-      clearLabel: l.aiCapRemove,
-    );
-    if (n == null) return;
-    await ref
-        .read(aiProviderStateProvider.notifier)
-        .setBudget(n == 0 ? null : n);
-  }
-
-  Future<void> _editPrices(BuildContext context, WidgetRef ref) async {
-    final settings = state.settings!;
-    final models = {for (final t in AiTask.values) ?settings.modelFor(t)}
-        .toList();
-    final edited = await showEmberDialog<Map<String, AiPrice>>(
-      context: context,
-      builder: (_) => _PricesDialog(models: models, prices: state.prices),
-    );
-    if (edited != null) {
-      await ref.read(aiProviderStateProvider.notifier).setPrices(edited);
+    final month = ref.watch(aiUsageProvider).valueOrNull;
+    if (month == null || (state.settings?.local ?? true)) {
+      return const SizedBox.shrink();
     }
+    final used = AiLedger.used(month, state.budget, state.prices);
+    if (used == null || used < near) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: MTSpace.sm),
+      child: used >= 1
+          ? MTWarningBox(
+              message: l.aiCapReached(
+                groupedTokens(state.budget.tokens ?? month.total.tokens),
+              ),
+              actionLabel: l.aiCapRaise,
+              onAction: () => unawaited(editMonthlyCap(context, ref)),
+            )
+          : Text(
+              l.aiCapNear((used * 100).floor()),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: MTThemeX.of(context).palette.accent),
+            ),
+    );
+  }
+}
+
+Future<void> _editPrices(
+  BuildContext context,
+  WidgetRef ref,
+  AiProviderState state,
+) async {
+  final settings = state.settings!;
+  final models = {for (final t in AiTask.values) ?settings.modelFor(t)}
+      .toList();
+  final edited = await showEmberDialog<Map<String, AiPrice>>(
+    context: context,
+    builder: (_) => _PricesDialog(models: models, prices: state.prices),
+  );
+  if (edited != null) {
+    await ref.read(aiProviderStateProvider.notifier).setPrices(edited);
   }
 }
 

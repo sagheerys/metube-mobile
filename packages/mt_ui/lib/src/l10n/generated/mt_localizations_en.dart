@@ -116,6 +116,19 @@ class MTLocalizationsEn extends MTLocalizations {
   String get aiCapField => 'Tokens a month';
 
   @override
+  String aiCapNear(int percent) {
+    return '$percent% of this month\'s cap is spent. At the cap, AI work stops until you raise it.';
+  }
+
+  @override
+  String get aiCapRaise => 'Raise the cap';
+
+  @override
+  String aiCapReached(String cap) {
+    return 'This month spent its cap of $cap tokens, so no AI work is sent until you raise it or a new month begins.';
+  }
+
+  @override
   String get aiCapRemove => 'No cap';
 
   @override
@@ -275,6 +288,10 @@ class MTLocalizationsEn extends MTLocalizations {
   String aiFailModelUnavailable(String model) {
     return 'The model $model is not available. Choose another.';
   }
+
+  @override
+  String get aiFailMonthlyCap =>
+      'This month reached the cap you set, so nothing was sent. Raise it on the provider page.';
 
   @override
   String get aiFailNotAProvider =>

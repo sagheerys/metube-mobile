@@ -17,11 +17,16 @@ final class AiProviderStore {
     required this.secrets,
     required this.mutex,
     this.prefix = '',
+    this.ledger,
   });
 
   final KeyValueStore store;
   final SecretStore secrets;
   final PrefsMutex mutex;
+
+  /// What the month spent, read at every send against the cap. None
+  /// (tests) holds no cap.
+  final AiLedger? ledger;
 
   /// The app's own prefix for its preference keys (`ember_`).
   final String prefix;
@@ -92,11 +97,25 @@ final class AiProviderStore {
   }
 
   /// The privacy settings as they are now, read again at every send.
-  Future<AiSendRules> rules() async => AiSendRules(
-    off: await isOff(),
-    private: await private(),
-    localOnly: (await read())?.localOnly ?? false,
-  );
+  Future<AiSendRules> rules() async {
+    final s = await read();
+    return AiSendRules(
+      off: await isOff(),
+      private: await private(),
+      localOnly: s?.localOnly ?? false,
+      capReached: await capReached(s),
+    );
+  }
+
+  /// Whether this month spent the cap the user set. A provider at home has
+  /// none, as it costs nothing.
+  Future<bool> capReached([AiProviderSettings? settings]) async {
+    final s = settings ?? await read();
+    final l = ledger;
+    if (s == null || l == null || s.endpoint.local) return false;
+    final used = AiLedger.used(await l.month(), await budget(), await prices());
+    return used != null && used >= 1;
+  }
 
   /// "Stop all AI".
   Future<bool> isOff() async => await store.getBool(_off) ?? false;

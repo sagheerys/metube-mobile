@@ -8,6 +8,51 @@ import 'provider_data.dart';
 import 'provider_dialogs.dart';
 import 'provider_parts.dart';
 
+/// How near the month is to its cap, under its bar: a line from 80%, and
+/// at the cap a box that says nothing more is sent, with the way to raise
+/// it. The same as Ember's.
+class CapWarning extends StatelessWidget {
+  const CapWarning({
+    super.key,
+    required this.used,
+    required this.cap,
+    required this.onRaise,
+  });
+
+  /// The share of the cap spent; 1 or more at the cap.
+  final double used;
+  final int? cap;
+  final Future<void> Function() onRaise;
+
+  /// Where the line starts, as a share of the cap.
+  static const near = 0.8;
+
+  @override
+  Widget build(BuildContext context) {
+    if (used < near) return const SizedBox.shrink();
+    final l = context.mtl;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        MTSpace.md,
+        MTSpace.sm,
+        MTSpace.md,
+        MTSpace.sm,
+      ),
+      child: used >= 1
+          ? MTWarningBox(
+              message: l.aiCapReached(groupedTokens(cap ?? 0)),
+              actionLabel: l.aiCapRaise,
+              onAction: () => unawaited(onRaise()),
+            )
+          : Text(
+              l.aiCapNear((used * 100).floor()),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: MTThemeX.of(context).palette.accent),
+            ),
+    );
+  }
+}
+
 /// How many automatic jobs may start in a day, read with the page.
 final aiAutoPerDayProvider = FutureProvider<int?>((ref) {
   ref.watch(aiProviderStateProvider);

@@ -3,17 +3,12 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_media/library.dart';
-import 'package:mt_transcripts/mt_transcripts.dart';
 
-import '../appearance_data.dart';
-import '../library_data.dart';
-import '../transcripts_data.dart';
 import 'auto_tag_new_clips.dart';
 import 'batch_plan.dart';
-import 'card_data.dart';
+import 'batch_work.dart';
 import 'privacy_data.dart';
 import 'provider_data.dart';
-import 'translate_data.dart';
 
 /// `%APPDATA%\MeTube Ember\ai\queue.json`, overridden in main; null in
 /// tests that have no batches.
@@ -55,15 +50,26 @@ class BatchJobs extends Notifier<BatchesState> {
     // A privacy switch stops the clip being sent now, and holds the rest
     // until it is switched back.
     ref
-      ..listen(aiOffProvider, (_, off) => unawaited(_hold(off)))
+      ..listen(
+        aiOffProvider,
+        (_, off) => unawaited(_hold(off, AiBlockedBy.aiOff)),
+      )
       ..listen(
         aiProviderStateProvider.select((s) {
           final settings = s.valueOrNull?.settings;
           return settings != null && settings.localOnly && !settings.local;
         }),
         (was, now) {
-          if (now != (was ?? false)) unawaited(_hold(now));
+          if (now != (was ?? false)) {
+            unawaited(_hold(now, AiBlockedBy.localOnly));
+          }
         },
+      )
+      // A raised cap lets a queue the cap stopped go on; if the month is
+      // still over it, the next clip stops it again before anything leaves.
+      ..listen(
+        aiProviderStateProvider.select((s) => s.valueOrNull?.budget.tokens),
+        (_, _) => unawaited(_hold(false, AiBlockedBy.monthlyCap)),
       )
       ..onDispose(() => _wake?.cancel());
     unawaited(
@@ -127,22 +133,24 @@ class BatchJobs extends Notifier<BatchesState> {
     _pump();
   }
 
-  Future<void> _hold(bool held) async {
+  Future<void> _hold(bool held, AiBlockedBy by) async {
     final queue = _queue;
     if (queue == null) return;
+    final stopped = await queue.stopped();
     if (held) {
       await (_runner ??= _newRunner(
         queue,
-      )).stopNow(kind: AiFailureKind.blockedBySetting);
-    } else if ((await queue.stopped())?.kind ==
-        AiFailureKind.blockedBySetting) {
+      )).stopNow(kind: AiFailureKind.blockedBySetting, blockedBy: by);
+    } else if (stopped?.kind == AiFailureKind.blockedBySetting &&
+        (stopped?.blockedBy ?? by) == by) {
       await queue.resume();
       _pump();
     }
     await _refresh();
   }
 
-  AiQueueRunner _newRunner(AiQueue queue) => AiQueueRunner(queue, _work);
+  AiQueueRunner _newRunner(AiQueue queue) =>
+      AiQueueRunner(queue, (job, cancel) => runBatchJob(ref, job, cancel));
 
   void _pump() {
     final queue = _queue;
@@ -179,114 +187,5 @@ class BatchJobs extends Notifier<BatchesState> {
       ],
       stop: await queue.stopped(),
     );
-  }
-
-  /// One clip of a batch, with the provider and model it was given: a
-  /// provider changed since is not asked in its place.
-  Future<void> _work(AiJob job, AiCancel cancel) async {
-    final settings = ref.read(aiProviderStateProvider).valueOrNull?.settings;
-    final provider = await ref
-        .read(aiProviderStateProvider.notifier)
-        .provider();
-    final store = ref.read(transcriptStoreProvider);
-    if (ref.read(aiOffProvider) || settings == null || provider == null) {
-      throw AiFailure(
-        AiFailureKind.blockedBySetting,
-        blockedBy: AiBlockedBy.aiOff,
-      );
-    }
-    if (settings.endpoint.host != job.host || store == null) {
-      throw AiFailure(
-        AiFailureKind.blockedBySetting,
-        blockedBy: AiBlockedBy.otherHost,
-      );
-    }
-    final items = await ref.read(libraryItemsProvider.future);
-    final item = items.where((i) => i.canonicalUrl == job.canonicalUrl);
-    final kept = await store.readFor(job.canonicalUrl);
-    final context = settings.local
-        ? settings.contextTokens ?? AiProviderSettings.localContextDefault
-        : null;
-    switch (BatchTask.ofJob(job.task)) {
-      case BatchTask.summary:
-        await _summarise(
-          job,
-          item.firstOrNull,
-          kept,
-          provider,
-          context,
-          cancel,
-        );
-      case BatchTask.translation:
-        final source = translationSource(kept);
-        if (source == null) throw AiFailure(AiFailureKind.refused);
-        final done =
-            await TranscriptTranslator(
-              provider: provider,
-              model: job.model,
-              ledger: ref.read(aiLedgerProvider),
-              badReplies: ref.read(aiBadRepliesProvider),
-              contextTokens: context,
-              store: store,
-            ).translate(
-              clip: translateClipOf(items, job.canonicalUrl),
-              title: item.firstOrNull?.title ?? '',
-              source: source,
-              to: job.language,
-              terms: ref.read(translateWishesProvider).valueOrNull?.terms ?? [],
-              cancel: cancel,
-            );
-        await keepTranscript(ref, store, done, fetched: true);
-      case null:
-        throw AiFailure(AiFailureKind.unknown, message: 'task ${job.task}');
-    }
-  }
-
-  Future<void> _summarise(
-    AiJob job,
-    LibraryItem? item,
-    List<Transcript> kept,
-    AiProvider provider,
-    int? context,
-    AiCancel cancel,
-  ) async {
-    final url = job.canonicalUrl;
-    final artifacts = ref.read(aiArtifactStoreProvider);
-    final id = ArtifactId(ClipCard.kind, url, job.language);
-    // Made meanwhile from the clip's own panel: nothing left to do.
-    if (await artifacts?.read(id) != null) return;
-    final text = batchTextOf(
-      kept,
-      readerLanguages(ref.read(appearanceProvider).locale),
-    );
-    final screen = await ref.read(summaryScreenForProvider(url).future);
-    if (text == null && screen == null) throw AiFailure(AiFailureKind.refused);
-    await CardMaker(
-      provider: provider,
-      model: job.model,
-      ledger: ref.read(aiLedgerProvider),
-      store: artifacts,
-      contextTokens: context,
-      badReplies: ref.read(aiBadRepliesProvider),
-    ).make(
-      clip: CardClip(
-        canonicalUrl: url,
-        title: item?.title ?? '',
-        channel: item?.uploader,
-        duration: item?.duration ?? Duration.zero,
-        folder: item?.topFolder,
-        tags: item?.tags ?? const [],
-      ),
-      transcript: text,
-      screen: screen,
-      language: job.language,
-      wishes: await ref.read(summaryWishesProvider.future),
-      cancel: cancel,
-    );
-    ref
-      ..invalidate(clipCardProvider(url))
-      ..invalidate(cardUrlsProvider)
-      ..invalidate(aiUsageProvider)
-      ..invalidate(aiMadeProvider);
   }
 }

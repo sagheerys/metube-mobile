@@ -149,7 +149,7 @@ void main() {
     }
   });
 
-  ProviderContainer open({TranscriptStore? store}) {
+  ProviderContainer open({TranscriptStore? store, AiLedger? ledger}) {
     final c = ProviderContainer(
       overrides: [
         keyValueStoreProvider.overrideWithValue(kv),
@@ -157,6 +157,7 @@ void main() {
         aiTransportProvider.overrideWithValue((_) => wire),
         aiArtifactStoreProvider.overrideWithValue(results),
         transcriptStoreProvider.overrideWithValue(store ?? texts),
+        aiLedgerProvider.overrideWithValue(ledger),
         aiQueueProvider.overrideWithValue(
           AiQueue(File('${dir.path}${sep}queue.json')),
         ),
@@ -271,6 +272,33 @@ void main() {
     });
     expect(again.read(batchJobsProvider).views.single.counts.done, 3);
     expect(wire.asked, 3);
+  });
+
+  test('**the guard**: the monthly cap holds a batch before anything is '
+      'sent, and raising the cap lets it go on', () async {
+    final ledger = AiLedger(File('${dir.path}${sep}ledger.json'));
+    final c = open(ledger: ledger);
+    await c.read(aiProviderStateProvider.future);
+    await c.read(aiProviderStateProvider.notifier).setBudget(1000);
+    await ledger.record(
+      task: 'summary',
+      host: 'api.deepseek.com',
+      model: 'deepseek-flash',
+      usage: const AiUsage(input: 900, output: 200),
+    );
+    final jobs = c.read(batchJobsProvider.notifier);
+    final plan = (await jobs.plan(BatchTask.summary, clips, where: courses))!;
+    await jobs.start(plan);
+    await settle(c, () => c.read(batchJobsProvider).stop != null);
+    expect(wire.asked, 0);
+    expect(c.read(batchJobsProvider).stop?.blockedBy, AiBlockedBy.monthlyCap);
+    expect(c.read(batchJobsProvider).views.single.counts.waiting, 2);
+    await c.read(aiProviderStateProvider.notifier).setBudget(null);
+    await settle(c, () {
+      final v = c.read(batchJobsProvider).views;
+      return v.isNotEmpty && v.single.counts.finished;
+    });
+    expect(c.read(batchJobsProvider).views.single.counts.done, 2);
   });
 
   test('**the guard**: "stop all AI" holds a batch, and it goes on when AI '

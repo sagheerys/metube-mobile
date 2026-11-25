@@ -106,10 +106,10 @@ final class AiQueueRunner {
   /// Cancels the running job now, for a privacy switch ("local only",
   /// "stop all AI") that cannot wait for the job to finish. With [kind],
   /// the queue stops too.
-  Future<void> stopNow({AiFailureKind? kind}) async {
+  Future<void> stopNow({AiFailureKind? kind, AiBlockedBy? blockedBy}) async {
     if (kind != null) {
       _held = true;
-      await queue.stop(kind);
+      await queue.stop(kind, blockedBy: blockedBy);
     }
     _running?.cancel();
   }
@@ -146,6 +146,15 @@ final class AiQueueRunner {
       _lastKind = kind;
     }
     final failed = job.copyWith(failure: kind, failureDetails: f.details);
+    if (f.blockedBy == AiBlockedBy.monthlyCap) {
+      // Nothing was sent and nothing is wrong with the job: it waits for
+      // the cap to be raised or the month to turn, its try not counted.
+      await queue.put(
+        failed.copyWith(state: AiJobState.waiting, attempts: job.attempts - 1),
+      );
+      await queue.stop(kind, blockedBy: AiBlockedBy.monthlyCap);
+      return;
+    }
     if (kind == AiFailureKind.dailyQuota) {
       final tomorrow = _tomorrow(queue.now);
       await queue.put(
@@ -171,7 +180,7 @@ final class AiQueueRunner {
       await queue.put(failed.copyWith(state: AiJobState.failed));
     }
     if (kind.queue == AiQueueEffect.stop && job.attempts > kind.retries) {
-      await queue.stop(kind);
+      await queue.stop(kind, blockedBy: f.blockedBy);
     } else if (_streak >= breakerLimit) {
       await queue.stop(kind);
     }

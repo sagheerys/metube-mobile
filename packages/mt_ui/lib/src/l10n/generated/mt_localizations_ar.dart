@@ -121,6 +121,19 @@ class MTLocalizationsAr extends MTLocalizations {
   String get aiCapField => 'توكن في الشهر';
 
   @override
+  String aiCapNear(int percent) {
+    return 'صُرف $percent% من سقف هذا الشهر. وعند السقف يقف عمل الذكاء حتى ترفعه.';
+  }
+
+  @override
+  String get aiCapRaise => 'ارفع السقف';
+
+  @override
+  String aiCapReached(String cap) {
+    return 'بلغ هذا الشهر سقفه ($cap توكن)، فلا يُرسل عمل للذكاء حتى ترفعه أو يبدأ شهر جديد.';
+  }
+
+  @override
   String get aiCapRemove => 'بلا سقف';
 
   @override
@@ -272,6 +285,10 @@ class MTLocalizationsAr extends MTLocalizations {
   String aiFailModelUnavailable(String model) {
     return 'النموذج $model غير متاح. اختر غيره.';
   }
+
+  @override
+  String get aiFailMonthlyCap =>
+      'بلغ هذا الشهر السقف الذي وضعته، فلم يُرسل شيء. ارفعه من صفحة المزوّد.';
 
   @override
   String get aiFailNotAProvider => 'هذا العنوان لا يجيب كمزوّد ذكاء. راجعه.';

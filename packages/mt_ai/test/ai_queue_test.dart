@@ -222,6 +222,33 @@ void main() {
     },
   );
 
+  test('**the guard**: the monthly cap holds a job, not fails it, and the '
+      'queue keeps why it stopped after the app closes', () async {
+    final q = open();
+    await add(q, 'u1');
+    await runner(q, [
+      AiFailure(
+        AiFailureKind.blockedBySetting,
+        blockedBy: AiBlockedBy.monthlyCap,
+      ),
+    ]).runOnce();
+    final j = (await q.jobs()).single;
+    expect(j.state, AiJobState.waiting, reason: 'it goes on once raised');
+    expect(j.attempts, 0, reason: 'nothing was sent');
+    final stop = (await open().stopped())!;
+    expect(stop.kind, AiFailureKind.blockedBySetting);
+    expect(stop.blockedBy, AiBlockedBy.monthlyCap);
+  });
+
+  test('"stop all AI" is kept as the reason a queue stopped', () async {
+    final q = open();
+    await runner(q, []).stopNow(
+      kind: AiFailureKind.blockedBySetting,
+      blockedBy: AiBlockedBy.aiOff,
+    );
+    expect((await open().stopped())!.blockedBy, AiBlockedBy.aiOff);
+  });
+
   test('the user cancels a job', () async {
     final q = open();
     final j = await add(q, 'u1');

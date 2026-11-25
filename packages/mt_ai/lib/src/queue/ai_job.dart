@@ -168,4 +168,9 @@ final class AiJob {
 }
 
 /// Why the whole queue stopped, and until when if it resumes by itself.
-typedef AiQueueStop = ({AiFailureKind kind, DateTime at, DateTime? until});
+typedef AiQueueStop = ({
+  AiFailureKind kind,
+  DateTime at,
+  DateTime? until,
+  AiBlockedBy? blockedBy,
+});

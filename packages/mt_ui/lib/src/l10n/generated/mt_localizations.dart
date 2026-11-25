@@ -260,6 +260,24 @@ abstract class MTLocalizations {
   /// **'Tokens a month'**
   String get aiCapField;
 
+  /// No description provided for @aiCapNear.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of this month\'s cap is spent. At the cap, AI work stops until you raise it.'**
+  String aiCapNear(int percent);
+
+  /// No description provided for @aiCapRaise.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise the cap'**
+  String get aiCapRaise;
+
+  /// No description provided for @aiCapReached.
+  ///
+  /// In en, this message translates to:
+  /// **'This month spent its cap of {cap} tokens, so no AI work is sent until you raise it or a new month begins.'**
+  String aiCapReached(String cap);
+
   /// No description provided for @aiCapRemove.
   ///
   /// In en, this message translates to:
@@ -529,6 +547,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'The model {model} is not available. Choose another.'**
   String aiFailModelUnavailable(String model);
+
+  /// No description provided for @aiFailMonthlyCap.
+  ///
+  /// In en, this message translates to:
+  /// **'This month reached the cap you set, so nothing was sent. Raise it on the provider page.'**
+  String get aiFailMonthlyCap;
 
   /// No description provided for @aiFailNotAProvider.
   ///

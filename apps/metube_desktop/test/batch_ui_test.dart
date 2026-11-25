@@ -10,6 +10,7 @@ import 'package:metube_desktop/features/ai/batch/batch_button.dart';
 import 'package:metube_desktop/features/ai/batch/batch_dialog.dart';
 import 'package:metube_desktop/features/ai/batch/batch_line.dart';
 import 'package:metube_desktop/features/ai/batch/batch_running.dart';
+import 'package:metube_desktop/features/settings/provider/provider_usage.dart';
 import 'package:metube_desktop/shell/player_controls.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_ui/mt_ui.dart';
@@ -181,9 +182,24 @@ void main() {
         kind: AiFailureKind.blockedBySetting,
         at: DateTime(2026, 11, 24),
         until: null,
+        blockedBy: AiBlockedBy.aiOff,
       ),
     ));
-    expect(find.textContaining(l.batchLineStopped('')), findsOneWidget);
+    expect(find.text(l.batchLineStopped(l.aiFailAiOff)), findsOneWidget);
+    expect(find.text(l.batchResume), findsOneWidget);
+    // The cap: going on would stop again, so raising it is what is offered.
+    l = await line((
+      views: [_view()],
+      stop: (
+        kind: AiFailureKind.blockedBySetting,
+        at: DateTime(2026, 11, 24),
+        until: null,
+        blockedBy: AiBlockedBy.monthlyCap,
+      ),
+    ));
+    expect(find.text(l.batchLineStopped(l.aiFailMonthlyCap)), findsOneWidget);
+    expect(find.text(l.aiCapRaise), findsOneWidget);
+    expect(find.text(l.batchResume), findsNothing);
     l = await line((
       views: [_view(done: 69, waiting: 0, failed: 2)],
       stop: null,
@@ -241,10 +257,68 @@ void main() {
     expect(find.text(l.batchRunningNow), findsNothing);
   });
 
+  testWidgets('**the guard**: the cap is told from 80%, and at the cap with '
+      'the way to raise it', (tester) async {
+    final settings = AiProviderSettings(
+      templateId: 'deepseek',
+      address: 'https://api.deepseek.com',
+      addedAt: DateTime(2026, 11, 25),
+    );
+    Future<MTLocalizations> at(int spent) async {
+      await tester.pumpWidget(
+        _host(
+          CapWarning(
+            state: AiProviderState(
+              settings: settings,
+              budget: AiBudget(tokens: 1000),
+            ),
+          ),
+          overrides: [
+            aiUsageProvider.overrideWith(
+              (ref) async =>
+                  AiMonth({'summary': AiTally(input: spent)}, const {}),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+      return _l(tester);
+    }
+
+    var l = await at(500);
+    expect(find.byType(MTWarningBox), findsNothing);
+    expect(find.text(l.aiCapNear(50)), findsNothing);
+    l = await at(850);
+    expect(find.text(l.aiCapNear(85)), findsOneWidget);
+    l = await at(1000);
+    expect(find.byType(MTWarningBox), findsOneWidget);
+    expect(find.text(l.aiCapRaise), findsOneWidget);
+  });
+
   testWidgets('the dialog and the line fit every window and text size', (
     tester,
   ) async {
     await expectNoOverflow(tester, () => _host(BatchDialog(plan: _plan())));
+    await expectNoOverflow(
+      tester,
+      () => _host(
+        CapWarning(
+          state: AiProviderState(
+            settings: AiProviderSettings(
+              templateId: 'deepseek',
+              address: 'https://api.deepseek.com',
+              addedAt: DateTime(2026, 11, 25),
+            ),
+            budget: const AiBudget(tokens: 1000),
+          ),
+        ),
+        overrides: [
+          aiUsageProvider.overrideWith(
+            (ref) async => const AiMonth({'summary': AiTally(input: 1200)}, {}),
+          ),
+        ],
+      ),
+    );
     for (final v in [
       _view(),
       _view(paused: true),

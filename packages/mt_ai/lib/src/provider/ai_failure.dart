@@ -76,6 +76,10 @@ enum AiBlockedBy {
 
   /// Automatic work reached its daily cap and waits for the user's yes.
   dailyCap,
+
+  /// The month reached the cap the user set: nothing more is sent until
+  /// it is raised or the month turns.
+  monthlyCap,
 }
 
 /// A request that did not give an answer, and why.

@@ -31,6 +31,7 @@ final class AiSendRules {
     this.off = false,
     this.private = PrivateList.empty,
     this.localOnly = false,
+    this.capReached = false,
   });
 
   static const open = AiSendRules();
@@ -42,6 +43,11 @@ final class AiSendRules {
   /// "Local only", as it is now: turned on while a job runs, the job's next
   /// request goes nowhere outside the home.
   final bool localOnly;
+
+  /// The month spent the cap the user set. Work is refused before it is
+  /// sent; a connection test still goes, since it costs next to nothing
+  /// and is how the user checks the provider after raising the cap.
+  final bool capReached;
 }
 
 /// Reads [AiSendRules] afresh. Called at every send, so a switch turned or
@@ -80,6 +86,12 @@ final class AiProvider {
   /// still reaches a program on the home network and nothing else.
   Future<AiRequest> _admit(AiRequest request) async {
     final now = await _checkOn();
+    if (now.capReached) {
+      throw AiFailure(
+        AiFailureKind.blockedBySetting,
+        blockedBy: AiBlockedBy.monthlyCap,
+      );
+    }
     if (now.localOnly) return request.staysHome(localOnly: true);
     for (final clip in [?request.clip, ...request.clips]) {
       if (now.private.covers(folder: clip.folder, tags: clip.tags)) {

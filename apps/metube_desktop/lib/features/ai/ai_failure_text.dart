@@ -35,6 +35,7 @@ String aiFailureText(MTLocalizations l, AiFailure f) => switch (f.kind) {
     AiBlockedBy.privateClip => l.aiFailPrivateClip,
     AiBlockedBy.aiOff => l.aiFailAiOff,
     AiBlockedBy.dailyCap => l.aiFailDailyCap,
+    AiBlockedBy.monthlyCap => l.aiFailMonthlyCap,
   },
   AiFailureKind.cancelled => l.aiFailCancelled,
   AiFailureKind.unknown => l.aiFailUnknown(

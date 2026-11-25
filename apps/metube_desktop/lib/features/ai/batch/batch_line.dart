@@ -9,6 +9,7 @@ import 'package:mt_ui/mt_ui.dart';
 import '../../../data/ai/batch_jobs.dart';
 import '../../../data/ai/batch_plan.dart';
 import '../../../data/ai/provider_data.dart';
+import '../../settings/provider/provider_usage.dart' show editMonthlyCap;
 import '../ai_failure_text.dart';
 import 'batch_button.dart';
 
@@ -84,7 +85,11 @@ class _Line extends ConsumerWidget {
               : l.batchDone(c.done, c.total)
         : halted
         ? l.batchLineStopped(
-            aiFailureTextFor(l, AiFailure(stop!.kind), local: local),
+            aiFailureTextFor(
+              l,
+              AiFailure(stop!.kind, blockedBy: stop!.blockedBy),
+              local: local,
+            ),
           )
         : b.paused
         ? l.batchLinePaused(c.done, c.total)
@@ -114,7 +119,13 @@ class _Line extends ConsumerWidget {
             );
           },
         ),
-      if (halted)
+      // Going on would only stop again at the cap: raising it is the way.
+      if (halted && stop?.blockedBy == AiBlockedBy.monthlyCap)
+        MTLinkButton(
+          label: l.aiCapRaise,
+          onPressed: () => unawaited(editMonthlyCap(context, ref)),
+        )
+      else if (halted)
         MTLinkButton(
           label: l.batchResume,
           onPressed: () => unawaited(jobs.resumeQueue()),
