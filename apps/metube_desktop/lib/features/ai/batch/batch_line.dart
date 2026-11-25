@@ -12,6 +12,7 @@ import '../../../data/ai/provider_data.dart';
 import '../../settings/provider/provider_usage.dart' show editMonthlyCap;
 import '../ai_failure_text.dart';
 import 'batch_button.dart';
+import 'retag_line.dart';
 
 /// A batch's line under the heading of the place it was asked from: how
 /// far, pause or go on, stop the rest; once it ends, how it ended, until
@@ -39,7 +40,6 @@ class BatchLine extends ConsumerWidget {
       for (final v in state.views)
         if (v.batch.scope == where.scope) v,
     ];
-    if (mine.isEmpty) return const SizedBox.shrink();
     return Column(
       children: [
         for (final v in mine)
@@ -47,6 +47,7 @@ class BatchLine extends ConsumerWidget {
             padding: gap,
             child: _Line(view: v, stop: state.stop, where: where, clips: clips),
           ),
+        RetagLine(where: where, gap: gap),
       ],
     );
   }

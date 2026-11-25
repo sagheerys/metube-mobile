@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:metube_desktop/data/ai/auto_tag_runner.dart';
+import 'package:metube_desktop/data/ai/auto_tags_data.dart';
 import 'package:metube_desktop/data/ai/batch_jobs.dart';
 import 'package:metube_desktop/data/ai/batch_plan.dart';
 import 'package:metube_desktop/data/ai/card_data.dart';
@@ -11,7 +13,6 @@ import 'package:metube_desktop/features/ai/batch/batch_dialog.dart';
 import 'package:metube_desktop/features/ai/batch/batch_line.dart';
 import 'package:metube_desktop/features/ai/batch/batch_running.dart';
 import 'package:metube_desktop/features/settings/provider/provider_usage.dart';
-import 'package:metube_desktop/shell/pill.dart';
 import 'package:metube_desktop/shell/player_controls.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_ui/mt_ui.dart';
@@ -43,6 +44,26 @@ final class _Fixed extends BatchJobs {
 
   @override
   BatchesState build() => fixed;
+}
+
+/// Automatic tags on or off, nothing read from storage.
+final class _TagsOn extends AutoTagsOn {
+  _TagsOn(this.on);
+
+  final bool on;
+
+  @override
+  Future<bool> build() async => on;
+}
+
+/// The tag worker as a test sets it, nothing running.
+final class _FixedTags extends AutoTagWorker {
+  _FixedTags(this.fixed);
+
+  final AutoTagWork fixed;
+
+  @override
+  AutoTagWork build() => fixed;
 }
 
 /// A provider with a monthly cap, nothing read from storage.
@@ -184,7 +205,7 @@ void main() {
     await tester.pumpAndSettle();
     final l = _l(tester);
     expect(find.text(l.batchNoCap), findsOneWidget);
-    await tester.tap(find.byType(EmberPill));
+    await tester.tap(find.textContaining('claude-haiku-5-5'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('claude-sonnet-5-5'));
     await tester.pumpAndSettle();
@@ -353,6 +374,74 @@ void main() {
     l = await at(1000);
     expect(find.byType(MTWarningBox), findsOneWidget);
     expect(find.text(l.aiCapRaise), findsOneWidget);
+  });
+
+  testWidgets('**the guard**: "tag again" is in the menu, off with its '
+      'reason while automatic tags are off', (tester) async {
+    Future<MTLocalizations> menu({required bool on}) async {
+      await tester.pumpWidget(
+        _host(
+          const BatchButton(where: _courses, clips: []),
+          overrides: [
+            cardProviderProvider.overrideWithValue(null),
+            translateModelProvider.overrideWithValue(null),
+            autoTagModelProvider.overrideWithValue('deepseek-flash'),
+            autoTagsOnProvider.overrideWith(() => _TagsOn(on)),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(EmberPlayerControl));
+      await tester.pumpAndSettle();
+      return _l(tester);
+    }
+
+    var l = await menu(on: false);
+    expect(find.text(l.batchRetag), findsOneWidget);
+    expect(find.text(l.batchRetagOff), findsOneWidget);
+    l = await menu(on: true);
+    expect(find.text(l.batchRetag), findsOneWidget);
+    expect(find.text(l.batchRetagOff), findsNothing);
+  });
+
+  testWidgets('**the guard**: the "tag again" line follows its run, here '
+      'and nowhere else', (tester) async {
+    Future<MTLocalizations> line(
+      AutoTagWork w, {
+      BatchWhere at = _courses,
+    }) async {
+      await tester.pumpWidget(
+        _host(
+          BatchLine(where: at, clips: const []),
+          overrides: [
+            batchJobsProvider.overrideWith(
+              () => _Fixed((views: const [], stop: null)),
+            ),
+            autoTagWorkProvider.overrideWith(() => _FixedTags(w)),
+          ],
+        ),
+      );
+      await tester.pump();
+      return _l(tester);
+    }
+
+    const scope = 'folder:Courses';
+    var l = await line(
+      const AutoTagWork(running: true, done: 25, total: 96, scope: scope),
+    );
+    expect(find.text(l.batchRetagLine(25, 96)), findsOneWidget);
+    expect(find.text(l.batchStop), findsOneWidget);
+    l = await line(
+      const AutoTagWork(paused: true, done: 50, total: 96, scope: scope),
+    );
+    expect(find.text(l.batchRetagStopped(50, 96)), findsOneWidget);
+    l = await line(const AutoTagWork(done: 96, total: 96, scope: scope));
+    expect(find.text(l.batchRetagDone(96, 96)), findsOneWidget);
+    l = await line(
+      const AutoTagWork(done: 96, total: 96, scope: scope),
+      at: (scope: 'library', label: ''),
+    );
+    expect(find.text(l.batchRetagDone(96, 96)), findsNothing);
   });
 
   testWidgets('the dialog and the line fit every window and text size', (

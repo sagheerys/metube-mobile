@@ -12,6 +12,8 @@ class EmberMenuEntry<T> {
     this.danger = false,
     this.shortcut,
     this.live,
+    this.enabled = true,
+    this.note,
   }) : assert(value != null),
        heading = false;
 
@@ -22,6 +24,8 @@ class EmberMenuEntry<T> {
       danger = false,
       shortcut = null,
       live = null,
+      enabled = false,
+      note = null,
       heading = true;
 
   const EmberMenuEntry.divider()
@@ -31,9 +35,16 @@ class EmberMenuEntry<T> {
       danger = false,
       shortcut = null,
       live = null,
+      enabled = false,
+      note = null,
       heading = false;
 
   final bool heading;
+
+  /// Off, with [note] saying why: shown rather than hidden, so the user
+  /// learns the choice exists and what it waits for.
+  final bool enabled;
+  final String? note;
 
   final T? value;
   final MTIconData? icon;
@@ -104,6 +115,7 @@ Future<T?> showEmberMenu<T>(
         if (entry.value case final value?)
           PopupMenuItem<T>(
             value: value,
+            enabled: entry.enabled,
             height: row,
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -127,11 +139,28 @@ Future<T?> showEmberMenu<T>(
                       entry.live?.call(ref) ?? entry.label,
                       overflow: TextOverflow.ellipsis,
                       style: text.bodySmall?.copyWith(
-                        color: entry.danger ? p.err : p.ink,
+                        color: !entry.enabled
+                            ? p.ink3
+                            : entry.danger
+                            ? p.err
+                            : p.ink,
                       ),
                     ),
                   ),
                 ),
+                if (entry.note case final note?) ...[
+                  const SizedBox(width: MTSpace.lg),
+                  // Shares the row with the label rather than pushing past
+                  // the menu's edge in a narrow menu or at a large text size.
+                  Flexible(
+                    child: Text(
+                      note,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.labelSmall?.copyWith(color: p.ink3),
+                    ),
+                  ),
+                ],
                 if (entry.shortcut case final keys?) ...[
                   const SizedBox(width: MTSpace.lg),
                   // Capped, so at a large text size the keys shrink rather

@@ -8,12 +8,12 @@ import 'package:mt_media/library.dart';
 
 import '../../di.dart';
 import '../library_data.dart';
+import 'auto_tag_estimate.dart';
 import 'auto_tag_work.dart';
 import 'auto_tags_data.dart';
 
 export 'auto_tag_new_clips.dart';
 export 'auto_tag_work.dart';
-import 'provider_data.dart';
 
 final autoTagWorkProvider = NotifierProvider<AutoTagWorker, AutoTagWork>(
   AutoTagWorker.new,
@@ -61,42 +61,15 @@ class AutoTagWorker extends Notifier<AutoTagWork> {
     return [for (final i in list) await autoTagClipOf(ref, i, pieces: read)];
   }
 
-  /// The list first, when there is none: round one reads the library's
-  /// titles once, and titles alone, so nothing is read from disk for it.
-  Future<void> _ensureWords(AutoTagger tagger) async {
-    final view = await ref.read(autoTagStoreProvider).read();
-    if (view.words.isNotEmpty) return;
-    await tagger.vocabulary(
-      sample: [for (final i in _items) autoTagTitleOf(i)],
-      userTags: autoTagSeedTags(ref, _items),
-      cancel: _cancel,
-    );
-  }
-
   /// What tagging the library is expected to take, and how many private
   /// clips stay out of it, for the dialog before it starts.
-  ///
-  /// Counted as if every clip had a full piece of text: reading each clip's
-  /// card and transcript first took longer than the dialog can wait on a
-  /// library of a thousand clips, and an estimate a little high is the
-  /// honest side to err on.
-  Future<({AutoTagEstimate estimate, int private})?> estimate() async {
-    final tagger = await autoTaggerFor(ref);
-    if (tagger == null) return null;
-    final provider = tagger.provider;
-    final open = <AutoTagClip>[];
-    var private = 0;
-    final piece = 'x' * autoTagTextChars;
-    for (final i in _items) {
-      final c = autoTagTitleOf(i, text: piece);
-      if (!provider.endpoint.local && await provider.keepsHome(c.ref)) {
-        private++;
-      } else {
-        open.add(c);
-      }
-    }
-    return (estimate: await tagger.estimate(open), private: private);
-  }
+  Future<({AutoTagEstimate estimate, int private})?> estimate() =>
+      estimateFor(_items);
+
+  /// The same for some clips: a folder or a list tagged again.
+  Future<({AutoTagEstimate estimate, int private})?> estimateFor(
+    List<LibraryItem> items,
+  ) => estimateAutoTags(ref, items);
 
   /// Tags the whole library, resuming where a pause left it.
   Future<void> tagLibrary() async {
@@ -112,7 +85,7 @@ class AutoTagWorker extends Notifier<AutoTagWork> {
       total: 0,
     );
     try {
-      await _ensureWords(tagger);
+      await ensureAutoTagWords(ref, tagger, _items, _cancel);
       final seen = await ref.read(autoTagStoreProvider).seen();
       // A clip tagged from its text is done, known from the store alone.
       final open = [
@@ -152,6 +125,60 @@ class AutoTagWorker extends Notifier<AutoTagWork> {
     }
   }
 
+  /// "Tag these clips again", for a folder, a list or the library: how
+  /// each was tagged is forgotten and it is tagged again with the list as
+  /// it is. The user's own tags are not touched, and a tag the user
+  /// refused does not come back. [scope] is where it was asked, for that
+  /// place's progress line.
+  Future<void> retag(List<LibraryItem> items, {required String scope}) async {
+    if (state.running || items.isEmpty) return;
+    final tagger = await autoTaggerFor(ref);
+    if (tagger == null) return;
+    _cancel = AiCancel();
+    state = AutoTagWork(
+      running: true,
+      total: items.length,
+      scope: scope,
+      waiting: state.waiting,
+      busy: state.busy,
+    );
+    try {
+      await ensureAutoTagWords(ref, tagger, _items, _cancel);
+      await ref.read(autoTagStoreProvider).forgetSeen([
+        for (final i in items) i.canonicalUrl,
+      ]);
+      var run = const AutoTagRun();
+      final pieces = await autoTagPieces(ref);
+      for (var at = 0; at < items.length; at += _part) {
+        if (_cancel?.isCancelled ?? false) {
+          throw AiFailure(AiFailureKind.cancelled);
+        }
+        final part = items.sublist(at, min(at + _part, items.length));
+        run += await tagger.tag(
+          await _clips(part, pieces: pieces),
+          cancel: _cancel,
+        );
+        state = state.copyWith(done: at + part.length);
+        ref.invalidate(autoTagViewProvider);
+      }
+      state = state.copyWith(running: false, last: run);
+    } on AiFailure catch (f) {
+      final stopped = f.kind == AiFailureKind.cancelled;
+      state = state.copyWith(
+        running: false,
+        paused: stopped,
+        failure: stopped ? null : f,
+      );
+    } finally {
+      autoTagsChanged(ref);
+    }
+  }
+
+  /// Forgets a finished "tag again", once its line was read.
+  void dismissRetag() {
+    if (!state.running) state = state.copyWith(clearScope: true);
+  }
+
   /// Stops the run; what was tagged stays.
   void pause() => _cancel?.cancel();
 
@@ -173,7 +200,7 @@ class AutoTagWorker extends Notifier<AutoTagWork> {
     ];
     // Only the five are read from disk: the list needs titles alone, and
     // the rest is estimated as the dialog before it is.
-    await _ensureWords(tagger);
+    await ensureAutoTagWords(ref, tagger, _items, _cancel);
     await tagger.tag(await _clips(five), cancel: _cancel);
     final view = await ref.read(autoTagStoreProvider).read();
     autoTagsChanged(ref);
@@ -195,7 +222,7 @@ class AutoTagWorker extends Notifier<AutoTagWork> {
     state = state.copyWith(busy: {...state.busy, url}, clearFailure: true);
     try {
       await ref.read(autoTagStoreProvider).forgetSeen([url]);
-      await _ensureWords(tagger);
+      await ensureAutoTagWords(ref, tagger, _items, _cancel);
       await tagger.tag([await autoTagClipOf(ref, item)], allowNew: true);
     } on AiFailure catch (f) {
       if (f.kind != AiFailureKind.cancelled) {
@@ -231,7 +258,9 @@ class AutoTagWorker extends Notifier<AutoTagWork> {
       if (was == AutoTagBasis.title && clip.basis == AutoTagBasis.title) {
         continue;
       }
-      (await _takeSlot()) ? now.add(clip) : _waiting.add(clip);
+      (await takeAutoTagSlot(ref, todayKey))
+          ? now.add(clip)
+          : _waiting.add(clip);
     }
     state = state.copyWith(waiting: _waiting.length);
     await _tagQuietly(now);
@@ -260,25 +289,5 @@ class AutoTagWorker extends Notifier<AutoTagWork> {
     } finally {
       autoTagsChanged(ref);
     }
-  }
-
-  /// One more automatic clip today, unless the cap is reached. A provider
-  /// at home has none: it costs nothing.
-  Future<bool> _takeSlot() async {
-    final cap = await ref.read(aiProviderStoreProvider).autoPerDay();
-    if (cap == null) return true;
-    final kv = ref.read(keyValueStoreProvider);
-    return ref.read(prefsMutexProvider).run(() async {
-      final t = DateTime.now();
-      final day = '${t.year}-${t.month}-${t.day}';
-      final parts = (await kv.getString(todayKey))?.split('|');
-      var count = parts != null && parts.first == day
-          ? int.tryParse(parts.last) ?? 0
-          : 0;
-      if (count >= cap) return false;
-      count++;
-      await kv.setString(todayKey, '$day|$count');
-      return true;
-    });
   }
 }

@@ -2034,6 +2034,52 @@ class MTLocalizationsEn extends MTLocalizations {
   String get batchResume => 'Continue';
 
   @override
+  String get batchRetag => 'Tag the clips again…';
+
+  @override
+  String batchRetagBody(int count, String tokens) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count clips will be tagged again with the current list of tags: about $tokens tokens.',
+      one:
+          '1 clip will be tagged again with the current list of tags: about $tokens tokens.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String batchRetagDone(int done, int total) {
+    return 'Tagged again: $done of $total';
+  }
+
+  @override
+  String get batchRetagGo => 'Tag again';
+
+  @override
+  String get batchRetagKeep =>
+      'Tags you set yourself are not touched, and a tag you refused does not come back.';
+
+  @override
+  String batchRetagLine(int done, int total) {
+    return 'Tagging again: $done of $total';
+  }
+
+  @override
+  String get batchRetagOff => 'Automatic tags are off';
+
+  @override
+  String batchRetagStopped(int done, int total) {
+    return 'Stopped at $done of $total. What was tagged stays.';
+  }
+
+  @override
+  String batchRetagTitle(String where) {
+    return 'Tag $where again';
+  }
+
+  @override
   String get batchRunningNow => 'Running now';
 
   @override

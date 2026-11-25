@@ -7,7 +7,6 @@ import 'package:mt_ui/mt_ui.dart';
 import '../../../data/ai/batch_plan.dart';
 import '../../../data/ai/provider_data.dart';
 import '../../../shell/ember_dialog.dart';
-import '../../../shell/pill.dart';
 import '../../../shell/shell_metrics.dart';
 import '../../settings/provider/provider_pickers.dart';
 import '../../settings/provider/provider_usage.dart';
@@ -126,10 +125,8 @@ class _BatchDialogState extends ConsumerState<BatchDialog> {
                   '',
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: EmberPill(
-                      label: mtLtrRun(plan.model),
-                      selected: false,
-                      opensMenu: true,
+                    child: _ModelPill(
+                      model: plan.model,
                       onTap: () => unawaited(_pickModel()),
                     ),
                   ),
@@ -213,6 +210,53 @@ class BatchFact extends StatelessWidget {
           const SizedBox(width: MTSpace.sm),
           Expanded(child: child ?? Text(value, style: text.bodySmall)),
         ],
+      ),
+    );
+  }
+}
+
+/// The model, and the way to choose another: a plain pill, since the pill
+/// of the toolbars measures its room, which a dialog's content may not.
+class _ModelPill extends StatelessWidget {
+  const _ModelPill({required this.model, required this.onTap});
+
+  final String model;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = MTThemeX.of(context).palette;
+    final radius = BorderRadius.circular(MTCorners.desktop.box);
+    return Material(
+      color: p.card,
+      borderRadius: radius,
+      child: InkWell(
+        borderRadius: radius,
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: MTSpace.md,
+            vertical: MTSpace.xs,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            border: Border.all(color: p.line2),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  mtLtrRun(model),
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+              ),
+              const SizedBox(width: MTSpace.xs),
+              MTIcon(MTIcons.chevronDown, size: 14, color: p.ink3),
+            ],
+          ),
+        ),
       ),
     );
   }

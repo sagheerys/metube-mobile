@@ -3230,6 +3230,60 @@ abstract class MTLocalizations {
   /// **'Continue'**
   String get batchResume;
 
+  /// No description provided for @batchRetag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag the clips again…'**
+  String get batchRetag;
+
+  /// No description provided for @batchRetagBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 clip will be tagged again with the current list of tags: about {tokens} tokens.} other{{count} clips will be tagged again with the current list of tags: about {tokens} tokens.}}'**
+  String batchRetagBody(int count, String tokens);
+
+  /// No description provided for @batchRetagDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Tagged again: {done} of {total}'**
+  String batchRetagDone(int done, int total);
+
+  /// No description provided for @batchRetagGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag again'**
+  String get batchRetagGo;
+
+  /// No description provided for @batchRetagKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags you set yourself are not touched, and a tag you refused does not come back.'**
+  String get batchRetagKeep;
+
+  /// No description provided for @batchRetagLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Tagging again: {done} of {total}'**
+  String batchRetagLine(int done, int total);
+
+  /// No description provided for @batchRetagOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic tags are off'**
+  String get batchRetagOff;
+
+  /// No description provided for @batchRetagStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped at {done} of {total}. What was tagged stays.'**
+  String batchRetagStopped(int done, int total);
+
+  /// No description provided for @batchRetagTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag {where} again'**
+  String batchRetagTitle(String where);
+
   /// No description provided for @batchRunningNow.
   ///
   /// In en, this message translates to:

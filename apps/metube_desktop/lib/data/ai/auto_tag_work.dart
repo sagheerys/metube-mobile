@@ -13,6 +13,7 @@ final class AutoTagWork {
     this.waiting = 0,
     this.busy = const {},
     this.last,
+    this.scope,
   });
 
   /// The whole library is being tagged.
@@ -33,6 +34,10 @@ final class AutoTagWork {
   final Set<String> busy;
   final AutoTagRun? last;
 
+  /// Where a "tag these again" was asked, for that place's line;
+  /// null for the whole library's run.
+  final String? scope;
+
   AutoTagWork copyWith({
     bool? running,
     int? done,
@@ -43,6 +48,8 @@ final class AutoTagWork {
     int? waiting,
     Set<String>? busy,
     AutoTagRun? last,
+    String? scope,
+    bool clearScope = false,
   }) => AutoTagWork(
     running: running ?? this.running,
     done: done ?? this.done,
@@ -52,6 +59,7 @@ final class AutoTagWork {
     waiting: waiting ?? this.waiting,
     busy: busy ?? this.busy,
     last: last ?? this.last,
+    scope: clearScope ? null : scope ?? this.scope,
   );
 }
 

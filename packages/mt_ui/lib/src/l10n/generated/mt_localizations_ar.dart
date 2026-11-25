@@ -2105,6 +2105,54 @@ class MTLocalizationsAr extends MTLocalizations {
   String get batchResume => 'أكمل';
 
   @override
+  String get batchRetag => 'أعد تصنيف المقاطع…';
+
+  @override
+  String batchRetagBody(int count, String tokens) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يُعاد تصنيف $count مقطع بقائمة الوسوم الحالية: نحو $tokens توكن.',
+      many:
+          'يُعاد تصنيف $count مقطعاً بقائمة الوسوم الحالية: نحو $tokens توكن.',
+      few: 'يُعاد تصنيف $count مقاطع بقائمة الوسوم الحالية: نحو $tokens توكن.',
+      two: 'يُعاد تصنيف مقطعين بقائمة الوسوم الحالية: نحو $tokens توكن.',
+      one: 'يُعاد تصنيف مقطع واحد بقائمة الوسوم الحالية: نحو $tokens توكن.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String batchRetagDone(int done, int total) {
+    return 'أُعيد التصنيف: $done من $total';
+  }
+
+  @override
+  String get batchRetagGo => 'أعد التصنيف';
+
+  @override
+  String get batchRetagKeep =>
+      'الوسوم التي وضعتها بيدك لا تُمسّ، وما رفضته منها لا يعود.';
+
+  @override
+  String batchRetagLine(int done, int total) {
+    return 'يُعاد التصنيف: $done من $total';
+  }
+
+  @override
+  String get batchRetagOff => 'الوسوم التلقائية متوقفة';
+
+  @override
+  String batchRetagStopped(int done, int total) {
+    return 'توقّف عند $done من $total، وما صُنّف يبقى.';
+  }
+
+  @override
+  String batchRetagTitle(String where) {
+    return 'إعادة تصنيف $where';
+  }
+
+  @override
   String get batchRunningNow => 'يعمل الآن';
 
   @override

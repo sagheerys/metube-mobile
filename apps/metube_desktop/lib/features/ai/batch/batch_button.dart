@@ -6,6 +6,7 @@ import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_media/library.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../../../data/ai/auto_tags_data.dart';
 import '../../../data/ai/batch_jobs.dart';
 import '../../../data/ai/batch_plan.dart';
 import '../../../data/ai/card_data.dart';
@@ -15,6 +16,7 @@ import '../../../shell/pill.dart';
 import '../../../shell/player_controls.dart';
 import '../../clip/translate_dialogs.dart';
 import 'batch_dialog.dart';
+import 'retag_dialog.dart';
 
 /// "AI work" in the library's heading and on a list's page: summarise or
 /// translate every clip of the library, the open folder or the list. Not
@@ -38,23 +40,49 @@ class BatchButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final summary = ref.watch(cardProviderProvider) != null;
     final translate = ref.watch(translateModelProvider) != null;
-    if (!summary && !translate) return const SizedBox.shrink();
+    final tags = ref.watch(autoTagModelProvider) != null;
+    if (!summary && !translate && !tags) return const SizedBox.shrink();
+    final tagsOn = ref.watch(autoTagsOnProvider).valueOrNull ?? false;
     final l = context.mtl;
     Future<void> open(BuildContext context) async {
       final box = context.findRenderObject()! as RenderBox;
       final at = box.localToGlobal(box.size.bottomCenter(Offset.zero));
-      final task = await showEmberMenu<BatchTask>(context, at, [
+      final choice = await showEmberMenu<_Choice>(context, at, [
         if (summary)
-          EmberMenuEntry(BatchTask.summary, MTIcons.summary, l.batchSummarise),
+          EmberMenuEntry(_Choice.summarise, MTIcons.summary, l.batchSummarise),
+        if (tags)
+          EmberMenuEntry(
+            _Choice.retag,
+            MTIcons.tags,
+            l.batchRetag,
+            enabled: tagsOn,
+            note: tagsOn ? null : l.batchRetagOff,
+          ),
         if (translate)
           EmberMenuEntry(
-            BatchTask.translation,
+            _Choice.translate,
             MTIcons.translate,
             l.batchTranslate,
           ),
       ]);
-      if (task == null || !context.mounted) return;
-      await runBatchFlow(context, ref, task, where, clips);
+      if (choice == null || !context.mounted) return;
+      await switch (choice) {
+        _Choice.summarise => runBatchFlow(
+          context,
+          ref,
+          BatchTask.summary,
+          where,
+          clips,
+        ),
+        _Choice.translate => runBatchFlow(
+          context,
+          ref,
+          BatchTask.translation,
+          where,
+          clips,
+        ),
+        _Choice.retag => runRetagFlow(context, ref, where, clips),
+      };
     }
 
     return Builder(
@@ -74,6 +102,8 @@ class BatchButton extends ConsumerWidget {
     );
   }
 }
+
+enum _Choice { summarise, retag, translate }
 
 /// The language for a translation, then the dialog with its count and
 /// cost, then the batch, whole or its first five.

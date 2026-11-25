@@ -395,6 +395,40 @@ void main() {
     });
   });
 
+  testWidgets('**the guard**: "tag again" sends the place\'s clips, even '
+      'those tagged before, and replaces what the AI gave them', (
+    tester,
+  ) async {
+    final h = await harness(on: true);
+    await tester.pumpWidget(h.app());
+    await tester.pumpAndSettle();
+    final ref = ProviderScope.containerOf(
+      tester.element(find.byType(EmberSidebar)),
+    );
+    final clips = [
+      _clip(_a, 'Home Lab Hour, episode 12', tags: ['Courses']),
+      _clip(_b, 'Sourdough from scratch'),
+    ];
+    provider.sent.clear();
+    await tester.runAsync(
+      () => ref
+          .read(autoTagWorkProvider.notifier)
+          .retag(clips, scope: 'folder:Courses'),
+    );
+    await tester.pumpAndSettle();
+    final work = ref.read(autoTagWorkProvider);
+    expect(work.scope, 'folder:Courses');
+    expect((work.done, work.total, work.running), (2, 2, false));
+    expect(provider.sent, hasLength(1), reason: 'one request for both');
+    expect('. Title: '.allMatches(provider.sent.single).length, 2);
+    final view = await ref.read(autoTagStoreProvider).read();
+    expect(view.of(_a).map((t) => t.id), [
+      's:tech',
+    ], reason: 'what the AI gave before is replaced, not added to');
+    ref.read(autoTagWorkProvider.notifier).dismissRetag();
+    expect(ref.read(autoTagWorkProvider).scope, isNull);
+  });
+
   testWidgets('**the guard**: new clips past the day\'s cap wait for a yes', (
     tester,
   ) async {

@@ -240,3 +240,40 @@ void autoTagsChangedBy(WidgetRef ref) {
     ..invalidate(aiMadeProvider);
   unawaited(ref.read(emberSyncProvider).run());
 }
+
+/// The list of tags first, when there is none: round one reads the
+/// library's titles once, and titles alone, so nothing is read from disk.
+Future<void> ensureAutoTagWords(
+  Ref ref,
+  AutoTagger tagger,
+  List<LibraryItem> items,
+  AiCancel? cancel,
+) async {
+  final view = await ref.read(autoTagStoreProvider).read();
+  if (view.words.isNotEmpty) return;
+  await tagger.vocabulary(
+    sample: [for (final i in items) autoTagTitleOf(i)],
+    userTags: autoTagSeedTags(ref, items),
+    cancel: cancel,
+  );
+}
+
+/// One more automatic clip today under [key], unless the cap is reached. A
+/// provider at home has none: it costs nothing.
+Future<bool> takeAutoTagSlot(Ref ref, String key) async {
+  final cap = await ref.read(aiProviderStoreProvider).autoPerDay();
+  if (cap == null) return true;
+  final kv = ref.read(keyValueStoreProvider);
+  return ref.read(prefsMutexProvider).run(() async {
+    final t = DateTime.now();
+    final day = '${t.year}-${t.month}-${t.day}';
+    final parts = (await kv.getString(key))?.split('|');
+    var count = parts != null && parts.first == day
+        ? int.tryParse(parts.last) ?? 0
+        : 0;
+    if (count >= cap) return false;
+    count++;
+    await kv.setString(key, '$day|$count');
+    return true;
+  });
+}
