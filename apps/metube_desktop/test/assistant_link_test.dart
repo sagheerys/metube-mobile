@@ -175,10 +175,32 @@ void main() {
     }
 
     Future<void> wait() => Future<void>.delayed(const Duration(seconds: 1));
+    Future<List<String>> titles() async => (await LinkedLibrary(
+      data,
+    ).snapshot()).clips.map((x) => x.title).toList();
+    Future<List<String?>> urls() async =>
+        (await LinkedLibrary(data).snapshot()).clips.map((x) => x.url).toList();
+
+    // The writer settles before it writes, and on a machine busy with other
+    // suites the write can land after the first second; each step waits for
+    // the state it expects, and a writer that never gets there still fails.
+    Future<void> until(Future<bool> Function() reached) async {
+      await wait();
+      for (var i = 0; i < 100; i++) {
+        try {
+          if (await reached()) return;
+        } on Object {
+          // Read while the writer was still at it; the next look settles it.
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+    }
+
+    Future<bool> exists() async => LinkFiles(data).snapshot.existsSync();
 
     test('writes only the chosen folders, and follows a new choice', () async {
       final c = container(const LinkSettings(on: true, folders: {'Kids'}));
-      await wait();
+      await until(() async => await exists() && (await titles()).isNotEmpty);
       var snap = await LinkedLibrary(data).snapshot();
       expect(snap.clips.map((x) => x.title), ['Counting songs']);
       // The server's address never leaves: a public link stays, and the id
@@ -187,7 +209,7 @@ void main() {
       expect(snap.clips.single.id, clipIdFor(_kids));
 
       await c.read(linkSettingsProvider.notifier).setWhole(true);
-      await wait();
+      await until(() async => (await titles()).length == 3);
       snap = await LinkedLibrary(data).snapshot();
       expect(snap.clips, hasLength(3));
     });
@@ -195,12 +217,12 @@ void main() {
     test('**the guard**: a private folder or tag never reaches the '
         'snapshot, even when the whole library is shared', () async {
       final c = container(const LinkSettings(on: true, whole: true));
-      await wait();
+      await until(() async => await exists() && (await titles()).length == 3);
       expect((await LinkedLibrary(data).snapshot()).clips, hasLength(3));
       await c
           .read(aiPrivateProvider.notifier)
           .set(const PrivateList(folders: {'Kids'}));
-      await wait();
+      await until(() async => !(await urls()).contains(_kids));
       var snap = await LinkedLibrary(data).snapshot();
       expect(snap.clips.map((x) => x.url), isNot(contains(_kids)));
       expect(snap.clips, hasLength(2));
@@ -215,23 +237,23 @@ void main() {
     test('**the guard**: "stop all AI" removes the snapshot, and turning AI '
         'back on writes it again', () async {
       final c = container(const LinkSettings(on: true, whole: true));
-      await wait();
+      await until(exists);
       expect(LinkFiles(data).snapshot.existsSync(), isTrue);
       await c.read(aiOffProvider.notifier).set(true);
-      await wait();
+      await until(() async => !await exists());
       expect(LinkFiles(data).snapshot.existsSync(), isFalse);
       expect(c.read(linkAllowsPrepareProvider), isFalse);
       await c.read(aiOffProvider.notifier).set(false);
-      await wait();
+      await until(exists);
       expect(LinkFiles(data).snapshot.existsSync(), isTrue);
     });
 
     test('an empty choice shares nothing; off removes the snapshot', () async {
       final c = container(const LinkSettings(on: true));
-      await wait();
+      await until(exists);
       expect((await LinkedLibrary(data).snapshot()).clips, isEmpty);
       await c.read(linkSettingsProvider.notifier).setOn(false);
-      await wait();
+      await until(() async => !await exists());
       expect(LinkFiles(data).snapshot.existsSync(), isFalse);
     });
 
