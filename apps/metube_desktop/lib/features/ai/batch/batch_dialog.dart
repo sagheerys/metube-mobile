@@ -31,8 +31,10 @@ Future<BatchAnswer> askBatch(BuildContext context, BatchPlan plan) async =>
 /// The name of where a batch was asked from, inside its title.
 String batchWhereName(MTLocalizations l, BatchWhere where) =>
     switch (where.scope.split(':').first) {
-      'folder' => l.batchWhereFolder(where.label),
-      'list' => l.batchWhereList(where.label),
+      // A folder or list named in Latin letters inside an Arabic title
+      // put its closing quote on the wrong side: the name is isolated.
+      'folder' => l.batchWhereFolder(mtName(where.label)),
+      'list' => l.batchWhereList(mtName(where.label)),
       _ => l.batchWhereLibrary,
     };
 
@@ -201,7 +203,8 @@ class BatchFact extends StatelessWidget {
             : CrossAxisAlignment.center,
         children: [
           SizedBox(
-            width: MTSpace.xxl * 2,
+            // Wide enough for the longest label, the rule's cap, on one line.
+            width: MTSpace.xxl * 3,
             child: Text(
               label,
               style: text.labelMedium?.copyWith(color: p.ink2),

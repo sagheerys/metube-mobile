@@ -31,6 +31,7 @@ final class AiQueue {
   final Random _random;
   List<AiJob>? _jobs;
   final _batches = <AiBatch>[];
+  Future<List<AiJob>>? _loading;
   AiQueueStop? _stop;
   int _droppedProblems = 0;
   String? _autoDay;
@@ -203,9 +204,14 @@ final class AiQueue {
     jobs.removeWhere(extra.contains);
   }
 
-  Future<List<AiJob>> _load() async {
-    if (_jobs case final jobs?) return jobs;
+  /// Read once, however many ask at the same moment: each read used to
+  /// add the file's batches again, and a second read could drop a write
+  /// made after the first.
+  Future<List<AiJob>> _load() async => _jobs ?? await (_loading ??= _read());
+
+  Future<List<AiJob>> _read() async {
     final jobs = <AiJob>[];
+    _batches.clear();
     if (await file.exists()) {
       try {
         final json = jsonDecode(await file.readAsString());

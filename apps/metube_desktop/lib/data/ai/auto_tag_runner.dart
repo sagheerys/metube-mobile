@@ -64,12 +64,13 @@ class AutoTagWorker extends Notifier<AutoTagWork> {
   /// What tagging the library is expected to take, and how many private
   /// clips stay out of it, for the dialog before it starts.
   Future<({AutoTagEstimate estimate, int private})?> estimate() =>
-      estimateFor(_items);
+      estimateAutoTags(ref, _items);
 
-  /// The same for some clips: a folder or a list tagged again.
+  /// The same for some clips tagged again: a folder, a list or the
+  /// library, the clips tagged before counted with the rest.
   Future<({AutoTagEstimate estimate, int private})?> estimateFor(
     List<LibraryItem> items,
-  ) => estimateAutoTags(ref, items);
+  ) => estimateAutoTags(ref, items, again: true);
 
   /// Tags the whole library, resuming where a pause left it.
   Future<void> tagLibrary() async {

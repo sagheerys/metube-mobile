@@ -239,6 +239,18 @@ void main() {
     expect(find.text(l.batchNoCap), findsNothing);
   });
 
+  testWidgets('**the guard**: a folder or list name keeps its own direction '
+      'inside a title', (tester) async {
+    await tester.pumpWidget(_host(const SizedBox()));
+    final l = _l(tester);
+    for (final where in [_courses, (scope: 'list:Road', label: 'Road')]) {
+      expect(
+        batchWhereName(l, where),
+        contains('$mtFirstStrongIsolate${where.label}$mtPopIsolate'),
+      );
+    }
+  });
+
   testWidgets('a small batch has no warning and no trial, and an empty one '
       'only says so', (tester) async {
     await tester.pumpWidget(

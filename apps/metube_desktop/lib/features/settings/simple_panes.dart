@@ -1,5 +1,9 @@
 import 'dart:async';
 
+import 'setting_line.dart';
+
+export 'setting_line.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_core/mt_core.dart';
@@ -15,113 +19,6 @@ import '../setup/setup_dialog.dart';
 import 'appearance_pane.dart';
 import 'browser_button.dart';
 import 'server_version_line.dart';
-import '../../shell/folded_text.dart';
-
-/// One setting: its name, a line saying what it does, and its control at
-/// the line's far end, with a hairline under it, so a pane reads as a list
-/// of separate settings (the settings design, Desktop 08).
-class SettingLine extends StatelessWidget {
-  const SettingLine({
-    super.key,
-    required this.title,
-    this.hint,
-    this.value,
-    this.trailing,
-  });
-
-  final String title;
-  final String? hint;
-
-  /// What it is set to, under the name (a folder, an address).
-  final String? value;
-  final Widget? trailing;
-
-  /// The most of the line the control may take; the name has the rest.
-  static const double controlShare = 0.45;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = MTThemeX.of(context).palette;
-    final text = Theme.of(context).textTheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: p.line,
-            width: MTThemeX.of(context).hairline,
-          ),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: MTSpace.md),
-        child: LayoutBuilder(
-          builder: (context, box) => Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: text.bodyLarge?.copyWith(color: p.ink)),
-                    if (value case final value?)
-                      Text(
-                        value,
-                        textDirection: TextDirection.ltr,
-                        style: text.bodySmall?.copyWith(color: p.ink2),
-                      ),
-                    if (hint case final hint?)
-                      FoldedText(
-                        hint,
-                        style: text.labelSmall?.copyWith(color: p.ink3),
-                      ),
-                  ],
-                ),
-              ),
-              if (trailing case final trailing?) ...[
-                const SizedBox(width: MTSpace.lg),
-                // At the far end, as wide as it needs up to its share: a
-                // long label at a large text size wraps instead of
-                // spilling.
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: box.maxWidth * controlShare,
-                  ),
-                  child: trailing,
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A setting that is on or off; [onChanged] null draws it unavailable.
-class SwitchLine extends StatelessWidget {
-  const SwitchLine({
-    super.key,
-    required this.title,
-    required this.value,
-    required this.onChanged,
-    this.hint,
-  });
-
-  final String title;
-  final String? hint;
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-
-  @override
-  /// One control for a screen reader: the switch is read with its title
-  /// and hint, not as a nameless toggle beside them.
-  Widget build(BuildContext context) => MergeSemantics(
-    child: SettingLine(
-      title: title,
-      hint: hint,
-      trailing: MTSwitch(value: value, onChanged: onChanged),
-    ),
-  );
-}
 
 /// The server: where it is and who signs in. The account is set up by the
 /// first-run setup; the address is chosen in Addresses.

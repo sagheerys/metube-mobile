@@ -14,8 +14,9 @@ import 'auto_tags_data.dart';
 /// honest side to err on.
 Future<({AutoTagEstimate estimate, int private})?> estimateAutoTags(
   Ref ref,
-  List<LibraryItem> items,
-) async {
+  List<LibraryItem> items, {
+  bool again = false,
+}) async {
   final tagger = await autoTaggerFor(ref);
   if (tagger == null) return null;
   final provider = tagger.provider;
@@ -30,5 +31,8 @@ Future<({AutoTagEstimate estimate, int private})?> estimateAutoTags(
       open.add(c);
     }
   }
-  return (estimate: await tagger.estimate(open), private: private);
+  return (
+    estimate: await tagger.estimate(open, again: again),
+    private: private,
+  );
 }

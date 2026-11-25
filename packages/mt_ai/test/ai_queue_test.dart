@@ -55,6 +55,30 @@ void main() {
     expect(await q.jobs(), isEmpty, reason: 'done jobs leave the file');
   });
 
+  test('**the guard**: read by several at the same moment, as at start-up, '
+      'the file is read once: its batch is not doubled', () async {
+    final q = open();
+    await q.addBatch(
+      task: 'summary',
+      scope: 'library',
+      label: '',
+      language: 'ar',
+      host: 'api.deepseek.com',
+      model: 'deepseek-flash',
+      urls: ['u1', 'u2'],
+    );
+    final again = open();
+    await Future.wait([
+      again.batches(),
+      again.problems(),
+      again.held(),
+      again.stopped(),
+      again.jobs(),
+    ]);
+    expect(await again.batches(), hasLength(1));
+    expect(await again.jobs(), hasLength(2));
+  });
+
   test('outlives the app: a reopened queue holds its jobs', () async {
     final q = open();
     await add(q, 'u1');

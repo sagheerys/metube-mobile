@@ -429,6 +429,25 @@ void main() {
     expect(ref.read(autoTagWorkProvider).scope, isNull);
   });
 
+  testWidgets('**the guard**: "tag again" counts the clips tagged before in '
+      'its dialog; the library\'s first run does not', (tester) async {
+    final h = await harness(on: true);
+    await tester.pumpWidget(h.app());
+    await tester.pumpAndSettle();
+    final ref = ProviderScope.containerOf(
+      tester.element(find.byType(EmberSidebar)),
+    );
+    final worker = ref.read(autoTagWorkProvider.notifier);
+    final clips = [
+      _clip(_a, 'Home Lab Hour, episode 12'),
+      _clip(_b, 'Sourdough from scratch'),
+    ];
+    final again = await tester.runAsync(() => worker.estimateFor(clips));
+    expect(again!.estimate.clips, 2, reason: 'the one tagged before too');
+    final first = await tester.runAsync(worker.estimate);
+    expect(first!.estimate.clips, 1, reason: 'only the one not yet tagged');
+  });
+
   testWidgets('**the guard**: new clips past the day\'s cap wait for a yes', (
     tester,
   ) async {

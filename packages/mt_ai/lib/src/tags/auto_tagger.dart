@@ -71,12 +71,16 @@ final class AutoTagger {
 
   /// What tagging [clips] is expected to take, said before it is asked
   /// for: round one when there is no list yet, and round two's requests.
-  Future<AutoTagEstimate> estimate(List<AutoTagClip> clips) async {
+  Future<AutoTagEstimate> estimate(
+    List<AutoTagClip> clips, {
+    bool again = false,
+  }) async {
     final view = await store.read();
     final seen = await store.seen();
+    // Tagged again, a clip tagged before is sent all the same.
     final todo = [
       for (final c in clips)
-        if (seen[c.canonicalUrl] == null) c,
+        if (again || seen[c.canonicalUrl] == null) c,
     ];
     final batches = _batches(todo, view).toList();
     final names = view.words.isEmpty
