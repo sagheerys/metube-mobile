@@ -236,7 +236,10 @@ void main() {
   Future<void> settle(WidgetTester tester) async {
     // Frames rather than "settled": the busy state turns until the file is
     // written, which pumpAndSettle would wait on for ever.
-    for (var i = 0; i < 30; i++) {
+    // On a machine busy with other suites the files take longer than the
+    // first frames, so it goes on while the spinner turns, up to a bound.
+    for (var i = 0; i < 230; i++) {
+      if (i >= 30 && find.byType(MTSpinner).evaluate().isEmpty) break;
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 10)),
       );
