@@ -35,12 +35,14 @@ const _pullPart = 20;
 const _readPart = 10;
 const _translatePart = 15;
 
-/// Hears [item] with the phone's own model and, when a provider is set up
-/// and [to] is not the clip's language, has what was said translated.
-/// Both are kept as transcripts. Returns null when nobody speaks.
+/// Hears [item] with the phone's own model and, when [translate] is asked,
+/// a provider is set up and [to] is not the clip's language, has what was
+/// said translated. Both are kept as transcripts. Returns null when nobody
+/// speaks.
 ///
-/// Throws [AiFailure]: cancelled, or one standing for the phone's own
-/// failures (`code` `phone_model`, `phone_engine`, `phone_audio`), so the
+/// Throws [AiFailure]: cancelled, one standing for the phone's own
+/// failures (`code` `phone_model`, `phone_engine`, `phone_audio`,
+/// `phone_busy`), or `server` when the clip could not be pulled, so the
 /// job reports them as it does a provider's.
 Future<HeardOnPhone?> hearOnPhone(
   Ref ref,
@@ -49,6 +51,7 @@ Future<HeardOnPhone?> hearOnPhone(
   required void Function(int percent) onPercent,
   required TransferCancel pull,
   required AiCancel cancel,
+  bool translate = true,
 }) async {
   final ready = ref.read(phoneSpeechProvider).valueOrNull;
   final engine = ref.read(phoneSpeechEngineProvider);
@@ -61,8 +64,37 @@ Future<HeardOnPhone?> hearOnPhone(
   if ((item.duration?.inMinutes ?? 0) >= phoneHearMaxMinutes) {
     throw AiFailure(AiFailureKind.inputTooLong, code: 'phone_length');
   }
-  final folder = await ref.read(hearFolderProvider.future);
-  await folder.create(recursive: true);
+  final folder = await hearFolderFor(ref, item.canonicalUrl);
+  try {
+    return await _hear(
+      ref,
+      item,
+      to,
+      folder,
+      onPercent,
+      pull,
+      cancel,
+      ready,
+      engine,
+      translate: translate,
+    );
+  } finally {
+    await removeHeardFolder(folder);
+  }
+}
+
+Future<HeardOnPhone?> _hear(
+  Ref ref,
+  LibraryItem item,
+  String to,
+  Directory folder,
+  void Function(int percent) onPercent,
+  TransferCancel pull,
+  AiCancel cancel,
+  PhoneSpeechReady ready,
+  PhoneSpeechEngine engine, {
+  required bool translate,
+}) async {
   final local = item.localPath;
   final pulled = local == null || !File(local).existsSync();
   final start = pulled ? _pullPart : 0;
@@ -71,7 +103,7 @@ Future<HeardOnPhone?> hearOnPhone(
     final server = item.serverFilename;
     final api = ref.read(apiClientProvider);
     if (server == null || api == null) {
-      throw AiFailure(AiFailureKind.unreachable, code: 'no_file');
+      throw AiFailure(AiFailureKind.unreachable, code: 'server');
     }
     final ext = server.contains('.') ? server.split('.').last : 'mp4';
     source = await pullForHearing(
@@ -85,7 +117,7 @@ Future<HeardOnPhone?> hearOnPhone(
   } else {
     source = local;
   }
-  final translator = to == 'en' ? null : await translatorFor(ref);
+  final translator = !translate || to == 'en' ? null : await translatorFor(ref);
   final end = translator == null ? 100 : 100 - _translatePart;
   final ({String json, Duration length}) heard;
   try {
@@ -111,6 +143,9 @@ Future<HeardOnPhone?> hearOnPhone(
         code: 'phone_engine',
       ),
       'model' => AiFailure(AiFailureKind.blockedBySetting, code: 'phone_model'),
+      // Only one clip is heard at a time, so this is not met in use; said
+      // as what it is all the same, not as sound that could not be read.
+      'busy' => AiFailure(AiFailureKind.blockedBySetting, code: 'phone_busy'),
       _ => AiFailure(AiFailureKind.unreachable, code: 'phone_audio'),
     };
   } finally {

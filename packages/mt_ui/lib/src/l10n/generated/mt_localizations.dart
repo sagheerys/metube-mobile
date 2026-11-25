@@ -215,13 +215,13 @@ abstract class MTLocalizations {
   /// No description provided for @aiAllStoppedBody.
   ///
   /// In en, this message translates to:
-  /// **'All AI is stopped: nothing is sent to a provider, a linked assistant reads nothing, and the work on this device waits. What was made stays.'**
+  /// **'All AI is stopped: nothing is sent to a provider, a linked assistant reads nothing, and other work on this device waits; transcription goes on, as it sends nothing. What was made stays.'**
   String get aiAllStoppedBody;
 
   /// No description provided for @aiAllStoppedBodyPhone.
   ///
   /// In en, this message translates to:
-  /// **'All AI is stopped: nothing is sent to a provider. What was made stays.'**
+  /// **'All AI is stopped: nothing is sent to a provider; hearing on the phone goes on, as it sends nothing. What was made stays.'**
   String get aiAllStoppedBodyPhone;
 
   /// No description provided for @aiAnswerCopied.
@@ -619,6 +619,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'The model declined this clip.'**
   String get aiFailRefused;
+
+  /// No description provided for @aiFailServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server to fetch the clip.'**
+  String get aiFailServer;
 
   /// No description provided for @aiFailThinkingSpent.
   ///
@@ -8060,6 +8066,12 @@ abstract class MTLocalizations {
   /// **'Translate'**
   String get hearAction;
 
+  /// No description provided for @hearAiOffSaidOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'All AI is stopped: your phone writes down what is said, and nothing is sent for translation.'**
+  String get hearAiOffSaidOnly;
+
   /// No description provided for @hearBody.
   ///
   /// In en, this message translates to:
@@ -8270,6 +8282,12 @@ abstract class MTLocalizations {
   /// **'This clip has no text. Your phone hears it and writes down what was said, then it is translated and shown on the video.'**
   String get hearPhoneBody;
 
+  /// No description provided for @hearPhoneBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone is hearing another clip now. Try again when it ends.'**
+  String get hearPhoneBusy;
+
   /// No description provided for @hearPhoneCost.
   ///
   /// In en, this message translates to:
@@ -8366,11 +8384,23 @@ abstract class MTLocalizations {
   /// **'Heard on this phone, the sound stays on it, and only the written lines go to the translation provider.'**
   String get hearPrivacyPhone;
 
+  /// No description provided for @hearPrivateSaidOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This clip is in a private folder or has a private tag: your phone writes down what is said, and no line is sent to the translation provider.'**
+  String get hearPrivateSaidOnly;
+
   /// No description provided for @hearSaidOnly.
   ///
   /// In en, this message translates to:
   /// **'What was said is written, but not translated: {why}'**
   String hearSaidOnly(String why);
+
+  /// No description provided for @hearSaidOnlyGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear it, no translation'**
+  String get hearSaidOnlyGo;
 
   /// No description provided for @hearSends.
   ///
@@ -9271,6 +9301,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Translating into {language}'**
   String processingTranslatingStart(String language);
+
+  /// No description provided for @processingWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting its turn'**
+  String get processingWaiting;
 
   /// No description provided for @pullingToDevice.
   ///

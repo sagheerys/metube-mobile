@@ -8,6 +8,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 
 import '../../di.dart';
 import '../ai/card_data.dart';
+import '../ai/hear_jobs.dart';
 import '../ai/privacy_data.dart';
 import '../ai/results_sync.dart';
 import '../ai/translate_jobs.dart';
@@ -222,13 +223,16 @@ class LibraryActions {
       gone.add(url);
     }
     if (gone.isEmpty) return;
-    // A summary being made stops, and none is kept for a clip that is
-    // gone. Only a job that was started can be running.
+    // A summary, translation or hearing under way stops, and none is kept
+    // for a clip that is gone. Only a job that was started can be running.
     if (_ref.exists(cardJobsProvider)) {
       gone.forEach(_ref.read(cardJobsProvider.notifier).forget);
     }
     if (_ref.exists(translateJobsProvider)) {
       gone.forEach(_ref.read(translateJobsProvider.notifier).forget);
+    }
+    if (_ref.exists(hearJobsProvider)) {
+      gone.forEach(_ref.read(hearJobsProvider.notifier).forget);
     }
     // Marked first, or the other devices would hand their summaries back.
     await forgetClipResults(_ref.read, gone.toSet());

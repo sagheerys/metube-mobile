@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_super/di.dart';
+import 'package:metube_super/features/ai/hear_jobs.dart';
 import 'package:metube_super/features/ai/privacy_data.dart';
 import 'package:metube_super/features/library/library_actions.dart';
 import 'package:metube_super/features/settings/settings_state.dart';
@@ -21,6 +22,17 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 /// with everything else, so the copy on the phone vanished from the
 /// library **while its file stayed on disk**, invisible and unreclaimable.
 /// The clip is still playable; its tags, position and cover belong to it.
+/// A hearing under way for every clip; what deleting stops is recorded.
+class _Hearing extends HearJobs {
+  final forgotten = <String>[];
+
+  @override
+  Map<String, HearJob> build() => const {};
+
+  @override
+  void forget(String url) => forgotten.add(url);
+}
+
 void main() {
   const onServer = 'https://www.youtube.com/watch?v=aaaaaaaaaaa';
   const alsoLocal = 'https://www.youtube.com/watch?v=bbbbbbbbbbb';
@@ -30,9 +42,10 @@ void main() {
   setUp(() => temp = Directory.systemTemp.createTempSync('mtf_prune'));
   tearDown(() => temp.deleteSync(recursive: true));
 
-  ProviderContainer container({ArtifactStore? results}) {
+  ProviderContainer container({ArtifactStore? results, HearJobs? hearing}) {
     final c = ProviderContainer(
       overrides: [
+        if (hearing != null) hearJobsProvider.overrideWith(() => hearing),
         aiArtifactStoreProvider.overrideWithValue(results),
         transcriptsRootProvider.overrideWith(
           (ref) async => Directory('${temp.path}/transcripts'),
@@ -86,6 +99,16 @@ void main() {
         const Duration(minutes: 3),
       );
       expect(File(path).existsSync(), isTrue);
+    });
+
+    test('**the guard**: a deleted clip stops its hearing, so no text is '
+        'written for a clip that is gone; a kept copy goes on', () async {
+      final hearing = _Hearing();
+      final c = container(hearing: hearing);
+      c.read(hearJobsProvider);
+      await c.read(offlineIndexProvider).put(alsoLocal, saveFile('kept.mp4'));
+      await c.read(libraryActionsProvider).pruneItemData([onServer, alsoLocal]);
+      expect(hearing.forgotten, [onServer]);
     });
 
     test('an item with no local copy is still pruned whole', () async {

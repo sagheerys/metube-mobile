@@ -121,6 +121,7 @@ void main() {
   Future<ShellHarness> harness({
     bool model = true,
     bool running = false,
+    String server = 'lab.mp4',
   }) async {
     final h = ShellHarness(
       library: [
@@ -129,7 +130,7 @@ void main() {
           title: 'Home Lab Hour, episode 12',
           uploader: 'Lab Hour',
           onServer: true,
-          serverFilename: 'lab.mp4',
+          serverFilename: server,
           timestamp: DateTime(2026, 11, 20),
         ),
       ],
@@ -252,6 +253,35 @@ void main() {
     expect(ref.read(aiEndsProvider)?.failure, isNull);
     final after = [for (final e in translateEntries(ref, l, _a, now)) e.label];
     expect(after, isNot(contains(l.translateTo('العربية'))));
+  });
+
+  testWidgets('**the guard**: a private clip and a provider on the internet: '
+      'the reason shows before the click, and "Translate" is off', (
+    tester,
+  ) async {
+    final h = await harness(server: 'Kids/lab.mp4');
+    await AiProviderStore(
+      store: h.store,
+      secrets: secrets,
+      mutex: PrefsMutex(),
+      prefix: 'ember_',
+    ).setPrivate(const PrivateList(folders: {'Kids'}));
+    final (ref, l, kept) = await open(tester, h);
+    final element = tester.element(_refAt.first);
+    final asked = onTranslateChoice(element, ref, item, kept, 'tgo:ar');
+    await tester.pumpAndSettle();
+    await settle(
+      tester,
+      () => find.text(l.aiFailPrivateClip).evaluate().isNotEmpty,
+    );
+    expect(find.text(l.aiFailPrivateClip), findsOneWidget);
+    final go = find.widgetWithText(FilledButton, l.translateGo);
+    await settle(tester, () => false);
+    expect(tester.widget<FilledButton>(go).onPressed, isNull);
+    await tester.tap(find.text(l.cancel));
+    await tester.pumpAndSettle();
+    await asked;
+    expect(provider.sent, isEmpty);
   });
 
   testWidgets('**the guard**: cancelled at the cost, nothing is sent and '

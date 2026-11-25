@@ -60,6 +60,24 @@ void main() {
       expect(saved.modelFor(AiTask.tags), 'gemma3:4b');
     });
 
+    test('**the guard**: a private clip is said to stay home before '
+        'anything starts only for a provider at a home address', () {
+      expect(saved.looksHome, isTrue);
+      final online = AiProviderSettings(
+        templateId: 'deepseek',
+        address: 'https://api.deepseek.com',
+        addedAt: DateTime.utc(2026, 11, 20),
+      );
+      expect(online.looksHome, isFalse);
+      // A local program's template at an address on the internet goes out.
+      final far = AiProviderSettings(
+        templateId: 'ollama',
+        address: 'http://ollama.example.com:11434',
+        addedAt: DateTime.utc(2026, 11, 20),
+      );
+      expect(far.looksHome, isFalse);
+    });
+
     test('damaged settings read as no provider', () {
       for (final bad in [null, '', '{', '[]', '{"template": 1}']) {
         expect(AiProviderSettings.decode(bad), isNull, reason: bad);

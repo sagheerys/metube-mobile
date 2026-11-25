@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../provider/ai_endpoint.dart';
 import '../provider/ai_provider.dart';
 import '../provider/ai_secret.dart';
+import '../provider/home_network.dart';
 import 'ai_templates.dart';
 
 /// What the last connection test found, kept to say on the page.
@@ -88,6 +89,17 @@ final class AiProviderSettings {
     final t = template;
     if (!t.custom) return t.endpoint(address: address, localOnly: localOnly);
     return AiEndpoint.parse(address, protocol: protocol, localOnly: localOnly);
+  }
+
+  /// Whether a request about a private clip would reach this provider,
+  /// judged by its address alone: for a screen to say so before anything
+  /// starts. The send itself checks the address it connects to.
+  bool get looksHome {
+    try {
+      return looksLikeHomeName(endpoint.host);
+    } on AiAddressError {
+      return false;
+    }
   }
 
   /// The model for [task], or the one any task has when it has none.

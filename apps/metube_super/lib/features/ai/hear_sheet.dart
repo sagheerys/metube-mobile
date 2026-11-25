@@ -11,6 +11,8 @@ import 'ai_failure_text.dart';
 import 'hear_data.dart';
 import 'hear_sheet_phone.dart';
 import 'phone_speech_files.dart';
+import 'privacy_data.dart';
+import 'provider_data.dart';
 import 'translate_data.dart';
 import 'translate_sheet.dart' show pickTranslationLanguage;
 
@@ -72,7 +74,9 @@ class HearSheetState extends ConsumerState<HearSheet> {
     final onPhone =
         ref.watch(phoneSpeechProvider).valueOrNull is PhoneSpeechReady;
     final byPhone = ref.watch(hearByPhoneProvider).valueOrNull ?? true;
-    final hasKey = key.valueOrNull != null;
+    // With all AI stopped, the phone alone hears, and nothing is sent.
+    final off = ref.watch(aiOffProvider);
+    final hasKey = key.valueOrNull != null && !off;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         MTSpace.xl,
@@ -86,6 +90,7 @@ class HearSheetState extends ConsumerState<HearSheet> {
           Text(l.hearMenu, style: text.titleMedium),
           const SizedBox(height: MTSpace.sm),
           ...switch (key) {
+            _ when off && onPhone => _ask(context, phone: true, both: false),
             AsyncData() when onPhone => _ask(
               context,
               phone: !hasKey || byPhone,
@@ -118,6 +123,21 @@ class HearSheetState extends ConsumerState<HearSheet> {
         ? ''
         : ' (${mtFormatSize(item.sizeBytes!)})';
     final interface = _to == ref.read(translateFirstLanguageProvider);
+    final private = ref.watch(hearPrivateProvider(item));
+    final home =
+        ref.watch(aiProviderStateProvider).valueOrNull?.settings?.looksHome ??
+        false;
+    // Said before the tap, not after the wait: what was said is still
+    // written down on the phone, and only its translation stays.
+    final heldBack = !phone || _to == 'en'
+        ? null
+        : ref.watch(aiOffProvider)
+        ? l.hearAiOffSaidOnly
+        : private && !home
+        ? l.hearPrivateSaidOnly
+        : null;
+    // Gemini is on the internet: a private clip's sound never goes to it.
+    final refused = !phone && private;
     return [
       Text(
         phone ? l.hearPhoneBody : l.hearBody,
@@ -150,20 +170,28 @@ class HearSheetState extends ConsumerState<HearSheet> {
                 item,
                 to: _to,
                 translator: ref.watch(hearTranslatorNameProvider),
+                heldBack: heldBack,
               )
             : [
-                item.isOffline
-                    ? l.hearSends(sound)
-                    : l.hearSendsPulled(download, sound),
-                l.hearFreeKeyNote,
+                if (refused)
+                  l.aiFailPrivateClip
+                else ...[
+                  item.isOffline
+                      ? l.hearSends(sound)
+                      : l.hearSendsPulled(download, sound),
+                  l.hearFreeKeyNote,
+                ],
               ],
       ),
       const SizedBox(height: MTSpace.lg),
       FilledButton.icon(
-        onPressed: () =>
-            Navigator.of(context).pop(HearChoice(_to, phone: phone)),
+        onPressed: refused
+            ? null
+            : () => Navigator.of(
+                context,
+              ).pop(HearChoice(_to, phone: phone, translate: heldBack == null)),
         icon: const MTIcon(MTIcons.translate, size: 18),
-        label: Text(l.hearGo),
+        label: Text(heldBack == null ? l.hearGo : l.hearSaidOnlyGo),
       ),
       const SizedBox(height: MTSpace.sm),
       Text(

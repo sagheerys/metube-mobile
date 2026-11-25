@@ -6,8 +6,10 @@ import 'package:mt_ui/mt_ui.dart' show mtLocalizationsFor;
 
 import '../../di.dart';
 
-/// What the service is holding, which its notification names.
-enum BackgroundWork { downloads, ai }
+/// What the service is holding, which its notification names: [speech]
+/// is the phone hearing a clip itself, which sends nothing, so it is not
+/// called AI work.
+enum BackgroundWork { downloads, ai, speech }
 
 /// One foreground service for everything that must go on after the user
 /// leaves: downloads on the server, the copy a share makes, and AI work.
@@ -28,6 +30,10 @@ class BackgroundHold {
   /// with a download beside it, the download's words stay.
   static const ai = 'ai';
 
+  /// The holder for the phone hearing a clip with its own model. Alone, the
+  /// notification says so; beside other AI work, that work's words stay.
+  static const speech = 'speech';
+
   final _holders = <String>{};
   BackgroundWork? _running;
   Future<void> _chain = Future.value();
@@ -40,7 +46,9 @@ class BackgroundHold {
   Future<void> _apply() async {
     final wanted = _holders.isEmpty
         ? null
-        : _holders.every((h) => h == ai)
+        : _holders.every((h) => h == speech)
+        ? BackgroundWork.speech
+        : _holders.every((h) => h == ai || h == speech)
         ? BackgroundWork.ai
         : BackgroundWork.downloads;
     // A start that failed leaves it off, so the next call tries again.
@@ -61,15 +69,16 @@ final backgroundHoldProvider = Provider<BackgroundHold>((ref) {
     start: (work) async {
       try {
         final texts = mtLocalizationsFor(ref.read(settingsProvider).localeCode);
-        final ai = work == BackgroundWork.ai;
         final ready = await FlutterBackground.initialize(
           androidConfig: FlutterBackgroundAndroidConfig(
-            notificationTitle: ai
-                ? texts.aiBackgroundTitle
-                : texts.downloadingTitle,
-            notificationText: ai
-                ? texts.aiBackgroundText
-                : texts.backgroundDownload,
+            notificationTitle: work == BackgroundWork.downloads
+                ? texts.downloadingTitle
+                : texts.aiBackgroundTitle,
+            notificationText: switch (work) {
+              BackgroundWork.downloads => texts.backgroundDownload,
+              BackgroundWork.ai => texts.aiBackgroundText,
+              BackgroundWork.speech => texts.processingHearing,
+            },
             notificationImportance: AndroidNotificationImportance.normal,
             notificationIcon: const AndroidResource(
               name: 'ic_stat_metube',

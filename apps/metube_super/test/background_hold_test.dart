@@ -58,4 +58,19 @@ void main() {
     await hold.set(BackgroundHold.ai, false);
     expect(calls.last, 'stop');
   });
+
+  test(
+    '**the guard**: the phone hearing a clip alone is named as such, '
+    'not as AI work; beside other AI work, the words of that work stay',
+    () async {
+      await hold.set(BackgroundHold.speech, true);
+      expect(calls, ['start speech']);
+      await hold.set(BackgroundHold.ai, true);
+      expect(calls, ['start speech', 'stop', 'start ai']);
+      await hold.set(BackgroundHold.ai, false);
+      expect(calls.sublist(3), ['stop', 'start speech']);
+      await hold.set(BackgroundHold.speech, false);
+      expect(calls.last, 'stop');
+    },
+  );
 }

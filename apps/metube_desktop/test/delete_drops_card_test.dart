@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_desktop/data/ai/privacy_data.dart';
+import 'package:metube_desktop/data/speech/speech_queue.dart';
+import 'package:metube_desktop/data/speech/speech_task.dart';
 import 'package:metube_desktop/data/transcripts_data.dart';
 import 'package:metube_desktop/features/clip/clip_actions.dart';
 import 'package:metube_desktop/shell/sidebar.dart';
@@ -95,5 +97,36 @@ void main() {
       TranscriptStore.nameFor(url, 'en'),
       TranscriptStore.nameFor(url, 'ar'),
     });
+  });
+
+  testWidgets('**the guard**: deleting a clip takes it off the transcription '
+      'queue, so no text is written for a clip that is gone', (tester) async {
+    const url = 'https://www.youtube.com/watch?v=aaaaaaaaaaa';
+    const other = 'https://www.youtube.com/watch?v=bbbbbbbbbbb';
+    final h = ShellHarness(
+      server: ServerConfig(baseUrl: 'http://nas:8081'),
+      overrides: [
+        // Paused, so both wait where the test can see them.
+        initialSpeechQueueProvider.overrideWithValue(
+          const SpeechQueueState(
+            paused: true,
+            tasks: [
+              SpeechTask(canonicalUrl: url, title: 'A'),
+              SpeechTask(canonicalUrl: other, title: 'B'),
+            ],
+          ),
+        ),
+      ],
+    );
+    await tester.pumpWidget(h.app());
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(EmberSidebar)),
+    );
+    await tester.runAsync(
+      () => container.read(clipActionsProvider).deleteFromServer(url),
+    );
+    final left = container.read(speechQueueProvider).tasks;
+    expect(left.map((t) => t.canonicalUrl), [other]);
   });
 }

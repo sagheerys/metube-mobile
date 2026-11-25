@@ -25,6 +25,7 @@ final class ProcessingRow {
     this.steps = 1,
     this.language,
     this.failure,
+    this.waiting = false,
   });
 
   final AiWork work;
@@ -46,6 +47,9 @@ final class ProcessingRow {
   /// The language a translation goes into.
   final String? language;
   final AiFailure? failure;
+
+  /// A hearing whose turn has not come: one clip is heard at a time.
+  final bool waiting;
 
   bool get running => phase == ProcessingPhase.running;
 }
@@ -79,7 +83,10 @@ final processingRowsProvider = Provider<List<ProcessingRow>>((ref) {
           canonicalUrl: url,
           title: title(url),
           phase: ProcessingPhase.running,
-          progress: job.percent / 100,
+          // Still and empty while it waits: a moving strip would say it
+          // had started.
+          progress: job.waiting ? 0 : job.percent / 100,
+          waiting: job.waiting,
         ),
     for (final MapEntry(key: url, value: job)
         in ref.watch(cardJobsProvider).entries)

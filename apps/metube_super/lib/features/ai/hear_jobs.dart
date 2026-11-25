@@ -11,37 +11,15 @@ import '../transcripts/transcripts_state.dart';
 import 'ai_ends.dart';
 import 'audio_cut.dart';
 import 'hear_data.dart';
+import 'hear_job.dart';
 import 'hear_phone.dart';
+import 'hear_turns.dart';
 import 'phone_speech.dart';
 import 'privacy_data.dart';
 import 'provider_data.dart';
 import 'translate_data.dart';
 
-/// One clip being heard, or how its last attempt ended.
-final class HearJob {
-  const HearJob({
-    this.percent = 0,
-    this.failure,
-    this.silent = false,
-    this.cancel,
-    this.pull,
-    this.said = false,
-  });
-
-  final int percent;
-  final AiFailure? failure;
-
-  /// It ended with nobody speaking: a result, not a failure.
-  final bool silent;
-  final AiCancel? cancel;
-  final TransferCancel? pull;
-
-  /// What was said is kept, and only its translation failed: [failure]
-  /// is the translation's.
-  final bool said;
-
-  bool get busy => failure == null && !silent;
-}
+export 'hear_job.dart';
 
 final hearJobsProvider = NotifierProvider<HearJobs, Map<String, HearJob>>(
   HearJobs.new,
@@ -62,9 +40,11 @@ const _atLeast = Duration(seconds: 20);
 /// closing it or moving to another clip stops nothing.
 class HearJobs extends Notifier<Map<String, HearJob>> {
   final _heldBy = <String, AiBlockedBy>{};
+  final _turns = HearTurns();
 
-  /// The clips the phone's model is hearing: stopping one stops it.
-  final _onPhone = <String>{};
+  /// The clip whose turn it is: only its stop reaches the cutter and the
+  /// phone's model, which serve one clip at a time.
+  String? _running;
 
   @override
   Map<String, HearJob> build() {
@@ -94,28 +74,45 @@ class HearJobs extends Notifier<Map<String, HearJob>> {
   /// goes on the subtitles at once. Returns the transcript the subtitles
   /// now show; null when it stopped, failed or heard nobody. On the
   /// [phone], its own model hears the clip and the provider translates
-  /// what was said.
+  /// what was said, unless [translate] is false. A clip waits while
+  /// another is heard.
   Future<Transcript?> start(
     LibraryItem item,
     String to, {
     bool phone = false,
+    bool translate = true,
   }) async {
     final url = item.canonicalUrl;
     if (state[url]?.busy ?? false) return null;
     final cancel = AiCancel();
     final pull = TransferCancel();
+    bool mine() => state[url]?.cancel == cancel;
     void set(int percent) {
-      if (state[url]?.cancel == cancel) {
-        _put(url, HearJob(percent: percent, cancel: cancel, pull: pull));
+      if (mine()) {
+        _put(
+          url,
+          HearJob(percent: percent, cancel: cancel, pull: pull, phone: phone),
+        );
       }
     }
 
-    _put(url, HearJob(cancel: cancel, pull: pull));
+    final turn = _turns.take();
+    _put(
+      url,
+      HearJob(cancel: cancel, pull: pull, phone: phone, waiting: !turn.now),
+    );
+    await turn.ready;
+    // Stopped while it waited: its line went when it was stopped.
+    if (cancel.isCancelled) {
+      turn.release();
+      return null;
+    }
+    _running = url;
+    set(0);
     final started = DateTime.now();
     Timer? ticks;
     try {
       if (phone) {
-        _onPhone.add(url);
         final done = await hearOnPhone(
           ref,
           item,
@@ -123,16 +120,20 @@ class HearJobs extends Notifier<Map<String, HearJob>> {
           onPercent: set,
           pull: pull,
           cancel: cancel,
+          translate: translate,
         );
         if (done == null) {
           _put(url, const HearJob(silent: true));
           return null;
         }
-        _put(url, switch (done.translateFailure) {
-          final f? => HearJob(failure: f, said: true),
-          null => null,
+        final failed = done.translateFailure;
+        _put(url, failed == null ? null : HearJob(failure: failed, said: true));
+        // What was said is the work asked for; a translation held back by
+        // a setting is no failure of it.
+        _ended(item, started, to, switch (failed?.blockedBy) {
+          AiBlockedBy.aiOff || AiBlockedBy.localOnly => null,
+          _ => failed,
         });
-        _ended(item, started, to, done.translateFailure);
         return await _show(done.translated ?? done.said);
       }
       final key = await ref.read(hearKeyProvider.future);
@@ -186,6 +187,7 @@ class HearJobs extends Notifier<Map<String, HearJob>> {
       return null;
     } on AiFailure catch (f) {
       final by = _heldBy[url];
+      if (!mine()) return null;
       _put(url, switch (f.kind) {
         AiFailureKind.cancelled when by != null => HearJob(
           failure: AiFailure(AiFailureKind.blockedBySetting, blockedBy: by),
@@ -198,7 +200,8 @@ class HearJobs extends Notifier<Map<String, HearJob>> {
     } finally {
       ticks?.cancel();
       _heldBy.remove(url);
-      _onPhone.remove(url);
+      if (_running == url) _running = null;
+      turn.release();
       ref
         ..invalidate(aiUsageProvider)
         ..invalidate(aiSentProvider)
@@ -221,21 +224,41 @@ class HearJobs extends Notifier<Map<String, HearJob>> {
   }
 
   void cancel(String url) {
-    state[url]?.pull?.cancel();
-    state[url]?.cancel?.cancel();
+    final job = state[url];
+    job?.pull?.cancel();
+    job?.cancel?.cancel();
+    if (job != null && job.waiting) {
+      // Off the line at once, saying why when a setting took it off.
+      final by = _heldBy.remove(url);
+      _put(url, switch (by) {
+        final b? => HearJob(
+          failure: AiFailure(AiFailureKind.blockedBySetting, blockedBy: b),
+        ),
+        null => null,
+      });
+      return;
+    }
+    if (_running != url) return;
     unawaited(ref.read(audioCutterProvider)?.cancel());
-    if (_onPhone.contains(url)) {
+    if (job?.phone ?? false) {
       unawaited(ref.read(phoneSpeechEngineProvider)?.cancel());
     }
   }
 
-  /// Stops every hearing under way, each to say [by] stopped it.
+  /// Stops every hearing under way or waiting, each to say [by] stopped
+  /// it; one on the phone goes on, as nothing of it is sent.
   void holdAll(AiBlockedBy by) {
-    for (final e in state.entries) {
-      if (!e.value.busy) continue;
+    for (final e in [...state.entries]) {
+      if (!e.value.busy || e.value.phone) continue;
       _heldBy[e.key] = by;
       cancel(e.key);
     }
+  }
+
+  /// The clip is gone: its hearing stops and leaves nothing behind.
+  void forget(String url) {
+    cancel(url);
+    _put(url, null);
   }
 
   /// Forgets how the last attempt ended.

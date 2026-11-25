@@ -34,7 +34,7 @@ MTPlayerAction? hearAction(
   if (job != null && job.busy) {
     return MTPlayerAction(
       icon: MTIcons.close,
-      label: l.percentValue(job.percent),
+      label: job.waiting ? l.processingWaiting : l.percentValue(job.percent),
       highlighted: true,
       onTap: () =>
           ref.read(hearJobsProvider.notifier).cancel(item.canonicalUrl),
@@ -114,7 +114,7 @@ Future<void> openHearing(BuildContext context, LibraryItem item) async {
   if (choice == null) return;
   final shown = await ref
       .read(hearJobsProvider.notifier)
-      .start(item, choice.to, phone: choice.phone);
+      .start(item, choice.to, phone: choice.phone, translate: choice.translate);
   if (!context.mounted) return;
   final l = context.mtl;
   if (shown != null) {
@@ -159,6 +159,12 @@ Future<void> _problem(
       null,
     ),
     _ when f?.code == 'phone_engine' => (l.hearPhone, l.hearPhoneEngine, null),
+    _ when f?.code == 'phone_busy' => (
+      l.hearPhone,
+      l.hearPhoneBusy,
+      _Next.retry,
+    ),
+    _ when f?.code == 'server' => (l.hearMenu, l.aiFailServer, _Next.retry),
     _ when f?.code == 'phone_audio' => (
       l.hearPhone,
       l.hearPhoneAudio,

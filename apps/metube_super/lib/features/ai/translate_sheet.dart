@@ -6,6 +6,7 @@ import 'package:mt_ui/mt_ui.dart';
 
 import '../library/library_providers.dart';
 import 'ai_failure_text.dart';
+import 'privacy_data.dart';
 import 'provider_data.dart';
 import 'provider_parts.dart' show groupedTokens;
 import 'translate_data.dart';
@@ -132,6 +133,20 @@ class TranslateAskSheetState extends ConsumerState<TranslateAskSheet> {
         ref.watch(aiProviderStateProvider).valueOrNull?.settings?.local ??
         false;
     final failed = ref.watch(translateJobsProvider)[widget.url]?.failure;
+    // A private clip and a provider outside the home: said before the
+    // tap, and nothing to press.
+    final clip = translateClipOf(
+      ref.watch(libraryItemsProvider).valueOrNull ?? const [],
+      widget.url,
+    );
+    final refused =
+        (ref
+                .watch(aiPrivateProvider)
+                .valueOrNull
+                ?.covers(folder: clip.folder, tags: clip.tags) ??
+            false) &&
+        !(ref.watch(aiProviderStateProvider).valueOrNull?.settings?.looksHome ??
+            false);
     final ready = estimate.valueOrNull;
     final other = _to != widget.first;
     Widget row(String title, String? hint, bool on, VoidCallback tap) =>
@@ -204,6 +219,11 @@ class TranslateAskSheetState extends ConsumerState<TranslateAskSheet> {
                         '${source.segments.length}',
                       ),
                       style: text.bodySmall?.copyWith(color: p.ink2),
+                    ),
+                  if (refused)
+                    Text(
+                      l.aiFailPrivateClip,
+                      style: text.bodySmall?.copyWith(color: p.err),
                     ),
                   if (failed != null)
                     Text(

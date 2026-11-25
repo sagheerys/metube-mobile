@@ -82,11 +82,11 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get aiAllStoppedBody =>
-      'All AI is stopped: nothing is sent to a provider, a linked assistant reads nothing, and the work on this device waits. What was made stays.';
+      'All AI is stopped: nothing is sent to a provider, a linked assistant reads nothing, and other work on this device waits; transcription goes on, as it sends nothing. What was made stays.';
 
   @override
   String get aiAllStoppedBodyPhone =>
-      'All AI is stopped: nothing is sent to a provider. What was made stays.';
+      'All AI is stopped: nothing is sent to a provider; hearing on the phone goes on, as it sends nothing. What was made stays.';
 
   @override
   String get aiAnswerCopied => 'Model\'s answer copied';
@@ -333,6 +333,9 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get aiFailRefused => 'The model declined this clip.';
+
+  @override
+  String get aiFailServer => 'Could not reach the server to fetch the clip.';
 
   @override
   String get aiFailThinkingSpent =>
@@ -5125,6 +5128,10 @@ class MTLocalizationsEn extends MTLocalizations {
   String get hearAction => 'Translate';
 
   @override
+  String get hearAiOffSaidOnly =>
+      'All AI is stopped: your phone writes down what is said, and nothing is sent for translation.';
+
+  @override
   String get hearBody =>
       'This clip has no text. Gemini listens to it, writes down what is said, then translates it, and the translation shows on the video.';
 
@@ -5242,6 +5249,10 @@ class MTLocalizationsEn extends MTLocalizations {
       'This clip has no text. Your phone hears it and writes down what was said, then it is translated and shown on the video.';
 
   @override
+  String get hearPhoneBusy =>
+      'The phone is hearing another clip now. Try again when it ends.';
+
+  @override
   String get hearPhoneCost => 'Hearing is free, on your phone';
 
   @override
@@ -5315,9 +5326,16 @@ class MTLocalizationsEn extends MTLocalizations {
       'Heard on this phone, the sound stays on it, and only the written lines go to the translation provider.';
 
   @override
+  String get hearPrivateSaidOnly =>
+      'This clip is in a private folder or has a private tag: your phone writes down what is said, and no line is sent to the translation provider.';
+
+  @override
   String hearSaidOnly(String why) {
     return 'What was said is written, but not translated: $why';
   }
+
+  @override
+  String get hearSaidOnlyGo => 'Hear it, no translation';
 
   @override
   String hearSends(String size) {
@@ -5842,6 +5860,9 @@ class MTLocalizationsEn extends MTLocalizations {
   String processingTranslatingStart(String language) {
     return 'Translating into $language';
   }
+
+  @override
+  String get processingWaiting => 'Waiting its turn';
 
   @override
   String get pullingToDevice => 'Saving to device…';

@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:metube_desktop/data/ai/privacy_data.dart';
 import 'package:metube_desktop/data/library_data.dart';
 import 'package:metube_desktop/data/speech/speech_catalog.dart';
 import 'package:metube_desktop/data/speech/speech_clip.dart';
@@ -384,6 +385,26 @@ void main() {
         await until(() => c.read(speechQueueProvider).tasks.isEmpty);
       },
     );
+
+    test('**the guard**: with all AI stopped a clip is still written down, '
+        'and one under way goes on: nothing of it is sent', () async {
+      autoFinish = false;
+      final c = make();
+      await c.read(speechQueueProvider.notifier).add(items.single);
+      await until(() => runs.isNotEmpty);
+      await c.read(aiOffProvider.notifier).set(true);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(runs.single.killed, isFalse);
+      runs.single.finish.complete();
+      await until(() => c.read(speechQueueProvider).tasks.isEmpty);
+      expect((await store.readFor(url)).single.isSpeech, isTrue);
+      // Asked for while it is stopped, a clip runs all the same.
+      await store.remove(url);
+      await c.read(speechQueueProvider.notifier).add(items.single);
+      await until(() => runs.length == 2);
+      runs.last.finish.complete();
+      await until(() => c.read(speechQueueProvider).tasks.isEmpty);
+    });
 
     test('playback that begins mid-run freezes the engine', () async {
       autoFinish = false;

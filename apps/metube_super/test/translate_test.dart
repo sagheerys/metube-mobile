@@ -99,6 +99,9 @@ void main() {
   late _Echo provider;
   late Directory root;
 
+  /// The clip's name on the server; a folder before it puts it there.
+  var server = 'lab.mp4';
+
   Future<void> setUpProvider({bool model = true}) async {
     await AiProviderStore(
       store: prefs,
@@ -122,6 +125,7 @@ void main() {
     secrets = MemorySecretStore();
     provider = _Echo();
     root = Directory.systemTemp.createTempSync('mtf_tr');
+    server = 'lab.mp4';
   });
 
   Widget host(Widget home, {Locale locale = const Locale('en')}) =>
@@ -138,7 +142,7 @@ void main() {
                 title: 'Home Lab Hour, episode 12',
                 uploader: 'Lab Hour',
                 onServer: true,
-                serverFilename: 'lab.mp4',
+                serverFilename: server,
                 timestamp: DateTime(2026, 11, 20),
               ),
             ],
@@ -234,6 +238,32 @@ void main() {
     expect(ended?.work, AiWork.translate);
     expect(ended?.failure, isNull);
     expect(ended?.language, 'ar');
+  });
+
+  testWidgets('**the guard**: a private clip and a provider on the internet: '
+      'the reason shows before the tap, and "Translate" is off', (
+    tester,
+  ) async {
+    await setUpProvider();
+    server = 'Kids/lab.mp4';
+    await AiProviderStore(
+      store: prefs,
+      secrets: secrets,
+      mutex: PrefsMutex(),
+    ).setPrivate(const PrivateList(folders: {'Kids'}));
+    final l = await open(tester, sheet());
+    await tester.tap(find.text(l.translateAdd));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await settle(
+      tester,
+      () => find.text(l.aiFailPrivateClip).evaluate().isNotEmpty,
+    );
+    expect(find.text(l.aiFailPrivateClip), findsOneWidget);
+    final go = find.widgetWithText(FilledButton, l.translateGo);
+    await settle(tester, () => false);
+    expect(tester.widget<FilledButton>(go).onPressed, isNull);
+    expect(provider.sent, isEmpty);
   });
 
   testWidgets('**the guard**: closed at the cost, nothing is sent', (

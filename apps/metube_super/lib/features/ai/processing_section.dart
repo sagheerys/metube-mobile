@@ -125,6 +125,7 @@ String processingStatus(MTLocalizations l, ProcessingRow row) {
       row.total,
     ),
     AiWork.translate => l.processingTranslatingStart(language),
+    AiWork.hear when row.waiting => l.processingWaiting,
     AiWork.hear => l.processingHearing,
     AiWork.summary when row.steps > 1 => l.processingSummarisingPart(
       row.step,

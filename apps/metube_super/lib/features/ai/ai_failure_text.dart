@@ -4,7 +4,18 @@ import 'package:mt_ui/mt_ui.dart';
 /// What a failed request says to the user: one sentence for each kind, so
 /// none falls through to a general error. The same file lives in Super;
 /// a change is made in both.
-String aiFailureText(MTLocalizations l, AiFailure f) => switch (f.kind) {
+String aiFailureText(MTLocalizations l, AiFailure f) => switch (f.code) {
+  // Not the provider's failures: the server the clip comes from, and the
+  // phone's own speech model, each said as what it is.
+  'server' => l.aiFailServer,
+  'phone_audio' => l.hearPhoneAudio,
+  'phone_engine' => l.hearPhoneEngine,
+  'phone_model' => l.hearPhoneModelGone,
+  'phone_busy' => l.hearPhoneBusy,
+  _ => _byKind(l, f),
+};
+
+String _byKind(MTLocalizations l, AiFailure f) => switch (f.kind) {
   AiFailureKind.keyRejected => l.aiFailKeyRejected,
   AiFailureKind.outOfCredit => l.aiFailOutOfCredit,
   AiFailureKind.rateLimited => switch (f.retryAfter) {

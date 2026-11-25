@@ -35,4 +35,18 @@ void main() {
       }
     });
   }
+
+  test('**the guard**: the server and the speech model of the phone are never '
+      'called the provider', () {
+    final l = lookupMTLocalizations(const Locale('ar'));
+    String said(String code) => aiFailureTextFor(
+      l,
+      AiFailure(AiFailureKind.unreachable, code: code),
+      local: false,
+    );
+    expect(said('server'), l.aiFailServer);
+    expect(said('phone_audio'), l.hearPhoneAudio);
+    expect(said('phone_busy'), l.hearPhoneBusy);
+    expect(said('E1'), l.aiFailUnreachable);
+  });
 }

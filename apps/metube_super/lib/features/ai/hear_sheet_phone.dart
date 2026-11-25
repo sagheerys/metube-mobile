@@ -12,13 +12,15 @@ import 'phone_speech_files.dart';
 import 'provider_data.dart';
 import 'translate_data.dart';
 
-/// What the sheet was left with: the language, and whether the phone's own
-/// model hears the clip rather than Gemini.
+/// What the sheet was left with: the language, whether the phone's own
+/// model hears the clip rather than Gemini, and whether what it heard is
+/// sent to be translated.
 final class HearChoice {
-  const HearChoice(this.to, {this.phone = false});
+  const HearChoice(this.to, {this.phone = false, this.translate = true});
 
   final String to;
   final bool phone;
+  final bool translate;
 }
 
 /// Who hears when both can: the phone's model or Gemini, as last chosen.
@@ -54,12 +56,14 @@ final hearTranslatorNameProvider = Provider<String?>((ref) {
 
 /// The sheet's plain lines for the phone: that the sound stays on it and
 /// only English is understood, the pull first when the clip is on the
-/// server, about how long, and who translates the written lines.
+/// server, about how long, and who translates the written lines, or why
+/// none will ([heldBack]).
 List<String> phoneHearLines(
   MTLocalizations l,
   LibraryItem item, {
   required String to,
   required String? translator,
+  String? heldBack,
 }) {
   final minutes = switch (item.duration) {
     final d? => (d.inSeconds * phoneSpeechPace / 60).ceil().clamp(1, 999),
@@ -73,9 +77,10 @@ List<String> phoneHearLines(
     l.hearPhoneSends,
     if (minutes != null) l.hearPhoneTime(minutes),
     if (to != 'en')
-      translator == null
-          ? l.hearPhoneNoTranslator
-          : l.hearPhoneTranslates(mtLtrRun(translator)),
+      heldBack ??
+          (translator == null
+              ? l.hearPhoneNoTranslator
+              : l.hearPhoneTranslates(mtLtrRun(translator))),
   ];
 }
 

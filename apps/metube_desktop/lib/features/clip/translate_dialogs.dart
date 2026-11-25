@@ -4,9 +4,11 @@ import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../../data/ai/privacy_data.dart';
 import '../../data/ai/provider_data.dart';
 import '../../data/ai/translate_data.dart';
 import '../../data/ai/translate_jobs.dart';
+import '../../data/library_data.dart';
 import '../../shell/ember_dialog.dart';
 import '../../shell/shell_metrics.dart';
 import '../ai/ai_failure_text.dart';
@@ -76,6 +78,20 @@ class _ConfirmDialog extends ConsumerWidget {
     final local =
         ref.watch(aiProviderStateProvider).valueOrNull?.settings?.local ??
         false;
+    // A private clip and a provider outside the home: said before the
+    // click, and nothing to press.
+    final clip = translateClipOf(
+      ref.watch(libraryItemsProvider).valueOrNull ?? const [],
+      ask.canonicalUrl,
+    );
+    final refused =
+        (ref
+                .watch(aiPrivateProvider)
+                .valueOrNull
+                ?.covers(folder: clip.folder, tags: clip.tags) ??
+            false) &&
+        !(ref.watch(aiProviderStateProvider).valueOrNull?.settings?.looksHome ??
+            false);
     final ready = estimate.valueOrNull;
     final done = ready?.$1.done ?? 0;
     return AlertDialog(
@@ -105,6 +121,7 @@ class _ConfirmDialog extends ConsumerWidget {
               _Note(
                 l.translateDoneBefore('${e.done}', '${source.segments.length}'),
               ),
+            if (refused) _Note(l.aiFailPrivateClip, color: p.err),
             if (failed != null)
               _Note(
                 l.translateLastFailed(
@@ -121,7 +138,7 @@ class _ConfirmDialog extends ConsumerWidget {
           child: Text(l.cancel),
         ),
         FilledButton(
-          onPressed: ready == null
+          onPressed: ready == null || refused
               ? null
               : () => Navigator.of(context).pop(true),
           child: Text(done > 0 ? l.translateGoOn : l.translateGo),

@@ -5,13 +5,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
-import 'package:path_provider/path_provider.dart';
 
 import '../../di.dart';
 import '../transcripts/transcripts_state.dart';
 import 'audio_cut.dart';
+import 'hear_files.dart';
+import 'phone_speech_files.dart';
 import 'privacy_data.dart';
 import 'provider_data.dart';
+
+export 'hear_files.dart';
 
 /// **"Hear and translate"**: the "Translate" button on every clip with no
 /// text. On unless turned off; nothing is sent before the user's tap.
@@ -93,15 +96,25 @@ class HearKeyController extends AsyncNotifier<HearKey?> {
   }
 }
 
-/// The button shows: turned on, AI not stopped, and transcripts on, since
-/// what is heard is kept and shown as a transcript. A missing key does not
-/// hide it: the sheet then says how to get one.
+/// The button shows: turned on, and transcripts on, since what is heard is
+/// kept and shown as a transcript; with all AI stopped, only where the
+/// phone hears clips itself, as nothing of that is sent. A missing key
+/// does not hide it: the sheet then says how to get one.
 final hearOfferedProvider = Provider<bool>(
   (ref) =>
       (ref.watch(hearOnProvider).valueOrNull ?? false) &&
-      !ref.watch(aiOffProvider) &&
+      (!ref.watch(aiOffProvider) ||
+          ref.watch(phoneSpeechProvider).valueOrNull is PhoneSpeechReady) &&
       (ref.watch(transcriptsEnabledProvider).valueOrNull ?? false),
 );
+
+/// Whether a request about [item] is kept inside the home: it is in a
+/// private folder or has a private tag. Read before anything starts, so
+/// the sheet says so rather than the request failing after.
+final hearPrivateProvider = Provider.family<bool, LibraryItem>((ref, item) {
+  final list = ref.watch(aiPrivateProvider).valueOrNull;
+  return list != null && list.covers(folder: item.topFolder, tags: item.tags);
+});
 
 /// A hearing with [key], under the user's privacy settings as they are at
 /// the moment of sending.
@@ -124,11 +137,6 @@ ClipHearing hearingWith(Ref ref, AiKey key, String model, {Duration? length}) =>
             ),
       ),
     );
-
-/// Where a clip waits between the server and the provider; emptied after.
-final hearFolderProvider = FutureProvider<Directory>(
-  (ref) async => Directory('${(await getTemporaryDirectory()).path}/hear'),
-);
 
 /// The longest clip heard on a phone. Its compressed sound would fit the
 /// request limit for about an hour, but the answer is the bound: every
@@ -167,8 +175,7 @@ Future<({List<int> bytes, String name})> hearBytes(
   if (cutter != null && (item.duration?.inMinutes ?? 0) >= hearMaxMinutes) {
     throw tooLarge;
   }
-  final folder = await ref.read(hearFolderProvider.future);
-  await folder.create(recursive: true);
+  final folder = await hearFolderFor(ref, item.canonicalUrl);
   final local = item.localPath;
   final String source;
   final String name;
@@ -180,7 +187,7 @@ Future<({List<int> bytes, String name})> hearBytes(
     final server = item.serverFilename;
     final api = ref.read(apiClientProvider);
     if (server == null || api == null) {
-      throw AiFailure(AiFailureKind.unreachable, code: 'no_file');
+      throw AiFailure(AiFailureKind.unreachable, code: 'server');
     }
     if (cutter == null && (item.sizeBytes ?? 0) > Hearing.maxBytes) {
       throw tooLarge;
@@ -214,6 +221,7 @@ Future<({List<int> bytes, String name})> hearBytes(
     return (bytes: await file.readAsBytes(), name: name);
   } finally {
     if (pulled) await removeHeardFile(File(source));
+    await removeHeardFolder(folder);
   }
 }
 
@@ -243,50 +251,5 @@ Future<({List<int> bytes, String name})?> _cut(
   } on AudioCutFailed catch (e) {
     if (e.reason == 'cancelled') throw AiFailure(AiFailureKind.cancelled);
     return null;
-  }
-}
-
-/// [server]'s file into [path], for hearing here or by the provider.
-/// Unless the file is to be pulled [whole]
-/// and its sound cut after, it stops once the server says it is past the
-/// limit, where its size is known.
-Future<String> pullForHearing(
-  MeTubeApiClient api,
-  String server,
-  String path,
-  TransferCancel? cancel,
-  void Function(double share) onShare, {
-  required bool whole,
-}) async {
-  var over = false;
-  try {
-    return await Transfer(api: api).pull(
-      serverFilename: server,
-      savePath: path,
-      cancel: cancel,
-      onBytes: (received, total) {
-        if (total > 0) onShare(received / total);
-        if (!whole && total > Hearing.maxBytes && !over) {
-          over = true;
-          cancel?.cancel();
-        }
-      },
-    );
-  } on CancelledException {
-    if (over) {
-      throw AiFailure(AiFailureKind.inputTooLong, code: 'file_too_large');
-    }
-    throw AiFailure(AiFailureKind.cancelled);
-  } on MTApiException catch (e) {
-    throw AiFailure(AiFailureKind.unreachable, code: e.runtimeType.toString());
-  }
-}
-
-/// Deletes a scratch file of a hearing; a file that stays is no failure.
-Future<void> removeHeardFile(File file) async {
-  try {
-    if (await file.exists()) await file.delete();
-  } on FileSystemException {
-    // A file left in the cache folder is cleared with it; never a failure.
   }
 }

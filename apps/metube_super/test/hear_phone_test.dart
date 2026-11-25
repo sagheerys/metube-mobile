@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -14,6 +15,7 @@ import 'package:metube_super/features/ai/hear_sheet.dart';
 import 'package:metube_super/features/ai/hear_sheet_phone.dart';
 import 'package:metube_super/features/ai/phone_speech.dart';
 import 'package:metube_super/features/ai/phone_speech_files.dart';
+import 'package:metube_super/features/ai/privacy_data.dart';
 import 'package:metube_super/features/ai/provider_data.dart';
 import 'package:metube_super/features/ai/translate_data.dart';
 import 'package:metube_super/features/library/library_providers.dart';
@@ -29,6 +31,7 @@ import 'package:mt_ui/mt_ui.dart';
 import 'device_matrix.dart';
 
 const _url = 'https://www.youtube.com/watch?v=phone000000';
+const _second = 'https://www.youtube.com/watch?v=phone000001';
 const _deepSeekKey = 'sk-test0000aaaa1111bbbb2222';
 
 /// whisper.cpp's JSON for an invented talk: two lines, in milliseconds.
@@ -54,7 +57,12 @@ final class _Engine implements PhoneSpeechEngine {
   final String? json;
   final bool canRun;
   final inputs = <String>[];
+  final pcms = <String>[];
   var cancelled = 0;
+
+  /// While set and not complete, a hearing holds the engine, as a long
+  /// clip would.
+  Completer<void>? hold;
 
   @override
   Future<bool> supported() async => canRun;
@@ -69,6 +77,8 @@ final class _Engine implements PhoneSpeechEngine {
     void Function(PhoneSpeechStage stage, double share)? onProgress,
   }) async {
     inputs.add(input);
+    pcms.add(pcm);
+    await hold?.future;
     onProgress?.call(PhoneSpeechStage.read, 1);
     onProgress?.call(PhoneSpeechStage.hear, 1);
     if (json == null) throw const PhoneNoSound();
@@ -166,7 +176,11 @@ void main() {
   late _Engine engine;
   late _Downloader downloader;
 
+  /// The clip's name on the server; a folder before it puts it there.
+  var serverName = 'forms.mp4';
+
   setUp(() async {
+    serverName = 'forms.mp4';
     prefs = MemoryKeyValueStore();
     secrets = MemorySecretStore();
     root = Directory.systemTemp.createTempSync('mtf_phone');
@@ -213,46 +227,50 @@ void main() {
     encodeStoredKey(Hearing.endpoint.host, AiSecret('AQ.Test0000aaaa1111')),
   );
 
-  LibraryItem item() => LibraryItem(
-    canonicalUrl: _url,
+  LibraryItem item([String url = _url]) => LibraryItem(
+    canonicalUrl: url,
     title: 'Flutter Forms Tutorial',
     onServer: true,
-    serverFilename: 'forms.mp4',
+    serverFilename: serverName,
     localPath: clip.path,
     sizeBytes: 64,
     duration: const Duration(minutes: 5),
     timestamp: DateTime(2026, 11, 24),
   );
 
-  Widget host(Widget home, {Locale locale = const Locale('en')}) =>
-      ProviderScope(
-        overrides: [
-          keyValueStoreProvider.overrideWithValue(prefs),
-          secretStoreProvider.overrideWithValue(secrets),
-          initialSettingsProvider.overrideWithValue(const SuperSettings()),
-          aiTransportProvider.overrideWithValue((_) => wire),
-          phoneSpeechEngineProvider.overrideWithValue(engine),
-          phoneSpeechDownloaderProvider.overrideWithValue(downloader),
-          phoneSpeechFolderProvider.overrideWith((ref) async => speech()),
-          hearFolderProvider.overrideWith(
-            (ref) async => Directory('${root.path}/hear'),
-          ),
-          libraryItemsProvider.overrideWith((ref) async => [item()]),
-          transcriptsRootProvider.overrideWith(
-            (ref) async => Directory('${root.path}/transcripts'),
-          ),
-          loggerProvider.overrideWithValue(
-            MTLogger(filePath: '${root.path}/phone.log'),
-          ),
-        ],
-        child: MaterialApp(
-          theme: mtTheme(MTVariant.superApp, Brightness.light),
-          locale: locale,
-          localizationsDelegates: MTLocalizations.localizationsDelegates,
-          supportedLocales: MTLocalizations.supportedLocales,
-          home: home,
-        ),
-      );
+  Widget host(
+    Widget home, {
+    Locale locale = const Locale('en'),
+    bool off = false,
+  }) => ProviderScope(
+    overrides: [
+      initialAiOffProvider.overrideWithValue(off),
+      keyValueStoreProvider.overrideWithValue(prefs),
+      secretStoreProvider.overrideWithValue(secrets),
+      initialSettingsProvider.overrideWithValue(const SuperSettings()),
+      aiTransportProvider.overrideWithValue((_) => wire),
+      phoneSpeechEngineProvider.overrideWithValue(engine),
+      phoneSpeechDownloaderProvider.overrideWithValue(downloader),
+      phoneSpeechFolderProvider.overrideWith((ref) async => speech()),
+      hearFolderProvider.overrideWith(
+        (ref) async => Directory('${root.path}/hear'),
+      ),
+      libraryItemsProvider.overrideWith((ref) async => [item()]),
+      transcriptsRootProvider.overrideWith(
+        (ref) async => Directory('${root.path}/transcripts'),
+      ),
+      loggerProvider.overrideWithValue(
+        MTLogger(filePath: '${root.path}/phone.log'),
+      ),
+    ],
+    child: MaterialApp(
+      theme: mtTheme(MTVariant.superApp, Brightness.light),
+      locale: locale,
+      localizationsDelegates: MTLocalizations.localizationsDelegates,
+      supportedLocales: MTLocalizations.supportedLocales,
+      home: home,
+    ),
+  );
 
   Widget screen() => Scaffold(
     body: Consumer(
@@ -274,11 +292,18 @@ void main() {
     }
   }
 
-  Future<MTLocalizations> open(WidgetTester tester) async {
+  /// Whether [work] has ended, asked as the test drives it with [settle].
+  bool Function() done(Future<Object?> work) {
+    var ended = false;
+    unawaited(work.whenComplete(() => ended = true));
+    return () => ended;
+  }
+
+  Future<MTLocalizations> open(WidgetTester tester, {bool off = false}) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(411, 914);
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(host(screen()));
+    await tester.pumpWidget(host(screen(), off: off));
     await settle(tester, () => find.text('open').evaluate().isNotEmpty);
     await tester.tap(find.text('open'));
     await settle(tester, () => find.byType(HearSheet).evaluate().isNotEmpty);
@@ -417,10 +442,138 @@ void main() {
     expect(engine.cancelled, 0);
     modelOn();
     await tester.runAsync(() => c.read(phoneSpeechProvider.future));
-    final run = tester.runAsync(() => jobs.start(item(), 'ar', phone: true));
+    engine.hold = Completer<void>();
+    final run = done(jobs.start(item(), 'ar', phone: true));
+    await settle(tester, () => engine.inputs.isNotEmpty);
     jobs.cancel(_url);
-    await run;
+    engine.hold!.complete();
+    await settle(tester, run);
     expect(engine.cancelled, 1);
+  });
+
+  group('one clip heard at a time', () {
+    Future<(ProviderContainer, HearJobs)> ready(WidgetTester tester) async {
+      modelOn();
+      await tester.pumpWidget(host(const SizedBox()));
+      final c = ProviderScope.containerOf(
+        tester.element(find.byType(SizedBox)),
+      );
+      await tester.runAsync(() => c.read(phoneSpeechProvider.future));
+      engine.hold = Completer<void>();
+      return (c, c.read(hearJobsProvider.notifier));
+    }
+
+    testWidgets('**the guard**: a second clip waits its turn while the phone '
+        'hears one, then is heard, never refused as busy', (tester) async {
+      final (c, jobs) = await ready(tester);
+      final first = done(jobs.start(item(), 'en', phone: true));
+      await settle(tester, () => engine.inputs.isNotEmpty);
+      final second = done(jobs.start(item(_second), 'en', phone: true));
+      await settle(tester, () => c.read(hearJobsProvider)[_second] != null);
+      expect(c.read(hearJobsProvider)[_second]!.waiting, isTrue);
+      expect(engine.inputs, hasLength(1));
+      engine.hold!.complete();
+      await settle(tester, () => first() && second());
+      expect(engine.inputs, hasLength(2));
+      expect(c.read(hearJobsProvider)[_second]?.failure, isNull);
+    });
+
+    testWidgets('**the guard**: stopping a waiting clip takes it off the '
+        'line at once and leaves the one being heard', (tester) async {
+      final (c, jobs) = await ready(tester);
+      final first = done(jobs.start(item(), 'en', phone: true));
+      await settle(tester, () => engine.inputs.isNotEmpty);
+      final second = done(jobs.start(item(_second), 'en', phone: true));
+      await settle(tester, () => c.read(hearJobsProvider)[_second] != null);
+      jobs.cancel(_second);
+      expect(c.read(hearJobsProvider)[_second], isNull);
+      expect(engine.cancelled, 0);
+      engine.hold!.complete();
+      await settle(tester, () => first() && second());
+      expect(engine.inputs, hasLength(1), reason: 'never heard');
+    });
+
+    testWidgets('**the guard**: stopping all AI leaves a hearing on the phone '
+        'running, as nothing of it is sent', (tester) async {
+      final (c, jobs) = await ready(tester);
+      final run = done(jobs.start(item(), 'en', phone: true));
+      await settle(tester, () => engine.inputs.isNotEmpty);
+      jobs.holdAll(AiBlockedBy.aiOff);
+      expect(engine.cancelled, 0);
+      expect(c.read(hearJobsProvider)[_url]!.busy, isTrue);
+      engine.hold!.complete();
+      await settle(tester, run);
+      expect((await tester.runAsync(kept))!, hasLength(1));
+    });
+
+    testWidgets('**the guard**: each clip is heard in a folder of its own, '
+        'gone once it is done', (tester) async {
+      final (_, jobs) = await ready(tester);
+      engine.hold!.complete();
+      final first = done(jobs.start(item(), 'en', phone: true));
+      final second = done(jobs.start(item(_second), 'en', phone: true));
+      await settle(tester, () => first() && second());
+      final folders = [for (final p in engine.pcms) File(p).parent.path];
+      expect(folders.toSet(), hasLength(2));
+      for (final f in folders) {
+        expect(Directory(f).existsSync(), isFalse, reason: f);
+      }
+    });
+  });
+
+  testWidgets('**the guard**: a private clip says before the tap that only '
+      'what is said is written down, and no line goes to translation', (
+    tester,
+  ) async {
+    modelOn();
+    await deepSeek();
+    serverName = 'Kids/forms.mp4';
+    await AiProviderStore(
+      store: prefs,
+      secrets: secrets,
+      mutex: PrefsMutex(),
+    ).setPrivate(const PrivateList(folders: {'Kids'}));
+    final l = await open(tester);
+    expect(find.textContaining(l.hearPrivateSaidOnly), findsOneWidget);
+    await tester.tap(find.text(l.hearSaidOnlyGo));
+    await settle(tester, () => engine.inputs.isNotEmpty);
+    await settle(tester);
+    expect(wire.translated, isEmpty);
+    final texts = (await tester.runAsync(kept))!;
+    expect(texts.map((t) => t.source), [Transcript.speech]);
+  });
+
+  testWidgets('**the guard**: a private clip\'s sound is never offered to '
+      'Gemini: the reason shows and the button is off', (tester) async {
+    await geminiKey();
+    serverName = 'Kids/forms.mp4';
+    await AiProviderStore(
+      store: prefs,
+      secrets: secrets,
+      mutex: PrefsMutex(),
+    ).setPrivate(const PrivateList(folders: {'Kids'}));
+    final l = await open(tester);
+    expect(find.textContaining(l.aiFailPrivateClip), findsOneWidget);
+    final go = tester.widget<ButtonStyleButton>(
+      find.ancestor(
+        of: find.text(l.hearGo),
+        matching: find.bySubtype<ButtonStyleButton>(),
+      ),
+    );
+    expect(go.onPressed, isNull);
+    expect(wire.toGoogle, isEmpty);
+  });
+
+  testWidgets('**the guard**: with all AI stopped the phone still hears, '
+      'and says nothing goes for translation', (tester) async {
+    modelOn();
+    await deepSeek();
+    final l = await open(tester, off: true);
+    expect(find.textContaining(l.hearAiOffSaidOnly), findsOneWidget);
+    await tester.tap(find.text(l.hearSaidOnlyGo));
+    await settle(tester, () => engine.inputs.isNotEmpty);
+    await settle(tester);
+    expect(wire.translated, isEmpty);
   });
 
   testWidgets('the row shows only on a phone that runs the engine, and says '

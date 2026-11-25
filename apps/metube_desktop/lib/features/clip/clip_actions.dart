@@ -15,6 +15,7 @@ import '../../data/ai/translate_jobs.dart';
 import '../../data/library_data.dart';
 import '../../data/lists_data.dart';
 import '../../data/screen/screen_data.dart';
+import '../../data/speech/speech_queue.dart';
 import '../../data/transcripts_data.dart';
 import '../../di.dart';
 
@@ -59,13 +60,16 @@ class ClipActions {
     final offline = _ref.read(offlineIndexProvider);
     final path = (await offline.readAll())[url];
     if (path != null && path.isNotEmpty && await File(path).exists()) return;
-    // A summary being made stops, and none is kept for a clip that is
-    // gone. Only a job that was started can be running.
+    // A summary, translation or transcription under way stops, and none is
+    // kept for a clip that is gone. Only a job that was started can run.
     if (_ref.exists(cardJobsProvider)) {
       _ref.read(cardJobsProvider.notifier).forget(url);
     }
     if (_ref.exists(translateJobsProvider)) {
       _ref.read(translateJobsProvider.notifier).forget(url);
+    }
+    if (_ref.exists(speechQueueProvider)) {
+      await _ref.read(speechQueueProvider.notifier).cancel(url);
     }
     final results = _ref.read(aiArtifactStoreProvider);
     // Marked first, or the other devices would hand its summary back.

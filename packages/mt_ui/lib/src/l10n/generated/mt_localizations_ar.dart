@@ -84,11 +84,11 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiAllStoppedBody =>
-      'الذكاء الاصطناعي متوقف كله: لا يُرسل شيء إلى مزوّد، ولا يقرأ المساعد المربوط شيئاً، والعمل على هذا الجهاز ينتظر. وما أُنتج يبقى.';
+      'الذكاء الاصطناعي متوقف كله: لا يُرسل شيء إلى مزوّد، ولا يقرأ المساعد المربوط شيئاً، وينتظر سائر العمل على هذا الجهاز؛ أما التفريغ الصوتي فيكمل لأنه لا يرسل شيئاً. وما أُنتج يبقى.';
 
   @override
   String get aiAllStoppedBodyPhone =>
-      'الذكاء الاصطناعي متوقف كله: لا يُرسل شيء إلى مزوّد. وما أُنتج يبقى.';
+      'الذكاء الاصطناعي متوقف كله: لا يُرسل شيء إلى مزوّد، أما السماع على الجوال فيكمل لأنه لا يرسل شيئاً. وما أُنتج يبقى.';
 
   @override
   String get aiAnswerCopied => 'نُسخ رد النموذج';
@@ -327,6 +327,9 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiFailRefused => 'النموذج امتنع عن هذا المقطع.';
+
+  @override
+  String get aiFailServer => 'تعذّر الوصول إلى السيرفر لجلب المقطع.';
 
   @override
   String get aiFailThinkingSpent =>
@@ -5287,6 +5290,10 @@ class MTLocalizationsAr extends MTLocalizations {
   String get hearAction => 'ترجم';
 
   @override
+  String get hearAiOffSaidOnly =>
+      'الذكاء الاصطناعي متوقف كله، فيكتب جوالك ما قيل ولا يُرسل شيء للترجمة.';
+
+  @override
   String get hearBody =>
       'لا نص لهذا المقطع. يسمعه Gemini ويكتب ما قيل ثم يترجمه، فتظهر الترجمة على الفيديو.';
 
@@ -5401,6 +5408,10 @@ class MTLocalizationsAr extends MTLocalizations {
       'لا نص لهذا المقطع. يسمعه جوالك ويكتب ما قيل، ثم يُترجم فتظهر الترجمة على الفيديو.';
 
   @override
+  String get hearPhoneBusy =>
+      'الجوال يسمع مقطعاً آخر الآن. أعد المحاولة حين ينتهي.';
+
+  @override
   String get hearPhoneCost => 'السماع مجاني وعلى جوالك';
 
   @override
@@ -5476,9 +5487,16 @@ class MTLocalizationsAr extends MTLocalizations {
       'ومع السماع على الجوال يبقى الصوت فيه، ولا تُرسل إلا الأسطر المكتوبة إلى مزوّد الترجمة.';
 
   @override
+  String get hearPrivateSaidOnly =>
+      'هذا المقطع في مجلد خاص أو عليه وسم خاص، فيكتب جوالك ما قيل ولا تُرسل الأسطر إلى مزوّد الترجمة.';
+
+  @override
   String hearSaidOnly(String why) {
     return 'كُتب ما قيل، ولم يُترجم: $why';
   }
+
+  @override
+  String get hearSaidOnlyGo => 'اسمعه دون ترجمة';
 
   @override
   String hearSends(String size) {
@@ -6008,6 +6026,9 @@ class MTLocalizationsAr extends MTLocalizations {
   String processingTranslatingStart(String language) {
     return 'يُترجَم إلى $language';
   }
+
+  @override
+  String get processingWaiting => 'ينتظر دوره';
 
   @override
   String get pullingToDevice => 'جارٍ الحفظ في الجهاز…';

@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_media/library.dart';
 
 import '../../di.dart';
-import '../ai/privacy_data.dart';
 import '../library_data.dart';
 import '../shapes/shapes_data.dart';
 import '../transcripts_data.dart';
@@ -40,23 +39,20 @@ class SpeechQueue extends Notifier<SpeechQueueState> {
   SpeechClip? _current;
   bool _pumping = false;
 
-  /// Paused, turned off, or all AI stopped: a clip waits rather than runs.
-  bool get _held =>
-      state.paused ||
-      !ref.read(speechSettingsProvider).on ||
-      ref.read(aiOffProvider);
+  /// Paused or turned off: a clip waits rather than runs. "Stop all AI"
+  /// does not hold it: the speech is written down on this computer and
+  /// nothing is sent (owner's decision 2026-11-25).
+  bool get _held => state.paused || !ref.read(speechSettingsProvider).on;
 
   @override
   SpeechQueueState build() {
-    // Turned off, or all AI stopped, the clip under way stops and waits
-    // again; turned back on, the queue goes on.
+    // Turned off, the clip under way stops and waits again; turned back
+    // on, the queue goes on.
     void follow(bool go) => go ? unawaited(pump()) : _current?.stop();
-    ref
-      ..listen(
-        speechSettingsProvider.select((s) => s.on),
-        (_, on) => follow(on),
-      )
-      ..listen(aiOffProvider, (_, off) => follow(!off));
+    ref.listen(
+      speechSettingsProvider.select((s) => s.on),
+      (_, on) => follow(on),
+    );
     ref.onDispose(() => _current?.stop());
     final restored = ref.read(initialSpeechQueueProvider);
     if (restored.tasks.isNotEmpty) Future.microtask(pump);
