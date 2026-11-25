@@ -4964,6 +4964,15 @@ class MTLocalizationsAr extends MTLocalizations {
       'ملف نصوص من الجوال، يضيف ما ينقص هنا ولا يحذف شيئاً.';
 
   @override
+  String desktopTranscriptsManageHere(String size) {
+    return '$size على هذا الكمبيوتر';
+  }
+
+  @override
+  String get desktopTranscriptsManageWhereValue =>
+      'من هذا الكمبيوتر، ومن أجهزتك الأخرى عند مزامنتها التالية.';
+
+  @override
   String get desktopTrayOnClose => 'يبقى التشغيل في الدرج عند إغلاق النافذة';
 
   @override
@@ -6896,6 +6905,209 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get transcriptsKeep => 'إيقاف والاحتفاظ بالنصوص';
+
+  @override
+  String get transcriptsManage => 'إدارة النصوص';
+
+  @override
+  String get transcriptsManageAfter => 'بعدها';
+
+  @override
+  String get transcriptsManageAll => 'الكل';
+
+  @override
+  String transcriptsManageCards(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملخص بُنيت عليها.',
+      many: '$count ملخصاً بُنيت عليها.',
+      few: '$count ملخصات بُنيت عليها.',
+      two: 'ملخصان بُنيا عليها.',
+      one: 'ملخص واحد بُني عليها.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transcriptsManageCardsShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملخص',
+      many: '$count ملخصاً',
+      few: '$count ملخصات',
+      two: 'ملخصان',
+      one: 'ملخص واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transcriptsManageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نص',
+      many: '$count نصاً',
+      few: '$count نصوص',
+      two: 'نصان',
+      one: 'نص واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transcriptsManageDeleteDots => 'احذف…';
+
+  @override
+  String transcriptsManageDeleteGo(String texts) {
+    return 'احذف $texts';
+  }
+
+  @override
+  String get transcriptsManageDeleteOne => 'احذف هذا النص';
+
+  @override
+  String get transcriptsManageDeleteThese => 'احذف هذه النصوص…';
+
+  @override
+  String transcriptsManageDeleteTitle(String texts) {
+    return 'حذف $texts؟';
+  }
+
+  @override
+  String transcriptsManageDeleted(String texts) {
+    return 'حُذف $texts.';
+  }
+
+  @override
+  String transcriptsManageDeletedWith(String texts, String cards) {
+    return 'حُذف $texts، ومعها $cards.';
+  }
+
+  @override
+  String transcriptsManageDerived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ترجمة مشتقة منها، وتُعلَّم «أصلها حُذف».',
+      many: '$count ترجمةً مشتقة منها، وتُعلَّم «أصلها حُذف».',
+      few: '$count ترجمات مشتقة منها، وتُعلَّم «أصلها حُذف».',
+      two: 'ترجمتان مشتقتان منها، وتُعلَّمان «أصلها حُذف».',
+      one: 'ترجمة واحدة مشتقة منها، وتُعلَّم «أصلها حُذف».',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transcriptsManageEmptyBody =>
+      'حين يُحفظ نص لمقطع، يظهر هنا عدده وحجمه ومصدره.';
+
+  @override
+  String get transcriptsManageEmptyTitle => 'لا نصوص بعد';
+
+  @override
+  String get transcriptsManageExportFirst => 'صدّرها أولاً';
+
+  @override
+  String transcriptsManageForClips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لـ $count مقطع',
+      many: 'لـ $count مقطعاً',
+      few: 'لـ $count مقاطع',
+      two: 'لمقطعين',
+      one: 'لمقطع واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transcriptsManageHere(String size) {
+    return '$size على هذا الجوال';
+  }
+
+  @override
+  String get transcriptsManageHint =>
+      'كم نصاً من كل مصدر ولغة ونموذج، وحذف ما تختاره منها.';
+
+  @override
+  String get transcriptsManageLanguage => 'اللغة';
+
+  @override
+  String get transcriptsManageMachine => 'احذف كل النصوص الآلية';
+
+  @override
+  String get transcriptsManageMachineHint => 'نصوص المنصة تبقى.';
+
+  @override
+  String transcriptsManageMachineValue(String texts, String size) {
+    return 'التفريغ الآلي والترجمة الآلية: $texts · $size';
+  }
+
+  @override
+  String transcriptsManageMore(int count) {
+    return 'و$count غيرها.';
+  }
+
+  @override
+  String get transcriptsManageNoModel => 'نموذج غير مسمّى';
+
+  @override
+  String get transcriptsManageOnePerLanguage =>
+      'قد يكون للمقطع الواحد أكثر من نص، نص لكل لغة.';
+
+  @override
+  String get transcriptsManageOrphan => 'أصلها حُذف';
+
+  @override
+  String get transcriptsManagePick =>
+      'اختر مصدراً أو نموذجاً لترى نصوصه وتحذف منها ما تشاء.';
+
+  @override
+  String get transcriptsManagePlatform => 'من المنصة';
+
+  @override
+  String get transcriptsManagePlatformAfter =>
+      'لا يجد البحث ما قيل في هذه المقاطع، ولا تُجلب نصوصها ثانيةً من تلقاء نفسها.';
+
+  @override
+  String transcriptsManagePlatformStays(int count) {
+    return 'نصوص المنصة كلها ($count) وملخصاتها.';
+  }
+
+  @override
+  String get transcriptsManageShowAll => 'اعرض الكل';
+
+  @override
+  String get transcriptsManageSize => 'الحجم';
+
+  @override
+  String get transcriptsManageSource => 'المصدر';
+
+  @override
+  String get transcriptsManageSpeech => 'تفريغ آلي';
+
+  @override
+  String get transcriptsManageStays => 'يبقى';
+
+  @override
+  String get transcriptsManageTexts => 'النصوص';
+
+  @override
+  String get transcriptsManageTranslation => 'ترجمة آلية';
+
+  @override
+  String get transcriptsManageWhere => 'أين';
+
+  @override
+  String get transcriptsManageWhereValue =>
+      'من هذا الجوال، ومن أجهزتك الأخرى عند مزامنتها التالية.';
+
+  @override
+  String get transcriptsManageWith => 'ومعها';
 
   @override
   String get transcriptsSaidInside => 'قيل داخل المقاطع';

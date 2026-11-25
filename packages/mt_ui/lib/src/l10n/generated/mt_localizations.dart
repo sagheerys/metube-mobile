@@ -7496,6 +7496,18 @@ abstract class MTLocalizations {
   /// **'A transcripts file from a phone. It adds what is missing here and deletes nothing.'**
   String get desktopTranscriptsImportHint;
 
+  /// No description provided for @desktopTranscriptsManageHere.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} on this computer'**
+  String desktopTranscriptsManageHere(String size);
+
+  /// No description provided for @desktopTranscriptsManageWhereValue.
+  ///
+  /// In en, this message translates to:
+  /// **'On this computer, and on your other devices at their next sync.'**
+  String get desktopTranscriptsManageWhereValue;
+
   /// No description provided for @desktopTrayOnClose.
   ///
   /// In en, this message translates to:
@@ -10621,6 +10633,258 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Stop and keep'**
   String get transcriptsKeep;
+
+  /// No description provided for @transcriptsManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage transcripts'**
+  String get transcriptsManage;
+
+  /// No description provided for @transcriptsManageAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After'**
+  String get transcriptsManageAfter;
+
+  /// No description provided for @transcriptsManageAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get transcriptsManageAll;
+
+  /// No description provided for @transcriptsManageCards.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 summary made from them.} other{{count} summaries made from them.}}'**
+  String transcriptsManageCards(int count);
+
+  /// No description provided for @transcriptsManageCardsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 summary} other{{count} summaries}}'**
+  String transcriptsManageCardsShort(int count);
+
+  /// No description provided for @transcriptsManageCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transcript} other{{count} transcripts}}'**
+  String transcriptsManageCount(int count);
+
+  /// No description provided for @transcriptsManageDeleteDots.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete…'**
+  String get transcriptsManageDeleteDots;
+
+  /// No description provided for @transcriptsManageDeleteGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {texts}'**
+  String transcriptsManageDeleteGo(String texts);
+
+  /// No description provided for @transcriptsManageDeleteOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this transcript'**
+  String get transcriptsManageDeleteOne;
+
+  /// No description provided for @transcriptsManageDeleteThese.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete these transcripts…'**
+  String get transcriptsManageDeleteThese;
+
+  /// No description provided for @transcriptsManageDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {texts}?'**
+  String transcriptsManageDeleteTitle(String texts);
+
+  /// No description provided for @transcriptsManageDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted {texts}.'**
+  String transcriptsManageDeleted(String texts);
+
+  /// No description provided for @transcriptsManageDeletedWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted {texts}, with {cards} made from them.'**
+  String transcriptsManageDeletedWith(String texts, String cards);
+
+  /// No description provided for @transcriptsManageDerived.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 translation made from them, marked “Source deleted”.} other{{count} translations made from them, marked “Source deleted”.}}'**
+  String transcriptsManageDerived(int count);
+
+  /// No description provided for @transcriptsManageEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a clip\'s transcript is kept, its count, size and source show here.'**
+  String get transcriptsManageEmptyBody;
+
+  /// No description provided for @transcriptsManageEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No transcripts yet'**
+  String get transcriptsManageEmptyTitle;
+
+  /// No description provided for @transcriptsManageExportFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Export them first'**
+  String get transcriptsManageExportFirst;
+
+  /// No description provided for @transcriptsManageForClips.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{for 1 clip} other{for {count} clips}}'**
+  String transcriptsManageForClips(int count);
+
+  /// No description provided for @transcriptsManageHere.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} on this phone'**
+  String transcriptsManageHere(String size);
+
+  /// No description provided for @transcriptsManageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How many transcripts each source, language and model holds, and deleting the ones you choose.'**
+  String get transcriptsManageHint;
+
+  /// No description provided for @transcriptsManageLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get transcriptsManageLanguage;
+
+  /// No description provided for @transcriptsManageMachine.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all machine-made transcripts'**
+  String get transcriptsManageMachine;
+
+  /// No description provided for @transcriptsManageMachineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform transcripts stay.'**
+  String get transcriptsManageMachineHint;
+
+  /// No description provided for @transcriptsManageMachineValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Machine transcription and translation: {texts} · {size}'**
+  String transcriptsManageMachineValue(String texts, String size);
+
+  /// No description provided for @transcriptsManageMore.
+  ///
+  /// In en, this message translates to:
+  /// **'And {count} more.'**
+  String transcriptsManageMore(int count);
+
+  /// No description provided for @transcriptsManageNoModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed model'**
+  String get transcriptsManageNoModel;
+
+  /// No description provided for @transcriptsManageOnePerLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'A clip can have more than one transcript: one for each language.'**
+  String get transcriptsManageOnePerLanguage;
+
+  /// No description provided for @transcriptsManageOrphan.
+  ///
+  /// In en, this message translates to:
+  /// **'Source deleted'**
+  String get transcriptsManageOrphan;
+
+  /// No description provided for @transcriptsManagePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a source or a model to see its transcripts and delete the ones you choose.'**
+  String get transcriptsManagePick;
+
+  /// No description provided for @transcriptsManagePlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'From the platform'**
+  String get transcriptsManagePlatform;
+
+  /// No description provided for @transcriptsManagePlatformAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Search no longer finds what was said in these clips, and their transcripts are not fetched again on their own.'**
+  String get transcriptsManagePlatformAfter;
+
+  /// No description provided for @transcriptsManagePlatformStays.
+  ///
+  /// In en, this message translates to:
+  /// **'Every platform transcript ({count}) and its summaries.'**
+  String transcriptsManagePlatformStays(int count);
+
+  /// No description provided for @transcriptsManageShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get transcriptsManageShowAll;
+
+  /// No description provided for @transcriptsManageSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get transcriptsManageSize;
+
+  /// No description provided for @transcriptsManageSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get transcriptsManageSource;
+
+  /// No description provided for @transcriptsManageSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Machine transcription'**
+  String get transcriptsManageSpeech;
+
+  /// No description provided for @transcriptsManageStays.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays'**
+  String get transcriptsManageStays;
+
+  /// No description provided for @transcriptsManageTexts.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcripts'**
+  String get transcriptsManageTexts;
+
+  /// No description provided for @transcriptsManageTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Machine translation'**
+  String get transcriptsManageTranslation;
+
+  /// No description provided for @transcriptsManageWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Where'**
+  String get transcriptsManageWhere;
+
+  /// No description provided for @transcriptsManageWhereValue.
+  ///
+  /// In en, this message translates to:
+  /// **'On this phone, and on your other devices at their next sync.'**
+  String get transcriptsManageWhereValue;
+
+  /// No description provided for @transcriptsManageWith.
+  ///
+  /// In en, this message translates to:
+  /// **'With them'**
+  String get transcriptsManageWith;
 
   /// No description provided for @transcriptsSaidInside.
   ///

@@ -18,6 +18,7 @@ export 'src/subtitle_parser.dart';
 export 'src/sync_transcripts.dart';
 export 'src/transcript.dart';
 export 'src/transcript_bundle.dart';
+export 'src/transcript_census.dart';
 export 'src/transcript_index.dart';
 export 'src/transcript_store.dart';
 export 'src/transcripts_everywhere.dart';

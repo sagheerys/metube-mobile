@@ -17,7 +17,10 @@ import 'subtitles.dart';
 /// The settings section for searching inside clips: the switch, and once
 /// it is on, what it holds and what can be done with it.
 class TranscriptsSection extends ConsumerWidget {
-  const TranscriptsSection({super.key});
+  const TranscriptsSection({super.key, this.onManage});
+
+  /// Opens "manage transcripts", in its place on a tablet.
+  final VoidCallback? onManage;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -72,6 +75,18 @@ class TranscriptsSection extends ConsumerWidget {
               ),
             ],
           ),
+          if (onManage case final open?)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.transcriptsManage, style: text.bodyMedium),
+              subtitle: Text(l10n.transcriptsManageHint, style: text.bodySmall),
+              trailing: const MTIcon(
+                MTIcons.forward,
+                size: 18,
+                matchTextDirection: true,
+              ),
+              onTap: open,
+            ),
           const SubtitleSettings(),
         ],
       ],
@@ -137,28 +152,12 @@ class TranscriptsSection extends ConsumerWidget {
 
   /// Written beside the settings backups, a folder that outlives the app,
   /// then handed to the share sheet.
-  Future<void> _export(BuildContext context, WidgetRef ref) async {
-    final l10n = context.mtl;
-    try {
-      final stamp = BackupRotation.stampOf(DateTime.now());
-      final file = File('$superBackupDir/transcripts_$stamp.json');
-      await file.parent.create(recursive: true);
-      await file.writeAsString(
-        await ref.read(transcriptsServiceProvider).exportAll(),
-        flush: true,
+  Future<void> _export(BuildContext context, WidgetRef ref) async =>
+      shareTranscripts(
+        context,
+        ref,
+        () => ref.read(transcriptsServiceProvider).exportAll(),
       );
-      await Share.shareXFiles([XFile(file.path)]);
-      if (context.mounted) {
-        showMTSnack(
-          context,
-          l10n.transcriptsExported(mtLtrRun(file.path)),
-          type: MTSnackType.success,
-        );
-      }
-    } on Object catch (e) {
-      if (context.mounted) showErrorSnack(context, ref, e, tag: 'transcripts');
-    }
-  }
 
   /// Through the system picker: Android refuses to read a file the app did
   /// not create, and an export comes from another phone by definition.
@@ -214,3 +213,30 @@ class TranscriptsSection extends ConsumerWidget {
 }
 
 enum _OffChoice { keep, delete }
+
+/// [bundle]'s file written beside the settings backups, a folder that
+/// outlives the app, then handed to the share sheet. Also how the
+/// "manage transcripts" page saves the ones about to be deleted.
+Future<void> shareTranscripts(
+  BuildContext context,
+  WidgetRef ref,
+  Future<String> Function() bundle,
+) async {
+  final l10n = context.mtl;
+  try {
+    final stamp = BackupRotation.stampOf(DateTime.now());
+    final file = File('$superBackupDir/transcripts_$stamp.json');
+    await file.parent.create(recursive: true);
+    await file.writeAsString(await bundle(), flush: true);
+    await Share.shareXFiles([XFile(file.path)]);
+    if (context.mounted) {
+      showMTSnack(
+        context,
+        l10n.transcriptsExported(mtLtrRun(file.path)),
+        type: MTSnackType.success,
+      );
+    }
+  } on Object catch (e) {
+    if (context.mounted) showErrorSnack(context, ref, e, tag: 'transcripts');
+  }
+}

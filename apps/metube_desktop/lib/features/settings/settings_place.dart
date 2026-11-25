@@ -15,6 +15,7 @@ import 'cookies_pane.dart';
 import 'folders_pane.dart';
 import 'keep_in_view.dart';
 import 'logs_pane.dart';
+import 'manage/manage_pane.dart';
 import 'pane_entry.dart';
 import 'privacy/ai_off_line.dart';
 import 'privacy/privacy_pane.dart';
@@ -220,6 +221,8 @@ class SettingsPlace extends StatelessWidget {
                           EmberSettingsPane.translation =>
                             const TranslatePane(),
                           EmberSettingsPane.summary => const SummaryPane(),
+                          EmberSettingsPane.transcriptsManage =>
+                            const TranscriptsManagePane(),
                         },
                       ],
                     ),
@@ -257,4 +260,5 @@ String paneTitle(MTLocalizations l, EmberSettingsPane pane) => switch (pane) {
   EmberSettingsPane.autoTags => l.aiTaskTags,
   EmberSettingsPane.translation => l.aiTaskTranslation,
   EmberSettingsPane.summary => l.aiTaskSummary,
+  EmberSettingsPane.transcriptsManage => l.transcriptsManage,
 };

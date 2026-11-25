@@ -1,6 +1,7 @@
 import 'package:mt_core/mt_core.dart';
 
 import 'transcript.dart';
+import 'transcript_census.dart';
 import 'transcript_store.dart';
 
 /// Deleting transcripts on every synced device, not this one alone: each
@@ -22,6 +23,22 @@ extension TranscriptsEverywhere on TranscriptStore {
     await gone.mark([for (final t in removed) _nameOf(t)]);
     await removeWhere((t) => canonicalUrls.contains(t.canonicalUrl));
     return removed;
+  }
+
+  /// The transcripts the user picked on the "manage transcripts" page,
+  /// each one alone: another language or source of the same clip stays.
+  /// Returns how many went.
+  Future<int> removeEntriesEverywhere(
+    Iterable<TranscriptEntry> entries,
+    TranscriptsGone gone,
+  ) async {
+    final picked = {for (final e in entries) (e.canonicalUrl, e.language)};
+    if (picked.isEmpty) return 0;
+    await gone.mark([
+      for (final (url, language) in picked)
+        TranscriptStore.nameFor(url, language),
+    ]);
+    return removeWhere((t) => picked.contains((t.canonicalUrl, t.language)));
   }
 
   /// "Delete every transcript", on every device: returns how many went.

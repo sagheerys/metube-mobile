@@ -2,14 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../data/folders_data.dart';
 import '../../data/subtitles_data.dart';
 import '../../data/transcripts_data.dart';
+import '../../router.dart';
 import '../clip/caption_controls.dart';
 import 'backup_actions.dart';
+import 'setting_line.dart';
 import 'simple_panes.dart';
 import '../../shell/folded_text.dart';
 
@@ -101,6 +104,22 @@ class TranscriptsPane extends ConsumerWidget {
             ),
             style: text.labelSmall?.copyWith(color: p.ink3),
           ),
+        const SizedBox(height: MTSpace.lg),
+        // Its own page, so the counts and deletions there stay out of the
+        // way of the settings here, used far more often.
+        InkWell(
+          onTap: () => context.go(EmberSettingsPane.transcriptsManage.route),
+          child: SettingLine(
+            title: l.transcriptsManage,
+            hint: l.transcriptsManageHint,
+            trailing: MTIcon(
+              MTIcons.forward,
+              size: 18,
+              color: p.ink3,
+              matchTextDirection: true,
+            ),
+          ),
+        ),
       ],
     );
   }

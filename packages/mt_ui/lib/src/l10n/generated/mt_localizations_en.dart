@@ -4803,6 +4803,15 @@ class MTLocalizationsEn extends MTLocalizations {
       'A transcripts file from a phone. It adds what is missing here and deletes nothing.';
 
   @override
+  String desktopTranscriptsManageHere(String size) {
+    return '$size on this computer';
+  }
+
+  @override
+  String get desktopTranscriptsManageWhereValue =>
+      'On this computer, and on your other devices at their next sync.';
+
+  @override
   String get desktopTrayOnClose =>
       'Keep playing in the tray when the window closes';
 
@@ -6694,6 +6703,194 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get transcriptsKeep => 'Stop and keep';
+
+  @override
+  String get transcriptsManage => 'Manage transcripts';
+
+  @override
+  String get transcriptsManageAfter => 'After';
+
+  @override
+  String get transcriptsManageAll => 'All';
+
+  @override
+  String transcriptsManageCards(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count summaries made from them.',
+      one: '1 summary made from them.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transcriptsManageCardsShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count summaries',
+      one: '1 summary',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transcriptsManageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transcripts',
+      one: '1 transcript',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transcriptsManageDeleteDots => 'Delete…';
+
+  @override
+  String transcriptsManageDeleteGo(String texts) {
+    return 'Delete $texts';
+  }
+
+  @override
+  String get transcriptsManageDeleteOne => 'Delete this transcript';
+
+  @override
+  String get transcriptsManageDeleteThese => 'Delete these transcripts…';
+
+  @override
+  String transcriptsManageDeleteTitle(String texts) {
+    return 'Delete $texts?';
+  }
+
+  @override
+  String transcriptsManageDeleted(String texts) {
+    return 'Deleted $texts.';
+  }
+
+  @override
+  String transcriptsManageDeletedWith(String texts, String cards) {
+    return 'Deleted $texts, with $cards made from them.';
+  }
+
+  @override
+  String transcriptsManageDerived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count translations made from them, marked “Source deleted”.',
+      one: '1 translation made from them, marked “Source deleted”.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transcriptsManageEmptyBody =>
+      'Once a clip\'s transcript is kept, its count, size and source show here.';
+
+  @override
+  String get transcriptsManageEmptyTitle => 'No transcripts yet';
+
+  @override
+  String get transcriptsManageExportFirst => 'Export them first';
+
+  @override
+  String transcriptsManageForClips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'for $count clips',
+      one: 'for 1 clip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transcriptsManageHere(String size) {
+    return '$size on this phone';
+  }
+
+  @override
+  String get transcriptsManageHint =>
+      'How many transcripts each source, language and model holds, and deleting the ones you choose.';
+
+  @override
+  String get transcriptsManageLanguage => 'Language';
+
+  @override
+  String get transcriptsManageMachine => 'Delete all machine-made transcripts';
+
+  @override
+  String get transcriptsManageMachineHint => 'Platform transcripts stay.';
+
+  @override
+  String transcriptsManageMachineValue(String texts, String size) {
+    return 'Machine transcription and translation: $texts · $size';
+  }
+
+  @override
+  String transcriptsManageMore(int count) {
+    return 'And $count more.';
+  }
+
+  @override
+  String get transcriptsManageNoModel => 'Unnamed model';
+
+  @override
+  String get transcriptsManageOnePerLanguage =>
+      'A clip can have more than one transcript: one for each language.';
+
+  @override
+  String get transcriptsManageOrphan => 'Source deleted';
+
+  @override
+  String get transcriptsManagePick =>
+      'Pick a source or a model to see its transcripts and delete the ones you choose.';
+
+  @override
+  String get transcriptsManagePlatform => 'From the platform';
+
+  @override
+  String get transcriptsManagePlatformAfter =>
+      'Search no longer finds what was said in these clips, and their transcripts are not fetched again on their own.';
+
+  @override
+  String transcriptsManagePlatformStays(int count) {
+    return 'Every platform transcript ($count) and its summaries.';
+  }
+
+  @override
+  String get transcriptsManageShowAll => 'Show all';
+
+  @override
+  String get transcriptsManageSize => 'Size';
+
+  @override
+  String get transcriptsManageSource => 'Source';
+
+  @override
+  String get transcriptsManageSpeech => 'Machine transcription';
+
+  @override
+  String get transcriptsManageStays => 'Stays';
+
+  @override
+  String get transcriptsManageTexts => 'Transcripts';
+
+  @override
+  String get transcriptsManageTranslation => 'Machine translation';
+
+  @override
+  String get transcriptsManageWhere => 'Where';
+
+  @override
+  String get transcriptsManageWhereValue =>
+      'On this phone, and on your other devices at their next sync.';
+
+  @override
+  String get transcriptsManageWith => 'With them';
 
   @override
   String get transcriptsSaidInside => 'Said inside clips';

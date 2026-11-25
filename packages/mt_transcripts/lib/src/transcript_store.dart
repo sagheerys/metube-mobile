@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'transcript.dart';
+import 'transcript_census.dart';
 
 /// Where transcripts live: one JSON file per clip and language, in a folder
 /// of their own.
@@ -191,17 +192,25 @@ class TranscriptStore {
   /// and language exist under the new name: [write] only clears one that
   /// was labelled exactly as the new one, and the first version's labels
   /// were not always the language asked for.
-  Stream<Transcript> readAll() async* {
+  Stream<Transcript> readAll() => _readAll().map((kept) => kept.$1);
+
+  /// Every readable transcript with its file's size, words dropped: for the
+  /// page that counts them, which holds hundreds at once.
+  Stream<TranscriptEntry> entries() =>
+      _readAll().map((kept) => TranscriptEntry.of(kept.$1, kept.$2));
+
+  Stream<(Transcript, int)> _readAll() async* {
     if (!await root.exists()) return;
     await for (final entry in root.list()) {
       if (entry is! File || !entry.path.endsWith('.json')) continue;
-      final transcript = _decode(await entry.readAsString());
+      final text = await entry.readAsString();
+      final transcript = _decode(text);
       if (transcript == null) continue;
       if (await _superseded(entry, transcript)) {
         await entry.delete();
         continue;
       }
-      yield transcript;
+      yield (transcript, await entry.length());
     }
   }
 

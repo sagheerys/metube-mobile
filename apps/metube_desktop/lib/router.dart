@@ -29,7 +29,10 @@ enum EmberSettingsPane {
   /// list of sections.
   autoTags,
   translation,
-  summary;
+  summary,
+
+  /// The transcripts' own page, opened from their section.
+  transcriptsManage;
 
   /// **Each section has its own address**, so a message about a problem
   /// can open the very page that fixes it.
@@ -39,6 +42,7 @@ enum EmberSettingsPane {
   /// section of its own.
   EmberSettingsPane? get parent => switch (this) {
     autoTags || translation || summary => provider,
+    transcriptsManage => transcripts,
     _ => null,
   };
 }

@@ -195,3 +195,43 @@ class MTDialogClip extends StatelessWidget {
     );
   }
 }
+
+/// What a deletion takes with it and what it leaves, as labelled lines
+/// under the dialog's message: read before the button, not after.
+class MTDialogFacts extends StatelessWidget {
+  const MTDialogFacts({super.key, required this.facts, this.action});
+
+  /// Each line's label, then what it says.
+  final List<(String, String)> facts;
+
+  /// A step worth taking first, such as saving a copy.
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = MTThemeX.of(context).palette;
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (label, value) in facts)
+          Padding(
+            padding: const EdgeInsets.only(bottom: MTSpace.xs),
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '$label  ',
+                    style: TextStyle(color: p.ink, fontWeight: FontWeight.w700),
+                  ),
+                  TextSpan(text: value),
+                ],
+              ),
+              style: text.bodyMedium!.copyWith(color: p.ink2),
+            ),
+          ),
+        ?action,
+      ],
+    );
+  }
+}

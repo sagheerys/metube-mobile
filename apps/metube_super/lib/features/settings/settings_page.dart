@@ -6,7 +6,7 @@ import '../ai/provider_screen.dart';
 import '../stats/library_stats_screen.dart';
 import '../subscriptions/subscriptions_screen.dart';
 import '../sync/sync_screen.dart';
-import '../transcripts/transcripts_section.dart';
+import '../transcripts/transcripts_page.dart';
 import '../update/update_section.dart';
 import 'about_screen.dart';
 import 'backup_screen.dart';
@@ -14,7 +14,6 @@ import 'cookies_screen.dart';
 import 'logs_screen.dart';
 import 'network_screen.dart';
 import 'settings_sections.dart';
-import 'widgets/help_button.dart';
 import 'widgets/server_fields.dart';
 import 'widgets/settings_fields.dart';
 
@@ -49,18 +48,7 @@ class SettingsPage extends StatelessWidget {
         title: l10n.appearanceAndLanguage,
         child: const AppearanceFields(),
       ),
-      // What the switch's one line cannot say: YouTube only, kept on this
-      // phone and not in the backup, and how to move them.
-      SettingsPane.transcripts => MTSettingsPage(
-        title: l10n.settingsTranscripts,
-        actions: [
-          HelpButton(
-            title: l10n.settingsTranscripts,
-            body: l10n.transcriptsHelp,
-          ),
-        ],
-        child: const TranscriptsSection(),
-      ),
+      SettingsPane.transcripts => const TranscriptsPage(),
       SettingsPane.library => const LibraryStatsScreen(),
       SettingsPane.backup => const BackupScreen(),
       SettingsPane.sync => const SyncScreen(),

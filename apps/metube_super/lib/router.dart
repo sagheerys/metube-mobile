@@ -17,6 +17,7 @@ import 'features/settings/settings_screen.dart';
 import 'features/settings/settings_sections.dart';
 import 'features/shell/shell_screen.dart';
 import 'features/subscriptions/channel_page.dart';
+import 'features/transcripts/manage/manage_screen.dart';
 
 /// The single route table. No direct Navigator.push.
 final router = GoRouter(
@@ -89,6 +90,11 @@ final router = GoRouter(
                         GoRoute(
                           path: 'translation',
                           builder: (_, _) => const TranslateScreen(),
+                        ),
+                      if (pane == SettingsPane.transcripts)
+                        GoRoute(
+                          path: 'manage',
+                          builder: (_, _) => const TranscriptsManageScreen(),
                         ),
                       if (pane == SettingsPane.provider)
                         GoRoute(

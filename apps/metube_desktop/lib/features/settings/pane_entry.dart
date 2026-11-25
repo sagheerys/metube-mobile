@@ -32,6 +32,7 @@ MTIconData _paneIcon(EmberSettingsPane pane) => switch (pane) {
   EmberSettingsPane.autoTags => MTIcons.tags,
   EmberSettingsPane.translation => MTIcons.globe,
   EmberSettingsPane.summary => MTIcons.summary,
+  EmberSettingsPane.transcriptsManage => MTIcons.transcript,
 };
 
 class PaneEntry extends ConsumerWidget {
