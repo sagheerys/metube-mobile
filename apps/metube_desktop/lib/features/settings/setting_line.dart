@@ -50,8 +50,9 @@ class SettingLine extends StatelessWidget {
                     Text(title, style: text.bodyLarge?.copyWith(color: p.ink)),
                     if (value case final value?)
                       // An address or a folder reads left to right; a value
-                      // that is an Arabic sentence ("170,686 من 150,000")
-                      // read that way put its numbers in the wrong order.
+                      // that is an Arabic sentence ("170,686 of 150,000" in
+                      // Arabic) read that way put its numbers in the wrong
+                      // order.
                       Text(
                         value,
                         textDirection: mtTextDirectionOf(
