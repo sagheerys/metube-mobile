@@ -25,6 +25,31 @@ final aiBackgroundProvider = Provider<void>((ref) {
     ..watch(folderRuleWorkProvider);
 });
 
+/// What did not finish, grouped by why, what waits for a yes past the
+/// day's cap, and why the queue stopped: the head of the provider page.
+typedef AiUnfinished = ({
+  Map<AiFailureKind, List<AiJob>> problems,
+  int held,
+  AiQueueStop? stop,
+});
+
+final aiUnfinishedProvider = FutureProvider<AiUnfinished>((ref) async {
+  ref.watch(batchJobsProvider);
+  final q = ref.watch(aiQueueProvider);
+  if (q == null) {
+    return (
+      problems: const <AiFailureKind, List<AiJob>>{},
+      held: 0,
+      stop: null,
+    );
+  }
+  return (
+    problems: await q.problems(),
+    held: (await q.held()).length,
+    stop: await q.stopped(),
+  );
+});
+
 /// A batch and where it stands.
 typedef BatchView = ({AiBatch batch, AiBatchCounts counts});
 
@@ -44,6 +69,10 @@ class BatchJobs extends Notifier<BatchesState> {
   AiQueueRunner? _runner;
   bool _pumping = false;
   Timer? _wake;
+
+  /// Set once the app lets go of the batches: a run still finishing then
+  /// stops quietly rather than reading what is gone.
+  bool _disposed = false;
 
   AiQueue? get _queue => ref.read(aiQueueProvider);
 
@@ -73,7 +102,10 @@ class BatchJobs extends Notifier<BatchesState> {
         aiProviderStateProvider.select((s) => s.valueOrNull?.budget.tokens),
         (_, _) => unawaited(_hold(false, AiBlockedBy.monthlyCap)),
       )
-      ..onDispose(() => _wake?.cancel());
+      ..onDispose(() {
+        _disposed = true;
+        _wake?.cancel();
+      });
     unawaited(
       Future.microtask(() async {
         await _refresh();
@@ -128,6 +160,20 @@ class BatchJobs extends Notifier<BatchesState> {
     await _refresh();
   }
 
+  /// The user's answer to what did not finish, or waits past the cap.
+  Future<void> retry(AiFailureKind kind) => _after((q) => q.retry(kind));
+  Future<void> skip(AiFailureKind kind) => _after((q) => q.skip(kind));
+  Future<void> approveHeld() => _after((q) => q.approveHeld());
+  Future<void> skipHeld() => _after((q) => q.skipHeld());
+
+  Future<void> _after(Future<Object?> Function(AiQueue q) change) async {
+    final queue = _queue;
+    if (queue == null) return;
+    await change(queue);
+    await _refresh();
+    _pump();
+  }
+
   /// Picks up jobs queued from elsewhere (a folder's rule).
   Future<void> wake() async {
     await _refresh();
@@ -173,15 +219,15 @@ class BatchJobs extends Notifier<BatchesState> {
     final runner = _runner ??= _newRunner(queue);
     unawaited(() async {
       try {
-        while (await runner.runOnce()) {
+        while (!_disposed && await runner.runOnce()) {
           await _refresh();
         }
       } finally {
         _pumping = false;
         await _refresh();
         // A clip waiting for a retry is picked up when it falls due.
-        final due = await queue.nextDue();
-        if (due != null) {
+        final due = _disposed ? null : await queue.nextDue();
+        if (due != null && !_disposed) {
           final wait = due.difference(DateTime.now());
           _wake = Timer(wait.isNegative ? Duration.zero : wait, _pump);
         }
@@ -190,6 +236,7 @@ class BatchJobs extends Notifier<BatchesState> {
   }
 
   Future<void> _refresh() async {
+    if (_disposed) return;
     final queue = _queue;
     if (queue == null) return;
     state = (

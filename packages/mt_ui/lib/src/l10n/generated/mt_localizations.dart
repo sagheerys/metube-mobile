@@ -638,6 +638,30 @@ abstract class MTLocalizations {
   /// **'The machine running the model is off or outside your network.'**
   String get aiFailUnreachableLocal;
 
+  /// No description provided for @aiHeldRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run them now'**
+  String get aiHeldRun;
+
+  /// No description provided for @aiHeldSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip them'**
+  String get aiHeldSkip;
+
+  /// No description provided for @aiHeldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your approval'**
+  String get aiHeldTitle;
+
+  /// No description provided for @aiHeldValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 automatic job past today\'s limit.} other{{count} automatic jobs past today\'s limit.}}'**
+  String aiHeldValue(int count);
+
   /// No description provided for @aiMadeAutoTagged.
   ///
   /// In en, this message translates to:
@@ -1321,6 +1345,18 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'{used} tokens'**
   String aiProviderUsedTokens(String used);
+
+  /// No description provided for @aiQueueResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume the queue'**
+  String get aiQueueResume;
+
+  /// No description provided for @aiQueueStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'The queue stopped: {why}'**
+  String aiQueueStopped(String why);
 
   /// No description provided for @aiSave.
   ///
@@ -2071,6 +2107,30 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Any server that speaks the OpenAI shape'**
   String get aiTemplateOtherHint;
+
+  /// No description provided for @aiUnfinishedRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get aiUnfinishedRetry;
+
+  /// No description provided for @aiUnfinishedRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 job: {why}} other{{count} jobs: {why}}}'**
+  String aiUnfinishedRow(int count, String why);
+
+  /// No description provided for @aiUnfinishedSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Let them go'**
+  String get aiUnfinishedSkip;
+
+  /// No description provided for @aiUnfinishedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not finish'**
+  String get aiUnfinishedTitle;
 
   /// No description provided for @aiUnprotectedHolder.
   ///

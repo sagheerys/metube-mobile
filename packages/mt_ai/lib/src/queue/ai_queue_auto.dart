@@ -48,6 +48,17 @@ extension AiQueueAuto on AiQueue {
     if (count > 0) await _save();
     return count;
   }
+
+  /// The user's no to every held job: they are let go, and nothing is sent
+  /// for them. Returns how many.
+  Future<int> skipHeld() async {
+    final jobs = await _load();
+    final before = jobs.length;
+    jobs.removeWhere((j) => j.held && j.active);
+    final count = before - jobs.length;
+    if (count > 0) await _save();
+    return count;
+  }
 }
 
 String _dayOf(DateTime at) => '${at.year}-${at.month}-${at.day}';

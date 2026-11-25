@@ -11,6 +11,7 @@ import '../../../data/ai/provider_data.dart';
 import '../../../router.dart';
 import '../../ai/ai_failure_text.dart';
 import '../../ai/batch/batch_running.dart';
+import '../../ai/batch/unfinished_box.dart';
 import '../assistant/assistant_pane.dart' show LinkHeading;
 import '../privacy/ai_off_line.dart';
 import '../simple_panes.dart';
@@ -110,6 +111,7 @@ class _ProviderPaneState extends ConsumerState<ProviderPane> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const AiOffBanner(),
+        const UnfinishedBox(),
         Text(l.aiProviderHint, style: text.bodyMedium?.copyWith(color: p.ink2)),
         SettingLine(
           title: l.aiProviderRowProvider,

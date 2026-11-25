@@ -348,6 +348,26 @@ class MTLocalizationsEn extends MTLocalizations {
       'The machine running the model is off or outside your network.';
 
   @override
+  String get aiHeldRun => 'Run them now';
+
+  @override
+  String get aiHeldSkip => 'Skip them';
+
+  @override
+  String get aiHeldTitle => 'Waiting for your approval';
+
+  @override
+  String aiHeldValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count automatic jobs past today\'s limit.',
+      one: '1 automatic job past today\'s limit.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String aiMadeAutoTagged(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -834,6 +854,14 @@ class MTLocalizationsEn extends MTLocalizations {
   }
 
   @override
+  String get aiQueueResume => 'Resume the queue';
+
+  @override
+  String aiQueueStopped(String why) {
+    return 'The queue stopped: $why';
+  }
+
+  @override
   String get aiSave => 'Save';
 
   @override
@@ -1265,6 +1293,26 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get aiTemplateOtherHint => 'Any server that speaks the OpenAI shape';
+
+  @override
+  String get aiUnfinishedRetry => 'Try again';
+
+  @override
+  String aiUnfinishedRow(int count, String why) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jobs: $why',
+      one: '1 job: $why',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiUnfinishedSkip => 'Let them go';
+
+  @override
+  String get aiUnfinishedTitle => 'Did not finish';
 
   @override
   String get aiUnprotectedHolder =>

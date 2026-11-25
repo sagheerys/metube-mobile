@@ -15,6 +15,7 @@ import 'package:metube_desktop/features/ai/batch/batch_line.dart';
 import 'package:metube_desktop/features/ai/batch/batch_running.dart';
 import 'package:metube_desktop/features/ai/batch/retag_dialog.dart';
 import 'package:metube_desktop/features/ai/batch/rule_dialog.dart';
+import 'package:metube_desktop/features/ai/batch/unfinished_box.dart';
 import 'package:metube_desktop/features/settings/provider/provider_usage.dart';
 import 'package:metube_desktop/shell/player_controls.dart';
 import 'package:mt_ai/mt_ai.dart';
@@ -506,10 +507,97 @@ void main() {
     expect(find.text(l.batchRetagDone(96, 96)), findsNothing);
   });
 
+  testWidgets('**the guard**: what did not finish is told by why, with its '
+      'answers; what waits past the cap asks for a yes; a stop by a setting '
+      'is told elsewhere', (tester) async {
+    AiJob failed(String id) => AiJob(
+      id: id,
+      task: 'summary',
+      canonicalUrl: 'u$id',
+      language: 'ar',
+      host: 'api.deepseek.com',
+      model: 'deepseek-flash',
+      createdAt: DateTime(2026, 11, 25),
+      state: AiJobState.failed,
+      failure: AiFailureKind.providerDown,
+      failureDetails: 'providerDown · 503',
+    );
+    Future<MTLocalizations> box(AiUnfinished u) async {
+      await tester.pumpWidget(
+        _host(
+          const UnfinishedBox(),
+          overrides: [aiUnfinishedProvider.overrideWith((ref) async => u)],
+        ),
+      );
+      await tester.pump();
+      return _l(tester);
+    }
+
+    var l = await box((problems: const {}, held: 0, stop: null));
+    expect(find.text(l.aiUnfinishedTitle), findsNothing);
+    expect(find.text(l.aiHeldTitle), findsNothing);
+    l = await box((
+      problems: {
+        AiFailureKind.providerDown: [failed('1'), failed('2')],
+      },
+      held: 3,
+      stop: null,
+    ));
+    expect(find.text(l.aiHeldValue(3)), findsOneWidget);
+    expect(find.text(l.aiHeldRun), findsOneWidget);
+    expect(find.text(l.aiUnfinishedTitle), findsOneWidget);
+    expect(find.textContaining(l.aiUnfinishedRow(2, '')), findsOneWidget);
+    expect(find.text(l.aiUnfinishedRetry), findsOneWidget);
+    expect(find.text(l.aiCopyErrorDetails), findsOneWidget);
+    l = await box((
+      problems: const {},
+      held: 0,
+      stop: (
+        kind: AiFailureKind.providerDown,
+        at: DateTime(2026, 11, 25),
+        until: null,
+        blockedBy: null,
+      ),
+    ));
+    expect(find.text(l.aiQueueResume), findsOneWidget);
+    l = await box((
+      problems: const {},
+      held: 0,
+      stop: (
+        kind: AiFailureKind.blockedBySetting,
+        at: DateTime(2026, 11, 25),
+        until: null,
+        blockedBy: AiBlockedBy.aiOff,
+      ),
+    ));
+    expect(find.text(l.aiQueueResume), findsNothing);
+    expect(find.text(l.aiUnfinishedTitle), findsNothing);
+  });
+
   testWidgets('the dialog and the line fit every window and text size', (
     tester,
   ) async {
     await expectNoOverflow(tester, () => _host(BatchDialog(plan: _plan())));
+    await expectNoOverflow(
+      tester,
+      () => _host(
+        const UnfinishedBox(),
+        overrides: [
+          aiUnfinishedProvider.overrideWith(
+            (ref) async => (
+              problems: const <AiFailureKind, List<AiJob>>{},
+              held: 62,
+              stop: (
+                kind: AiFailureKind.providerDown,
+                at: DateTime(2026, 11, 25),
+                until: null,
+                blockedBy: null,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
     await expectNoOverflow(
       tester,
       () => _host(

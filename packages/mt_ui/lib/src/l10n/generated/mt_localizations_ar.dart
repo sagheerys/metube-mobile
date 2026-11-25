@@ -342,6 +342,29 @@ class MTLocalizationsAr extends MTLocalizations {
       'الجهاز الذي يشغّل النموذج مطفأ أو خارج شبكتك.';
 
   @override
+  String get aiHeldRun => 'نفّذها الآن';
+
+  @override
+  String get aiHeldSkip => 'تخطّها';
+
+  @override
+  String get aiHeldTitle => 'ينتظر موافقتك';
+
+  @override
+  String aiHeldValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عمل تلقائي فوق حدّ اليوم.',
+      many: '$count عملاً تلقائياً فوق حدّ اليوم.',
+      few: '$count أعمال تلقائية فوق حدّ اليوم.',
+      two: 'عملان تلقائيان فوق حدّ اليوم.',
+      one: 'عمل تلقائي واحد فوق حدّ اليوم.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String aiMadeAutoTagged(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -860,6 +883,14 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
+  String get aiQueueResume => 'استأنف الطابور';
+
+  @override
+  String aiQueueStopped(String why) {
+    return 'وقف الطابور: $why';
+  }
+
+  @override
   String get aiSave => 'احفظ';
 
   @override
@@ -1291,6 +1322,29 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiTemplateOtherHint => 'أي خادم يتكلم صيغة OpenAI';
+
+  @override
+  String get aiUnfinishedRetry => 'أعد المحاولة';
+
+  @override
+  String aiUnfinishedRow(int count, String why) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عمل: $why',
+      many: '$count عملاً: $why',
+      few: '$count أعمال: $why',
+      two: 'عملان: $why',
+      one: 'عمل واحد: $why',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiUnfinishedSkip => 'اتركها';
+
+  @override
+  String get aiUnfinishedTitle => 'لم يتمّ';
 
   @override
   String get aiUnprotectedHolder =>

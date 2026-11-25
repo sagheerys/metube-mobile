@@ -326,6 +326,20 @@ void main() {
       expect(await q.held(), isEmpty);
     });
 
+    test('**the guard**: "skip them" lets the held jobs go, and only '
+        'them', () async {
+      final q = open();
+      await addAuto(q, 5);
+      await add(q, 'asked');
+      await capped(q, <AiJob>[], cap: 0).drain();
+      expect(await q.skipHeld(), 5);
+      expect(await q.held(), isEmpty);
+      expect(await q.jobs(), isEmpty, reason: 'the asked job ran');
+      final seen = <AiJob>[];
+      await capped(q, seen).drain();
+      expect(seen, isEmpty, reason: 'nothing was sent for the skipped');
+    });
+
     test('a new day starts a new count, and it outlives the app', () async {
       final q = open();
       await addAuto(q, 3);

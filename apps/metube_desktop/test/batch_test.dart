@@ -329,6 +329,22 @@ void main() {
     expect(spent, greaterThan(0), reason: 'counted against its own cap');
   });
 
+  test('**the guard**: a rule\'s clips count against the day\'s cap on '
+      'automatic work; the rest wait for a yes, and run once given', () async {
+    await rule('2026-11-01T00:00:00Z');
+    await kv.setInt('ember_ai_auto_per_day', 1);
+    final c = open();
+    await c.read(aiProviderStateProvider.future);
+    c.read(folderRuleWorkProvider);
+    await settle(c, () => wire.asked >= 1);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(wire.asked, 1);
+    expect((await c.read(aiUnfinishedProvider.future)).held, 1);
+    await c.read(batchJobsProvider.notifier).approveHeld();
+    await settle(c, () => wire.asked >= 2);
+    expect(wire.asked, 2);
+  });
+
   test('**the guard**: a rule leaves the clips that came before it, and '
       'stops at its own cap', () async {
     await rule('2026-11-30T00:00:00Z');
