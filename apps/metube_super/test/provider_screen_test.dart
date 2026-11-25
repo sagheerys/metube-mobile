@@ -248,10 +248,11 @@ void main() {
       await tester.ensureVisible(card);
       await tester.pumpAndSettle();
       expect(find.byType(MTWarningBox), box ? findsOneWidget : findsNothing);
-      // One divider: between the month and the cap row below it.
+      // Two dividers: before the cap row and before the notifications
+      // switch, none inside the month's own entry.
       expect(
         find.descendant(of: card, matching: find.byType(Divider)),
-        findsOneWidget,
+        findsNWidgets(2),
         reason: '$tokens tokens',
       );
     }
