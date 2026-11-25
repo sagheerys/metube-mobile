@@ -42,19 +42,21 @@ List<EmberMenuEntry<String>> translateEntries(
   if (job == null && (!offered || source == null)) return const [];
   final targets = translationTargets(kept);
   final first = ref.read(translateFirstLanguageProvider);
+  // Language names isolated: an Arabic one in an English line took the
+  // figures after it into its own direction.
   return [
     const EmberMenuEntry.divider(),
     if (job case final j? when j.busy)
       EmberMenuEntry(
         _stop,
         null,
-        l.translateRunning(mtSpokenLanguageName(j.to), '${j.percent}'),
+        l.translateRunning(mtName(mtSpokenLanguageName(j.to)), '${j.percent}'),
         // Counts on while the menu stays open; once whole the job is gone,
         // and the line reads its end until the menu closes.
         live: (ref) {
           final now = ref.watch(translateJobsProvider)[canonicalUrl];
           return l.translateRunning(
-            mtSpokenLanguageName(j.to),
+            mtName(mtSpokenLanguageName(j.to)),
             '${now == null ? 100 : now.percent}',
           );
         },
@@ -64,7 +66,7 @@ List<EmberMenuEntry<String>> translateEntries(
         '$_go${j.to}',
         MTIcons.refresh,
         l.translateResume(
-          mtSpokenLanguageName(j.to),
+          mtName(mtSpokenLanguageName(j.to)),
           '${j.done}',
           '${j.total}',
         ),

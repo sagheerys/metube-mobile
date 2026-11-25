@@ -118,6 +118,12 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
+  String get aiBackgroundText => 'يُكمل عمل الذكاء الاصطناعي في الخلفية…';
+
+  @override
+  String get aiBackgroundTitle => 'قيد المعالجة';
+
+  @override
   String get aiCapField => 'توكن في الشهر';
 
   @override

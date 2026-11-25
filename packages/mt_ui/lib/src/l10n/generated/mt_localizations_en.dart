@@ -113,6 +113,12 @@ class MTLocalizationsEn extends MTLocalizations {
   }
 
   @override
+  String get aiBackgroundText => 'Finishing AI work in the background…';
+
+  @override
+  String get aiBackgroundTitle => 'Processing';
+
+  @override
   String get aiCapField => 'Tokens a month';
 
   @override

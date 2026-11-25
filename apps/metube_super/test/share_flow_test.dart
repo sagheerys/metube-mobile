@@ -125,7 +125,7 @@ void main() {
     shareFrameProvider.overrideWithValue(() async {}),
     backgroundHoldProvider.overrideWithValue(
       BackgroundHold(
-        start: () async {
+        start: (_) async {
           held.add(true);
           return true;
         },

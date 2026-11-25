@@ -296,11 +296,20 @@ void main() {
       translateEntries(ref, l, _a, kept),
     );
     await tester.pumpAndSettle();
-    expect(find.text(l.translateRunning('العربية', '10')), findsOneWidget);
+    expect(
+      find.text(l.translateRunning(mtName('العربية'), '10')),
+      findsOneWidget,
+    );
     (ref.read(translateJobsProvider.notifier) as _Running).reach(4);
     await tester.pump();
-    expect(find.text(l.translateRunning('العربية', '40')), findsOneWidget);
-    expect(find.text(l.translateRunning('العربية', '10')), findsNothing);
+    expect(
+      find.text(l.translateRunning(mtName('العربية'), '40')),
+      findsOneWidget,
+    );
+    expect(
+      find.text(l.translateRunning(mtName('العربية'), '10')),
+      findsNothing,
+    );
   });
 
   test('never into a language the clip has, nor from a translation', () {

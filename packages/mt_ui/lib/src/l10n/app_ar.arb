@@ -209,6 +209,8 @@
   "aiAutoPerDayHint": "ما زاد ينتظر موافقتك. يحمي من اشتراك ينزّل مئات المقاطع دفعة.",
   "aiAutoPerDayValue": "{count, plural, =1{حتى مقطع واحد} =2{حتى مقطعين} few{حتى {count} مقاطع} many{حتى {count} مقطعاً} other{حتى {count} مقطع}}",
   "@aiAutoPerDayValue": {"placeholders": {"count": {"type": "int"}}},
+  "aiBackgroundText": "يُكمل عمل الذكاء الاصطناعي في الخلفية…",
+  "aiBackgroundTitle": "قيد المعالجة",
   "aiCapField": "توكن في الشهر",
   "aiCapNear": "صُرف {percent}% من سقف هذا الشهر. وعند السقف يقف عمل الذكاء حتى ترفعه.",
   "aiCapRaise": "ارفع السقف",

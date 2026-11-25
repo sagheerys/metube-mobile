@@ -79,7 +79,9 @@ class TranslateNote extends ConsumerWidget {
     if (job == null) return const SizedBox.shrink();
     final l = context.mtl;
     final p = MTThemeX.of(context).palette;
-    final language = mtSpokenLanguageName(job.to);
+    // Isolated: an Arabic name in an English line took the colon and the
+    // figures after it into its own direction.
+    final language = mtName(mtSpokenLanguageName(job.to));
     final jobs = ref.read(translateJobsProvider.notifier);
     return Padding(
       padding: const EdgeInsets.only(top: MTSpace.sm),

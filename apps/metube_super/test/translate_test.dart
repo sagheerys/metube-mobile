@@ -319,7 +319,7 @@ void main() {
     );
     await tester.pump();
     final l = MTLocalizations.of(tester.element(find.byType(TranslateNote)));
-    expect(find.text(l.translateBusy('العربية', '25')), findsOneWidget);
+    expect(find.text(l.translateBusy(mtName('العربية'), '25')), findsOneWidget);
     final boxes = tester.widgetList<DecoratedBox>(
       find.descendant(
         of: find.byType(TranslateNote),

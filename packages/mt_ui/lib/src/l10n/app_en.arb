@@ -485,6 +485,8 @@
   "aiAutoPerDayHint": "Anything beyond waits for your approval. Guards against a subscription downloading hundreds of clips at once.",
   "aiAutoPerDayValue": "{count, plural, =1{Up to 1 clip} other{Up to {count} clips}}",
   "@aiAutoPerDayValue": {"placeholders": {"count": {"type": "int"}}},
+  "aiBackgroundText": "Finishing AI work in the background…",
+  "aiBackgroundTitle": "Processing",
   "aiCapField": "Tokens a month",
   "aiCapNear": "{percent}% of this month's cap is spent. At the cap, AI work stops until you raise it.",
   "@aiCapNear": {"placeholders": {"percent": {"type": "int"}}},

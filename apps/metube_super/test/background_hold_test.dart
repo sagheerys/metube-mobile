@@ -10,8 +10,8 @@ void main() {
     calls = [];
     starts = true;
     hold = BackgroundHold(
-      start: () async {
-        calls.add('start');
+      start: (work) async {
+        calls.add('start ${work.name}');
         return starts;
       },
       stop: () async => calls.add('stop'),
@@ -23,9 +23,9 @@ void main() {
     await hold.set('downloads', true);
     await hold.set('share', true);
     await hold.set('share', false);
-    expect(calls, ['start'], reason: 'the download would freeze');
+    expect(calls, ['start downloads'], reason: 'the download would freeze');
     await hold.set('downloads', false);
-    expect(calls, ['start', 'stop']);
+    expect(calls, ['start downloads', 'stop']);
   });
 
   test('the same news twice changes nothing', () async {
@@ -33,7 +33,7 @@ void main() {
     await hold.set('downloads', true);
     await hold.set('downloads', false);
     await hold.set('downloads', false);
-    expect(calls, ['start', 'stop']);
+    expect(calls, ['start downloads', 'stop']);
   });
 
   test('a start that failed is tried again on the next call', () async {
@@ -41,6 +41,21 @@ void main() {
     await hold.set('downloads', true);
     starts = true;
     await hold.set('downloads', true);
-    expect(calls, ['start', 'start']);
+    expect(calls, ['start downloads', 'start downloads']);
+  });
+
+  test('**the guard**: AI work alone says so in the notification; a '
+      'download beside it keeps its own words, and the service is never '
+      'left off while either needs it', () async {
+    await hold.set(BackgroundHold.ai, true);
+    expect(calls, ['start ai']);
+    await hold.set('downloads', true);
+    expect(calls, ['start ai', 'stop', 'start downloads']);
+    await hold.set(BackgroundHold.ai, true);
+    expect(calls, hasLength(3), reason: 'nothing changed');
+    await hold.set('downloads', false);
+    expect(calls.sublist(3), ['stop', 'start ai']);
+    await hold.set(BackgroundHold.ai, false);
+    expect(calls.last, 'stop');
   });
 }

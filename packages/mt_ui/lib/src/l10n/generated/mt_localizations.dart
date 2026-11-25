@@ -254,6 +254,18 @@ abstract class MTLocalizations {
   /// **'{count, plural, =1{Up to 1 clip} other{Up to {count} clips}}'**
   String aiAutoPerDayValue(int count);
 
+  /// No description provided for @aiBackgroundText.
+  ///
+  /// In en, this message translates to:
+  /// **'Finishing AI work in the background…'**
+  String get aiBackgroundText;
+
+  /// No description provided for @aiBackgroundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get aiBackgroundTitle;
+
   /// No description provided for @aiCapField.
   ///
   /// In en, this message translates to:

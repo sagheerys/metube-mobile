@@ -9,6 +9,7 @@ import 'package:mt_ui/mt_ui.dart';
 import 'package:mt_media/library.dart';
 
 import '../../di.dart';
+import '../ai/ai_hold.dart';
 import '../home/add_flow.dart';
 import '../home/app_shortcuts.dart';
 import '../home/download_watcher.dart';
@@ -261,6 +262,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen>
     ref.watch(batchDropWatcherProvider);
     // Kept alive so it drives the download notifications.
     ref.watch(downloadWatcherProvider);
+    // And the AI work, which Android would freeze the same way.
+    ref.watch(aiHoldProvider);
     // The other half of that: what the server fetched on its own, which no
     // task in this app ever represented (a subscription arrival).
     ref.watch(arrivalWatcherProvider);
