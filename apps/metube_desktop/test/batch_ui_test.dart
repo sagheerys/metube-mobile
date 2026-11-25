@@ -11,6 +11,7 @@ import 'package:metube_desktop/features/ai/batch/batch_dialog.dart';
 import 'package:metube_desktop/features/ai/batch/batch_line.dart';
 import 'package:metube_desktop/features/ai/batch/batch_running.dart';
 import 'package:metube_desktop/features/settings/provider/provider_usage.dart';
+import 'package:metube_desktop/shell/pill.dart';
 import 'package:metube_desktop/shell/player_controls.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_ui/mt_ui.dart';
@@ -42,6 +43,23 @@ final class _Fixed extends BatchJobs {
 
   @override
   BatchesState build() => fixed;
+}
+
+/// A provider with a monthly cap, nothing read from storage.
+final class _Budget extends AiProviderController {
+  _Budget(this.cap);
+
+  final int cap;
+
+  @override
+  Future<AiProviderState> build() async => AiProviderState(
+    settings: AiProviderSettings(
+      templateId: 'deepseek',
+      address: 'https://api.deepseek.com',
+      addedAt: DateTime(2026, 11, 25),
+    ),
+    budget: AiBudget(tokens: cap),
+  );
 }
 
 BatchView _view({
@@ -138,6 +156,48 @@ void main() {
     expect(find.text(l.batchLarge(71)), findsOneWidget);
     expect(find.text(l.batchTryFive), findsOneWidget);
     expect(find.text(l.batchGoSummary(71)), findsOneWidget);
+  });
+
+  testWidgets('**the guard**: the model chosen in the dialog is the one the '
+      'batch runs with; no cap is said, and set from there', (tester) async {
+    BatchAnswer? answer;
+    Widget opener({int? cap}) => _host(
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () async => answer = await askBatch(context, _plan()),
+          child: const Text('open'),
+        ),
+      ),
+      overrides: [
+        aiModelsProvider.overrideWith(
+          (ref) async => const [
+            AiModel('claude-haiku-5-5'),
+            AiModel('claude-sonnet-5-5'),
+          ],
+        ),
+        if (cap != null)
+          aiProviderStateProvider.overrideWith(() => _Budget(cap)),
+      ],
+    );
+    await tester.pumpWidget(opener());
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    final l = _l(tester);
+    expect(find.text(l.batchNoCap), findsOneWidget);
+    await tester.tap(find.byType(EmberPill));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('claude-sonnet-5-5'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.batchGoSummary(71)));
+    await tester.pumpAndSettle();
+    expect(answer?.start, BatchStart.all);
+    expect(answer?.plan.model, 'claude-sonnet-5-5');
+    expect(answer?.plan.urls, hasLength(71));
+    // With a cap set, the dialog says what is left of it instead.
+    await tester.pumpWidget(opener(cap: 2000000));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text(l.batchNoCap), findsNothing);
   });
 
   testWidgets('a small batch has no warning and no trial, and an empty one '

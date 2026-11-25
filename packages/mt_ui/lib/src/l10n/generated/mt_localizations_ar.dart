@@ -2080,6 +2080,10 @@ class MTLocalizationsAr extends MTLocalizations {
   String get batchModel => 'النموذج';
 
   @override
+  String get batchNoCap =>
+      'لم تضع سقفاً شهرياً، فالدفعة لا يحدّها شيء غير عددها.';
+
+  @override
   String get batchNothing => 'لا مقطع هنا يحتاجه.';
 
   @override
@@ -2110,6 +2114,9 @@ class MTLocalizationsAr extends MTLocalizations {
   String batchSelectedOf(int selected, int total) {
     return 'حُدِّد $selected من $total';
   }
+
+  @override
+  String get batchSetCap => 'ضع سقفاً';
 
   @override
   String get batchSkipped => 'يُتخطّى';

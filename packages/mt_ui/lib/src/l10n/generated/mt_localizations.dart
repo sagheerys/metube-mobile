@@ -3188,6 +3188,12 @@ abstract class MTLocalizations {
   /// **'Model'**
   String get batchModel;
 
+  /// No description provided for @batchNoCap.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not set a monthly cap, so the batch is limited by nothing but its size.'**
+  String get batchNoCap;
+
   /// No description provided for @batchNothing.
   ///
   /// In en, this message translates to:
@@ -3241,6 +3247,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'{selected} of {total} selected'**
   String batchSelectedOf(int selected, int total);
+
+  /// No description provided for @batchSetCap.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a cap'**
+  String get batchSetCap;
 
   /// No description provided for @batchSkipped.
   ///

@@ -75,6 +75,23 @@ final class BatchPlan {
 
   int get tokens => input + output;
   int get skipped => had + noText + private;
+
+  /// The same plan for another model the user chose in its dialog. The
+  /// count of tokens stays: it is the clips' text, whatever reads it.
+  BatchPlan withModel(String other) => BatchPlan(
+    task: task,
+    where: where,
+    language: language,
+    clips: clips,
+    urls: urls,
+    had: had,
+    noText: noText,
+    private: private,
+    input: input,
+    output: output,
+    host: host,
+    model: other,
+  );
 }
 
 /// Above this a batch is said to be large, with the reason, before it is

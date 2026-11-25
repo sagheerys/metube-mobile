@@ -93,9 +93,9 @@ Future<void> runBatchFlow(
       .read(batchJobsProvider.notifier)
       .plan(task, clips, where: where, to: to);
   if (plan == null || !context.mounted) return;
-  final start = await askBatch(context, plan);
-  if (start == BatchStart.cancel) return;
+  final answer = await askBatch(context, plan);
+  if (answer.start == BatchStart.cancel) return;
   await ref
       .read(batchJobsProvider.notifier)
-      .start(plan, trial: start == BatchStart.trial);
+      .start(answer.plan, trial: answer.start == BatchStart.trial);
 }

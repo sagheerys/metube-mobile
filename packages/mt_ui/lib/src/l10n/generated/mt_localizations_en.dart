@@ -2009,6 +2009,10 @@ class MTLocalizationsEn extends MTLocalizations {
   String get batchModel => 'Model';
 
   @override
+  String get batchNoCap =>
+      'You have not set a monthly cap, so the batch is limited by nothing but its size.';
+
+  @override
   String get batchNothing => 'Nothing here needs it.';
 
   @override
@@ -2039,6 +2043,9 @@ class MTLocalizationsEn extends MTLocalizations {
   String batchSelectedOf(int selected, int total) {
     return '$selected of $total selected';
   }
+
+  @override
+  String get batchSetCap => 'Set a cap';
 
   @override
   String get batchSkipped => 'Skipped';

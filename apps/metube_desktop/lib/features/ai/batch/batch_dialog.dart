@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ui/mt_ui.dart';
@@ -5,21 +7,27 @@ import 'package:mt_ui/mt_ui.dart';
 import '../../../data/ai/batch_plan.dart';
 import '../../../data/ai/provider_data.dart';
 import '../../../shell/ember_dialog.dart';
+import '../../../shell/pill.dart';
 import '../../../shell/shell_metrics.dart';
+import '../../settings/provider/provider_pickers.dart';
 import '../../settings/provider/provider_usage.dart';
 
 /// What the user chose in a batch's dialog.
 enum BatchStart { cancel, trial, all }
 
+/// The answer and the plan as it left the dialog, with the model the user
+/// may have chosen there.
+typedef BatchAnswer = ({BatchStart start, BatchPlan plan});
+
 /// A batch's dialog: how many clips are worked on and how many are left
 /// out and why, what it costs, the model, what is left of the month's
 /// cap, and a warning when it is large. Nothing starts before an answer.
-Future<BatchStart> askBatch(BuildContext context, BatchPlan plan) async =>
-    await showEmberDialog<BatchStart>(
+Future<BatchAnswer> askBatch(BuildContext context, BatchPlan plan) async =>
+    await showEmberDialog<BatchAnswer>(
       context: context,
       builder: (_) => BatchDialog(plan: plan),
     ) ??
-    BatchStart.cancel;
+    (start: BatchStart.cancel, plan: plan);
 
 /// The name of where a batch was asked from, inside its title.
 String batchWhereName(MTLocalizations l, BatchWhere where) =>
@@ -29,23 +37,41 @@ String batchWhereName(MTLocalizations l, BatchWhere where) =>
       _ => l.batchWhereLibrary,
     };
 
-class BatchDialog extends ConsumerWidget {
+class BatchDialog extends ConsumerStatefulWidget {
   const BatchDialog({super.key, required this.plan});
 
   final BatchPlan plan;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BatchDialog> createState() => _BatchDialogState();
+}
+
+class _BatchDialogState extends ConsumerState<BatchDialog> {
+  late BatchPlan _plan = widget.plan;
+
+  Future<void> _pickModel() async {
+    final m = await pickModel(context, current: _plan.model);
+    if (m == null || m.isEmpty || !mounted) return;
+    setState(() => _plan = _plan.withModel(m));
+  }
+
+  void _answer(BatchStart start) =>
+      Navigator.of(context).pop((start: start, plan: _plan));
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.mtl;
     final p = MTThemeX.of(context).palette;
     final text = Theme.of(context).textTheme;
+    final plan = _plan;
     final state = ref.watch(aiProviderStateProvider).valueOrNull;
     final month = ref.watch(aiUsageProvider).valueOrNull;
+    final local = state?.settings?.local ?? false;
     final summary = plan.task == BatchTask.summary;
     final where = batchWhereName(l, plan.where);
     final work = plan.urls.length;
     final price = state?.prices[plan.model];
-    final amount = price == null || (state?.settings?.local ?? false)
+    final amount = price == null || local
         ? null
         : (plan.input * price.input + plan.output * price.output) / 1e6;
     final cap = state?.budget.tokens;
@@ -58,6 +84,10 @@ class BatchDialog extends ConsumerWidget {
       if (plan.noText > 0) l.batchSkippedNoText(plan.noText),
       if (plan.private > 0) l.batchSkippedPrivate(plan.private),
     ];
+    Widget gap(Widget child) => Padding(
+      padding: const EdgeInsets.only(top: MTSpace.sm),
+      child: child,
+    );
     return AlertDialog(
       title: Text(
         summary
@@ -91,37 +121,31 @@ class BatchDialog extends ConsumerWidget {
                           mtLtrRun('\$${amount.toStringAsFixed(2)}'),
                         ),
                 ),
-                BatchFact(l.batchModel, mtLtrRun(plan.model)),
+                BatchFact(
+                  l.batchModel,
+                  '',
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: EmberPill(
+                      label: mtLtrRun(plan.model),
+                      selected: false,
+                      opensMenu: true,
+                      onTap: () => unawaited(_pickModel()),
+                    ),
+                  ),
+                ),
                 if (left != null)
                   BatchFact(l.batchCap, l.batchCapValue(groupedTokens(left))),
                 if (plan.tokens > batchLargeTokens)
-                  Padding(
-                    padding: const EdgeInsets.only(top: MTSpace.sm),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: p.accentSoft,
-                        borderRadius: BorderRadius.circular(
-                          MTCorners.desktop.card,
-                        ),
-                        border: Border.all(
-                          color: p.accent.withValues(alpha: 0.4),
-                        ),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(MTSpace.md),
-                        child: Row(
-                          children: [
-                            MTIcon(MTIcons.alert, size: 16, color: p.accentInk),
-                            const SizedBox(width: MTSpace.sm),
-                            Expanded(
-                              child: Text(
-                                l.batchLarge(work),
-                                style: text.bodySmall,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                  gap(MTWarningBox(message: l.batchLarge(work))),
+                // A batch is the one place a cap matters most: told, not
+                // asked, and set from here in one step.
+                if (cap == null && !local)
+                  gap(
+                    MTWarningBox(
+                      message: l.batchNoCap,
+                      actionLabel: l.batchSetCap,
+                      onAction: () => unawaited(editMonthlyCap(context, ref)),
                     ),
                   ),
                 Padding(
@@ -132,27 +156,24 @@ class BatchDialog extends ConsumerWidget {
                   ),
                 ),
               ] else
-                Padding(
-                  padding: const EdgeInsets.only(top: MTSpace.sm),
-                  child: Text(l.batchNothing, style: text.bodyMedium),
-                ),
+                gap(Text(l.batchNothing, style: text.bodyMedium)),
             ],
           ),
         ),
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.of(context).pop(BatchStart.cancel),
+          onPressed: () => _answer(BatchStart.cancel),
           child: Text(l.cancel),
         ),
         if (work > batchTrialSize)
           OutlinedButton(
-            onPressed: () => Navigator.of(context).pop(BatchStart.trial),
+            onPressed: () => _answer(BatchStart.trial),
             child: Text(l.batchTryFive),
           ),
         if (work > 0)
           FilledButton(
-            onPressed: () => Navigator.of(context).pop(BatchStart.all),
+            onPressed: () => _answer(BatchStart.all),
             child: Text(
               summary ? l.batchGoSummary(work) : l.batchGoTranslate(work),
             ),
@@ -162,12 +183,14 @@ class BatchDialog extends ConsumerWidget {
   }
 }
 
-/// One line of a dialog's facts: what, then its answer.
+/// One line of a dialog's facts: what, then its answer, or a [child] in
+/// its place when the answer is something to change.
 class BatchFact extends StatelessWidget {
-  const BatchFact(this.label, this.value, {super.key});
+  const BatchFact(this.label, this.value, {super.key, this.child});
 
   final String label;
   final String value;
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) {
@@ -176,7 +199,9 @@ class BatchFact extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: MTSpace.xs),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: child == null
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.center,
         children: [
           SizedBox(
             width: MTSpace.xxl * 2,
@@ -186,7 +211,7 @@ class BatchFact extends StatelessWidget {
             ),
           ),
           const SizedBox(width: MTSpace.sm),
-          Expanded(child: Text(value, style: text.bodySmall)),
+          Expanded(child: child ?? Text(value, style: text.bodySmall)),
         ],
       ),
     );
