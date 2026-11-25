@@ -82,7 +82,7 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get aiAllStoppedBody =>
-      'All AI is stopped: nothing is sent to a provider, a linked assistant reads nothing, and other work on this device waits; transcription goes on, as it sends nothing. What was made stays.';
+      'All AI is stopped: nothing is sent to a provider, a linked assistant reads nothing, and other work on this device waits; transcription and screen reading go on, as they send nothing. What was made stays.';
 
   @override
   String get aiAllStoppedBodyPhone =>

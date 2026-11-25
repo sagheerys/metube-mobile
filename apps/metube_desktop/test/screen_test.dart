@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:metube_desktop/data/channels_data.dart';
+import 'package:metube_desktop/data/ai/privacy_data.dart';
 import 'package:metube_desktop/data/library_data.dart';
 import 'package:metube_desktop/data/lists_data.dart';
 import 'package:metube_desktop/data/screen/screen_data.dart';
@@ -180,6 +181,24 @@ void main() {
         c.read(screenReaderProvider)[_url]!.failure,
         ScreenFailure.noSource,
       );
+    });
+
+    test('**the guard**: with all AI stopped the screen is still read, and '
+        'a reading under way goes on: nothing of it is sent', () async {
+      ocrGate = Completer();
+      final c = make(item: local);
+      final reading = c.read(screenReaderProvider.notifier).read(local);
+      await until(
+        () => c.read(screenReaderProvider)[_url]?.phase == ScreenPhase.reading,
+      );
+      await c.read(aiOffProvider.notifier).set(true);
+      ocrGate.complete();
+      await reading;
+      expect((await store.read(_url))!.lines, isNotEmpty);
+      // Asked for while it is stopped, a clip is read all the same.
+      await store.remove(_url);
+      await c.read(screenReaderProvider.notifier).read(local);
+      expect(await store.read(_url), isNotNull);
     });
 
     test('stopping it while it reads keeps nothing', () async {

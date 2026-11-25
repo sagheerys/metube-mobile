@@ -215,7 +215,7 @@ abstract class MTLocalizations {
   /// No description provided for @aiAllStoppedBody.
   ///
   /// In en, this message translates to:
-  /// **'All AI is stopped: nothing is sent to a provider, a linked assistant reads nothing, and other work on this device waits; transcription goes on, as it sends nothing. What was made stays.'**
+  /// **'All AI is stopped: nothing is sent to a provider, a linked assistant reads nothing, and other work on this device waits; transcription and screen reading go on, as they send nothing. What was made stays.'**
   String get aiAllStoppedBody;
 
   /// No description provided for @aiAllStoppedBodyPhone.

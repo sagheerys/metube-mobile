@@ -477,7 +477,7 @@
   "addedToPlaylistCount": "{count} added to the playlist",
   "addingToServer": "Sending to the server…",
   "aiAllStopped": "All stopped",
-  "aiAllStoppedBody": "All AI is stopped: nothing is sent to a provider, a linked assistant reads nothing, and other work on this device waits; transcription goes on, as it sends nothing. What was made stays.",
+  "aiAllStoppedBody": "All AI is stopped: nothing is sent to a provider, a linked assistant reads nothing, and other work on this device waits; transcription and screen reading go on, as they send nothing. What was made stays.",
   "aiAllStoppedBodyPhone": "All AI is stopped: nothing is sent to a provider; hearing on the phone goes on, as it sends nothing. What was made stays.",
   "aiAnswerCopied": "Model's answer copied",
   "aiAutoPerDay": "Automatic work per day",
