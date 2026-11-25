@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
@@ -16,7 +17,11 @@ String sourceName(MTLocalizations l, String group) => switch (group) {
 /// a language model by its own id.
 String modelName(MTLocalizations l, String group, String? model) {
   if (model == null || model.isEmpty) return l.transcriptsManageNoModel;
-  return group == Transcript.speech ? speechModelNameOf(l, model) : model;
+  if (group != Transcript.speech) return model;
+  // One of this computer's models by its name here; one a phone heard
+  // with, synced here, by the name the phone gives it.
+  final here = speechModelNameOf(l, model);
+  return here == model ? hearingModelName(model) : here;
 }
 
 /// A row's or a pick's whole name: its source, and its model when one.
@@ -113,7 +118,7 @@ class ManageTable extends StatelessWidget {
                 null => null,
               },
               count: '${row.count}',
-              size: mtFormatSize(row.bytes),
+              size: mtFormatSmallSize(row.bytes),
               selected: picked == row.pick,
               onTap: () => onPick(row.pick),
             ),
@@ -121,7 +126,7 @@ class ManageTable extends StatelessWidget {
               _Line(
                 name: modelName(l, model.pick.group, model.pick.model),
                 count: '${model.count}',
-                size: mtFormatSize(model.bytes),
+                size: mtFormatSmallSize(model.bytes),
                 indent: true,
                 selected: picked == model.pick,
                 onTap: () => onPick(model.pick),

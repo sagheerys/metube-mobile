@@ -162,7 +162,7 @@ void main() {
     final h = onDisk();
     final l = await open(tester, h);
     expect(find.text(l.transcriptsManageSpeech), findsOneWidget);
-    await tap(tester, find.text('small-model'));
+    await tap(tester, find.text(hearingModelName('small-model')));
     expect(find.textContaining('Counting songs'), findsOneWidget);
     await tap(tester, find.text(l.transcriptsManageDeleteThese));
     expect(fact(l.transcriptsManageCards(1)), findsOneWidget);
@@ -234,9 +234,9 @@ void main() {
         go(tester);
         await tester.pumpAndSettle();
         final l = MTLocalizations.of(tester.element(find.byType(EmberSidebar)));
-        await tester.ensureVisible(find.text('small-model'));
+        await tester.ensureVisible(find.text(hearingModelName('small-model')));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('small-model'));
+        await tester.tap(find.text(hearingModelName('small-model')));
         await tester.pumpAndSettle();
         await tester.ensureVisible(find.text(l.transcriptsManageDeleteThese));
         await tester.pumpAndSettle();

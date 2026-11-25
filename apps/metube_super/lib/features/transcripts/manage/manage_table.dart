@@ -23,7 +23,9 @@ class ManageLanguages extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     ChoiceChip chip(String label, int count, bool on, VoidCallback tap) =>
         ChoiceChip(
-          label: Text('$label  $count'),
+          // The name isolated: "English 3" otherwise read as one run in an
+          // Arabic line, and its count fell on the other side.
+          label: Text('${mtName(label)}  $count'),
           selected: on,
           showCheckmark: false,
           labelStyle: text.labelMedium!.copyWith(color: on ? p.bg : p.ink2),
@@ -174,7 +176,7 @@ class _Line extends StatelessWidget {
                         mtMetaLine([
                           if (note case final n?) mtLtrRun(n),
                           l.transcriptsManageCount(row.count),
-                          mtFormatSize(row.bytes),
+                          mtFormatSmallSize(row.bytes),
                         ]),
                         style: text.labelSmall?.copyWith(color: p.ink3),
                       ),

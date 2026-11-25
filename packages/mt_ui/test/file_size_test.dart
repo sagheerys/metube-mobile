@@ -27,6 +27,15 @@ void main() {
     expect(plain(200000), '0.2 MB');
   });
 
+  test('a transcript under a megabyte reads in kilobytes, never "0.0 MB"', () {
+    String small(int bytes) => String.fromCharCodes(
+      mtFormatSmallSize(bytes).runes.where((r) => r < 0x2066 || r > 0x2069),
+    );
+    expect(small(4200), '5 KB');
+    expect(small(1), '1 KB');
+    expect(small(3 * mb), '3.0 MB');
+  });
+
   test('direction-isolated, so an Arabic line cannot reorder it', () {
     expect(mtFormatSize(3 * gb), mtLtrRun('3.0 GB'));
   });

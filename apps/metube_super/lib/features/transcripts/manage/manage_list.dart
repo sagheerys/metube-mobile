@@ -53,7 +53,7 @@ class ManagePicked extends ConsumerWidget {
           mtMetaLine([
             '${l.transcriptsManageCount(texts.length)} '
                 '${l.transcriptsManageForClips(clips)}',
-            mtFormatSize(bytes),
+            mtFormatSmallSize(bytes),
           ]),
           style: text.bodySmall?.copyWith(color: p.ink2),
         ),

@@ -112,7 +112,7 @@ class _ManageState extends ConsumerState<TranscriptsManageScreen> {
           mtMetaLine([
             '${l.transcriptsManageCount(census.count)} '
                 '${l.transcriptsManageForClips(census.clips)}',
-            l.transcriptsManageHere(mtFormatSize(census.bytes)),
+            l.transcriptsManageHere(mtFormatSmallSize(census.bytes)),
           ]),
           style: text.bodyMedium?.copyWith(color: p.ink2),
         ),
@@ -161,7 +161,7 @@ class _ManageState extends ConsumerState<TranscriptsManageScreen> {
             Text(
               l.transcriptsManageMachineValue(
                 l.transcriptsManageCount(machine.length),
-                mtFormatSize(machine.fold(0, (sum, e) => sum + e.bytes)),
+                mtFormatSmallSize(machine.fold(0, (sum, e) => sum + e.bytes)),
               ),
               style: text.bodySmall?.copyWith(color: p.ink2),
             ),

@@ -18,6 +18,14 @@ String mtFormatSize(int bytes) {
   return mtLtrRun(text);
 }
 
+/// [mtFormatSize] for things far smaller than a video, such as one
+/// transcript: kilobytes under a megabyte, where "0.0 MB" said nothing.
+String mtFormatSmallSize(int bytes) {
+  const kilobyte = 1024;
+  if (bytes >= kilobyte * kilobyte) return mtFormatSize(bytes);
+  return mtLtrRun('${(bytes / kilobyte).ceil()} KB');
+}
+
 /// **A download speed**, in the same units and isolation as
 /// [mtFormatSize]: kilobytes under one megabyte a second, then megabytes.
 String mtFormatTransferRate(double bytesPerSecond) {
