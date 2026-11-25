@@ -12,6 +12,8 @@ import '../home/add_flow.dart';
 import '../shared/error_text.dart';
 import '../player/playback_providers.dart';
 import '../settings/settings_sections.dart';
+import '../ai/ai_ends.dart';
+import '../ai/ai_open.dart';
 import '../ai/summary_results.dart';
 import '../transcripts/transcript_results.dart';
 import 'library_providers.dart';
@@ -71,6 +73,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final options = ref.watch(libraryViewProvider);
     final active = ref.watch(activeTasksProvider);
     final settings = ref.watch(settingsProvider);
+    // A tapped AI notification: the clip's summary or text, over it.
+    ref.listen<AiOpen?>(aiOpenProvider, (_, next) {
+      if (next != null) openAiResult(context, ref, next);
+    });
     ref.listen<String?>(highlightedItemProvider, (_, next) {
       _highlightTimer?.cancel();
       if (next == null) return;

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_super/di.dart';
+import 'package:metube_super/features/ai/ai_ends.dart';
 import 'package:metube_super/features/ai/audio_cut.dart';
 import 'package:metube_super/features/ai/hear_card.dart';
 import 'package:metube_super/features/ai/hear_data.dart';
@@ -375,6 +376,12 @@ void main() {
     expect(find.text(l.hearDailyTitle), findsOneWidget);
     expect(find.text(l.hearChangeKey), findsOneWidget);
     expect(await tester.runAsync(kept), isEmpty);
+    // Its end is told, for the notification when the user is away.
+    final ended = ProviderScope.containerOf(
+      tester.element(find.text(l.hearDailyTitle)),
+    ).read(aiEndsProvider);
+    expect(ended?.work, AiWork.hear);
+    expect(ended?.failure?.kind, AiFailureKind.dailyQuota);
   });
 
   testWidgets('**the guard**: Gemini busy says so and offers to try again, '
@@ -443,6 +450,7 @@ void main() {
       final shown = await c.read(hearJobsProvider.notifier).start(item(), 'ar');
       expect(shown, isNull);
       expect(c.read(hearJobsProvider)[_url]?.failure?.blockedBy, isNotNull);
+      expect(c.read(aiEndsProvider), isNull, reason: 'their stop, not news');
       await prefs.remove(AiProviderStore.offKey(''));
     }
     expect(gemini.heard, isEmpty);

@@ -40,6 +40,7 @@ final class AiProviderStore {
   /// first frame.
   static String offKey(String prefix) => '${prefix}ai_off';
   String get _autoPerDay => '${prefix}ai_auto_per_day';
+  String get _notices => '${prefix}ai_notices';
 
   /// The daily cap on automatic work until the user changes it.
   static const defaultAutoPerDay = 50;
@@ -153,6 +154,13 @@ final class AiProviderStore {
 
   Future<void> setAutoPerDay(int perDay) =>
       mutex.run(() => store.setInt(_autoPerDay, perDay));
+
+  /// Whether long AI work tells the user when it ends; on until they
+  /// turn it off, as the rule that decides keeps it quiet.
+  Future<bool> noticesOn() async => await store.get(_notices) != false;
+
+  Future<void> setNoticesOn(bool on) =>
+      mutex.run(() => store.setBool(_notices, on));
 
   Future<AiBudget> budget() async {
     final v = await store.get(_budget);

@@ -3,6 +3,7 @@ import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_media/library.dart';
 
 import '../library/library_providers.dart';
+import 'ai_ends.dart';
 import 'auto_tags_data.dart';
 
 /// "Tag this clip" on the phone: which clips are being tagged, and why the
@@ -30,6 +31,7 @@ class AutoTagOneWorker extends Notifier<AutoTagOne> {
     final tagger = await autoTaggerFor(ref);
     if (tagger == null) return;
     state = AutoTagOne(busy: {...state.busy, url});
+    final started = DateTime.now();
     AiFailure? failure;
     try {
       final store = ref.read(autoTagStoreProvider);
@@ -61,6 +63,15 @@ class AutoTagOneWorker extends Notifier<AutoTagOne> {
     } finally {
       state = AutoTagOne(busy: {...state.busy}..remove(url), failure: failure);
       autoTagsChanged(ref);
+      ref
+          .read(aiEndsProvider.notifier)
+          .report(
+            AiWork.tags,
+            canonicalUrl: url,
+            title: item.title,
+            started: started,
+            failure: failure,
+          );
     }
   }
 }

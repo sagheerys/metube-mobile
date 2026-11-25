@@ -4,6 +4,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 
 import '../transcripts/subtitles.dart';
 import '../transcripts/transcripts_state.dart';
+import 'ai_ends.dart';
 import 'privacy_data.dart';
 import 'provider_data.dart';
 import 'translate_data.dart';
@@ -78,6 +79,7 @@ class TranslateJobs extends Notifier<Map<String, TranslateJob>> {
     final url = clip.canonicalUrl;
     if (state[url]?.busy ?? false) return null;
     final cancel = AiCancel();
+    final started = DateTime.now();
     _put(url, TranslateJob(to: to, cancel: cancel));
     try {
       final translator = await translatorFor(ref);
@@ -106,6 +108,7 @@ class TranslateJobs extends Notifier<Map<String, TranslateJob>> {
       );
       await ref.read(transcriptsServiceProvider).save(done, fetched: true);
       _put(url, null);
+      _ended(url, title, started, to);
       // On the subtitles at once, in the new language.
       final prefs = ref.read(subtitlePrefsProvider);
       await prefs.ready;
@@ -128,6 +131,7 @@ class TranslateJobs extends Notifier<Map<String, TranslateJob>> {
         AiFailureKind.cancelled => null,
         _ => stopped(f),
       });
+      _ended(url, title, started, to, f);
       return null;
     } finally {
       _heldBy.remove(url);
@@ -137,6 +141,23 @@ class TranslateJobs extends Notifier<Map<String, TranslateJob>> {
         ..invalidate(aiMadeProvider);
     }
   }
+
+  void _ended(
+    String url,
+    String title,
+    DateTime started,
+    String to, [
+    AiFailure? failure,
+  ]) => ref
+      .read(aiEndsProvider.notifier)
+      .report(
+        AiWork.translate,
+        canonicalUrl: url,
+        title: title,
+        started: started,
+        failure: failure,
+        language: to,
+      );
 
   void cancel(String url) => state[url]?.cancel?.cancel();
 

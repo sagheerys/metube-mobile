@@ -97,3 +97,32 @@ class DailyCapCard extends ConsumerWidget {
     ref.invalidate(aiAutoPerDayProvider);
   }
 }
+
+/// Whether long AI work tells its end, read with the page.
+final aiNoticesOnProvider = FutureProvider<bool>(
+  (ref) => ref.watch(aiProviderStoreProvider).noticesOn(),
+);
+
+/// "Processing notifications": on until turned off, since the rule that
+/// decides keeps them for long work the user is away from. The same as
+/// Ember's.
+class AiNoticesRow extends ConsumerWidget {
+  const AiNoticesRow({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.mtl;
+    final on = ref.watch(aiNoticesOnProvider).valueOrNull ?? true;
+    Future<void> set(bool value) async {
+      await ref.read(aiProviderStoreProvider).setNoticesOn(value);
+      ref.invalidate(aiNoticesOnProvider);
+    }
+
+    return ProviderRow(
+      title: l.aiNoticesTitle,
+      hint: l.aiNoticesHint,
+      trailing: Switch(value: on, onChanged: (v) => unawaited(set(v))),
+      onTap: () => unawaited(set(!on)),
+    );
+  }
+}

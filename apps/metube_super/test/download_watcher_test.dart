@@ -30,6 +30,7 @@ class _Notices extends DownloadNotifications {
     required String title,
     required String body,
     required String channelName,
+    String channelId = DownloadNotifications.resultChannelId,
     String? payload,
     bool isError = false,
   }) async => showing.add(id);

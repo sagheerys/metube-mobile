@@ -10,6 +10,7 @@ import 'package:mt_media/library.dart';
 
 import '../../di.dart';
 import '../ai/ai_hold.dart';
+import '../ai/ai_notices.dart';
 import '../home/add_flow.dart';
 import '../home/app_shortcuts.dart';
 import '../home/download_watcher.dart';
@@ -264,6 +265,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen>
     ref.watch(downloadWatcherProvider);
     // And the AI work, which Android would freeze the same way.
     ref.watch(aiHoldProvider);
+    ref.watch(aiNoticesProvider);
     // The other half of that: what the server fetched on its own, which no
     // task in this app ever represented (a subscription arrival).
     ref.watch(arrivalWatcherProvider);

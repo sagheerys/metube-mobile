@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:metube_desktop/data/ai/ai_ends.dart';
 import 'package:metube_desktop/data/ai/provider_data.dart';
 import 'package:metube_desktop/data/ai/translate_data.dart';
 import 'package:metube_desktop/data/ai/translate_jobs.dart';
@@ -246,6 +247,9 @@ void main() {
     );
     expect(ref.read(emberSubtitlesProvider).language.value, 'ar');
     expect(ref.read(emberSubtitlesProvider).shown.value, isTrue);
+    // Its end is told, for the notification when the window is away.
+    expect(ref.read(aiEndsProvider)?.work, AiWork.translate);
+    expect(ref.read(aiEndsProvider)?.failure, isNull);
     final after = [for (final e in translateEntries(ref, l, _a, now)) e.label];
     expect(after, isNot(contains(l.translateTo('العربية'))));
   });

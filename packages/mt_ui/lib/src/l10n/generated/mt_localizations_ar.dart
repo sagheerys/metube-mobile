@@ -492,6 +492,80 @@ class MTLocalizationsAr extends MTLocalizations {
   String get aiModelsReading => 'تُقرأ النماذج من المزوّد…';
 
   @override
+  String aiNoticeBatchDone(String where) {
+    return 'انتهت الدفعة: $where';
+  }
+
+  @override
+  String aiNoticeBatchStopped(String where) {
+    return 'توقّفت الدفعة: $where';
+  }
+
+  @override
+  String aiNoticeHearFailed(String title) {
+    return 'لم يتمّ سماع «$title»';
+  }
+
+  @override
+  String aiNoticeHeard(String title) {
+    return 'النص جاهز: «$title»';
+  }
+
+  @override
+  String get aiNoticeHeardBody => 'افتحه لتقرأه.';
+
+  @override
+  String aiNoticeSummarised(String title) {
+    return 'لُخّص «$title»';
+  }
+
+  @override
+  String get aiNoticeSummarisedBody => 'افتحه لتقرأ الملخص.';
+
+  @override
+  String aiNoticeSummaryFailed(String title) {
+    return 'لم يتمّ تلخيص «$title»';
+  }
+
+  @override
+  String aiNoticeTagged(String title) {
+    return 'وُسم «$title»';
+  }
+
+  @override
+  String get aiNoticeTaggedBody => 'افتحه في المكتبة.';
+
+  @override
+  String aiNoticeTagsFailed(String title) {
+    return 'لم يتمّ وسم «$title»';
+  }
+
+  @override
+  String aiNoticeTranslateFailed(String title) {
+    return 'لم تتمّ ترجمة «$title»';
+  }
+
+  @override
+  String aiNoticeTranslated(String title) {
+    return 'تُرجم «$title»';
+  }
+
+  @override
+  String aiNoticeTranslatedBody(String language) {
+    return 'افتحه لتشاهده مترجماً إلى $language.';
+  }
+
+  @override
+  String get aiNoticesChannel => 'عمل الذكاء';
+
+  @override
+  String get aiNoticesHint =>
+      'حين يطول عمل الذكاء وأنت خارج التطبيق. العمل التلقائي لا يُشعر إلا إن تعثّر.';
+
+  @override
+  String get aiNoticesTitle => 'إشعارات المعالجة';
+
+  @override
   String get aiPolicyDependsOnRoute =>
       'ما يحدث له بحسب المزوّد الذي يُوجَّه إليه الطلب، ولا يُختار منهم من يحتفظ به.';
 

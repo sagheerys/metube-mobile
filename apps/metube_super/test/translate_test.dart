@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_super/di.dart';
+import 'package:metube_super/features/ai/ai_ends.dart';
 import 'package:metube_super/features/ai/provider_data.dart';
 import 'package:metube_super/features/ai/translate_bar.dart';
 import 'package:metube_super/features/ai/translate_data.dart';
@@ -228,6 +229,11 @@ void main() {
     expect(arabic.source, Transcript.translation);
     expect(arabic.segments[1].text, 'AR Line 1 of the talk');
     expect(container.read(subtitlePrefsProvider).language.value, 'ar');
+    // Its end is told, for the notification when the user is away.
+    final ended = container.read(aiEndsProvider);
+    expect(ended?.work, AiWork.translate);
+    expect(ended?.failure, isNull);
+    expect(ended?.language, 'ar');
   });
 
   testWidgets('**the guard**: closed at the cost, nothing is sent', (

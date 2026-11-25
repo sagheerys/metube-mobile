@@ -12,6 +12,10 @@ class DownloadNotifications {
   static const progressChannelId = 'com.yasir.metubesuper.progress';
   static const resultChannelId = 'com.yasir.metubesuper.result';
 
+  /// AI work's results, apart from the downloads' so either can be muted
+  /// alone.
+  static const aiChannelId = 'com.yasir.metubesuper.ai';
+
   final FlutterLocalNotificationsPlugin _plugin;
 
   /// Called once at startup. [onOpenItem] carries the completed item's key
@@ -77,6 +81,7 @@ class DownloadNotifications {
     required String title,
     required String body,
     required String channelName,
+    String channelId = resultChannelId,
     String? payload,
     bool isError = false,
   }) => _plugin.show(
@@ -85,7 +90,7 @@ class DownloadNotifications {
     body: body,
     notificationDetails: NotificationDetails(
       android: AndroidNotificationDetails(
-        resultChannelId,
+        channelId,
         channelName,
         importance: Importance.defaultImportance,
         priority: Priority.defaultPriority,

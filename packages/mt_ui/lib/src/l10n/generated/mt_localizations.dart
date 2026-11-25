@@ -806,6 +806,108 @@ abstract class MTLocalizations {
   /// **'Reading the models from the provider…'**
   String get aiModelsReading;
 
+  /// No description provided for @aiNoticeBatchDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch finished: {where}'**
+  String aiNoticeBatchDone(String where);
+
+  /// No description provided for @aiNoticeBatchStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch stopped: {where}'**
+  String aiNoticeBatchStopped(String where);
+
+  /// No description provided for @aiNoticeHearFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening stopped: “{title}”'**
+  String aiNoticeHearFailed(String title);
+
+  /// No description provided for @aiNoticeHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'Text ready: “{title}”'**
+  String aiNoticeHeard(String title);
+
+  /// No description provided for @aiNoticeHeardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open it to read it.'**
+  String get aiNoticeHeardBody;
+
+  /// No description provided for @aiNoticeSummarised.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarised “{title}”'**
+  String aiNoticeSummarised(String title);
+
+  /// No description provided for @aiNoticeSummarisedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open it to read the summary.'**
+  String get aiNoticeSummarisedBody;
+
+  /// No description provided for @aiNoticeSummaryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary stopped: “{title}”'**
+  String aiNoticeSummaryFailed(String title);
+
+  /// No description provided for @aiNoticeTagged.
+  ///
+  /// In en, this message translates to:
+  /// **'Tagged “{title}”'**
+  String aiNoticeTagged(String title);
+
+  /// No description provided for @aiNoticeTaggedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open it in the library.'**
+  String get aiNoticeTaggedBody;
+
+  /// No description provided for @aiNoticeTagsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Tagging stopped: “{title}”'**
+  String aiNoticeTagsFailed(String title);
+
+  /// No description provided for @aiNoticeTranslateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation stopped: “{title}”'**
+  String aiNoticeTranslateFailed(String title);
+
+  /// No description provided for @aiNoticeTranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'Translated “{title}”'**
+  String aiNoticeTranslated(String title);
+
+  /// No description provided for @aiNoticeTranslatedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open it to watch with {language} subtitles.'**
+  String aiNoticeTranslatedBody(String language);
+
+  /// No description provided for @aiNoticesChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'AI work'**
+  String get aiNoticesChannel;
+
+  /// No description provided for @aiNoticesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When AI work takes a while and you are away from the app. Automatic work tells you only if it fails.'**
+  String get aiNoticesHint;
+
+  /// No description provided for @aiNoticesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing notifications'**
+  String get aiNoticesTitle;
+
   /// No description provided for @aiPolicyDependsOnRoute.
   ///
   /// In en, this message translates to:

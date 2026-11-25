@@ -10,6 +10,7 @@ import '../../../shell/ember_dialog.dart';
 import '../../../shell/shell_metrics.dart';
 import '../assistant/assistant_pane.dart' show LinkHeading;
 import '../simple_panes.dart';
+import 'notices_line.dart';
 import 'provider_pickers.dart';
 
 /// [n] with its thousands grouped, the way the ledger's counts are read.
@@ -113,6 +114,7 @@ class ProviderUsage extends ConsumerWidget {
               onPressed: () => unawaited(editMonthlyCap(context, ref)),
             ),
           ),
+        const AiNoticesLine(),
       ],
     );
   }

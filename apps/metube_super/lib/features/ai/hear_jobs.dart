@@ -8,6 +8,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 
 import '../transcripts/subtitles.dart';
 import '../transcripts/transcripts_state.dart';
+import 'ai_ends.dart';
 import 'audio_cut.dart';
 import 'hear_data.dart';
 import 'hear_phone.dart';
@@ -110,6 +111,7 @@ class HearJobs extends Notifier<Map<String, HearJob>> {
     }
 
     _put(url, HearJob(cancel: cancel, pull: pull));
+    final started = DateTime.now();
     Timer? ticks;
     try {
       if (phone) {
@@ -130,6 +132,7 @@ class HearJobs extends Notifier<Map<String, HearJob>> {
           final f? => HearJob(failure: f, said: true),
           null => null,
         });
+        _ended(item, started, to, done.translateFailure);
         return await _show(done.translated ?? done.said);
       }
       final key = await ref.read(hearKeyProvider.future);
@@ -175,6 +178,7 @@ class HearJobs extends Notifier<Map<String, HearJob>> {
       await service.save(heard.said, fetched: true);
       if (heard.translated case final t?) await service.save(t, fetched: true);
       _put(url, null);
+      _ended(item, started, to);
       return await _show(heard.translated ?? heard.said);
     } on NoSoundTrack {
       // No sound at all: said as silence, and nothing was sent.
@@ -189,6 +193,7 @@ class HearJobs extends Notifier<Map<String, HearJob>> {
         AiFailureKind.cancelled => null,
         _ => HearJob(failure: f),
       });
+      _ended(item, started, to, f);
       return null;
     } finally {
       ticks?.cancel();
@@ -235,4 +240,20 @@ class HearJobs extends Notifier<Map<String, HearJob>> {
 
   /// Forgets how the last attempt ended.
   void dismiss(String url) => _put(url, null);
+
+  void _ended(
+    LibraryItem item,
+    DateTime started,
+    String to, [
+    AiFailure? failure,
+  ]) => ref
+      .read(aiEndsProvider.notifier)
+      .report(
+        AiWork.hear,
+        canonicalUrl: item.canonicalUrl,
+        title: item.title,
+        started: started,
+        failure: failure,
+        language: to,
+      );
 }

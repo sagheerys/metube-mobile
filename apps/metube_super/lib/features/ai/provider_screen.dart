@@ -373,6 +373,7 @@ class _Usage extends ConsumerWidget {
             hint: l.aiProviderCapHint,
             onTap: () => unawaited(onCap(cap)),
           ),
+        const AiNoticesRow(),
       ],
     );
   }

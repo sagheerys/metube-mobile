@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 
+import 'ai_ends.dart';
 import 'card_data.dart';
 import 'privacy_data.dart';
 import 'provider_data.dart';
@@ -69,6 +70,7 @@ class CardJobs extends Notifier<Map<String, CardJob>> {
     if (state[url]?.busy ?? false) return;
     final cancel = AiCancel();
     _put(url, CardJob(cancel: cancel));
+    final started = DateTime.now();
     try {
       final maker = await cardMakerFor(ref);
       if (maker == null) {
@@ -92,6 +94,7 @@ class CardJobs extends Notifier<Map<String, CardJob>> {
         },
       );
       _put(url, null);
+      _ended(clip, started);
     } on AiFailure catch (f) {
       final by = _heldBy[url];
       _put(url, switch (f.kind) {
@@ -101,11 +104,22 @@ class CardJobs extends Notifier<Map<String, CardJob>> {
         AiFailureKind.cancelled => null,
         _ => CardJob(failure: f),
       });
+      _ended(clip, started, f);
     } finally {
       _heldBy.remove(url);
       _changed(url);
     }
   }
+
+  void _ended(CardClip clip, DateTime started, [AiFailure? failure]) => ref
+      .read(aiEndsProvider.notifier)
+      .report(
+        AiWork.summary,
+        canonicalUrl: clip.canonicalUrl,
+        title: clip.title,
+        started: started,
+        failure: failure,
+      );
 
   void cancel(String url) => state[url]?.cancel?.cancel();
 

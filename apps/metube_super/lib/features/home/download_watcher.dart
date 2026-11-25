@@ -5,6 +5,7 @@ import 'package:mt_core/mt_core.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../di.dart';
+import '../ai/ai_notices.dart';
 import '../library/library_providers.dart';
 import '../shared/error_text.dart';
 import 'background_hold.dart';
@@ -192,8 +193,10 @@ Future<void> initDownloadNotifications(WidgetRef ref) async {
   final notifications = ref.read(notificationsProvider);
   try {
     await notifications.init(
-      onOpenItem: (key) =>
-          ref.read(highlightedItemProvider.notifier).state = key,
+      onOpenItem: (key) {
+        if (openAiNotice(ref, key)) return;
+        ref.read(highlightedItemProvider.notifier).state = key;
+      },
     );
     await notifications.requestPermission();
   } on Object catch (e) {

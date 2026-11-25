@@ -481,6 +481,80 @@ class MTLocalizationsEn extends MTLocalizations {
   String get aiModelsReading => 'Reading the models from the provider…';
 
   @override
+  String aiNoticeBatchDone(String where) {
+    return 'Batch finished: $where';
+  }
+
+  @override
+  String aiNoticeBatchStopped(String where) {
+    return 'Batch stopped: $where';
+  }
+
+  @override
+  String aiNoticeHearFailed(String title) {
+    return 'Listening stopped: “$title”';
+  }
+
+  @override
+  String aiNoticeHeard(String title) {
+    return 'Text ready: “$title”';
+  }
+
+  @override
+  String get aiNoticeHeardBody => 'Open it to read it.';
+
+  @override
+  String aiNoticeSummarised(String title) {
+    return 'Summarised “$title”';
+  }
+
+  @override
+  String get aiNoticeSummarisedBody => 'Open it to read the summary.';
+
+  @override
+  String aiNoticeSummaryFailed(String title) {
+    return 'Summary stopped: “$title”';
+  }
+
+  @override
+  String aiNoticeTagged(String title) {
+    return 'Tagged “$title”';
+  }
+
+  @override
+  String get aiNoticeTaggedBody => 'Open it in the library.';
+
+  @override
+  String aiNoticeTagsFailed(String title) {
+    return 'Tagging stopped: “$title”';
+  }
+
+  @override
+  String aiNoticeTranslateFailed(String title) {
+    return 'Translation stopped: “$title”';
+  }
+
+  @override
+  String aiNoticeTranslated(String title) {
+    return 'Translated “$title”';
+  }
+
+  @override
+  String aiNoticeTranslatedBody(String language) {
+    return 'Open it to watch with $language subtitles.';
+  }
+
+  @override
+  String get aiNoticesChannel => 'AI work';
+
+  @override
+  String get aiNoticesHint =>
+      'When AI work takes a while and you are away from the app. Automatic work tells you only if it fails.';
+
+  @override
+  String get aiNoticesTitle => 'Processing notifications';
+
+  @override
   String get aiPolicyDependsOnRoute =>
       'What happens to it depends on the provider a request is sent on to; those that keep it are not chosen.';
 

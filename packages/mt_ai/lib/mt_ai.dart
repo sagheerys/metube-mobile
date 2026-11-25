@@ -47,6 +47,7 @@ export 'src/screen/screen_languages.dart';
 export 'src/screen/screen_reading.dart';
 export 'src/settings/ai_connection_test.dart';
 export 'src/settings/ai_provider_settings.dart';
+export 'src/settings/ai_notice_rule.dart';
 export 'src/settings/ai_provider_store.dart';
 export 'src/settings/ai_templates.dart';
 export 'src/store/ai_bad_replies.dart';
