@@ -6410,6 +6410,12 @@ abstract class MTLocalizations {
   /// **'to open'**
   String get desktopPaletteOpen;
 
+  /// No description provided for @desktopPaletteRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently played'**
+  String get desktopPaletteRecent;
+
   /// No description provided for @desktopPaletteSaid.
   ///
   /// In en, this message translates to:
@@ -6421,6 +6427,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Save this search'**
   String get desktopPaletteSave;
+
+  /// No description provided for @desktopPaletteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved searches'**
+  String get desktopPaletteSaved;
 
   /// No description provided for @desktopPaletteSettings.
   ///

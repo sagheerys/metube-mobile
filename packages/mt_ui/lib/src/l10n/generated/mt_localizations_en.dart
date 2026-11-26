@@ -4133,10 +4133,16 @@ class MTLocalizationsEn extends MTLocalizations {
   String get desktopPaletteOpen => 'to open';
 
   @override
+  String get desktopPaletteRecent => 'Recently played';
+
+  @override
   String get desktopPaletteSaid => 'Said inside clips';
 
   @override
   String get desktopPaletteSave => 'Save this search';
+
+  @override
+  String get desktopPaletteSaved => 'Saved searches';
 
   @override
   String desktopPaletteSettings(String section) {

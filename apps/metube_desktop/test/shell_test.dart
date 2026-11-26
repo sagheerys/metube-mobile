@@ -117,13 +117,16 @@ void main() {
       expect(current(), place, reason: label);
     }
 
-    // Search is not a place: it opens the palette over the current one.
-    await tester.tap(
+    // Search is not a place, and has one way in, the title bar's box: the
+    // sidebar no longer offers a second door to the same palette.
+    expect(
       find.descendant(
         of: find.byType(EmberSidebar),
         matching: find.text('Search'),
       ),
+      findsNothing,
     );
+    await tester.tap(find.text('Search titles and what was said…'));
     await tester.pumpAndSettle();
     expect(
       find.text('Search titles and what was said, or type > for commands'),

@@ -4287,10 +4287,16 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopPaletteOpen => 'للفتح';
 
   @override
+  String get desktopPaletteRecent => 'شُغّل مؤخراً';
+
+  @override
   String get desktopPaletteSaid => 'قيل داخل المقاطع';
 
   @override
   String get desktopPaletteSave => 'احفظ هذا البحث';
+
+  @override
+  String get desktopPaletteSaved => 'البحوث المحفوظة';
 
   @override
   String desktopPaletteSettings(String section) {
