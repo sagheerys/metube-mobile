@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -158,9 +159,13 @@ void main() {
     setUp(() => data = Directory.systemTemp.createTempSync('ember_link_'));
     tearDown(() => data.deleteSync(recursive: true));
 
-    ProviderContainer container(LinkSettings settings) {
+    ProviderContainer container(
+      LinkSettings settings, {
+      List<Override> more = const [],
+    }) {
       final c = ProviderContainer(
         overrides: [
+          ...more,
           keyValueStoreProvider.overrideWithValue(MemoryKeyValueStore()),
           libraryItemsProvider.overrideWith((ref) async => _library),
           playlistsProvider.overrideWith((ref) async => const []),
@@ -243,6 +248,29 @@ void main() {
       await until(() async => !await exists());
       expect(LinkFiles(data).snapshot.existsSync(), isFalse);
       expect(c.read(linkAllowsPrepareProvider), isFalse);
+      await c.read(aiOffProvider.notifier).set(false);
+      await until(exists);
+      expect(LinkFiles(data).snapshot.existsSync(), isTrue);
+    });
+
+    test('**the guard**: "stop all AI" while the snapshot is being written '
+        'leaves it removed, and turning AI back on writes it again', () async {
+      final started = Completer<void>();
+      final release = Completer<void>();
+      final c = container(
+        const LinkSettings(on: true, whole: true),
+        more: [
+          linkFilesProvider.overrideWithValue(
+            (folder) => _HeldFiles(folder, started, release),
+          ),
+        ],
+      );
+      await started.future.timeout(const Duration(seconds: 10));
+      await c.read(aiOffProvider.notifier).set(true);
+      await wait();
+      release.complete();
+      await wait();
+      expect(LinkFiles(data).snapshot.existsSync(), isFalse);
       await c.read(aiOffProvider.notifier).set(false);
       await until(exists);
       expect(LinkFiles(data).snapshot.existsSync(), isTrue);
@@ -539,4 +567,22 @@ void main() {
       contains(r'MeTube Ember\\metube-mcp.exe'),
     );
   });
+}
+
+/// Holds its first write back until [release], once [started] says it is
+/// under way: "stop all AI" can then come in the middle of it.
+class _HeldFiles extends LinkFiles {
+  _HeldFiles(super.dataDir, this.started, this.release);
+
+  final Completer<void> started;
+  final Completer<void> release;
+
+  @override
+  Future<void> write(LibrarySnapshot s) async {
+    if (!started.isCompleted) {
+      started.complete();
+      await release.future;
+    }
+    await super.write(s);
+  }
 }

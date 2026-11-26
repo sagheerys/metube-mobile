@@ -26,7 +26,8 @@ class AiEnds extends Notifier<AiEnd?> {
   AiEnd? build() => null;
 
   /// [failure] of null is done. A stop the user made (a cancel, or a
-  /// privacy switch) is theirs and says nothing.
+  /// privacy switch) is theirs and says nothing. [again] asks the same
+  /// work once more, for a failed line to offer in place.
   void report(
     AiWork work, {
     required String canonicalUrl,
@@ -34,6 +35,7 @@ class AiEnds extends Notifier<AiEnd?> {
     required DateTime started,
     AiFailure? failure,
     String? language,
+    void Function()? again,
   }) {
     if (failure?.kind == AiFailureKind.cancelled) return;
     if (failure?.blockedBy case AiBlockedBy.aiOff || AiBlockedBy.localOnly) {
@@ -47,7 +49,7 @@ class AiEnds extends Notifier<AiEnd?> {
       failure: failure,
       language: language,
     );
-    ref.read(aiDoneProvider.notifier).add(end);
+    ref.read(aiDoneProvider.notifier).add(end, again: again);
     state = end;
   }
 }
@@ -64,12 +66,37 @@ class AiDone extends Notifier<List<AiEnd>> {
   @override
   List<AiEnd> build() => const [];
 
-  /// [end] replaces an earlier one of the same work on the same clip.
-  void add(AiEnd end) => state = [
-    end,
-    for (final e in state)
-      if (e.work != end.work || e.canonicalUrl != end.canonicalUrl) e,
-  ].take(kept).toList();
+  final _again = <(AiWork, String), void Function()>{};
 
-  void clear() => state = const [];
+  /// [end] replaces an earlier one of the same work on the same clip.
+  void add(AiEnd end, {void Function()? again}) {
+    final key = (end.work, end.canonicalUrl);
+    // A setting held it back: asked again unchanged, it stops the same
+    // way, so the line opens the clip instead.
+    final retried =
+        end.failure != null &&
+        end.failure!.kind != AiFailureKind.blockedBySetting;
+    if (again != null && retried) {
+      _again[key] = again;
+    } else {
+      _again.remove(key);
+    }
+    state = [
+      end,
+      for (final e in state)
+        if (e.work != end.work || e.canonicalUrl != end.canonicalUrl) e,
+    ].take(kept).toList();
+    _again.removeWhere(
+      (k, _) => !state.any((e) => (e.work, e.canonicalUrl) == k),
+    );
+  }
+
+  /// The same work asked again, for a line that failed; null when trying
+  /// again would change nothing.
+  void Function()? againFor(AiEnd end) => _again[(end.work, end.canonicalUrl)];
+
+  void clear() {
+    _again.clear();
+    state = const [];
+  }
 }

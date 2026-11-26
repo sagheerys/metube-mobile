@@ -144,6 +144,49 @@ void main() {
     expect(find.text(l.processingSection), findsNothing);
   });
 
+  testWidgets('**the guard**: a line that failed offers "Retry" in place, '
+      'which asks the same work again; one a setting held back opens the '
+      'clip instead', (tester) async {
+    final l = await open(tester, host());
+    final c = ProviderScope.containerOf(tester.element(find.text('open')));
+    var asked = 0;
+    c
+        .read(aiEndsProvider.notifier)
+        .report(
+          AiWork.translate,
+          canonicalUrl: _url,
+          title: 'Mechanical Keyboards',
+          started: DateTime.now(),
+          failure: AiFailure(AiFailureKind.unreachable),
+          language: 'ar',
+          again: () => asked++,
+        );
+    await tester.pumpAndSettle();
+    expect(find.text(l.processingOpen), findsNothing);
+    await tester.tap(find.text(l.retry));
+    expect(asked, 1);
+    // The sheet stays, for the line to turn to the work under way.
+    expect(find.text(l.processingSection), findsOneWidget);
+
+    c
+        .read(aiEndsProvider.notifier)
+        .report(
+          AiWork.translate,
+          canonicalUrl: _url,
+          title: 'Mechanical Keyboards',
+          started: DateTime.now(),
+          failure: AiFailure(
+            AiFailureKind.blockedBySetting,
+            blockedBy: AiBlockedBy.privateClip,
+          ),
+          language: 'ar',
+          again: () => asked++,
+        );
+    await tester.pumpAndSettle();
+    expect(find.text(l.retry), findsNothing);
+    expect(find.text(l.processingOpen), findsOneWidget);
+  });
+
   testWidgets('fits every phone, tablet and text size', (tester) async {
     for (final locale in const [Locale('en'), Locale('ar')]) {
       await expectNoOverflow(

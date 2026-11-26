@@ -11,8 +11,9 @@ import 'processing_rows.dart';
 import 'translate_jobs.dart';
 
 /// **"Processing"**, under the downloads in their sheet: the AI work under
-/// way with a cross to stop it, and what ended, kept with "Open" until
-/// "Clear finished". Nothing at all while there is none.
+/// way with a cross to stop it, and what ended, kept with "Open" (or
+/// "Retry", for what failed) until "Clear finished". Nothing at all while
+/// there is none.
 class ProcessingSection extends ConsumerWidget {
   const ProcessingSection({super.key});
 
@@ -54,13 +55,20 @@ class ProcessingSection extends ConsumerWidget {
             done: row.phase == ProcessingPhase.done,
             onCancel: row.running ? _stop(ref, row) : null,
           ),
-          if (!row.running)
+          if (row.again case final again? when !row.running)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              // In place: the line turns to the work under way again.
+              child: TextButton(onPressed: again, child: Text(l.retry)),
+            )
+          else if (!row.running)
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: TextButton(
                 onPressed: () {
-                  // The clip opens on the result, where a failed one is
-                  // tried again; the sheet goes first.
+                  // The clip opens on the result, or where a failure
+                  // held back by a setting is mended; the sheet goes
+                  // first.
                   openAiNotice(
                     ref,
                     aiNoticePayload((

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_media/library.dart';
@@ -71,6 +73,7 @@ class AutoTagOneWorker extends Notifier<AutoTagOne> {
             title: item.title,
             started: started,
             failure: failure,
+            again: () => unawaited(tagOne(item)),
           );
     }
   }

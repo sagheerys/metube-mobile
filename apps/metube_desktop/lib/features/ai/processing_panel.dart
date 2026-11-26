@@ -170,7 +170,11 @@ class ProcessingPanelSection extends ConsumerWidget {
               },
               error: end.failure != null,
               done: end.failure == null,
-              // A failed one opens where it is tried again.
+              actions: [
+                if (ref.read(aiDoneProvider.notifier).againFor(end)
+                    case final again?)
+                  MTLinkButton(label: l.retry, onPressed: again),
+              ],
               onTap: () => open(end.work, end.canonicalUrl),
             ),
         const SpeechPanelSection(heading: false),

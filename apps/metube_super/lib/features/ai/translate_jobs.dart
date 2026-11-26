@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
@@ -131,7 +133,15 @@ class TranslateJobs extends Notifier<Map<String, TranslateJob>> {
         AiFailureKind.cancelled => null,
         _ => stopped(f),
       });
-      _ended(url, title, started, to, f);
+      _ended(
+        url,
+        title,
+        started,
+        to,
+        f,
+        () =>
+            unawaited(start(clip: clip, title: title, source: source, to: to)),
+      );
       return null;
     } finally {
       _heldBy.remove(url);
@@ -148,6 +158,7 @@ class TranslateJobs extends Notifier<Map<String, TranslateJob>> {
     DateTime started,
     String to, [
     AiFailure? failure,
+    void Function()? again,
   ]) => ref
       .read(aiEndsProvider.notifier)
       .report(
@@ -157,6 +168,7 @@ class TranslateJobs extends Notifier<Map<String, TranslateJob>> {
         started: started,
         failure: failure,
         language: to,
+        again: again,
       );
 
   void cancel(String url) => state[url]?.cancel?.cancel();

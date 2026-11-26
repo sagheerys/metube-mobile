@@ -26,6 +26,7 @@ final class ProcessingRow {
     this.language,
     this.failure,
     this.waiting = false,
+    this.again,
   });
 
   final AiWork work;
@@ -50,6 +51,10 @@ final class ProcessingRow {
 
   /// A hearing whose turn has not come: one clip is heard at a time.
   final bool waiting;
+
+  /// The same work asked again, on a line that failed for a reason that
+  /// may have passed.
+  final void Function()? again;
 
   bool get running => phase == ProcessingPhase.running;
 }
@@ -108,6 +113,7 @@ final processingRowsProvider = Provider<List<ProcessingRow>>((ref) {
       ),
   ];
   final busy = {for (final r in running) (r.work, r.canonicalUrl)};
+  final done = ref.read(aiDoneProvider.notifier);
   return [
     ...running,
     for (final end in ref.watch(aiDoneProvider))
@@ -121,6 +127,7 @@ final processingRowsProvider = Provider<List<ProcessingRow>>((ref) {
               : ProcessingPhase.failed,
           language: end.language,
           failure: end.failure,
+          again: done.againFor(end),
         ),
   ];
 });

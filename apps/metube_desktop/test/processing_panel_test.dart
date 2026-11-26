@@ -139,6 +139,40 @@ void main() {
     expect(find.text(l.processingSummarised), findsNothing);
   });
 
+  testWidgets('**the guard**: a line that failed offers "Retry", which asks '
+      'the same work again; one a setting held back has none', (tester) async {
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+    final l = l10n(tester);
+    final c = ProviderScope.containerOf(
+      tester.element(find.byType(ProcessingPanelSection)),
+    );
+    var asked = 0;
+    void failed(AiFailure f) => c
+        .read(aiEndsProvider.notifier)
+        .report(
+          AiWork.summary,
+          canonicalUrl: _url,
+          title: 'Mechanical Keyboards',
+          started: DateTime.now(),
+          failure: f,
+          again: () => asked++,
+        );
+    failed(AiFailure(AiFailureKind.unreachable));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.retry));
+    expect(asked, 1);
+
+    failed(
+      AiFailure(
+        AiFailureKind.blockedBySetting,
+        blockedBy: AiBlockedBy.privateClip,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(l.retry), findsNothing);
+  });
+
   testWidgets('fits every window, text size and language', (tester) async {
     for (final locale in const [Locale('en'), Locale('ar')]) {
       await expectNoOverflow(

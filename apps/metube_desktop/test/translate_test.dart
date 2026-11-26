@@ -36,6 +36,9 @@ const _a = 'https://www.youtube.com/watch?v=aaaaaaaaaaa';
 final class _Echo implements AiTransport {
   final sent = <String>[];
 
+  /// Requests refused before it answers, as a balance run out.
+  var refusals = 0;
+
   @override
   Future<AiHttpResponse> send(
     AiHttpRequest request, {
@@ -44,6 +47,14 @@ final class _Echo implements AiTransport {
   }) async {
     final body = request.body ?? '';
     sent.add(body);
+    if (refusals > 0) {
+      refusals--;
+      return const AiHttpResponse(
+        status: 402,
+        contentType: 'application/json',
+        body: '{"error":{"message":"insufficient balance"}}',
+      );
+    }
     final user =
         (((jsonDecode(body) as Map)['messages'] as List).last as Map)['content']
             as String;
@@ -253,6 +264,36 @@ void main() {
     expect(ref.read(aiEndsProvider)?.failure, isNull);
     final after = [for (final e in translateEntries(ref, l, _a, now)) e.label];
     expect(after, isNot(contains(l.translateTo('العربية'))));
+  });
+
+  testWidgets('**the guard**: a translation that failed keeps the same '
+      'work to ask again, and asked, it is made and kept', (tester) async {
+    final h = await harness();
+    provider.refusals = 100;
+    final (ref, l, kept) = await open(tester, h);
+    final element = tester.element(_refAt.first);
+    unawaited(onTranslateChoice(element, ref, item, kept, 'tgo:ar'));
+    await tester.pumpAndSettle();
+    final go = find.widgetWithText(FilledButton, l.translateGo);
+    await settle(
+      tester,
+      () =>
+          go.evaluate().isNotEmpty &&
+          tester.widget<FilledButton>(go).onPressed != null,
+    );
+    await tester.tap(go);
+    await settle(tester, () => ref.read(aiEndsProvider) != null);
+    final failed = ref.read(aiEndsProvider)!;
+    expect(failed.failure, isNotNull);
+    final again = ref.read(aiDoneProvider.notifier).againFor(failed);
+    expect(again, isNotNull);
+
+    provider.refusals = 0;
+    again!();
+    await settle(tester, () => ref.read(aiEndsProvider)?.failure == null);
+    expect(ref.read(aiEndsProvider)?.work, AiWork.translate);
+    final now = (await tester.runAsync(() => store.readFor(_a)))!;
+    expect(now.where((t) => t.language == 'ar'), hasLength(1));
   });
 
   testWidgets('**the guard**: a private clip and a provider on the internet: '

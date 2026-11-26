@@ -33,6 +33,9 @@ const _a = 'https://www.youtube.com/watch?v=aaaaaaaaaaa';
 final class _Echo implements AiTransport {
   final sent = <String>[];
 
+  /// Requests refused before it answers, as a balance run out.
+  var refusals = 0;
+
   @override
   Future<AiHttpResponse> send(
     AiHttpRequest request, {
@@ -41,6 +44,14 @@ final class _Echo implements AiTransport {
   }) async {
     final body = request.body ?? '';
     sent.add(body);
+    if (refusals > 0) {
+      refusals--;
+      return const AiHttpResponse(
+        status: 402,
+        contentType: 'application/json',
+        body: '{"error":{"message":"insufficient balance"}}',
+      );
+    }
     final user =
         (((jsonDecode(body) as Map)['messages'] as List).last as Map)['content']
             as String;
@@ -238,6 +249,41 @@ void main() {
     expect(ended?.work, AiWork.translate);
     expect(ended?.failure, isNull);
     expect(ended?.language, 'ar');
+  });
+
+  testWidgets('**the guard**: a translation that failed keeps the same '
+      'work to ask again, and asked, it is made and kept', (tester) async {
+    await setUpProvider();
+    provider.refusals = 100;
+    final l = await open(tester, sheet());
+    await tester.tap(find.text(l.translateAdd));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    final go = find.widgetWithText(FilledButton, l.translateGo);
+    await settle(
+      tester,
+      () =>
+          go.evaluate().isNotEmpty &&
+          tester.widget<FilledButton>(go).onPressed != null,
+    );
+    await tester.tap(go);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TranscriptSheet)),
+    );
+    await settle(tester, () => container.read(aiEndsProvider) != null);
+    final failed = container.read(aiEndsProvider)!;
+    expect(failed.failure, isNotNull);
+    final again = container.read(aiDoneProvider.notifier).againFor(failed);
+    expect(again, isNotNull);
+
+    provider.refusals = 0;
+    again!();
+    await settle(tester, () => container.read(aiEndsProvider)?.failure == null);
+    expect(container.read(aiEndsProvider)?.work, AiWork.translate);
+    final kept = (await tester.runAsync(
+      () => TranscriptStore(root).readFor(_a),
+    ))!;
+    expect(kept.where((t) => t.language == 'ar'), hasLength(1));
   });
 
   testWidgets('**the guard**: a private clip and a provider on the internet: '

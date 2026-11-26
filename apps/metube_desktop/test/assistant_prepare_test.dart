@@ -180,9 +180,15 @@ void main() {
       await until(
         () => c.read(prepareWorkerProvider)[id]?.state == PrepareState.ready,
       );
-      // Written for the companion right after it is shown.
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-      final status = (await files.readStatus(id))!;
+      // Written for the companion right after it is shown; on a machine busy
+      // with other suites that takes longer than a moment.
+      PrepareStatus? read;
+      final clock = Stopwatch()..start();
+      while ((read = await files.readStatus(id))?.state != PrepareState.ready &&
+          clock.elapsed < const Duration(seconds: 10)) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      final status = read!;
       expect(status.state, PrepareState.ready);
       // The two alike frames are one.
       expect(status.frames, [0, 3000, 6000]);

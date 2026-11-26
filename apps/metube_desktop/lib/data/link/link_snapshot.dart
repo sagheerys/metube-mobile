@@ -158,19 +158,29 @@ final linkReachProvider = Provider<LinkReach?>((ref) {
   );
 });
 
+/// How the writer reaches the shared files; a test holds a write back
+/// with it, to stop reading while one is under way.
+final linkFilesProvider = Provider<LinkFiles Function(Directory folder)>(
+  (ref) => LinkFiles.new,
+);
+
 /// Keeps the snapshot on disk in step with the library and the choice:
 /// rewritten when either changes, removed when reading is off. Watched by
 /// the shell for as long as the window lives.
 final linkSnapshotWriterProvider = Provider<void>((ref) {
   final folder = ref.watch(linkDataFolderProvider);
   if (folder == null) return;
-  final files = LinkFiles(folder);
+  final files = ref.watch(linkFilesProvider)(folder);
   final settings = ref.watch(linkSettingsProvider);
   final last = ref.read(_lastWrittenProvider);
   // "Stop all AI" stops the assistant's reading too.
   if (!settings.on || ref.watch(aiOffProvider)) {
-    last.text = null;
-    unawaited(files.remove());
+    last
+      ..text = null
+      ..stops += 1;
+    // After any write already under way, or that write would bring the
+    // snapshot back once it was removed.
+    last.after(files.remove);
     return;
   }
   final entries = ref.watch(linkEntriesProvider).valueOrNull;
@@ -198,21 +208,29 @@ final linkSnapshotWriterProvider = Provider<void>((ref) {
   ).encode();
   if (text == last.text) return;
   // A burst of changes (a sync, a tag edit) writes once.
-  final timer = Timer(_settle, () async {
-    try {
-      await files.write(snapshot);
-      last.text = text;
-    } on FileSystemException catch (e) {
-      unawaited(
-        ref
-            .read(loggerProvider)
-            .log(
-              'snapshot not written: ${e.message}',
-              level: LogLevel.warn,
-              tag: 'link',
-            ),
-      );
-    }
+  final stops = last.stops;
+  final timer = Timer(_settle, () {
+    last.after(
+      () async {
+        // Reading was turned off since: the snapshot stays removed.
+        if (last.stops != stops) return;
+        await files.write(snapshot);
+        // Stopped while it was written: the removal queued behind it takes
+        // the file away, so the next start writes it again.
+        if (last.stops == stops) last.text = text;
+      },
+      onError: (e) {
+        unawaited(
+          ref
+              .read(loggerProvider)
+              .log(
+                'snapshot not written: ${e.message}',
+                level: LogLevel.warn,
+                tag: 'link',
+              ),
+        );
+      },
+    );
   });
   ref.onDispose(timer.cancel);
 });
@@ -221,6 +239,25 @@ const _settle = Duration(milliseconds: 600);
 
 class _LastWritten {
   String? text;
+
+  /// How many times reading was turned off, for a write asked before to
+  /// see it.
+  var stops = 0;
+  Future<void> _queue = Future.value();
+
+  /// Writes and removals one after another, never side by side.
+  void after(
+    Future<void> Function() step, {
+    void Function(FileSystemException e)? onError,
+  }) {
+    _queue = _queue.then((_) async {
+      try {
+        await step();
+      } on FileSystemException catch (e) {
+        onError?.call(e);
+      }
+    });
+  }
 }
 
 final _lastWrittenProvider = Provider((ref) => _LastWritten());

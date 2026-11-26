@@ -195,7 +195,9 @@ class HearJobs extends Notifier<Map<String, HearJob>> {
         AiFailureKind.cancelled => null,
         _ => HearJob(failure: f),
       });
-      _ended(item, started, to, f);
+      _ended(item, started, to, f, () {
+        unawaited(start(item, to, phone: phone, translate: translate));
+      });
       return null;
     } finally {
       ticks?.cancel();
@@ -269,6 +271,7 @@ class HearJobs extends Notifier<Map<String, HearJob>> {
     DateTime started,
     String to, [
     AiFailure? failure,
+    void Function()? again,
   ]) => ref
       .read(aiEndsProvider.notifier)
       .report(
@@ -278,5 +281,6 @@ class HearJobs extends Notifier<Map<String, HearJob>> {
         started: started,
         failure: failure,
         language: to,
+        again: again,
       );
 }

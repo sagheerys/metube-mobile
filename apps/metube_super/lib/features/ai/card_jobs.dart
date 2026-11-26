@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
@@ -105,14 +107,24 @@ class CardJobs extends Notifier<Map<String, CardJob>> {
         AiFailureKind.cancelled => null,
         _ => CardJob(failure: f),
       });
-      _ended(clip, started, f);
+      _ended(
+        clip,
+        started,
+        f,
+        () => unawaited(start(clip, transcript, replaceEdited: replaceEdited)),
+      );
     } finally {
       _heldBy.remove(url);
       _changed(url);
     }
   }
 
-  void _ended(CardClip clip, DateTime started, [AiFailure? failure]) => ref
+  void _ended(
+    CardClip clip,
+    DateTime started, [
+    AiFailure? failure,
+    void Function()? again,
+  ]) => ref
       .read(aiEndsProvider.notifier)
       .report(
         AiWork.summary,
@@ -120,6 +132,7 @@ class CardJobs extends Notifier<Map<String, CardJob>> {
         title: clip.title,
         started: started,
         failure: failure,
+        again: again,
       );
 
   void cancel(String url) => state[url]?.cancel?.cancel();
