@@ -75,7 +75,11 @@ class PendingSaves extends Notifier<List<PendingSave>> {
     });
     // The library, the lists and the scope decide what a request shows;
     // the cards and the summaries being made, what a summary request does.
-    void again() => unawaited(_show());
+    // Once the change has gone through: a listener may be called while
+    // the link's view of the library refreshes what it reads, and reading
+    // the scope then would rebuild that view in the middle of it, which
+    // Riverpod refuses (the window went grey).
+    void again() => unawaited(Future.microtask(_show));
     ref.listen(libraryItemsProvider, (_, _) => again());
     ref.listen(playlistsProvider, (_, _) => again());
     ref.listen(linkScopeIdsProvider, (_, _) => again());
