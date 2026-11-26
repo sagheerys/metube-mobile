@@ -10,6 +10,7 @@ import 'package:mt_ui/mt_ui.dart';
 import '../../data/ai/card_data.dart';
 import '../../features/ai/summary_dialogs.dart';
 import '../../features/stats/stats_page.dart' show westernDigits;
+import 'summary_copy.dart';
 import 'summary_rows.dart';
 import 'summary_states.dart';
 
@@ -20,6 +21,7 @@ import 'summary_states.dart';
 class SummaryCard extends ConsumerWidget {
   const SummaryCard({
     super.key,
+    required this.title,
     required this.artifact,
     required this.card,
     required this.player,
@@ -30,6 +32,8 @@ class SummaryCard extends ConsumerWidget {
     required this.onDelete,
   });
 
+  /// The clip's title, at the head of a copied summary.
+  final String title;
   final Artifact artifact;
   final ClipCard card;
   final MTPlayer player;
@@ -134,6 +138,16 @@ class SummaryCard extends ConsumerWidget {
               label: l.aiSummaryEdit,
               icon: MTIcons.edit,
               onTap: onEdit,
+            ),
+            SummaryLink(
+              label: l.aiSummaryCopy,
+              icon: MTIcons.copy,
+              onTap: () => copySummary(
+                context,
+                title: title,
+                artifact: artifact,
+                card: card,
+              ),
             ),
             if (asked)
               SummaryLink(

@@ -1754,6 +1754,18 @@ abstract class MTLocalizations {
   /// **'Saved by your assistant · {name} · {date}'**
   String aiSummaryByAssistant(String name, String date);
 
+  /// No description provided for @aiSummaryCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary copied'**
+  String get aiSummaryCopied;
+
+  /// No description provided for @aiSummaryCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get aiSummaryCopy;
+
   /// No description provided for @aiSummaryCopyAddress.
   ///
   /// In en, this message translates to:
@@ -4669,6 +4681,78 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{no places} =1{1 place} other{{count} places}}'**
   String desktopAssistantPlaces(int count);
+
+  /// No description provided for @desktopAssistantPromptCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt copied'**
+  String get desktopAssistantPromptCopied;
+
+  /// No description provided for @desktopAssistantPromptCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get desktopAssistantPromptCopy;
+
+  /// No description provided for @desktopAssistantPromptFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Where was it said?'**
+  String get desktopAssistantPromptFind;
+
+  /// No description provided for @desktopAssistantPromptFindText.
+  ///
+  /// In en, this message translates to:
+  /// **'In my MeTube library, where was [the phrase] said? Give me the clips and the second of each place.'**
+  String get desktopAssistantPromptFindText;
+
+  /// No description provided for @desktopAssistantPromptMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a video in the style of tagged clips'**
+  String get desktopAssistantPromptMake;
+
+  /// No description provided for @desktopAssistantPromptMakeText.
+  ///
+  /// In en, this message translates to:
+  /// **'From my MeTube library, take three to five clips tagged [the tag], and analyse the style they share from their transcripts and frames: the opening, the length of the shots, the text on screen, the colours and the rhythm. Then write me a plan for a new video about [your topic] in that style: every shot with its seconds, what is said in it and what is written on screen. If you have a terminal, as in Claude Code, write the Remotion or HyperFrames code that makes it, and the ffmpeg commands it needs. The making happens on your side: MeTube gives you the clips and does not make the video.'**
+  String get desktopAssistantPromptMakeText;
+
+  /// No description provided for @desktopAssistantPromptStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyse a clip\'s style'**
+  String get desktopAssistantPromptStyle;
+
+  /// No description provided for @desktopAssistantPromptStyleText.
+  ///
+  /// In en, this message translates to:
+  /// **'From my MeTube library, open the clip [its name] and prepare it if it needs it. Read what is said in it, what is written on its screen, and its chapters, and look at its frames from start to end. Then describe its style to me: how it opens, the length of its shots and the rhythm of its cuts, how text looks on screen, its colours and fonts, its music, and how the clip is built. End with a short description I can use to ask for a clip in the same style.'**
+  String get desktopAssistantPromptStyleText;
+
+  /// No description provided for @desktopAssistantPromptSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize it and save the summary'**
+  String get desktopAssistantPromptSummary;
+
+  /// No description provided for @desktopAssistantPromptSummaryText.
+  ///
+  /// In en, this message translates to:
+  /// **'From my MeTube library, open the clip [its name] and read its whole transcript in parts. Write a one-paragraph summary, its key points with their seconds, and the tools, sites and people it mentions, then save it in MeTube.'**
+  String get desktopAssistantPromptSummaryText;
+
+  /// No description provided for @desktopAssistantPrompts.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready prompts'**
+  String get desktopAssistantPrompts;
+
+  /// No description provided for @desktopAssistantPromptsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy one, paste it into your assistant, and fill in what is between the brackets.'**
+  String get desktopAssistantPromptsHint;
 
   /// No description provided for @desktopAssistantReach.
   ///

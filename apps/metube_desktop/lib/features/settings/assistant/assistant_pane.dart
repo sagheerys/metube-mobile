@@ -12,6 +12,7 @@ import '../simple_panes.dart';
 import 'assistant_log.dart';
 import 'assistant_prepare.dart';
 import 'assistant_prepare_switch.dart';
+import 'assistant_prompts.dart';
 import 'assistant_rows.dart';
 import 'assistant_save.dart';
 import 'assistant_scope.dart';
@@ -111,6 +112,8 @@ class _AssistantPaneState extends ConsumerState<AssistantPane> {
           const LinkScopeSection(),
           const SizedBox(height: MTSpace.lg),
           const AssistantRows(),
+          const SizedBox(height: MTSpace.lg),
+          const LinkPromptsSection(),
           if (settings.prepare) ...[
             const SizedBox(height: MTSpace.lg),
             const PreparedSection(),

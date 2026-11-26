@@ -17,6 +17,7 @@ export 'src/asr/speech_voice.dart';
 export 'src/asr/whisper_job.dart';
 export 'src/asr/whisper_output.dart';
 export 'src/card/card_check.dart';
+export 'src/card/card_copy.dart';
 export 'src/card/card_from_draft.dart';
 export 'src/card/card_join.dart';
 export 'src/card/card_maker.dart';

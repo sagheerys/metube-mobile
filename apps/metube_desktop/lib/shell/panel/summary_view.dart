@@ -115,6 +115,7 @@ class SummaryView extends ConsumerWidget {
         );
         return SummaryCard(
           key: ValueKey(url),
+          title: item.title,
           artifact: artifact,
           card: card,
           player: player,

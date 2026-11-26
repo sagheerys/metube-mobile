@@ -1097,6 +1097,12 @@ class MTLocalizationsEn extends MTLocalizations {
   }
 
   @override
+  String get aiSummaryCopied => 'Summary copied';
+
+  @override
+  String get aiSummaryCopy => 'Copy';
+
+  @override
   String get aiSummaryCopyAddress => 'Copy the address';
 
   @override
@@ -3020,6 +3026,49 @@ class MTLocalizationsEn extends MTLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get desktopAssistantPromptCopied => 'Prompt copied';
+
+  @override
+  String get desktopAssistantPromptCopy => 'Copy';
+
+  @override
+  String get desktopAssistantPromptFind => 'Where was it said?';
+
+  @override
+  String get desktopAssistantPromptFindText =>
+      'In my MeTube library, where was [the phrase] said? Give me the clips and the second of each place.';
+
+  @override
+  String get desktopAssistantPromptMake =>
+      'Make a video in the style of tagged clips';
+
+  @override
+  String get desktopAssistantPromptMakeText =>
+      'From my MeTube library, take three to five clips tagged [the tag], and analyse the style they share from their transcripts and frames: the opening, the length of the shots, the text on screen, the colours and the rhythm. Then write me a plan for a new video about [your topic] in that style: every shot with its seconds, what is said in it and what is written on screen. If you have a terminal, as in Claude Code, write the Remotion or HyperFrames code that makes it, and the ffmpeg commands it needs. The making happens on your side: MeTube gives you the clips and does not make the video.';
+
+  @override
+  String get desktopAssistantPromptStyle => 'Analyse a clip\'s style';
+
+  @override
+  String get desktopAssistantPromptStyleText =>
+      'From my MeTube library, open the clip [its name] and prepare it if it needs it. Read what is said in it, what is written on its screen, and its chapters, and look at its frames from start to end. Then describe its style to me: how it opens, the length of its shots and the rhythm of its cuts, how text looks on screen, its colours and fonts, its music, and how the clip is built. End with a short description I can use to ask for a clip in the same style.';
+
+  @override
+  String get desktopAssistantPromptSummary =>
+      'Summarize it and save the summary';
+
+  @override
+  String get desktopAssistantPromptSummaryText =>
+      'From my MeTube library, open the clip [its name] and read its whole transcript in parts. Write a one-paragraph summary, its key points with their seconds, and the tools, sites and people it mentions, then save it in MeTube.';
+
+  @override
+  String get desktopAssistantPrompts => 'Ready prompts';
+
+  @override
+  String get desktopAssistantPromptsHint =>
+      'Copy one, paste it into your assistant, and fill in what is between the brackets.';
 
   @override
   String desktopAssistantReach(int shared, int total, int withText) {

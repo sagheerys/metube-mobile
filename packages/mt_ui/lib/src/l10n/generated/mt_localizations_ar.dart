@@ -1128,6 +1128,12 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
+  String get aiSummaryCopied => 'نُسخ الملخص';
+
+  @override
+  String get aiSummaryCopy => 'انسخ';
+
+  @override
   String get aiSummaryCopyAddress => 'انسخ العنوان';
 
   @override
@@ -3138,6 +3144,47 @@ class MTLocalizationsAr extends MTLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get desktopAssistantPromptCopied => 'نُسخ البرومبت';
+
+  @override
+  String get desktopAssistantPromptCopy => 'انسخ';
+
+  @override
+  String get desktopAssistantPromptFind => 'أين قيل؟';
+
+  @override
+  String get desktopAssistantPromptFindText =>
+      'في مكتبتي في MeTube، أين قيل «اكتب العبارة هنا»؟ أعطني المقاطع وثانية كل موضع.';
+
+  @override
+  String get desktopAssistantPromptMake => 'اصنع فيديو بأسلوب مقاطع موسومة';
+
+  @override
+  String get desktopAssistantPromptMakeText =>
+      'من مكتبتي في MeTube، خذ من ثلاثة إلى خمسة مقاطع عليها الوسم «اكتب الوسم هنا»، وحلّل أسلوبها المشترك من نصوصها ولقطاتها: الافتتاح، وطول المشاهد، والكتابة على الشاشة، والألوان، والإيقاع. ثم اكتب لي خطة فيديو جديد عن «اكتب موضوعك هنا» بهذا الأسلوب: كل مشهد بثوانيه، وما يُقال فيه، وما يُكتب على الشاشة. وإن كانت عندك طرفية كما في Claude Code، فاكتب كود Remotion أو HyperFrames يصنعه، وأوامر ffmpeg اللازمة. الصناعة تجري عندك أنت: MeTube يعطيك المقاطع ولا يصنع الفيديو.';
+
+  @override
+  String get desktopAssistantPromptStyle => 'حلّل أسلوب مقطع';
+
+  @override
+  String get desktopAssistantPromptStyleText =>
+      'من مكتبتي في MeTube، افتح المقطع «اكتب اسمه هنا» وجهّزه إن احتاج. اقرأ ما قيل فيه، وما كُتب على شاشته، وفصوله، وانظر في لقطاته من أوله إلى آخره. ثم صِف لي أسلوبه: كيف يفتتح، وطول المشاهد وإيقاع القطع، وشكل الكتابة على الشاشة، والألوان والخطوط، والموسيقى، وبناء المقطع. واختم بوصف قصير أطلب به مقطعاً بالأسلوب نفسه.';
+
+  @override
+  String get desktopAssistantPromptSummary => 'لخّصه واحفظ الملخص';
+
+  @override
+  String get desktopAssistantPromptSummaryText =>
+      'من مكتبتي في MeTube، افتح المقطع «اكتب اسمه هنا» واقرأ نصه كاملاً على أجزاء. اكتب ملخصاً من فقرة واحدة، وأهم ما فيه بثوانيه، وما ذُكر فيه من أدوات ومواقع وأشخاص، ثم احفظه في MeTube.';
+
+  @override
+  String get desktopAssistantPrompts => 'برومبتات جاهزة';
+
+  @override
+  String get desktopAssistantPromptsHint =>
+      'انسخ واحداً والصقه في مساعدك، ثم اكتب ما بين «».';
 
   @override
   String desktopAssistantReach(int shared, int total, int withText) {

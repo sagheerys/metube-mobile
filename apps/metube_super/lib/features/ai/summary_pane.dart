@@ -107,6 +107,7 @@ class SummaryPane extends ConsumerWidget {
       if (ClipCard.fromJson(artifact.data) case final card?) {
         return SummaryCard(
           key: ValueKey(_url),
+          title: clip.title,
           artifact: artifact,
           card: card,
           onMoment: onMoment,

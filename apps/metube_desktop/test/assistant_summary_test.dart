@@ -432,6 +432,7 @@ void main() {
           localizationsDelegates: MTLocalizations.localizationsDelegates,
           home: Scaffold(
             body: SummaryCard(
+              title: 'Talks',
               artifact: card,
               card: ClipCard.fromJson(card.data)!,
               player: FakePlayer(),

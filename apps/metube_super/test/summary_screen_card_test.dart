@@ -56,6 +56,7 @@ void main() {
       supportedLocales: MTLocalizations.supportedLocales,
       home: Scaffold(
         body: SummaryCard(
+          title: 'Backups',
           artifact: a,
           card: ClipCard.fromJson(a.data)!,
           onMoment: (_) {},
