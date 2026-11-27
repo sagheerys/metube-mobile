@@ -155,6 +155,7 @@ class PrepareWorker extends Notifier<Map<String, PrepareStatus>> {
         _aliveAt = now;
         await files.markAlive(now);
       }
+      if (!linkScopeReady(ref)) return;
       if (!await files.inbox.exists()) return;
       await for (final entry in files.inbox.list()) {
         if (_gone) return;

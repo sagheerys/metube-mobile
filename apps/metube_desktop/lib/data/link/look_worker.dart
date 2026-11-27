@@ -93,6 +93,7 @@ class LookWorker extends Notifier<Map<String, LookStatus>> {
         _sweptAt = now;
         await _sweep(files, now);
       }
+      if (!linkScopeReady(ref)) return;
       if (!await files.inbox.exists()) return;
       final allowed = ref.read(linkAllowsPrepareProvider);
       await for (final entry in files.inbox.list()) {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -105,13 +106,17 @@ void main() {
     }
   });
 
-  ({ProviderContainer c, List<String> calls}) make({bool picture = true}) {
+  ({ProviderContainer c, List<String> calls}) make({
+    bool picture = true,
+    Future<void>? loaded,
+  }) {
     final calls = <String>[];
     final c = ProviderContainer(
       overrides: [
         keyValueStoreProvider.overrideWithValue(MemoryKeyValueStore()),
         libraryItemsProvider.overrideWith(
           (ref) async => [
+            if (loaded != null) ...await loaded.then((_) => const []),
             LibraryItem(
               canonicalUrl: _url,
               title: 'Five habits',
@@ -240,6 +245,22 @@ void main() {
     expect(again.style, PreparePart.done);
     expect(again.frames, first.frames);
     expect(run.calls, ['frames', 'scan', 'moments']);
+  }, timeout: const Timeout(Duration(seconds: 40)));
+
+  test('**the guard**: a request waiting when Ember opens is answered once '
+      'the library is loaded, not dropped as outside the scope', () async {
+    // The companion opens Ember for a request it wrote while Ember was
+    // closed: the request is there before the library is.
+    await files.request(id, DateTime.now().toUtc(), style: true);
+    final library = Completer<void>();
+    final run = make(loaded: library.future);
+    await Future<void>.delayed(const Duration(seconds: 3));
+    expect(files.requestOf(id).existsSync(), isTrue);
+    expect(run.c.read(prepareWorkerProvider), isEmpty);
+    library.complete();
+    final status = await ready(run.c);
+    expect(status.state, PrepareState.ready);
+    expect(status.style, PreparePart.done);
   }, timeout: const Timeout(Duration(seconds: 40)));
 
   test('without study_style nothing is measured', () async {

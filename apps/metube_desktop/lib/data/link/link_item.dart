@@ -26,3 +26,12 @@ LibraryItem? linkItemOf(Ref ref, String clip) {
   }
   return null;
 }
+
+/// Whether the link scope is known yet. At start-up the library and the
+/// search index take seconds to load, and until then every clip would read
+/// as outside the scope: a request written while Ember was closed (the
+/// companion opens it for one) would be dropped unanswered. The workers
+/// leave their inboxes alone until this is true; a request lasts minutes.
+bool linkScopeReady(Ref ref) =>
+    ref.read(linkEntriesProvider).valueOrNull != null &&
+    ref.read(libraryItemsProvider).valueOrNull != null;
