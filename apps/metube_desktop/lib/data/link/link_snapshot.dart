@@ -13,6 +13,7 @@ import '../ai/privacy_data.dart';
 import '../library_data.dart';
 import '../lists_data.dart';
 import '../screen/screen_data.dart';
+import '../text_sources_data.dart';
 import '../transcripts_data.dart';
 import 'link_settings.dart';
 
@@ -40,10 +41,24 @@ final linkEntriesProvider = FutureProvider<List<LibraryEntry>?>((ref) async {
   // Until the cards are read, the clips go without them: a summary is
   // extra, unlike the library itself.
   final cards = ref.watch(cardUrlsProvider).valueOrNull ?? const {};
+  final chosen = ref.watch(chosenSourcesProvider).valueOrNull ?? const {};
+  final preferAi = ref.watch(preferAiTextProvider).valueOrNull ?? false;
+  // The source the user reads comes first in each language: the companion
+  // takes the first transcript of a language it is asked for.
+  List<Transcript> shownFirst(String url) {
+    final all = index?.transcriptsFor(url) ?? const <Transcript>[];
+    final shown = SourceChoice.pickEach(
+      all,
+      chosenFor: (language) => chosen[TextSources.keyOf(url, language)],
+      preferAi: preferAi,
+    );
+    return [...shown, ...all.where((t) => !shown.contains(t))];
+  }
+
   return linkEntries(
     items: items,
     playlists: playlists,
-    transcriptsOf: index == null ? (_) => const [] : index.transcriptsFor,
+    transcriptsOf: shownFirst,
     filesOnDisk: onDisk,
     screenFilesOnDisk: screenDir == null
         ? const {}

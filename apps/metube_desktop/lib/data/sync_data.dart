@@ -11,6 +11,7 @@ import 'ai/results_sync.dart';
 import 'library_data.dart';
 import 'lists_data.dart';
 import 'saved_searches.dart';
+import 'text_sources_data.dart';
 import 'transcripts_data.dart';
 
 /// Where this computer syncs, and its name there. **Off until a folder is
@@ -262,5 +263,6 @@ class EmberSync {
     ..invalidate(libraryItemsProvider)
     ..invalidate(playlistsProvider)
     ..invalidate(tagCountsProvider)
-    ..invalidate(savedSearchesProvider);
+    ..invalidate(savedSearchesProvider)
+    ..invalidate(chosenSourcesProvider);
 }

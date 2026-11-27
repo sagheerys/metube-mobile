@@ -7096,6 +7096,45 @@ class MTLocalizationsAr extends MTLocalizations {
   String get testingConnection => 'جارٍ اختبار الاتصال…';
 
   @override
+  String get textSourceAddSpeech => 'أضف تفريغاً آلياً';
+
+  @override
+  String get textSourceAddSpeechQueued =>
+      'دخل طابور التفريغ. ويظهر هنا بجانب نص المنصة حين يتمّ.';
+
+  @override
+  String textSourceButton(String source) {
+    return 'مصدر النص: $source';
+  }
+
+  @override
+  String get textSourceFetch => 'اجلب نص المنصة';
+
+  @override
+  String get textSourceFromEmber =>
+      'التفريغ الآلي يُضاف من MeTube Ember على الكمبيوتر، ويصل هنا بالمزامنة.';
+
+  @override
+  String textSourceModel(String model) {
+    return 'النموذج $model';
+  }
+
+  @override
+  String get textSourcePreferAi => 'فضّل نص الذكاء حين يتوفر';
+
+  @override
+  String get textSourcePreferAiHint =>
+      'حين يكون للغة نص من المنصة وتفريغ آلي، يُعرض التفريغ أولاً. واختيارك لمقطع يغلب هذا.';
+
+  @override
+  String get textSourceRefetch => 'أعد جلبه من المنصة';
+
+  @override
+  String textSourceTitle(String language) {
+    return 'مصدر النص · $language';
+  }
+
+  @override
   String get theme => 'السمة';
 
   @override
@@ -7421,7 +7460,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get transcriptsManageOnePerLanguage =>
-      'قد يكون للمقطع الواحد أكثر من نص، نص لكل لغة.';
+      'قد يكون للمقطع الواحد أكثر من نص، نص لكل لغة ومصدر.';
 
   @override
   String get transcriptsManageOrphan => 'أصلها حُذف';

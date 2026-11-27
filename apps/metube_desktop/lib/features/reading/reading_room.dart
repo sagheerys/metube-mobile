@@ -11,6 +11,7 @@ import 'package:mt_ui/mt_ui.dart';
 
 import '../../data/library_data.dart';
 import '../../data/transcripts_data.dart';
+import '../clip/text_source_menu.dart';
 import '../../di.dart';
 import '../../router.dart';
 import '../../shell/pill.dart';
@@ -194,30 +195,29 @@ class _ReadingRoomState extends ConsumerState<ReadingRoom> {
           item: item,
           video: corner ? null : video,
           // A choice only where this computer keeps more than one.
-          languages: kept.length < 2
-              ? const []
-              : [
-                  for (final t in kept)
-                    EmberPill(
-                      // A machine translation says so where it is chosen.
-                      label: t.source == Transcript.translation
-                          ? mtMetaLine([
-                              mtSpokenLanguageName(
-                                Transcript.baseLanguage(t.language),
-                              ),
-                              context.mtl.translateMachine,
-                            ])
-                          : mtSpokenLanguageName(
-                              Transcript.baseLanguage(t.language),
-                            ),
-                      selected: t.language == transcript?.language,
-                      onTap: () =>
-                          ref
-                                  .read(readingLanguageProvider(url).notifier)
-                                  .state =
-                              t.language,
-                    ),
-                ],
+          languages: [
+            if (kept.length > 1)
+              for (final t in kept)
+                EmberPill(
+                  // A machine translation says so where it is chosen.
+                  label: t.source == Transcript.translation
+                      ? mtMetaLine([
+                          mtSpokenLanguageName(
+                            Transcript.baseLanguage(t.language),
+                          ),
+                          context.mtl.translateMachine,
+                        ])
+                      : mtSpokenLanguageName(
+                          Transcript.baseLanguage(t.language),
+                        ),
+                  selected: t.language == transcript?.language,
+                  onTap: () =>
+                      ref.read(readingLanguageProvider(url).notifier).state =
+                          t.language,
+                ),
+            // The source of the text shown, and the way to another.
+            if (transcript != null) TextSourceButton(shown: transcript),
+          ],
           export: transcript == null
               ? null
               : ReadingExportPill(

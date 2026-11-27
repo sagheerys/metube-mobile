@@ -186,7 +186,7 @@ class TranslateJobs extends Notifier<Map<String, TranslateJob>> {
   }
 
   void _changed(String url) => ref
-    ..invalidate(transcriptLanguagesProvider(url))
+    ..invalidate(clipSourcesProvider(url))
     ..invalidate(transcriptForProvider)
     ..invalidate(aiUsageProvider)
     ..invalidate(aiSentProvider)

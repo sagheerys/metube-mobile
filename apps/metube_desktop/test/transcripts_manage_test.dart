@@ -188,8 +188,10 @@ void main() {
     final gone = TranscriptsGone(store: h.store, mutex: PrefsMutex());
     // The transcript, and the summary made from it, so no device hands
     // either back.
+    // A speech transcript is named from its source too, beside the
+    // platform's text of the same language.
     expect((await tester.runAsync(gone.since))!.keys, {
-      TranscriptStore.nameFor(_song, 'en'),
+      TranscriptStore.nameFor(_song, 'en', source: Transcript.speech),
       SyncResults.goneKey(_card(_song, Transcript.speech).id),
     });
     expect(find.text(l.transcriptsManageDeleted(one)), findsNothing);

@@ -11042,6 +11042,66 @@ abstract class MTLocalizations {
   /// **'Testing connection…'**
   String get testingConnection;
 
+  /// No description provided for @textSourceAddSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an auto-transcription'**
+  String get textSourceAddSpeech;
+
+  /// No description provided for @textSourceAddSpeechQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued for transcription. It shows here beside the platform\'s text when done.'**
+  String get textSourceAddSpeechQueued;
+
+  /// No description provided for @textSourceButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Text source: {source}'**
+  String textSourceButton(String source);
+
+  /// No description provided for @textSourceFetch.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch the platform\'s text'**
+  String get textSourceFetch;
+
+  /// No description provided for @textSourceFromEmber.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-transcriptions are added in MeTube Ember on the computer, and arrive here through sync.'**
+  String get textSourceFromEmber;
+
+  /// No description provided for @textSourceModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model {model}'**
+  String textSourceModel(String model);
+
+  /// No description provided for @textSourcePreferAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer AI text when there is one'**
+  String get textSourcePreferAi;
+
+  /// No description provided for @textSourcePreferAiHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When a language has the platform\'s text and an auto-transcription, the transcription shows first. What you choose for a clip comes before this.'**
+  String get textSourcePreferAiHint;
+
+  /// No description provided for @textSourceRefetch.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch it again from the platform'**
+  String get textSourceRefetch;
+
+  /// No description provided for @textSourceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Text source · {language}'**
+  String textSourceTitle(String language);
+
   /// No description provided for @theme.
   ///
   /// In en, this message translates to:
@@ -11435,7 +11495,7 @@ abstract class MTLocalizations {
   /// No description provided for @transcriptsManageOnePerLanguage.
   ///
   /// In en, this message translates to:
-  /// **'A clip can have more than one transcript: one for each language.'**
+  /// **'A clip can have more than one transcript: one for each language and source.'**
   String get transcriptsManageOnePerLanguage;
 
   /// No description provided for @transcriptsManageOrphan.

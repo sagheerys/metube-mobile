@@ -6903,6 +6903,45 @@ class MTLocalizationsEn extends MTLocalizations {
   String get testingConnection => 'Testing connection…';
 
   @override
+  String get textSourceAddSpeech => 'Add an auto-transcription';
+
+  @override
+  String get textSourceAddSpeechQueued =>
+      'Queued for transcription. It shows here beside the platform\'s text when done.';
+
+  @override
+  String textSourceButton(String source) {
+    return 'Text source: $source';
+  }
+
+  @override
+  String get textSourceFetch => 'Fetch the platform\'s text';
+
+  @override
+  String get textSourceFromEmber =>
+      'Auto-transcriptions are added in MeTube Ember on the computer, and arrive here through sync.';
+
+  @override
+  String textSourceModel(String model) {
+    return 'Model $model';
+  }
+
+  @override
+  String get textSourcePreferAi => 'Prefer AI text when there is one';
+
+  @override
+  String get textSourcePreferAiHint =>
+      'When a language has the platform\'s text and an auto-transcription, the transcription shows first. What you choose for a clip comes before this.';
+
+  @override
+  String get textSourceRefetch => 'Fetch it again from the platform';
+
+  @override
+  String textSourceTitle(String language) {
+    return 'Text source · $language';
+  }
+
+  @override
   String get theme => 'Theme';
 
   @override
@@ -7202,7 +7241,7 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get transcriptsManageOnePerLanguage =>
-      'A clip can have more than one transcript: one for each language.';
+      'A clip can have more than one transcript: one for each language and source.';
 
   @override
   String get transcriptsManageOrphan => 'Source deleted';

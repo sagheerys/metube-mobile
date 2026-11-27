@@ -190,7 +190,7 @@ class SpeechQueue extends Notifier<SpeechQueueState> {
             await keepTranscript(ref, store, transcript, fetched: true);
           }
           ref.invalidate(transcriptForProvider);
-          ref.invalidate(transcriptLanguagesProvider(url));
+          ref.invalidate(clipSourcesProvider(url));
           await ref
               .read(speechSettingsProvider.notifier)
               .measured(settings.model, audio: audio, took: took);

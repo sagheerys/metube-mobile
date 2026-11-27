@@ -8,6 +8,7 @@ import 'package:mt_ui/mt_ui.dart';
 
 import '../../data/folders_data.dart';
 import '../../data/subtitles_data.dart';
+import '../../data/text_sources_data.dart';
 import '../../data/transcripts_data.dart';
 import '../../router.dart';
 import '../clip/caption_controls.dart';
@@ -58,6 +59,15 @@ class TranscriptsPane extends ConsumerWidget {
           ),
         ),
         const CaptionStyleChoices(),
+        // Off by default: the platform's text is shown, and what a model
+        // wrote sits beside it until chosen.
+        SwitchLine(
+          title: l.textSourcePreferAi,
+          searchId: 'tr.preferAi',
+          hint: l.textSourcePreferAiHint,
+          value: ref.watch(preferAiTextProvider).valueOrNull ?? false,
+          onChanged: (v) => unawaited(setPreferAiText(ref, v)),
+        ),
         SettingLine(
           title: l.transcriptsClips(summary?.$1 ?? 0),
           searchId: 'tr.data',

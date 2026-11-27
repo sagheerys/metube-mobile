@@ -134,7 +134,9 @@ extension SpokenTools on LibraryTools {
       'clip': clip.id,
       'title': clip.title,
       'language': t.language,
-      'languages_available': [for (final x in clip.transcripts) x.language],
+      // A language kept in two sources is one language to ask for.
+      'languages_available': {for (final x in clip.transcripts) x.language}
+          .toList(),
       'transcript_source': t.source,
       'lines': lines,
       if (resumeAt != null) 'continue_from_sec': resumeAt.inSeconds,

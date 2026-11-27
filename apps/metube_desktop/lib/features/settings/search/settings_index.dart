@@ -115,6 +115,7 @@ List<EmberSetting> emberSettings(MTLocalizations l, EmberSettingsState s) {
   add(tr, 'tr.show', l.subtitlesShow, l.settingsWordsSubtitles);
   add(tr, 'tr.size', l.subtitlesSize, l.settingsWordsSubtitles);
   add(tr, 'tr.background', l.subtitlesBackground, l.settingsWordsSubtitles);
+  add(tr, 'tr.preferAi', l.textSourcePreferAi, l.settingsWordsHear);
   add(tr, 'tr.data', l.transcriptsExport, l.settingsWordsBackup);
   add(tr, 'tr.data', l.transcriptsImport, l.settingsWordsBackup);
   add(tr, 'tr.data', l.transcriptsDeleteAll, l.settingsWordsManageText);

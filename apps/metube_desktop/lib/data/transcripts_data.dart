@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mt_core/mt_core.dart' show TranscriptsGone;
+import 'package:mt_core/mt_core.dart' show TextSources, TranscriptsGone;
 import 'package:mt_transcripts/mt_transcripts.dart';
 
 import '../di.dart';
@@ -10,6 +10,7 @@ import 'ai/privacy_data.dart' show aiMadeProvider;
 import 'appearance_data.dart';
 import 'library_data.dart';
 import 'sync_data.dart';
+import 'text_sources_data.dart';
 
 /// The transcripts on this computer, in `%APPDATA%\MeTube Ember\transcripts\`
 /// and in the phone's format, so an exported bundle reads the same here.
@@ -21,6 +22,19 @@ final transcriptStoreProvider = Provider<TranscriptStore?>((ref) => null);
 /// by [keepTranscript], so a search never reads the whole folder twice.
 final transcriptIndexProvider = FutureProvider<TranscriptIndex>((ref) async {
   final index = TranscriptIndex();
+  // A moment found in two sources is shown from the one the user chose.
+  // Read from a copy kept current, so a new choice does not rebuild the
+  // index from the files.
+  final chosen = <String, String>{};
+  index.chosenSource = (url, language) =>
+      chosen[TextSources.keyOf(url, language)];
+  ref.listen(chosenSourcesProvider, (_, next) {
+    if (next.valueOrNull case final now?) {
+      chosen
+        ..clear()
+        ..addAll(now);
+    }
+  }, fireImmediately: true);
   final store = ref.watch(transcriptStoreProvider);
   if (store == null) return index;
   await for (final transcript in store.readAll()) {
@@ -87,9 +101,23 @@ final transcriptForProvider = FutureProvider.family<Transcript?, TranscriptKey>(
   (ref, key) async {
     final store = ref.watch(transcriptStoreProvider);
     if (store == null) return null;
-    final languages = readerLanguages(ref.watch(appearanceProvider).locale);
+    final own = readerLanguages(ref.watch(appearanceProvider).locale);
+    // The language picked for this clip comes first: the side panel and
+    // the reading room show the same text.
+    final languages = {
+      ?ref.watch(readingLanguageProvider(key.canonicalUrl)),
+      ...own,
+    }.toList();
+    final chosen = await ref.watch(chosenSourcesProvider.future);
+    final preferAi = await ref.watch(preferAiTextProvider.future);
     final stored = await store.readFor(key.canonicalUrl);
-    if (_pick(stored, languages) case final kept?) return kept;
+    if (_pick(stored, languages) case final kept?) {
+      return shownOf(
+        stored.where((t) => t.language == kept.language),
+        chosen: chosen,
+        preferAi: preferAi,
+      );
+    }
     // Speech is written down in the language spoken, and only when the
     // user asked: one in another language is shown, or the clip would
     // offer to transcribe itself again right after it was done.
@@ -104,7 +132,7 @@ final transcriptForProvider = FutureProvider.family<Transcript?, TranscriptKey>(
     // A transcript the user deleted is not read back from the server's
     // file by itself; "fetch it again" does that.
     final gone = await ref.read(transcriptsGoneProvider).since();
-    for (final language in languages) {
+    for (final language in own) {
       if (gone.containsKey(
         TranscriptStore.nameFor(key.canonicalUrl, language),
       )) {
@@ -125,13 +153,30 @@ final transcriptForProvider = FutureProvider.family<Transcript?, TranscriptKey>(
   },
 );
 
-/// Every language this computer keeps for one clip, for the reading
-/// room's choice between them.
+/// Every transcript this computer keeps for one clip: each language in
+/// each of its sources.
+final clipSourcesProvider = FutureProvider.family<List<Transcript>, String>((
+  ref,
+  canonicalUrl,
+) async {
+  final store = ref.watch(transcriptStoreProvider);
+  if (store == null) return const [];
+  return store.readFor(canonicalUrl);
+});
+
+/// One transcript for each language this computer keeps for one clip, in
+/// the source shown for it, for the reading room's choice between them.
 final transcriptLanguagesProvider =
     FutureProvider.family<List<Transcript>, String>((ref, canonicalUrl) async {
-      final store = ref.watch(transcriptStoreProvider);
-      if (store == null) return const [];
-      return store.readFor(canonicalUrl);
+      final all = await ref.watch(clipSourcesProvider(canonicalUrl).future);
+      final chosen = await ref.watch(chosenSourcesProvider.future);
+      final preferAi = await ref.watch(preferAiTextProvider.future);
+      return SourceChoice.pickEach(
+        all,
+        chosenFor: (language) =>
+            chosen[TextSources.keyOf(canonicalUrl, language)],
+        preferAi: preferAi,
+      );
     });
 
 /// The language the reader chose for a clip's transcript; null takes the
@@ -160,7 +205,7 @@ Future<void> removeSpeech(WidgetRef ref, String canonicalUrl) async {
   }
   ref
     ..invalidate(transcriptForProvider)
-    ..invalidate(transcriptLanguagesProvider(canonicalUrl))
+    ..invalidate(clipSourcesProvider(canonicalUrl))
     ..invalidate(transcriptIndexProvider)
     ..invalidate(aiMadeProvider);
 }
@@ -181,7 +226,10 @@ List<String> readerLanguages(String? chosen) {
 Transcript? _pick(List<Transcript> all, List<String> languages) {
   for (final language in languages) {
     for (final t in all) {
-      if (Transcript.baseLanguage(t.language) == language) return t;
+      if (t.language == language ||
+          Transcript.baseLanguage(t.language) == language) {
+        return t;
+      }
     }
   }
   return null;
