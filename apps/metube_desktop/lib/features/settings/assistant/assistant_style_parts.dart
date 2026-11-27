@@ -7,7 +7,7 @@ import '../../stats/stats_page.dart' show westernDigits;
 /// The clip from start to end: a mark at each change, the bursts shaded.
 /// Time runs the way the reading does, as the player's own bar.
 class StyleTimeline extends StatelessWidget {
-  const StyleTimeline({required this.card});
+  const StyleTimeline({super.key, required this.card});
 
   final StyleCard card;
 
@@ -56,7 +56,7 @@ class StyleTimeline extends StatelessWidget {
 
 /// The clip's main colours, each with its share.
 class StyleSwatches extends StatelessWidget {
-  const StyleSwatches({required this.colours});
+  const StyleSwatches({super.key, required this.colours});
 
   final List<StyleColour> colours;
 
