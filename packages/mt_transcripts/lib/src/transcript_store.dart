@@ -24,6 +24,10 @@ class TranscriptStore {
   /// again.
   final Directory root;
 
+  /// The clip link each file name was found to hold, so a clip's texts are
+  /// found without reading every other clip's again.
+  final _owners = <String, String>{};
+
   File _file(String name) => File('${root.path}${Platform.pathSeparator}$name');
 
   /// A clip holds one file per language and source. The platform's text
@@ -149,9 +153,10 @@ class TranscriptStore {
     if (await file.exists()) await file.delete();
   }
 
-  /// Every language kept for one clip.
+  /// Every language kept for one clip, from its files alone: the clip's
+  /// panel opens while the search index may still be reading the rest.
   Future<List<Transcript>> readFor(String canonicalUrl) async => [
-    await for (final t in readAll())
+    await for (final (t, _) in _readAll(only: canonicalUrl))
       if (t.canonicalUrl == canonicalUrl) t,
   ];
 
@@ -164,6 +169,7 @@ class TranscriptStore {
     final temp = File('${file.path}.tmp');
     await temp.writeAsString(jsonEncode(transcript.toJson()), flush: true);
     await temp.rename(file.path);
+    _owners[nameOf(transcript)] = transcript.canonicalUrl;
     // The same transcript under a name it had before would now be read
     // twice.
     for (final name in _olderNames(transcript)) {
