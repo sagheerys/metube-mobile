@@ -1,5 +1,14 @@
 part of 'transcript_store.dart';
 
+/// What one reading of the folder knows: the names its listing held, the
+/// transcripts it already gave under their own names, and whether a listed
+/// file was gone before it could be read.
+class _Pass {
+  final listed = <String>{};
+  final given = <String>{};
+  var missed = false;
+}
+
 /// Reading the whole folder. Two readers may go through it at once (the
 /// search index and a clip's panel at start-up, or another process on the
 /// same folder), and each moves a file left under an older name to its
@@ -7,13 +16,10 @@ part of 'transcript_store.dart';
 /// which the other must take neither for an error nor for a transcript
 /// deleted.
 extension _Listing on TranscriptStore {
-  /// Every transcript file's name and text, once each. A file another
-  /// reader moved since the listing is met under its new name in a second
-  /// listing; [moved] names those this reader moved itself, already met.
-  Stream<(File, String)> _files({
-    bool parts = false,
-    Set<String> moved = const {},
-  }) async* {
+  /// Every transcript file's name and text, once each. Only when a listed
+  /// file was gone before it was read is the folder listed again, to meet
+  /// it under the name another reader moved it to.
+  Stream<(File, String)> _files(_Pass pass, {bool parts = false}) async* {
     if (!await root.exists()) return;
     bool wanted(FileSystemEntity e) =>
         e is File &&
@@ -23,14 +29,20 @@ extension _Listing on TranscriptStore {
       for (final e in await root.list().toList())
         if (wanted(e)) e as File,
     ];
-    final seen = {for (final f in listed) _nameOf(f)};
+    pass.listed.addAll(listed.map(_nameOf));
     for (final file in listed) {
-      if (await _text(file) case final raw?) yield (file, raw);
+      final raw = await _text(file);
+      if (raw == null) {
+        pass.missed = true;
+        continue;
+      }
+      yield (file, raw);
     }
+    if (!pass.missed) return;
     for (final e in await root.list().toList()) {
       if (!wanted(e)) continue;
       final name = _nameOf(e as File);
-      if (seen.contains(name) || moved.contains(name)) continue;
+      if (pass.listed.contains(name) || pass.given.contains(name)) continue;
       if (await _text(e) case final raw?) yield (e, raw);
     }
   }
@@ -66,8 +78,8 @@ extension _Listing on TranscriptStore {
   }
 
   Stream<(Transcript, int)> _readAll() async* {
-    final moved = <String>{};
-    await for (final (entry, raw) in _files(moved: moved)) {
+    final pass = _Pass();
+    await for (final (entry, raw) in _files(pass)) {
       final transcript = TranscriptStore._decode(raw);
       if (transcript == null) continue;
       final name = _nameOf(entry);
@@ -80,27 +92,27 @@ extension _Listing on TranscriptStore {
         continue;
       }
       // What a model wrote before it had a name of its own takes it now,
-      // so the deletions synced, which go by that name, reach it. One
-      // already under its own name is read there, from either listing.
+      // so the deletions synced, which go by that name, reach it.
       final own = _file(ownName);
       if (await own.exists()) {
         try {
           await entry.delete();
         } on FileSystemException {
-          // Held open by another reader: cleared another time.
+          // Moved by another reader, or held open by one: cleared later.
         }
-        continue;
+        // One the listing held is given under its own name; one another
+        // reader moved there since is given here, from the text in hand.
+        if (pass.listed.contains(ownName)) continue;
+      } else {
+        try {
+          await entry.rename(own.path);
+        } on FileSystemException {
+          // Moved by another reader first, or held open by one (Windows
+          // refuses to rename an open file) and moved another time: the
+          // text in hand is the transcript either way.
+        }
       }
-      try {
-        await entry.rename(own.path);
-      } on FileSystemException {
-        // Moved by another reader first, and met in the second listing;
-        // or held open by one (Windows refuses to rename an open file),
-        // and read where it is, to move another time.
-        if (!await entry.exists()) continue;
-      }
-      moved.add(ownName);
-      yield (transcript, size);
+      if (pass.given.add(ownName)) yield (transcript, size);
     }
   }
 

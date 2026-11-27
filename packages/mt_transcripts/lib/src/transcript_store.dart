@@ -194,7 +194,7 @@ class TranscriptStore {
   /// Removes every language kept for one clip, and any translation of it
   /// still under way.
   Future<void> remove(String canonicalUrl) async {
-    await for (final (file, raw) in _files(parts: true)) {
+    await for (final (file, raw) in _files(_Pass(), parts: true)) {
       if (_decode(raw)?.canonicalUrl == canonicalUrl) await _drop(file);
     }
   }
@@ -205,7 +205,7 @@ class TranscriptStore {
   /// was never shown as a transcript.
   Future<int> removeWhere(bool Function(Transcript t) test) async {
     var count = 0;
-    await for (final (file, raw) in _files(parts: true)) {
+    await for (final (file, raw) in _files(_Pass(), parts: true)) {
       final transcript = _decode(raw);
       if (transcript != null && test(transcript)) {
         await _drop(file);

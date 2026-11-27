@@ -129,7 +129,7 @@ void main() {
     // reads the folder, each of them moving older files to their own
     // names; one reader's move must not hide a file from another.
     final urls = [for (var i = 0; i < 300; i++) '$_url-$i'];
-    for (var round = 0; round < 3; round++) {
+    for (var round = 0; round < 6; round++) {
       if (store.root.existsSync()) store.root.deleteSync(recursive: true);
       store.root.createSync(recursive: true);
       for (final url in urls) {
@@ -145,6 +145,7 @@ void main() {
       }
       final everything = store.readAll().toList();
       final again = store.readAll().toList();
+      final third = store.readAll().toList();
       final one = store.readFor(urls[150]);
       final each = Future.wait([
         for (final url in urls.reversed)
@@ -153,6 +154,7 @@ void main() {
       expect((await each).where((t) => t == null), isEmpty);
       expect(await everything, hasLength(urls.length));
       expect(await again, hasLength(urls.length));
+      expect(await third, hasLength(urls.length));
       expect(await one, hasLength(1));
     }
   });
