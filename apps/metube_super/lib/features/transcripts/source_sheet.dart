@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mt_ai/mt_ai.dart' show hearingModelName;
 import 'package:mt_media/library.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
@@ -49,7 +50,7 @@ class SourceButton extends ConsumerWidget {
         ),
         iconAlignment: IconAlignment.end,
         icon: const MTIcon(MTIcons.chevronDown, size: 16),
-        label: Text(name),
+        label: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
     );
   }
@@ -155,7 +156,9 @@ class _SourceList extends StatelessWidget {
               title: Text(sourceName(l, t.source)),
               subtitle: t.model == null
                   ? null
-                  : Text(l.textSourceModel(t.model!)),
+                  : Text(
+                      l.textSourceModel(mtLtrRun(hearingModelName(t.model))),
+                    ),
               onTap: () => Navigator.pop(context, t),
             ),
           if (refetch) ...[

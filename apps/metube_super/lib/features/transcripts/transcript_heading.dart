@@ -125,7 +125,11 @@ class TranscriptHeading extends StatelessWidget {
               ),
             ),
             if (onSource case final picked?)
-              SourceButton(shown: shown, onPicked: picked),
+              // Yields to the line beside it at large text on a narrow
+              // phone, its name cut short rather than spilling out.
+              Flexible(
+                child: SourceButton(shown: shown, onPicked: picked),
+              ),
             if (hasQuery && matchCount > 0) ...[
               IconButton(
                 onPressed: () => onStep(-1),

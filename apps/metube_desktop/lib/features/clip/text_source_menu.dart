@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mt_ai/mt_ai.dart' show hearingModelName;
 import 'package:mt_media/library.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
@@ -85,7 +86,7 @@ class TextSourceButton extends ConsumerWidget {
             t,
             _isShown(t) ? MTIcons.check : null,
             sourceName(l, t.source),
-            note: t.model,
+            note: t.model == null ? null : hearingModelName(t.model),
           ),
       ],
       const EmberMenuEntry.divider(),

@@ -110,7 +110,7 @@ void main() {
     await tester.tap(find.byType(SourceButton));
     await settle();
     expect(find.text(l.textSourceTitle('English')), findsOneWidget);
-    expect(find.text(l.textSourceModel('medium')), findsOneWidget);
+    expect(find.text(l.textSourceModel(mtLtrRun('Medium'))), findsOneWidget);
     await tester.tap(find.text(l.transcriptsManageSpeech).last);
     await settle();
     expect(find.text('heard by a model'), findsOneWidget);
