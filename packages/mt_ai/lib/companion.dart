@@ -12,6 +12,7 @@ export 'src/link/look_tools.dart';
 export 'src/link/prepare_tools.dart';
 export 'src/link/save_tools.dart';
 export 'src/link/spoken_tools.dart';
+export 'src/link/style_tools.dart';
 export 'src/link/tool_answer.dart' show ToolAnswer;
 export 'src/mcp/companion_log.dart';
 export 'src/mcp/companion_server.dart' show companionVersion, serveOverStdio;

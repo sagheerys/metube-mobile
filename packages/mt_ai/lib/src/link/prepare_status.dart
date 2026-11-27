@@ -5,7 +5,7 @@ import 'library_snapshot.dart';
 enum PrepareState { waiting, working, ready, failed }
 
 /// The part of the work under way.
-enum PrepareStep { frames, screen, speech }
+enum PrepareStep { frames, screen, speech, style }
 
 /// What became of one kind of text while a clip was prepared.
 enum PreparePart {
@@ -68,6 +68,8 @@ class PrepareStatus {
     this.sheets = const [],
     this.speech,
     this.screen,
+    this.styleAsked = false,
+    this.style,
   });
 
   final String clip;
@@ -91,6 +93,13 @@ class PrepareStatus {
   final PreparePart? speech;
   final PreparePart? screen;
 
+  /// Whether the assistant asked for the clip's style card too.
+  final bool styleAsked;
+
+  /// What became of the style card: [PreparePart.done] when it was made,
+  /// [PreparePart.none] for a clip with no picture to measure.
+  final PreparePart? style;
+
   bool isExpired(DateTime now) =>
       expiresAt != null && !now.isBefore(expiresAt!);
 
@@ -105,6 +114,8 @@ class PrepareStatus {
     List<List<int>>? sheets,
     PreparePart? speech,
     PreparePart? screen,
+    bool? styleAsked,
+    PreparePart? style,
   }) => PrepareStatus(
     clip: clip,
     state: state ?? this.state,
@@ -118,6 +129,8 @@ class PrepareStatus {
     sheets: sheets ?? this.sheets,
     speech: speech ?? this.speech,
     screen: screen ?? this.screen,
+    styleAsked: styleAsked ?? this.styleAsked,
+    style: style ?? this.style,
   );
 
   static const schema = 1;
@@ -136,6 +149,8 @@ class PrepareStatus {
     if (sheets.isNotEmpty) 'sheets': sheets,
     if (speech case final s?) 'speech': s.name,
     if (screen case final s?) 'screen': s.name,
+    if (styleAsked) 'styleAsked': true,
+    if (style case final s?) 'style': s.name,
   };
 
   /// Null for anything Ember did not write: a newer schema, a missing or
@@ -164,6 +179,8 @@ class PrepareStatus {
       ],
       speech: _enum(PreparePart.values, raw['speech']),
       screen: _enum(PreparePart.values, raw['screen']),
+      styleAsked: raw['styleAsked'] == true,
+      style: _enum(PreparePart.values, raw['style']),
     );
   }
 

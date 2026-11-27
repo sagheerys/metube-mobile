@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'library_snapshot.dart';
 import 'prepare_status.dart';
+import 'style_card.dart';
 import 'whole_file.dart';
 
 /// The files the companion and Ember share to prepare clips, all inside
@@ -37,6 +38,13 @@ class PrepareFiles {
   File sheetOf(String clip, int index) =>
       File(_join([folderOf(clip).path, 'sheet_${_count(index)}.jpg']));
 
+  /// The clip's style card, kept with its frames and erased with them.
+  File styleOf(String clip) => File(_join([folderOf(clip).path, 'style.json']));
+
+  /// One burst of the style card: its frames as one picture.
+  File burstOf(String clip, int index) =>
+      File(_join([folderOf(clip).path, 'burst_${_count(index)}.jpg']));
+
   /// The clip a request file asks for, or null for any other name.
   static String? clipOfRequest(String fileName) {
     if (!fileName.endsWith('.json')) return null;
@@ -44,12 +52,39 @@ class PrepareFiles {
     return SnapshotClip.isClipId(id) ? id : null;
   }
 
-  /// Asks Ember to prepare [clip]. Asking again for the same clip
-  /// replaces the request rather than queueing a second one.
-  Future<void> request(String clip, DateTime now) => writeRequestWhole(
-    requestOf(clip),
-    jsonEncode({'clip': clip, 'at': now.toUtc().toIso8601String()}),
-  );
+  /// Asks Ember to prepare [clip], and with [style] to measure its style
+  /// too. Asking again for the same clip replaces the request rather than
+  /// queueing a second one.
+  Future<void> request(String clip, DateTime now, {bool style = false}) =>
+      writeRequestWhole(
+        requestOf(clip),
+        jsonEncode({
+          'clip': clip,
+          'at': now.toUtc().toIso8601String(),
+          if (style) 'style': true,
+        }),
+      );
+
+  Future<StyleCard?> readStyle(String clip) async {
+    final file = styleOf(clip);
+    try {
+      if (await file.length() > StyleLimits.maxCardBytes) return null;
+      return StyleCard.fromJson(jsonDecode(await file.readAsString()));
+    } on FileSystemException {
+      return null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// Written beside and moved over, as the status is.
+  Future<void> writeStyle(String clip, StyleCard card) async {
+    final file = styleOf(clip);
+    await file.parent.create(recursive: true);
+    final side = File('${file.path}.new');
+    await side.writeAsString(jsonEncode(card.toJson()), flush: true);
+    await side.rename(file.path);
+  }
 
   Future<PrepareStatus?> readStatus(String clip) async {
     final file = statusOf(clip);

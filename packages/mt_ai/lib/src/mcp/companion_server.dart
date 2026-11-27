@@ -17,6 +17,7 @@ import '../link/linked_library.dart';
 import '../link/prepare_tools.dart';
 import '../link/save_tools.dart';
 import '../link/spoken_tools.dart';
+import '../link/style_tools.dart';
 import '../link/tool_answer.dart';
 import 'companion_log.dart';
 import 'tool_catalog.dart';
@@ -153,7 +154,11 @@ Future<ToolAnswer> _answer(
         text('clip') ?? '',
         atSec: number('at_sec') ?? 0,
       ),
-      Tools.prepare => await tools.prepareClip(text('clip') ?? ''),
+      Tools.prepare => await tools.prepareClip(
+        text('clip') ?? '',
+        style: a['study_style'] == true,
+      ),
+      Tools.styleCard => await tools.styleCard(text('clip') ?? ''),
       Tools.frames => await tools.frames(
         text('clip') ?? '',
         page: number('page') ?? 1,

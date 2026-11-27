@@ -111,6 +111,7 @@ void main() {
         'metube_open_clip',
         'metube_prepare_clip',
         'metube_get_frames',
+        'metube_get_style_card',
       ],
     );
     expect(init['result']['instructions'], contains('metube_open_clip'));

@@ -263,7 +263,7 @@ void main() {
     await w.close();
   });
 
-  test('the catalog is fixed: twelve tools, prefixed, closed schemas', () {
+  test('the catalog is fixed: thirteen tools, prefixed, closed schemas', () {
     expect(catalog.map((t) => t.name), [
       Tools.overview,
       Tools.findClips,
@@ -274,6 +274,7 @@ void main() {
       Tools.open,
       Tools.prepare,
       Tools.frames,
+      Tools.styleCard,
       Tools.tagClips,
       Tools.makePlaylist,
       Tools.saveSummary,

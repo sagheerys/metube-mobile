@@ -16,7 +16,9 @@ import 'tool_answer.dart';
 /// it checks the switch and the scope again before doing anything.
 extension PrepareTools on LibraryTools {
   /// Asks Ember to prepare [id], or says where an earlier request stands.
-  Future<ToolAnswer> prepareClip(String id) async {
+  /// With [style], its style card is measured too, and a clip prepared
+  /// before without one is asked for again.
+  Future<ToolAnswer> prepareClip(String id, {bool style = false}) async {
     final snap = await library.snapshot();
     final clip = SnapshotClip.isClipId(id) ? snap.clip(id) : null;
     if (clip == null) return ToolAnswer.notInScope;
@@ -31,9 +33,11 @@ extension PrepareTools on LibraryTools {
         PrepareState.waiting || PrepareState.working => alive,
         PrepareState.failed => false,
       };
-      if (under) return _where(clip, known);
+      // A style card asked for now, and not before, is new work.
+      final styleNew = style && !known.styleAsked && known.style == null;
+      if (under && !styleNew) return _where(clip, known);
     }
-    await files.request(id, now);
+    await files.request(id, now, style: style);
     if (!alive) return _emberClosed;
     final until = now.add(waitForEmber);
     PrepareStatus? latest;
@@ -182,10 +186,12 @@ extension PrepareTools on LibraryTools {
       'frames_erased_at': ?s.expiresAt?.toIso8601String(),
       'spoken': _partNote(s.speech, spoken: true),
       'screen': _partNote(s.screen, spoken: false),
+      if (s.styleAsked) 'style_card': _styleNote(s.style),
       'next':
           'Call metube_get_frames to see the frames, page by page, and '
           'metube_get_transcript with text "spoken" and "screen" to read '
-          'what was said and what was written.',
+          'what was said and what was written.'
+          '${s.style == PreparePart.done ? ' Call metube_get_style_card for how it is cut, spoken and coloured.' : ''}',
     }),
     PrepareState.failed => ToolAnswer.error(_failure(s.failure)),
     _ => ToolAnswer.data(ToolAnswer.sourceLibrary, {
@@ -195,6 +201,7 @@ extension PrepareTools on LibraryTools {
       'step': switch (s.step) {
         PrepareStep.screen => 'reading what is written on screen',
         PrepareStep.speech => 'transcribing the speech',
+        PrepareStep.style => 'measuring its style',
         _ => 'taking frames',
       },
       'percent': s.percent,
@@ -228,6 +235,13 @@ extension PrepareTools on LibraryTools {
           spoken ? 'transcribing failed' : 'reading the screen failed',
         null => 'not tried',
       };
+
+  static String _styleNote(PreparePart? part) => switch (part) {
+    PreparePart.done => 'measured',
+    PreparePart.none => 'none: the clip has no picture',
+    PreparePart.failed => 'measuring failed',
+    _ => 'not measured',
+  };
 
   static String _failure(PrepareFailure? f) => switch (f) {
     PrepareFailure.noSource =>

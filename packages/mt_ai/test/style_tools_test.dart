@@ -1,0 +1,185 @@
+import 'dart:convert';
+
+import 'package:mt_ai/companion.dart';
+import 'package:mt_ai/mt_ai.dart';
+import 'package:test/test.dart';
+
+import 'support/fixture.dart';
+
+Map<String, dynamic> body(ToolAnswer a) {
+  expect(a.isError, isFalse, reason: a.text);
+  return jsonDecode(a.text) as Map<String, dynamic>;
+}
+
+const _card = StyleCard(
+  lengthMs: 43000,
+  changes: [1600, 3200, 20000],
+  bursts: [
+    [0, 200, 400, 600, 800, 1000],
+    [1100, 1300, 1500, 1700, 1900, 2100],
+  ],
+  words: StyleWords(perSecond: 2.8, perWord: false),
+  screen: StyleScreen(withText: 31, of: 48),
+  colours: [StyleColour(rgb: 0x1E1A17, percent: 34)],
+  silencePercent: 3,
+  speechPercent: 88,
+);
+
+void main() {
+  late LibraryFixture f;
+  late PrepareFiles files;
+  final backups = clipIdFor(backupsUrl);
+  final later = DateTime.now().toUtc().add(const Duration(hours: 20));
+
+  LibraryTools tools() => LibraryTools(
+    LinkedLibrary(f.dir),
+    clock: () => DateTime.now().toUtc(),
+    waitForEmber: Duration.zero,
+  );
+
+  Future<void> share() async {
+    final old = LibrarySnapshot.decode(f.snapshotFile.readAsStringSync())!;
+    await f.writeSnapshot(
+      LibrarySnapshot(
+        writtenAt: old.writtenAt,
+        prepare: true,
+        clips: old.clips,
+      ),
+    );
+  }
+
+  Future<void> studied({PreparePart part = PreparePart.done}) async {
+    await writePrepared(
+      f.dir,
+      backups,
+      expiresAt: later,
+      styleAsked: true,
+      style: part,
+    );
+    if (part != PreparePart.done) return;
+    await files.writeStyle(backups, _card);
+    for (var i = 0; i < _card.bursts.length; i++) {
+      await files.burstOf(backups, i).writeAsBytes(jpegBytes);
+    }
+  }
+
+  bool askedForStyle() =>
+      jsonDecode(files.requestOf(backups).readAsStringSync())['style'] == true;
+
+  setUp(() async {
+    f = await sampleLibrary();
+    files = PrepareFiles(f.dir);
+    await share();
+  });
+  tearDown(() => f.dispose());
+
+  group('asking for a style card', () {
+    test(
+      '**the guard**: study_style rides in the request Ember reads',
+      () async {
+        await tools().prepareClip(backups, style: true);
+        expect(askedForStyle(), isTrue);
+      },
+    );
+
+    test('**the guard**: a clip prepared without a card is asked for again, '
+        'not answered from its old preparing', () async {
+      await files.markAlive(DateTime.now().toUtc());
+      await writePrepared(f.dir, backups, expiresAt: later);
+
+      final plain = body(await tools().prepareClip(backups));
+      expect(plain['state'], 'ready');
+      expect(files.requestOf(backups).existsSync(), isFalse);
+
+      final styled = body(await tools().prepareClip(backups, style: true));
+      expect(styled['state'], 'asked');
+      expect(askedForStyle(), isTrue);
+    });
+
+    test('a card already asked for is not asked for twice', () async {
+      await files.markAlive(DateTime.now().toUtc());
+      await studied();
+      final b = body(await tools().prepareClip(backups, style: true));
+      expect(b['state'], 'ready');
+      expect(b['style_card'], 'measured');
+      expect(b['next'], contains('metube_get_style_card'));
+      expect(files.requestOf(backups).existsSync(), isFalse);
+    });
+  });
+
+  group('the card', () {
+    test('**the guard**: facts in seconds, the bursts as pictures, and no '
+        'word of music', () async {
+      await studied();
+      final a = await tools().styleCard(backups);
+      final b = body(a);
+      expect(a.pictures, hasLength(2));
+      expect(b['scene_changes_at_sec'], [1.6, 3.2, 20.0]);
+      expect(b['scenes'], 4);
+      expect(b['shortest_scene_sec'], 1.6);
+      expect(b['longest_scene_sec'], 23.0);
+      expect(b['words_per_second'], 2.8);
+      expect(b['word_timing'], contains('only each line'));
+      expect(b['writing_on_screen'], '31 of 48 frames');
+      expect(b['main_colours'], [
+        {'colour': '#1E1A17', 'percent': 34},
+      ]);
+      expect(b['silence_percent'], 3);
+      expect(b['sound_note'], contains('are not measured'));
+      expect(
+        b.keys.where((k) => k.contains('beat') || k.contains('music')),
+        isEmpty,
+      );
+    });
+
+    test('a clip never studied says how to ask for it', () async {
+      await writePrepared(f.dir, backups, expiresAt: later);
+      final a = await tools().styleCard(backups);
+      expect(a.isError, isTrue);
+      expect(a.text, contains('study_style true'));
+    });
+
+    test('a sound-only clip has no card, and says so', () async {
+      await studied(part: PreparePart.none);
+      final a = await tools().styleCard(backups);
+      expect(a.text, contains('sound only'));
+    });
+
+    test('**the guard**: past its day the card is erased with the frames, '
+        'even before Ember cleans up', () async {
+      await studied();
+      await writePrepared(
+        f.dir,
+        backups,
+        expiresAt: DateTime.now().toUtc().subtract(const Duration(minutes: 1)),
+        styleAsked: true,
+        style: PreparePart.done,
+      );
+      final a = await tools().styleCard(backups);
+      expect(a.isError, isTrue);
+      expect(a.text, contains('erased'));
+    });
+
+    test('a missing burst picture is told as erased, not sent half', () async {
+      await studied();
+      await files.burstOf(backups, 1).delete();
+      expect((await tools().styleCard(backups)).text, contains('erased'));
+    });
+
+    test('with preparing off, the card is not given', () async {
+      await studied();
+      final old = LibrarySnapshot.decode(f.snapshotFile.readAsStringSync())!;
+      await f.writeSnapshot(
+        LibrarySnapshot(
+          writtenAt: old.writtenAt,
+          prepare: false,
+          clips: old.clips,
+        ),
+      );
+      expect(
+        (await tools().styleCard(backups)).text,
+        contains('Allow preparing'),
+      );
+    });
+  });
+}
