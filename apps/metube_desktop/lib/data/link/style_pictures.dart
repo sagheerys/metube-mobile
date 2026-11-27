@@ -22,9 +22,7 @@ Future<int> writeBursts(
     for (final (i, burst) in bursts.indexed) {
       final frames = <(int, img.Image)>[];
       for (final ms in burst) {
-        final file = File(
-          '$from${Platform.pathSeparator}${'$ms'.padLeft(9, '0')}.jpg',
-        );
+        final file = File('$from\\${'$ms'.padLeft(9, '0')}.jpg');
         if (!file.existsSync()) continue;
         final picture = img.decodeJpg(file.readAsBytesSync());
         // Shrunk as each is read: six 4K frames held at once take 200 MB.
