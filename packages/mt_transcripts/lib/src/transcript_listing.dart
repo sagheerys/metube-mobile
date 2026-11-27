@@ -105,10 +105,9 @@ extension _Listing on TranscriptStore {
   }
 
   /// The names [t] may have had before its own.
-  Iterable<String> _olderNames(Transcript t) =>
-      TranscriptStore.namesFor(
-        t.canonicalUrl,
-        t.language,
-        source: t.source,
-      ).skip(1);
+  Iterable<String> _olderNames(Transcript t) => TranscriptStore.namesFor(
+    t.canonicalUrl,
+    t.language,
+    source: t.source,
+  ).skip(1);
 }

@@ -162,10 +162,7 @@ void main() {
     expect(find.text(l.textSourceRefetch), findsOneWidget);
     // One of this computer's speech models, by its name in the app, not
     // its file's id.
-    expect(
-      find.text(speechModelName(l, SpeechModel.accurate)),
-      findsOneWidget,
-    );
+    expect(find.text(speechModelName(l, SpeechModel.accurate)), findsOneWidget);
     await tester.tap(find.text(l.transcriptsManageSpeech));
     await settle();
     final chosen = await tester.runAsync(

@@ -129,9 +129,7 @@ void main() {
     });
 
     testWidgets('**the guard**: a short hint leaves its room to the label '
-        'beside it, which is not cut while room is left empty', (
-      tester,
-    ) async {
+        'beside it, which is not cut while room is left empty', (tester) async {
       ShellHarness.useWindow(tester, const Size(1440, 900));
       await tester.pumpWidget(
         MaterialApp(

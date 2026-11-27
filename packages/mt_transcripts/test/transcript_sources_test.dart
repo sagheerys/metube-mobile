@@ -140,9 +140,8 @@ void main() {
           fetchedAt: DateTime.utc(2026, 11, 20),
           segments: const [],
         );
-        File(
-          '${store.root.path}/${_plainName(url, 'en')}',
-        ).writeAsStringSync(jsonEncode(heard.toJson()));
+        File('${store.root.path}/${_plainName(url, 'en')}')
+            .writeAsStringSync(jsonEncode(heard.toJson()));
       }
       final everything = store.readAll().toList();
       final again = store.readAll().toList();
