@@ -25,24 +25,40 @@ class SubtitleStyleChoices extends StatelessWidget {
     return ListenableBuilder(
       listenable: Listenable.merge([prefs.size, prefs.background]),
       builder: (context, _) {
-        final size = SegmentedButton<int>(
-          segments: [
-            ButtonSegment(value: 0, label: Text(l10n.subtitlesSizeSmall)),
-            ButtonSegment(value: 1, label: Text(l10n.subtitlesSizeMedium)),
-            ButtonSegment(value: 2, label: Text(l10n.subtitlesSizeLarge)),
-          ],
-          selected: {prefs.size.value},
-          onSelectionChanged: (selection) => prefs.size.value = selection.first,
+        final size = MTSettingFlash(
+          id: 'tr.size',
+          child: SegmentedButton<int>(
+            segments: [
+              ButtonSegment(value: 0, label: Text(l10n.subtitlesSizeSmall)),
+              ButtonSegment(value: 1, label: Text(l10n.subtitlesSizeMedium)),
+              ButtonSegment(value: 2, label: Text(l10n.subtitlesSizeLarge)),
+            ],
+            selected: {prefs.size.value},
+            onSelectionChanged: (selection) =>
+                prefs.size.value = selection.first,
+          ),
         );
-        final background = SegmentedButton<int>(
-          segments: [
-            ButtonSegment(value: 0, label: Text(l10n.subtitlesBackgroundSolid)),
-            ButtonSegment(value: 1, label: Text(l10n.subtitlesBackgroundFaint)),
-            ButtonSegment(value: 2, label: Text(l10n.subtitlesBackgroundNone)),
-          ],
-          selected: {prefs.background.value},
-          onSelectionChanged: (selection) =>
-              prefs.background.value = selection.first,
+        final background = MTSettingFlash(
+          id: 'tr.background',
+          child: SegmentedButton<int>(
+            segments: [
+              ButtonSegment(
+                value: 0,
+                label: Text(l10n.subtitlesBackgroundSolid),
+              ),
+              ButtonSegment(
+                value: 1,
+                label: Text(l10n.subtitlesBackgroundFaint),
+              ),
+              ButtonSegment(
+                value: 2,
+                label: Text(l10n.subtitlesBackgroundNone),
+              ),
+            ],
+            selected: {prefs.background.value},
+            onSelectionChanged: (selection) =>
+                prefs.background.value = selection.first,
+          ),
         );
         if (compact) {
           TableRow row(String label, Widget choices) => TableRow(

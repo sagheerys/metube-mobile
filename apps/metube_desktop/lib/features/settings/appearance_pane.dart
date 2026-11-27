@@ -36,6 +36,7 @@ class AppearancePane extends ConsumerWidget {
       children: [
         ChoiceGroup(
           title: l.theme,
+          searchId: 'look.theme',
           children: [
             EmberSegments(
               items: [
@@ -55,6 +56,7 @@ class AppearancePane extends ConsumerWidget {
         ),
         ChoiceGroup(
           title: l.language,
+          searchId: 'look.language',
           hint: look.locale == null ? l.desktopLanguageSystemHint : null,
           children: [
             EmberSegments(
@@ -76,6 +78,7 @@ class AppearancePane extends ConsumerWidget {
         ),
         ChoiceGroup(
           title: l.desktopUiSize,
+          searchId: 'look.size',
           // Why a size is faded, said in the line itself and not only in a
           // tooltip; then the keys, each read left to right in Arabic too.
           hint: [
@@ -220,14 +223,26 @@ class ChoiceGroup extends StatelessWidget {
     required this.title,
     required this.children,
     this.hint,
+    this.searchId,
   });
 
   final String title;
   final String? hint;
   final List<Widget> children;
 
+  /// As [SettingLine.searchId].
+  final String? searchId;
+
   @override
   Widget build(BuildContext context) {
+    final group = _group(context);
+    final id = searchId;
+    return id == null || id.isEmpty
+        ? group
+        : MTSettingFlash(id: id, child: group);
+  }
+
+  Widget _group(BuildContext context) {
     final p = MTThemeX.of(context).palette;
     final text = Theme.of(context).textTheme;
     return Padding(

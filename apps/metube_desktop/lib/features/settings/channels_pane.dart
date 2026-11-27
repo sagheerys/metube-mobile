@@ -29,6 +29,7 @@ class SubscriptionsPane extends ConsumerWidget {
             ChannelsState(supported: false) => l.subscriptionsUnsupported,
             _ => l.settingsValueChannels(count ?? 0),
           },
+          searchId: 'subs.channels',
           hint: l.subscriptionsSubtitle,
           trailing: MTLinkButton(
             label: l.desktopOpenChannels,
@@ -37,6 +38,7 @@ class SubscriptionsPane extends ConsumerWidget {
         ),
         SwitchLine(
           title: l.notifyArrivals,
+          searchId: 'subs.notify',
           hint: l.desktopNotifyArrivalsHint,
           value: ref.watch(notifyArrivalsProvider),
           onChanged: (on) =>

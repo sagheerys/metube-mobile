@@ -85,6 +85,10 @@ abstract final class MTMotion {
   /// faster than it came in.
   static const Duration leave = Duration(milliseconds: 200);
 
+  /// How long a setting found by a search stays lit on its page: long
+  /// enough to find it with the eye, short enough not to look selected.
+  static const Duration found = Duration(seconds: 2);
+
   /// How small the page underneath gets while another is pushed over it,
   /// and the size a dialog grows from.
   static const double recede = 0.96;

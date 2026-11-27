@@ -185,7 +185,7 @@ List<SettingsGroupOf> settingsGroups(BuildContext context, WidgetRef ref) {
         ),
       ],
       // One place stops it all.
-      trailing: const AiGroupSwitch(),
+      trailing: const MTSettingFlash(id: 'ai.stopAll', child: AiGroupSwitch()),
     ),
   ];
 }

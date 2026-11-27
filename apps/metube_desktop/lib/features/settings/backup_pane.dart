@@ -59,6 +59,7 @@ class _BackupPaneState extends ConsumerState<BackupPane> {
       children: [
         SettingLine(
           title: l.desktopImportFromPhone,
+          searchId: 'bk.import',
           hint: l.desktopImportHint,
           trailing: MTLinkButton(
             label: l.desktopSetupChooseFile,
@@ -67,6 +68,7 @@ class _BackupPaneState extends ConsumerState<BackupPane> {
         ),
         SettingLine(
           title: l.desktopExportForPhone,
+          searchId: 'bk.export',
           hint: l.desktopExportForPhoneHint,
           trailing: MTLinkButton(
             label: l.desktopExportForPhone,
@@ -76,6 +78,7 @@ class _BackupPaneState extends ConsumerState<BackupPane> {
         const SizedBox(height: MTSpace.lg),
         SettingLine(
           title: l.settingsBackup,
+          searchId: 'bk.now',
           hint: l.desktopBackupHint,
           trailing: MTLinkButton(
             label: l.desktopBackUpNow,
@@ -98,6 +101,7 @@ class _BackupPaneState extends ConsumerState<BackupPane> {
                 for (final file in files)
                   SettingLine(
                     title: mtTimeAgo(context, file.at),
+                    searchId: SettingLine.unlisted,
                     hint: mtFormatSize(file.sizeBytes),
                     trailing: MTLinkButton(
                       label: l.desktopRestore,

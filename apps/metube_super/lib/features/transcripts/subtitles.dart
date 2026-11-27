@@ -239,22 +239,28 @@ class SubtitleSettings extends ConsumerWidget {
         children: [
           const SizedBox(height: MTSpace.md),
           Text(l10n.subtitles, style: text.titleSmall),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.subtitlesShow, style: text.bodyMedium),
-            subtitle: Text(l10n.subtitlesShowHelp, style: text.bodySmall),
-            value: prefs.shown.value,
-            onChanged: (on) => prefs.shown.value = on,
+          MTSettingFlash(
+            id: 'tr.show',
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.subtitlesShow, style: text.bodyMedium),
+              subtitle: Text(l10n.subtitlesShowHelp, style: text.bodySmall),
+              value: prefs.shown.value,
+              onChanged: (on) => prefs.shown.value = on,
+            ),
           ),
           SubtitleStyleChoices(prefs: prefs),
           const SizedBox(height: MTSpace.xs),
           Text(l10n.subtitlesStyleTip, style: text.bodySmall),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.subtitlesInShorts, style: text.bodyMedium),
-            subtitle: Text(l10n.subtitlesInShortsHelp, style: text.bodySmall),
-            value: prefs.inShorts.value,
-            onChanged: (on) => prefs.inShorts.value = on,
+          MTSettingFlash(
+            id: 'tr.shorts',
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.subtitlesInShorts, style: text.bodyMedium),
+              subtitle: Text(l10n.subtitlesInShortsHelp, style: text.bodySmall),
+              value: prefs.inShorts.value,
+              onChanged: (on) => prefs.inShorts.value = on,
+            ),
           ),
         ],
       ),

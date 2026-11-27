@@ -112,36 +112,45 @@ class PrivacyScreen extends ConsumerWidget {
           ProviderCard(
             title: l.aiProviderSentLog,
             children: [
-              ProviderRow(title: l.aiSentHintPhone),
+              MTSettingFlash(
+                id: MTSettingFlash.unlisted,
+                child: ProviderRow(title: l.aiSentHintPhone),
+              ),
               ...sentRows(context, ref, limit: sentShown),
               // Nothing sent, nothing more to open and no failure to explain.
               if (ref.watch(aiSentProvider).valueOrNull?.isNotEmpty ?? false)
-                ProviderRow(
-                  title: l.aiSentAll,
-                  hint: l.aiSentFoot,
-                  onTap: () => unawaited(openFullLog(context)),
+                MTSettingFlash(
+                  id: 'priv.sent',
+                  child: ProviderRow(
+                    title: l.aiSentAll,
+                    hint: l.aiSentFoot,
+                    onTap: () => unawaited(openFullLog(context)),
+                  ),
                 ),
             ],
           ),
           ProviderCard(
             title: l.aiMadeTitle,
             children: [
-              ProviderRow(
-                title: l.aiEraseRow,
-                value: made == null
-                    ? null
-                    : lines.isEmpty
-                    ? l.aiMadeNothing
-                    : lines.join(' · '),
-                hint: l.aiEraseHint,
-                // Nothing to erase, nothing to press. It asks before it
-                // erases.
-                trailing: lines.isEmpty
-                    ? null
-                    : MTIcon(MTIcons.trash, size: 20, color: p.err),
-                onTap: lines.isEmpty
-                    ? null
-                    : () => unawaited(eraseWithConfirm(context, ref)),
+              MTSettingFlash(
+                id: 'priv.erase',
+                child: ProviderRow(
+                  title: l.aiEraseRow,
+                  value: made == null
+                      ? null
+                      : lines.isEmpty
+                      ? l.aiMadeNothing
+                      : lines.join(' · '),
+                  hint: l.aiEraseHint,
+                  // Nothing to erase, nothing to press. It asks before it
+                  // erases.
+                  trailing: lines.isEmpty
+                      ? null
+                      : MTIcon(MTIcons.trash, size: 20, color: p.err),
+                  onTap: lines.isEmpty
+                      ? null
+                      : () => unawaited(eraseWithConfirm(context, ref)),
+                ),
               ),
             ],
           ),
@@ -153,7 +162,10 @@ class PrivacyScreen extends ConsumerWidget {
                 l.aiUnprotectedProviderPhone,
                 l.aiUnprotectedNetwork,
               ])
-                ProviderRow(title: line),
+                MTSettingFlash(
+                  id: MTSettingFlash.unlisted,
+                  child: ProviderRow(title: line),
+                ),
             ],
           ),
         ],
@@ -176,12 +188,15 @@ class _PrivateCard extends ConsumerWidget {
     return ProviderCard(
       title: l.aiPrivateTitle,
       children: [
-        ProviderRow(
-          title: l.aiPrivateHintPhone,
-          hint: list.isEmpty
-              ? l.aiPrivateNone
-              : '${l.aiPrivateCount(privateCount(items, list))} '
-                    '${l.aiPrivateSyncs}',
+        MTSettingFlash(
+          id: 'priv.private',
+          child: ProviderRow(
+            title: l.aiPrivateHintPhone,
+            hint: list.isEmpty
+                ? l.aiPrivateNone
+                : '${l.aiPrivateCount(privateCount(items, list))} '
+                      '${l.aiPrivateSyncs}',
+          ),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(

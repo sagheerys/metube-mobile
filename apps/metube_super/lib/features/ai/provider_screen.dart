@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 
 import 'ai_failure_text.dart';
 import 'privacy_screen.dart' show AiOffBanner;
+import '../settings/search/settings_state.dart';
 import '../settings/settings_sections.dart';
 import 'auto_tags_data.dart';
 import 'auto_tags_screen.dart';
@@ -20,6 +21,7 @@ import 'provider_limits.dart';
 import 'provider_none.dart';
 import 'provider_parts.dart';
 import 'provider_sheets.dart';
+import 'provider_usage.dart';
 import 'provider_wizard.dart';
 
 /// "Provider" on the phone: the service the app's own buttons send to,
@@ -105,6 +107,27 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
   /// pane's place beside the settings list on a tablet.
   String? _page;
 
+  @override
+  void initState() {
+    super.initState();
+    SettingsSubPage.wanted.addListener(_asked);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _asked());
+  }
+
+  @override
+  void dispose() {
+    SettingsSubPage.wanted.removeListener(_asked);
+    super.dispose();
+  }
+
+  /// A search on a tablet asked for one of this pane's pages.
+  void _asked() {
+    if (!mounted) return;
+    for (final page in const ['autoTags', 'translation', 'summary']) {
+      if (SettingsSubPage.take(page)) setState(() => _page = page);
+    }
+  }
+
   /// Beside the list, a feature's page takes this one's place with an
   /// arrow back; on a phone it is a page of its own.
   void _open(String page) {
@@ -164,71 +187,84 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
         const AiOffBanner(),
         ProviderCard(
           children: [
-            ProviderRow(
-              title: l.aiProviderRowProvider,
-              value: mtMetaLine([
-                t.custom ? s.endpoint.host : t.name,
-                s.address,
-              ]),
-              onTap: () => unawaited(_change()),
-            ),
-            ProviderRow(
-              title: l.aiProviderRowKey,
-              value: state.keySaved
-                  ? l.aiProviderKeySavedPhone(added)
-                  : state.missingKey
-                  ? l.aiProviderKeyMissing
-                  : l.aiProviderKeyNone,
-              hint: state.keySaved
-                  ? l.aiProviderKeyHint
-                  : state.missingKey
-                  ? l.aiProviderKeyMissingHint
-                  : l.aiProviderKeyNoneHint,
-              onTap: () =>
-                  unawaited(state.keySaved ? _keyActions(t) : _replaceKey()),
-            ),
-            ProviderRow(
-              title: l.aiProviderRowTest,
-              value: _testing
-                  ? l.aiProviderTesting
-                  : check == null
-                  ? l.aiProviderTestNever
-                  : check.passed
-                  ? l.aiProviderTestPassed(mtTimeAgo(context, check.at))
-                  : l.aiProviderTestFailed(mtTimeAgo(context, check.at)),
-              hint: _testing && local
-                  ? l.aiProviderTestLoading
-                  : failure != null
-                  ? aiFailureTextFor(l, failure, local: local)
-                  : check != null && check.passed
-                  ? local
-                        ? l.aiProviderCheckSummaryLocal(check.models)
-                        : l.aiProviderCheckSummary(check.models)
-                  : null,
-              hintColor: failure != null ? p.err : null,
-              // Tested at the tap; its mark turns while it runs.
-              trailing: _testing
-                  ? const SizedBox.square(
-                      dimension: 20,
-                      child: MTSpinner(size: 18),
-                    )
-                  : MTIcon(MTIcons.refresh, size: 20, color: p.ink2),
-              onTap: _testing
-                  ? null
-                  : () => unawaited(state.missingKey ? _replaceKey() : _test()),
-            ),
-            ProviderRow(
-              title: l.aiProviderLocalOnly,
-              hint: s.localOnly && local
-                  ? l.aiProviderLocalOnlyOn
-                  : l.aiProviderLocalOnlyHint,
-              trailing: Switch(
-                value: s.localOnly,
-                onChanged: (on) =>
-                    unawaited(_c.change((x) => x.copyWith(localOnly: on))),
+            MTSettingFlash(
+              id: 'ai.provider',
+              child: ProviderRow(
+                title: l.aiProviderRowProvider,
+                value: mtMetaLine([
+                  t.custom ? s.endpoint.host : t.name,
+                  s.address,
+                ]),
+                onTap: () => unawaited(_change()),
               ),
-              onTap: () => unawaited(
-                _c.change((x) => x.copyWith(localOnly: !s.localOnly)),
+            ),
+            MTSettingFlash(
+              id: 'ai.key',
+              child: ProviderRow(
+                title: l.aiProviderRowKey,
+                value: state.keySaved
+                    ? l.aiProviderKeySavedPhone(added)
+                    : state.missingKey
+                    ? l.aiProviderKeyMissing
+                    : l.aiProviderKeyNone,
+                hint: state.keySaved
+                    ? l.aiProviderKeyHint
+                    : state.missingKey
+                    ? l.aiProviderKeyMissingHint
+                    : l.aiProviderKeyNoneHint,
+                onTap: () =>
+                    unawaited(state.keySaved ? _keyActions(t) : _replaceKey()),
+              ),
+            ),
+            MTSettingFlash(
+              id: 'ai.test',
+              child: ProviderRow(
+                title: l.aiProviderRowTest,
+                value: _testing
+                    ? l.aiProviderTesting
+                    : check == null
+                    ? l.aiProviderTestNever
+                    : check.passed
+                    ? l.aiProviderTestPassed(mtTimeAgo(context, check.at))
+                    : l.aiProviderTestFailed(mtTimeAgo(context, check.at)),
+                hint: _testing && local
+                    ? l.aiProviderTestLoading
+                    : failure != null
+                    ? aiFailureTextFor(l, failure, local: local)
+                    : check != null && check.passed
+                    ? local
+                          ? l.aiProviderCheckSummaryLocal(check.models)
+                          : l.aiProviderCheckSummary(check.models)
+                    : null,
+                hintColor: failure != null ? p.err : null,
+                // Tested at the tap; its mark turns while it runs.
+                trailing: _testing
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: MTSpinner(size: 18),
+                      )
+                    : MTIcon(MTIcons.refresh, size: 20, color: p.ink2),
+                onTap: _testing
+                    ? null
+                    : () =>
+                          unawaited(state.missingKey ? _replaceKey() : _test()),
+              ),
+            ),
+            MTSettingFlash(
+              id: 'ai.local',
+              child: ProviderRow(
+                title: l.aiProviderLocalOnly,
+                hint: s.localOnly && local
+                    ? l.aiProviderLocalOnlyOn
+                    : l.aiProviderLocalOnlyHint,
+                trailing: Switch(
+                  value: s.localOnly,
+                  onChanged: (on) =>
+                      unawaited(_c.change((x) => x.copyWith(localOnly: on))),
+                ),
+                onTap: () => unawaited(
+                  _c.change((x) => x.copyWith(localOnly: !s.localOnly)),
+                ),
               ),
             ),
           ],
@@ -237,44 +273,50 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
           title: l.aiProviderSectionTasks,
           children: [
             for (final task in AiTask.values)
-              ProviderRow(
-                title: taskName(l, task),
-                value: task == AiTask.tags
-                    ? mtMetaLine([
-                        s.models[task] ?? l.aiProviderNoModel,
-                        if (ref.watch(autoTagsHereProvider).valueOrNull ??
-                            false)
-                          l.autoTagsOnValue
-                        else
-                          l.autoTagsOffValue,
-                      ])
-                    : modelValue(l, s.models[task]),
-                onTap: () => _open(_pageOf(task)),
+              MTSettingFlash(
+                id: MTSettingFlash.unlisted,
+                child: ProviderRow(
+                  title: taskName(l, task),
+                  value: task == AiTask.tags
+                      ? mtMetaLine([
+                          s.models[task] ?? l.aiProviderNoModel,
+                          if (ref.watch(autoTagsHereProvider).valueOrNull ??
+                              false)
+                            l.autoTagsOnValue
+                          else
+                            l.autoTagsOffValue,
+                        ])
+                      : modelValue(l, s.models[task]),
+                  onTap: () => _open(_pageOf(task)),
+                ),
               ),
             if (local)
-              ProviderRow(
-                title: l.aiProviderContext,
-                value: l.aiProviderContextValue(
-                  s.contextTokens ?? AiProviderSettings.localContextDefault,
-                ),
-                hint: l.aiProviderContextHint,
-                onTap: () => unawaited(
-                  _editTokens(
-                    title: l.aiContextTitle,
-                    field: l.aiContextField,
-                    current: s.contextTokens,
-                    save: (n) async {
-                      if (n != null) {
-                        await _c.change((x) => x.copyWith(contextTokens: n));
-                      }
-                    },
+              MTSettingFlash(
+                id: 'ai.context',
+                child: ProviderRow(
+                  title: l.aiProviderContext,
+                  value: l.aiProviderContextValue(
+                    s.contextTokens ?? AiProviderSettings.localContextDefault,
+                  ),
+                  hint: l.aiProviderContextHint,
+                  onTap: () => unawaited(
+                    _editTokens(
+                      title: l.aiContextTitle,
+                      field: l.aiContextField,
+                      current: s.contextTokens,
+                      save: (n) async {
+                        if (n != null) {
+                          await _c.change((x) => x.copyWith(contextTokens: n));
+                        }
+                      },
+                    ),
                   ),
                 ),
               ),
           ],
         ),
         const HearCard(),
-        _Usage(
+        ProviderUsage(
           state: state,
           onCap: (current) => _editTokens(
             title: l.aiCapTitle,
@@ -296,85 +338,15 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
         ),
         ProviderCard(
           children: [
-            ProviderRow(
-              title: l.aiProviderSentLog,
-              onTap: () => unawaited(showSentLog(context)),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-/// This month on this phone, and the cap.
-class _Usage extends ConsumerWidget {
-  const _Usage({required this.state, required this.onCap});
-
-  final AiProviderState state;
-  final Future<void> Function(int? current) onCap;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.mtl;
-    final local = state.settings!.local;
-    final month = ref.watch(aiUsageProvider).valueOrNull;
-    final total = month?.total.tokens ?? 0;
-    final cap = state.budget.tokens;
-    final used = month == null
-        ? null
-        : AiLedger.used(month, state.budget, state.prices);
-    final amount = month == null
-        ? null
-        : AiLedger.amountOf(month, state.prices);
-    final hint = local
-        ? l.aiProviderUsageLocal
-        : amount != null && total > 0
-        ? l.aiProviderUsageAmount(mtLtrRun('\$${amount.toStringAsFixed(2)}'))
-        : null;
-    return ProviderCard(
-      title: l.aiProviderSectionUsage,
-      children: [
-        // The month, its bar and its warning read as one entry: the card
-        // draws a divider between children, and one between a figure and
-        // its own bar split them (two in a row while the warning was empty).
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ProviderRow(
-              title: l.aiProviderThisMonthPhone,
-              value: cap != null && !local
-                  ? l.aiProviderUsedOfCap(
-                      groupedTokens(total),
-                      groupedTokens(cap),
-                    )
-                  : l.aiProviderUsedTokens(groupedTokens(total)),
-              hint: hint,
-            ),
-            if (used != null && !local) ...[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  MTSpace.md,
-                  0,
-                  MTSpace.md,
-                  MTSpace.sm,
-                ),
-                child: MTProgressBar(value: used.clamp(0, 1).toDouble()),
+            MTSettingFlash(
+              id: 'ai.sent',
+              child: ProviderRow(
+                title: l.aiProviderSentLog,
+                onTap: () => unawaited(showSentLog(context)),
               ),
-              CapWarning(used: used, cap: cap, onRaise: () => onCap(cap)),
-            ],
+            ),
           ],
         ),
-        if (!local)
-          ProviderRow(
-            title: l.aiProviderCap,
-            value: cap == null
-                ? l.aiProviderCapNone
-                : l.aiProviderUsedTokens(groupedTokens(cap)),
-            hint: l.aiProviderCapHint,
-            onTap: () => unawaited(onCap(cap)),
-          ),
-        const AiNoticesRow(),
       ],
     );
   }

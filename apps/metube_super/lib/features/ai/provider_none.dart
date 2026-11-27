@@ -32,9 +32,12 @@ class NoProvider extends StatelessWidget {
                   const SizedBox(height: MTSpace.xs),
                   Text(l.aiProviderNoneBodyPhone, textAlign: TextAlign.center),
                   const SizedBox(height: MTSpace.md),
-                  FilledButton(
-                    onPressed: () => unawaited(openProviderWizard(context)),
-                    child: Text(l.aiProviderAdd),
+                  MTSettingFlash(
+                    id: 'ai.add',
+                    child: FilledButton(
+                      onPressed: () => unawaited(openProviderWizard(context)),
+                      child: Text(l.aiProviderAdd),
+                    ),
                   ),
                 ],
               ),

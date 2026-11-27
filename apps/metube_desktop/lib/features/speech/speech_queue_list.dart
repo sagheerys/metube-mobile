@@ -30,6 +30,7 @@ class SpeechQueueList extends ConsumerWidget {
       children: [
         LinkHeading(
           l.desktopSpeechQueue,
+          searchId: 'speech.queue',
           trailing: queue.tasks.isEmpty
               ? null
               : MTLinkButton(

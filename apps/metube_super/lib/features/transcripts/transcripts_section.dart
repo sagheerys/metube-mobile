@@ -32,13 +32,16 @@ class TranscriptsSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(l10n.transcriptsSearch, style: text.bodyMedium),
-          subtitle: Text(l10n.transcriptsSearchHelp, style: text.bodySmall),
-          value: enabled,
-          onChanged: (on) =>
-              on ? _turnOn(context, ref) : _turnOff(context, ref),
+        MTSettingFlash(
+          id: 'tr.search',
+          child: SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.transcriptsSearch, style: text.bodyMedium),
+            subtitle: Text(l10n.transcriptsSearchHelp, style: text.bodySmall),
+            value: enabled,
+            onChanged: (on) =>
+                on ? _turnOn(context, ref) : _turnOff(context, ref),
+          ),
         ),
         if (enabled && stats != null) ...[
           Text(
@@ -76,16 +79,22 @@ class TranscriptsSection extends ConsumerWidget {
             ],
           ),
           if (onManage case final open?)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.transcriptsManage, style: text.bodyMedium),
-              subtitle: Text(l10n.transcriptsManageHint, style: text.bodySmall),
-              trailing: const MTIcon(
-                MTIcons.forward,
-                size: 18,
-                matchTextDirection: true,
+            MTSettingFlash(
+              id: 'tr.manage',
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.transcriptsManage, style: text.bodyMedium),
+                subtitle: Text(
+                  l10n.transcriptsManageHint,
+                  style: text.bodySmall,
+                ),
+                trailing: const MTIcon(
+                  MTIcons.forward,
+                  size: 18,
+                  matchTextDirection: true,
+                ),
+                onTap: open,
               ),
-              onTap: open,
             ),
           const SubtitleSettings(),
         ],

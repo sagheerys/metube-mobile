@@ -55,37 +55,46 @@ class AutoTagsScreen extends ConsumerWidget {
           children: [
             ProviderCard(
               children: [
-                ProviderRow(
-                  title: l.autoTagsHere,
-                  hint: model == null
-                      ? l.autoTagsModelFirst
-                      : l.autoTagsHereHint,
-                  trailing: Switch(
-                    value: here,
-                    onChanged: model == null && !here
+                MTSettingFlash(
+                  id: 'tags.here',
+                  child: ProviderRow(
+                    title: l.autoTagsHere,
+                    hint: model == null
+                        ? l.autoTagsModelFirst
+                        : l.autoTagsHereHint,
+                    trailing: Switch(
+                      value: here,
+                      onChanged: model == null && !here
+                          ? null
+                          : (on) => unawaited(
+                              ref.read(autoTagsHereProvider.notifier).set(on),
+                            ),
+                    ),
+                    onTap: model == null && !here
                         ? null
-                        : (on) => unawaited(
-                            ref.read(autoTagsHereProvider.notifier).set(on),
+                        : () => unawaited(
+                            ref.read(autoTagsHereProvider.notifier).set(!here),
                           ),
                   ),
-                  onTap: model == null && !here
-                      ? null
-                      : () => unawaited(
-                          ref.read(autoTagsHereProvider.notifier).set(!here),
-                        ),
                 ),
                 // The model is chosen here, the provider page's line only
                 // opening this one.
-                ProviderRow(
-                  title: l.autoTagsModel,
-                  value: modelValue(l, model),
-                  onTap: () => unawaited(_pickModel(context, ref)),
+                MTSettingFlash(
+                  id: 'tags.model',
+                  child: ProviderRow(
+                    title: l.autoTagsModel,
+                    value: modelValue(l, model),
+                    onTap: () => unawaited(_pickModel(context, ref)),
+                  ),
                 ),
-                ProviderRow(
-                  title: l.autoTagsInLibrary,
-                  value: tagged == 0
-                      ? l.autoTagsNotYet
-                      : l.autoTagsTagged(tagged),
+                MTSettingFlash(
+                  id: MTSettingFlash.unlisted,
+                  child: ProviderRow(
+                    title: l.autoTagsInLibrary,
+                    value: tagged == 0
+                        ? l.autoTagsNotYet
+                        : l.autoTagsTagged(tagged),
+                  ),
                 ),
               ],
             ),
@@ -107,7 +116,10 @@ class AutoTagsScreen extends ConsumerWidget {
               title: l.autoTagsListTitle,
               children: [
                 if (words.isEmpty)
-                  ProviderRow(title: l.autoTagsListEmpty)
+                  MTSettingFlash(
+                    id: MTSettingFlash.unlisted,
+                    child: ProviderRow(title: l.autoTagsListEmpty),
+                  )
                 else
                   for (final w in words)
                     _TagRow(word: w, count: counts[w.id] ?? 0),

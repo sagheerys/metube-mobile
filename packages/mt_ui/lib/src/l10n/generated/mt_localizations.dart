@@ -6818,6 +6818,12 @@ abstract class MTLocalizations {
   /// **'Server version'**
   String get desktopServerVersion;
 
+  /// No description provided for @desktopSettingsFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find any setting'**
+  String get desktopSettingsFind;
+
   /// No description provided for @desktopSetupAgain.
   ///
   /// In en, this message translates to:
@@ -10052,6 +10058,66 @@ abstract class MTLocalizations {
   /// **'Settings saved successfully'**
   String get settingsSaved;
 
+  /// No description provided for @settingsSearchCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 setting} other{{count} settings}}'**
+  String settingsSearchCount(int count);
+
+  /// No description provided for @settingsSearchHiddenAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows once “{name}” is on'**
+  String settingsSearchHiddenAfter(String name);
+
+  /// No description provided for @settingsSearchHiddenLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for a provider on your own network'**
+  String get settingsSearchHiddenLocal;
+
+  /// No description provided for @settingsSearchHiddenOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for a provider on the internet'**
+  String get settingsSearchHiddenOnline;
+
+  /// No description provided for @settingsSearchHiddenProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows once a provider is added'**
+  String get settingsSearchHiddenProvider;
+
+  /// No description provided for @settingsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search settings'**
+  String get settingsSearchHint;
+
+  /// No description provided for @settingsSearchNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No setting by that word'**
+  String get settingsSearchNone;
+
+  /// No description provided for @settingsSearchSuggest.
+  ///
+  /// In en, this message translates to:
+  /// **'quality, notification, key, translate'**
+  String get settingsSearchSuggest;
+
+  /// No description provided for @settingsSearchTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another word, such as:'**
+  String get settingsSearchTry;
+
+  /// No description provided for @settingsSearchVia.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches: {word}'**
+  String settingsSearchVia(String word);
+
   /// No description provided for @settingsTranscripts.
   ///
   /// In en, this message translates to:
@@ -10153,6 +10219,336 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Wi‑Fi only'**
   String get settingsValueWifiOnly;
+
+  /// No description provided for @settingsWordsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'about, license, developer, version'**
+  String get settingsWordsAbout;
+
+  /// No description provided for @settingsWordsAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'external, local, fallback, backup address'**
+  String get settingsWordsAddresses;
+
+  /// No description provided for @settingsWordsArrivals.
+  ///
+  /// In en, this message translates to:
+  /// **'notification, alert, subscriptions, new'**
+  String get settingsWordsArrivals;
+
+  /// No description provided for @settingsWordsAutoSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'fallback, auto switch'**
+  String get settingsWordsAutoSwitch;
+
+  /// No description provided for @settingsWordsBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'backup, restore, export, import, transfer'**
+  String get settingsWordsBackup;
+
+  /// No description provided for @settingsWordsBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'bookmarklet, extension, Chrome, browser'**
+  String get settingsWordsBrowser;
+
+  /// No description provided for @settingsWordsCap.
+  ///
+  /// In en, this message translates to:
+  /// **'budget, cost, limit, spend, usage'**
+  String get settingsWordsCap;
+
+  /// No description provided for @settingsWordsChannels.
+  ///
+  /// In en, this message translates to:
+  /// **'channels, follow, subscribe'**
+  String get settingsWordsChannels;
+
+  /// No description provided for @settingsWordsClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'clipboard, copy, paste'**
+  String get settingsWordsClipboard;
+
+  /// No description provided for @settingsWordsCloudflare.
+  ///
+  /// In en, this message translates to:
+  /// **'token, tunnel, access key'**
+  String get settingsWordsCloudflare;
+
+  /// No description provided for @settingsWordsCompat.
+  ///
+  /// In en, this message translates to:
+  /// **'stutter, codec, AV1, black video'**
+  String get settingsWordsCompat;
+
+  /// No description provided for @settingsWordsCookies.
+  ///
+  /// In en, this message translates to:
+  /// **'login, 403, blocked, age restricted'**
+  String get settingsWordsCookies;
+
+  /// No description provided for @settingsWordsDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'daily limit'**
+  String get settingsWordsDaily;
+
+  /// No description provided for @settingsWordsErase.
+  ///
+  /// In en, this message translates to:
+  /// **'delete, wipe, erase'**
+  String get settingsWordsErase;
+
+  /// No description provided for @settingsWordsFetchText.
+  ///
+  /// In en, this message translates to:
+  /// **'transcript, subtitles, captions'**
+  String get settingsWordsFetchText;
+
+  /// No description provided for @settingsWordsFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'path, save location, downloads'**
+  String get settingsWordsFolders;
+
+  /// No description provided for @settingsWordsFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'frames, screenshots, images'**
+  String get settingsWordsFrames;
+
+  /// No description provided for @settingsWordsHear.
+  ///
+  /// In en, this message translates to:
+  /// **'transcribe, speech, audio, Whisper'**
+  String get settingsWordsHear;
+
+  /// No description provided for @settingsWordsHotkey.
+  ///
+  /// In en, this message translates to:
+  /// **'hotkey, shortcut, media keys'**
+  String get settingsWordsHotkey;
+
+  /// No description provided for @settingsWordsKey.
+  ///
+  /// In en, this message translates to:
+  /// **'API key, token, key'**
+  String get settingsWordsKey;
+
+  /// No description provided for @settingsWordsLan.
+  ///
+  /// In en, this message translates to:
+  /// **'discover, LAN, find server'**
+  String get settingsWordsLan;
+
+  /// No description provided for @settingsWordsLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic, English, interface language'**
+  String get settingsWordsLanguage;
+
+  /// No description provided for @settingsWordsLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'local, offline, Ollama, LM Studio'**
+  String get settingsWordsLocal;
+
+  /// No description provided for @settingsWordsLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'login, account, sign in, auth'**
+  String get settingsWordsLogin;
+
+  /// No description provided for @settingsWordsLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'logs, errors, bug, debug'**
+  String get settingsWordsLogs;
+
+  /// No description provided for @settingsWordsManageText.
+  ///
+  /// In en, this message translates to:
+  /// **'delete transcripts, storage, clean'**
+  String get settingsWordsManageText;
+
+  /// No description provided for @settingsWordsMcp.
+  ///
+  /// In en, this message translates to:
+  /// **'MCP, assistant, Claude, link'**
+  String get settingsWordsMcp;
+
+  /// No description provided for @settingsWordsNotices.
+  ///
+  /// In en, this message translates to:
+  /// **'notification, alert, done'**
+  String get settingsWordsNotices;
+
+  /// No description provided for @settingsWordsOcr.
+  ///
+  /// In en, this message translates to:
+  /// **'OCR, screen text'**
+  String get settingsWordsOcr;
+
+  /// No description provided for @settingsWordsPip.
+  ///
+  /// In en, this message translates to:
+  /// **'floating window, PiP'**
+  String get settingsWordsPip;
+
+  /// No description provided for @settingsWordsPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'private, hidden, protect'**
+  String get settingsWordsPrivate;
+
+  /// No description provided for @settingsWordsProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'AI, provider, model, API'**
+  String get settingsWordsProvider;
+
+  /// No description provided for @settingsWordsQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'resolution, 1080p, audio only, MP3'**
+  String get settingsWordsQuality;
+
+  /// No description provided for @settingsWordsQuick.
+  ///
+  /// In en, this message translates to:
+  /// **'one tap, instant'**
+  String get settingsWordsQuick;
+
+  /// No description provided for @settingsWordsRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'reconnect, failed, retry'**
+  String get settingsWordsRetry;
+
+  /// No description provided for @settingsWordsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'save, write'**
+  String get settingsWordsSave;
+
+  /// No description provided for @settingsWordsSearchInside.
+  ///
+  /// In en, this message translates to:
+  /// **'search, index, transcript'**
+  String get settingsWordsSearchInside;
+
+  /// No description provided for @settingsWordsSent.
+  ///
+  /// In en, this message translates to:
+  /// **'sent, history, privacy'**
+  String get settingsWordsSent;
+
+  /// No description provided for @settingsWordsServer.
+  ///
+  /// In en, this message translates to:
+  /// **'address, link, IP, NAS, connect, port'**
+  String get settingsWordsServer;
+
+  /// No description provided for @settingsWordsShorts.
+  ///
+  /// In en, this message translates to:
+  /// **'reels, shorts'**
+  String get settingsWordsShorts;
+
+  /// No description provided for @settingsWordsSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'transcribe, speech to text, Whisper'**
+  String get settingsWordsSpeech;
+
+  /// No description provided for @settingsWordsStartup.
+  ///
+  /// In en, this message translates to:
+  /// **'startup, boot, autostart'**
+  String get settingsWordsStartup;
+
+  /// No description provided for @settingsWordsStopAi.
+  ///
+  /// In en, this message translates to:
+  /// **'disable AI, turn off AI'**
+  String get settingsWordsStopAi;
+
+  /// No description provided for @settingsWordsSubtitles.
+  ///
+  /// In en, this message translates to:
+  /// **'subtitles, captions, CC, font'**
+  String get settingsWordsSubtitles;
+
+  /// No description provided for @settingsWordsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'summary, summarize, length, instructions'**
+  String get settingsWordsSummary;
+
+  /// No description provided for @settingsWordsSync.
+  ///
+  /// In en, this message translates to:
+  /// **'sync, devices, folder'**
+  String get settingsWordsSync;
+
+  /// No description provided for @settingsWordsTags.
+  ///
+  /// In en, this message translates to:
+  /// **'tags, labels, categorize'**
+  String get settingsWordsTags;
+
+  /// No description provided for @settingsWordsTest.
+  ///
+  /// In en, this message translates to:
+  /// **'check, test, connection'**
+  String get settingsWordsTest;
+
+  /// No description provided for @settingsWordsTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'dark mode, night, light'**
+  String get settingsWordsTheme;
+
+  /// No description provided for @settingsWordsTips.
+  ///
+  /// In en, this message translates to:
+  /// **'hints, help, tips'**
+  String get settingsWordsTips;
+
+  /// No description provided for @settingsWordsTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'translate, language, terms'**
+  String get settingsWordsTranslate;
+
+  /// No description provided for @settingsWordsTray.
+  ///
+  /// In en, this message translates to:
+  /// **'background, minimize, tray'**
+  String get settingsWordsTray;
+
+  /// No description provided for @settingsWordsUiSize.
+  ///
+  /// In en, this message translates to:
+  /// **'zoom, scale, font size'**
+  String get settingsWordsUiSize;
+
+  /// No description provided for @settingsWordsUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'new version, update'**
+  String get settingsWordsUpdates;
+
+  /// No description provided for @settingsWordsWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'mobile data, cellular, wifi'**
+  String get settingsWordsWifi;
 
   /// No description provided for @setupServer.
   ///

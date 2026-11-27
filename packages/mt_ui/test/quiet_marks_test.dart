@@ -87,6 +87,12 @@ void main() {
       'I',
       'Settings',
       'Server',
+      // The other words a setting is searched by: a network's and a local
+      // model runner's own names.
+      'IP',
+      'NAS',
+      'Ollama',
+      'LM',
     };
     final shouting = <String>[];
     strings('app_en.arb').forEach((key, value) {

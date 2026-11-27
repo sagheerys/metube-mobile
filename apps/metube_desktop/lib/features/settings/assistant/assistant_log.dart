@@ -45,6 +45,7 @@ class _AssistantLogState extends ConsumerState<AssistantLog> {
       children: [
         LinkHeading(
           l.desktopAssistantRead,
+          searchId: 'link.read',
           trailing: calls.length > AssistantLog.shortLength
               ? MTLinkButton(
                   label: l.desktopAssistantFullLog,

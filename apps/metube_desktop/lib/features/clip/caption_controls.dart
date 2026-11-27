@@ -202,6 +202,7 @@ class CaptionStyleChoices extends ConsumerWidget {
         children: [
           ChoiceGroup(
             title: l.subtitlesSize,
+            searchId: 'tr.size',
             children: [
               for (final (i, label) in _sizes(l).indexed)
                 EmberPill(
@@ -213,6 +214,7 @@ class CaptionStyleChoices extends ConsumerWidget {
           ),
           ChoiceGroup(
             title: l.subtitlesBackground,
+            searchId: 'tr.background',
             hint: l.subtitlesBackgroundHelp,
             children: [
               for (final (i, label) in _backgrounds(l).indexed)

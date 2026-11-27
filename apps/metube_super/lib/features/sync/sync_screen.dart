@@ -88,13 +88,16 @@ class SyncScreen extends ConsumerWidget {
           children: [
             Text(l10n.syncPhoneHint, style: text.bodyMedium),
             const SizedBox(height: MTSpace.md),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: MTIcon(MTIcons.folder, color: p.ink2),
-              title: Text(l10n.desktopSyncFolder),
-              subtitle: Text(
-                on ? syncFolderName(settings!.tree!) : l10n.syncPhoneOff,
-                style: text.bodySmall,
+            MTSettingFlash(
+              id: 'sync.folder',
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: MTIcon(MTIcons.folder, color: p.ink2),
+                title: Text(l10n.desktopSyncFolder),
+                subtitle: Text(
+                  on ? syncFolderName(settings!.tree!) : l10n.syncPhoneOff,
+                  style: text.bodySmall,
+                ),
               ),
             ),
             // Under the line, not at its end: a long label at a large text

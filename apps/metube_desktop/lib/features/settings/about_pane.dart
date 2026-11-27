@@ -37,6 +37,7 @@ class AboutPane extends ConsumerWidget {
     Widget link(String title, String shown, String url, {String? hint}) =>
         SettingLine(
           title: title,
+          searchId: SettingLine.unlisted,
           hint: hint,
           trailing: MTLinkButton(
             label: shown,
@@ -62,6 +63,7 @@ class AboutPane extends ConsumerWidget {
             Expanded(
               child: SettingLine(
                 title: EmberIdentity.displayName,
+                searchId: 'about.main',
                 // Without the build number: "+1" is the build tool's counter
                 // and means nothing to the reader.
                 value: version == null ? null : '${l.version} $version',
@@ -76,6 +78,7 @@ class AboutPane extends ConsumerWidget {
         ),
         SettingLine(
           title: l.desktopDiscover,
+          searchId: 'about.discover',
           hint: l.desktopDiscoverHint,
           trailing: MTLinkButton(
             label: l.desktopDiscoverShow,
@@ -90,6 +93,7 @@ class AboutPane extends ConsumerWidget {
         link(l.sourceCode, 'sagheerys/metube-mobile', _repo),
         SettingLine(
           title: l.licenses,
+          searchId: 'about.licenses',
           trailing: MTLinkButton(
             label: l.licenses,
             onPressed: () => showLicensePage(

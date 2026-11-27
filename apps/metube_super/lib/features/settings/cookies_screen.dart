@@ -152,13 +152,16 @@ class _CookiesScreenState extends ConsumerState<CookiesScreen> {
             const SizedBox(height: MTSpace.lg),
             SizedBox(
               width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: _busy || api == null ? null : _pickAndUpload,
-                icon: _busy
-                    ? const MTSpinner(size: 16)
-                    : const MTIcon(MTIcons.upload),
-                label: Text(
-                  has == true ? l10n.cookiesReplace : l10n.cookiesUpload,
+              child: MTSettingFlash(
+                id: 'cookies.main',
+                child: FilledButton.icon(
+                  onPressed: _busy || api == null ? null : _pickAndUpload,
+                  icon: _busy
+                      ? const MTSpinner(size: 16)
+                      : const MTIcon(MTIcons.upload),
+                  label: Text(
+                    has == true ? l10n.cookiesReplace : l10n.cookiesUpload,
+                  ),
                 ),
               ),
             ),
@@ -175,11 +178,14 @@ class _CookiesScreenState extends ConsumerState<CookiesScreen> {
               const SizedBox(height: MTSpace.sm),
               SizedBox(
                 width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: _busy || api == null ? null : _confirmDelete,
-                  icon: const MTIcon(MTIcons.trash),
-                  label: Text(l10n.cookiesDelete),
-                  style: OutlinedButton.styleFrom(foregroundColor: p.err),
+                child: MTSettingFlash(
+                  id: 'cookies.delete',
+                  child: OutlinedButton.icon(
+                    onPressed: _busy || api == null ? null : _confirmDelete,
+                    icon: const MTIcon(MTIcons.trash),
+                    label: Text(l10n.cookiesDelete),
+                    style: OutlinedButton.styleFrom(foregroundColor: p.err),
+                  ),
                 ),
               ),
             ],

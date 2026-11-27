@@ -3,6 +3,7 @@ import 'package:mt_ui/mt_ui.dart';
 
 import 'palette_model.dart';
 import 'palette_rows.dart';
+import 'palette_setting_row.dart';
 
 /// A row the palette builds with its place in the order Enter follows.
 typedef PalettePick = Widget Function(
@@ -46,5 +47,20 @@ List<Widget> paletteCommandSection({
         label: l.desktopPaletteSave,
         selected: on,
       ),
+    ),
+];
+
+/// The settings found, under the app's own word for them.
+List<Widget> paletteSettingsSection({
+  required MTLocalizations l,
+  required PaletteResults results,
+  required String query,
+  required PalettePick pick,
+}) => [
+  if (results.settings.isNotEmpty) PaletteHeader(l.navSettings),
+  for (final match in results.settings)
+    pick(
+      SettingHitRow.spoken(l, match),
+      (on) => SettingHitRow(match: match, query: query, selected: on),
     ),
 ];

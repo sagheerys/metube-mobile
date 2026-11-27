@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../settings/search/settings_state.dart';
 import '../settings/settings_sections.dart';
 import '../settings/widgets/help_button.dart';
 import 'manage/manage_screen.dart';
@@ -19,6 +20,26 @@ class TranscriptsPage extends StatefulWidget {
 
 class _TranscriptsPageState extends State<TranscriptsPage> {
   bool _manage = false;
+
+  @override
+  void initState() {
+    super.initState();
+    SettingsSubPage.wanted.addListener(_asked);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _asked());
+  }
+
+  @override
+  void dispose() {
+    SettingsSubPage.wanted.removeListener(_asked);
+    super.dispose();
+  }
+
+  /// A search on a tablet asked for the page that manages transcripts.
+  void _asked() {
+    if (mounted && SettingsSubPage.take('manage')) {
+      setState(() => _manage = true);
+    }
+  }
 
   void _open() {
     if (MTAdaptiveScaffold.hasEndPane(context)) {

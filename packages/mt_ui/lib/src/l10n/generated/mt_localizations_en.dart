@@ -4379,6 +4379,9 @@ class MTLocalizationsEn extends MTLocalizations {
   String get desktopServerVersion => 'Server version';
 
   @override
+  String get desktopSettingsFind => 'Find any setting';
+
+  @override
   String get desktopSetupAgain => 'Set up again';
 
   @override
@@ -6340,6 +6343,50 @@ class MTLocalizationsEn extends MTLocalizations {
   String get settingsSaved => 'Settings saved successfully';
 
   @override
+  String settingsSearchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count settings',
+      one: '1 setting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsSearchHiddenAfter(String name) {
+    return 'Shows once “$name” is on';
+  }
+
+  @override
+  String get settingsSearchHiddenLocal =>
+      'Only for a provider on your own network';
+
+  @override
+  String get settingsSearchHiddenOnline =>
+      'Only for a provider on the internet';
+
+  @override
+  String get settingsSearchHiddenProvider => 'Shows once a provider is added';
+
+  @override
+  String get settingsSearchHint => 'Search settings';
+
+  @override
+  String get settingsSearchNone => 'No setting by that word';
+
+  @override
+  String get settingsSearchSuggest => 'quality, notification, key, translate';
+
+  @override
+  String get settingsSearchTry => 'Try another word, such as:';
+
+  @override
+  String settingsSearchVia(String word) {
+    return 'Matches: $word';
+  }
+
+  @override
   String get settingsTranscripts => 'Transcripts & subtitles';
 
   @override
@@ -6398,6 +6445,172 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get settingsValueWifiOnly => 'Wi‑Fi only';
+
+  @override
+  String get settingsWordsAbout => 'about, license, developer, version';
+
+  @override
+  String get settingsWordsAddresses =>
+      'external, local, fallback, backup address';
+
+  @override
+  String get settingsWordsArrivals => 'notification, alert, subscriptions, new';
+
+  @override
+  String get settingsWordsAutoSwitch => 'fallback, auto switch';
+
+  @override
+  String get settingsWordsBackup => 'backup, restore, export, import, transfer';
+
+  @override
+  String get settingsWordsBrowser => 'bookmarklet, extension, Chrome, browser';
+
+  @override
+  String get settingsWordsCap => 'budget, cost, limit, spend, usage';
+
+  @override
+  String get settingsWordsChannels => 'channels, follow, subscribe';
+
+  @override
+  String get settingsWordsClipboard => 'clipboard, copy, paste';
+
+  @override
+  String get settingsWordsCloudflare => 'token, tunnel, access key';
+
+  @override
+  String get settingsWordsCompat => 'stutter, codec, AV1, black video';
+
+  @override
+  String get settingsWordsCookies => 'login, 403, blocked, age restricted';
+
+  @override
+  String get settingsWordsDaily => 'daily limit';
+
+  @override
+  String get settingsWordsErase => 'delete, wipe, erase';
+
+  @override
+  String get settingsWordsFetchText => 'transcript, subtitles, captions';
+
+  @override
+  String get settingsWordsFolders => 'path, save location, downloads';
+
+  @override
+  String get settingsWordsFrames => 'frames, screenshots, images';
+
+  @override
+  String get settingsWordsHear => 'transcribe, speech, audio, Whisper';
+
+  @override
+  String get settingsWordsHotkey => 'hotkey, shortcut, media keys';
+
+  @override
+  String get settingsWordsKey => 'API key, token, key';
+
+  @override
+  String get settingsWordsLan => 'discover, LAN, find server';
+
+  @override
+  String get settingsWordsLanguage => 'Arabic, English, interface language';
+
+  @override
+  String get settingsWordsLocal => 'local, offline, Ollama, LM Studio';
+
+  @override
+  String get settingsWordsLogin => 'login, account, sign in, auth';
+
+  @override
+  String get settingsWordsLogs => 'logs, errors, bug, debug';
+
+  @override
+  String get settingsWordsManageText => 'delete transcripts, storage, clean';
+
+  @override
+  String get settingsWordsMcp => 'MCP, assistant, Claude, link';
+
+  @override
+  String get settingsWordsNotices => 'notification, alert, done';
+
+  @override
+  String get settingsWordsOcr => 'OCR, screen text';
+
+  @override
+  String get settingsWordsPip => 'floating window, PiP';
+
+  @override
+  String get settingsWordsPrivate => 'private, hidden, protect';
+
+  @override
+  String get settingsWordsProvider => 'AI, provider, model, API';
+
+  @override
+  String get settingsWordsQuality => 'resolution, 1080p, audio only, MP3';
+
+  @override
+  String get settingsWordsQuick => 'one tap, instant';
+
+  @override
+  String get settingsWordsRetry => 'reconnect, failed, retry';
+
+  @override
+  String get settingsWordsSave => 'save, write';
+
+  @override
+  String get settingsWordsSearchInside => 'search, index, transcript';
+
+  @override
+  String get settingsWordsSent => 'sent, history, privacy';
+
+  @override
+  String get settingsWordsServer => 'address, link, IP, NAS, connect, port';
+
+  @override
+  String get settingsWordsShorts => 'reels, shorts';
+
+  @override
+  String get settingsWordsSpeech => 'transcribe, speech to text, Whisper';
+
+  @override
+  String get settingsWordsStartup => 'startup, boot, autostart';
+
+  @override
+  String get settingsWordsStopAi => 'disable AI, turn off AI';
+
+  @override
+  String get settingsWordsSubtitles => 'subtitles, captions, CC, font';
+
+  @override
+  String get settingsWordsSummary => 'summary, summarize, length, instructions';
+
+  @override
+  String get settingsWordsSync => 'sync, devices, folder';
+
+  @override
+  String get settingsWordsTags => 'tags, labels, categorize';
+
+  @override
+  String get settingsWordsTest => 'check, test, connection';
+
+  @override
+  String get settingsWordsTheme => 'dark mode, night, light';
+
+  @override
+  String get settingsWordsTips => 'hints, help, tips';
+
+  @override
+  String get settingsWordsTranslate => 'translate, language, terms';
+
+  @override
+  String get settingsWordsTray => 'background, minimize, tray';
+
+  @override
+  String get settingsWordsUiSize => 'zoom, scale, font size';
+
+  @override
+  String get settingsWordsUpdates => 'new version, update';
+
+  @override
+  String get settingsWordsWifi => 'mobile data, cellular, wifi';
 
   @override
   String get setupServer => 'Set up the server';

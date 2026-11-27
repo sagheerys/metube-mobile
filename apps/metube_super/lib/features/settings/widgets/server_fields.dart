@@ -117,13 +117,16 @@ class _ServerFieldsState extends ConsumerState<ServerFields> {
         Row(
           children: [
             Expanded(
-              child: TextField(
-                controller: _urlController,
-                keyboardType: TextInputType.url,
-                textDirection: TextDirection.ltr,
-                decoration: InputDecoration(
-                  labelText: l10n.serverUrl,
-                  hintText: l10n.serverUrlHint,
+              child: MTSettingFlash(
+                id: 'server.url',
+                child: TextField(
+                  controller: _urlController,
+                  keyboardType: TextInputType.url,
+                  textDirection: TextDirection.ltr,
+                  decoration: InputDecoration(
+                    labelText: l10n.serverUrl,
+                    hintText: l10n.serverUrlHint,
+                  ),
                 ),
               ),
             ),
@@ -137,11 +140,14 @@ class _ServerFieldsState extends ConsumerState<ServerFields> {
         // the button below, as one typed by hand.
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: MTLinkButton(
-            key: const ValueKey('lan-search'),
-            label: l10n.desktopSetupSearch,
-            icon: MTIcons.search,
-            onPressed: _searchNetwork,
+          child: MTSettingFlash(
+            id: 'server.lan',
+            child: MTLinkButton(
+              key: const ValueKey('lan-search'),
+              label: l10n.desktopSetupSearch,
+              icon: MTIcons.search,
+              onPressed: _searchNetwork,
+            ),
           ),
         ),
         const SizedBox(height: MTSpace.md),
@@ -151,19 +157,22 @@ class _ServerFieldsState extends ConsumerState<ServerFields> {
         Row(
           children: [
             Expanded(
-              child: TextField(
-                controller: _userController,
-                textDirection: TextDirection.ltr,
-                decoration: InputDecoration(
-                  labelText: l10n.username,
-                  // **Said in the open, not behind the help button** (field
-                  // report 2026-09-19): the two fields look mandatory, so
-                  // whoever runs an open server invents a username to fill
-                  // them. The text already existed; it was only ever shown
-                  // to someone who thought to press "?", which is exactly
-                  // the person who did not need it.
-                  helperText: l10n.authHelper,
-                  helperMaxLines: 2,
+              child: MTSettingFlash(
+                id: 'server.user',
+                child: TextField(
+                  controller: _userController,
+                  textDirection: TextDirection.ltr,
+                  decoration: InputDecoration(
+                    labelText: l10n.username,
+                    // **Said in the open, not behind the help button** (field
+                    // report 2026-09-19): the two fields look mandatory, so
+                    // whoever runs an open server invents a username to fill
+                    // them. The text already existed; it was only ever shown
+                    // to someone who thought to press "?", which is exactly
+                    // the person who did not need it.
+                    helperText: l10n.authHelper,
+                    helperMaxLines: 2,
+                  ),
                 ),
               ),
             ),
@@ -174,11 +183,14 @@ class _ServerFieldsState extends ConsumerState<ServerFields> {
         Row(
           children: [
             Expanded(
-              child: TextField(
-                controller: _passController,
-                obscureText: true,
-                textDirection: TextDirection.ltr,
-                decoration: InputDecoration(labelText: l10n.password),
+              child: MTSettingFlash(
+                id: 'server.password',
+                child: TextField(
+                  controller: _passController,
+                  obscureText: true,
+                  textDirection: TextDirection.ltr,
+                  decoration: InputDecoration(labelText: l10n.password),
+                ),
               ),
             ),
             HelpButton(title: l10n.authentication, body: l10n.authHelper),
@@ -210,9 +222,12 @@ class _ServerFieldsState extends ConsumerState<ServerFields> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: MTAccessTokenFields(
-                clientId: _cfIdController,
-                clientSecret: _cfSecretController,
+              child: MTSettingFlash(
+                id: 'server.cloudflare',
+                child: MTAccessTokenFields(
+                  clientId: _cfIdController,
+                  clientSecret: _cfSecretController,
+                ),
               ),
             ),
             const HelpButtonGap(),

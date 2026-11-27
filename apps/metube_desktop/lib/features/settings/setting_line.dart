@@ -13,6 +13,7 @@ class SettingLine extends StatelessWidget {
     this.hint,
     this.value,
     this.trailing,
+    this.searchId,
   });
 
   final String title;
@@ -22,11 +23,28 @@ class SettingLine extends StatelessWidget {
   final String? value;
   final Widget? trailing;
 
+  /// Its mark in the settings index, so a search can bring it into view;
+  /// [unlisted] for a line that is one of a list (an address, a backup, a
+  /// device) rather than a setting. The index's guard reads it: a line
+  /// with none is a setting the search was not told about.
+  final String? searchId;
+
+  /// The [searchId] of a line that is not a setting of its own.
+  static const unlisted = '';
+
   /// The most of the line the control may take; the name has the rest.
   static const double controlShare = 0.45;
 
   @override
   Widget build(BuildContext context) {
+    final line = _line(context);
+    final id = searchId;
+    return id == null || id.isEmpty
+        ? line
+        : MTSettingFlash(id: id, child: line);
+  }
+
+  Widget _line(BuildContext context) {
     final p = MTThemeX.of(context).palette;
     final text = Theme.of(context).textTheme;
     return DecoratedBox(
@@ -97,12 +115,16 @@ class SwitchLine extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.hint,
+    this.searchId,
   });
 
   final String title;
   final String? hint;
   final bool value;
   final ValueChanged<bool>? onChanged;
+
+  /// As [SettingLine.searchId].
+  final String? searchId;
 
   @override
   /// One control for a screen reader: the switch is read with its title
@@ -111,6 +133,7 @@ class SwitchLine extends StatelessWidget {
     child: SettingLine(
       title: title,
       hint: hint,
+      searchId: searchId,
       trailing: MTSwitch(value: value, onChanged: onChanged),
     ),
   );

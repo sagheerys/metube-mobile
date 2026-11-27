@@ -70,25 +70,31 @@ class HearCard extends ConsumerWidget {
         ProviderCard(
           title: l.hearGroup,
           children: [
-            ProviderRow(
-              title: l.hearSwitch,
-              hint: texts ? l.hearSwitchHint : l.hearNeedsTranscripts,
-              hintColor: texts ? null : p.err,
-              trailing: Switch(value: on, onChanged: toggle),
-              onTap: () => toggle(!on),
+            MTSettingFlash(
+              id: 'hear.on',
+              child: ProviderRow(
+                title: l.hearSwitch,
+                hint: texts ? l.hearSwitchHint : l.hearNeedsTranscripts,
+                hintColor: texts ? null : p.err,
+                trailing: Switch(value: on, onChanged: toggle),
+                onTap: () => toggle(!on),
+              ),
             ),
-            ProviderRow(
-              title: l.hearWho,
-              value: key == null
-                  ? l.hearWhoNone
-                  : key.shared
-                  ? l.hearWhoShared
-                  : l.hearWhoReady,
-              hint: key == null ? null : mtLtrRun(key.model),
-              onTap: () => unawaited(
-                key == null || key.shared
-                    ? _enterKey(context, ref)
-                    : _keyActions(context, ref),
+            MTSettingFlash(
+              id: 'hear.who',
+              child: ProviderRow(
+                title: l.hearWho,
+                value: key == null
+                    ? l.hearWhoNone
+                    : key.shared
+                    ? l.hearWhoShared
+                    : l.hearWhoReady,
+                hint: key == null ? null : mtLtrRun(key.model),
+                onTap: () => unawaited(
+                  key == null || key.shared
+                      ? _enterKey(context, ref)
+                      : _keyActions(context, ref),
+                ),
               ),
             ),
             const HearPhoneRow(),

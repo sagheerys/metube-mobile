@@ -51,6 +51,7 @@ class SpeechPane extends ConsumerWidget {
         ),
         SwitchLine(
           title: l.desktopSpeechSwitch,
+          searchId: 'speech.on',
           hint: settings.on
               ? l.desktopSpeechSwitchOn
               : l.desktopSpeechSwitchOff,
@@ -59,7 +60,7 @@ class SpeechPane extends ConsumerWidget {
         ),
         if (settings.on) ...[
           const SizedBox(height: MTSpace.lg),
-          LinkHeading(l.desktopSpeechModel),
+          LinkHeading(l.desktopSpeechModel, searchId: 'speech.model'),
           const SizedBox(height: MTSpace.xs),
           for (final m in SpeechModel.values)
             SpeechModelRow(
@@ -77,6 +78,7 @@ class SpeechPane extends ConsumerWidget {
           const SizedBox(height: MTSpace.md),
           ChoiceGroup(
             title: l.desktopSpeechWhen,
+            searchId: 'speech.when',
             hint: settings.when == SpeechWhen.newClips
                 ? l.desktopSpeechWhenNewHint
                 : null,

@@ -87,6 +87,7 @@ class ProviderUsage extends ConsumerWidget {
         LinkHeading(l.aiProviderSectionUsage),
         SettingLine(
           title: l.aiProviderThisMonth,
+          searchId: 'ai.month',
           value: value,
           hint: hint.isEmpty ? null : hint,
           trailing: local
@@ -105,6 +106,7 @@ class ProviderUsage extends ConsumerWidget {
         if (!local)
           SettingLine(
             title: l.aiProviderCap,
+            searchId: 'ai.cap',
             value: cap == null
                 ? l.aiProviderCapNone
                 : l.aiProviderUsedTokens(groupedTokens(cap)),

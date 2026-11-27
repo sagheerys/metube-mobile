@@ -111,6 +111,11 @@ class PaletteShortcut extends StatefulWidget {
   final VoidCallback onOpen;
   final Widget child;
 
+  /// Opens the palette from a place inside the window, as Ctrl+K does
+  /// (the settings' "Find any setting").
+  static void open(BuildContext context) =>
+      context.findAncestorStateOfType<_PaletteShortcutState>()?.widget.onOpen();
+
   @override
   State<PaletteShortcut> createState() => _PaletteShortcutState();
 }

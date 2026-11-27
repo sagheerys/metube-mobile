@@ -8,7 +8,6 @@ import 'package:mt_ui/mt_ui.dart';
 
 import '../../../data/ai/auto_tags_data.dart';
 import '../../../data/ai/provider_data.dart';
-import '../../../router.dart';
 import '../../ai/ai_failure_text.dart';
 import '../../ai/batch/batch_running.dart';
 import '../../ai/batch/unfinished_box.dart';
@@ -18,6 +17,7 @@ import '../simple_panes.dart';
 import 'provider_dialogs.dart';
 import 'provider_disclosure.dart';
 import 'provider_limits.dart';
+import 'provider_none.dart';
 import 'provider_pickers.dart';
 import 'provider_usage.dart';
 import 'provider_wizard.dart';
@@ -88,7 +88,7 @@ class _ProviderPaneState extends ConsumerState<ProviderPane> {
     final state = ref.watch(aiProviderStateProvider).valueOrNull;
     if (state == null) return const SizedBox.shrink();
     final settings = state.settings;
-    if (settings == null) return const _NoProvider();
+    if (settings == null) return const NoProvider();
     return _rows(context, state, settings);
   }
 
@@ -115,6 +115,7 @@ class _ProviderPaneState extends ConsumerState<ProviderPane> {
         Text(l.aiProviderHint, style: text.bodyMedium?.copyWith(color: p.ink2)),
         SettingLine(
           title: l.aiProviderRowProvider,
+          searchId: 'ai.provider',
           // The address as the user typed it, not with the path the
           // request adds.
           value: mtMetaLine([name, s.address]),
@@ -125,6 +126,7 @@ class _ProviderPaneState extends ConsumerState<ProviderPane> {
         ),
         SettingLine(
           title: l.aiProviderRowKey,
+          searchId: 'ai.key',
           value: state.keySaved
               ? l.aiProviderKeySavedComputer(added)
               : state.missingKey
@@ -155,6 +157,7 @@ class _ProviderPaneState extends ConsumerState<ProviderPane> {
         ),
         SettingLine(
           title: l.aiProviderRowTest,
+          searchId: 'ai.test',
           value: _testing
               ? l.aiProviderTesting
               : check == null
@@ -183,6 +186,7 @@ class _ProviderPaneState extends ConsumerState<ProviderPane> {
         ),
         SwitchLine(
           title: l.aiProviderLocalOnly,
+          searchId: 'ai.local',
           hint: s.localOnly && local
               ? l.aiProviderLocalOnlyOn
               : l.aiProviderLocalOnlyHint,
@@ -199,6 +203,7 @@ class _ProviderPaneState extends ConsumerState<ProviderPane> {
         for (final task in AiTask.values)
           SettingLine(
             title: taskName(l, task),
+            searchId: SettingLine.unlisted,
             value: task == AiTask.tags
                 ? mtMetaLine([
                     s.models[task] ?? l.aiProviderNoModel,
@@ -226,6 +231,7 @@ class _ProviderPaneState extends ConsumerState<ProviderPane> {
         if (local)
           SettingLine(
             title: l.aiProviderContext,
+            searchId: 'ai.context',
             value: l.aiProviderContextValue(
               s.contextTokens ?? AiProviderSettings.localContextDefault,
             ),
@@ -243,53 +249,6 @@ class _ProviderPaneState extends ConsumerState<ProviderPane> {
         ProviderUsage(state: state),
         const DailyCapLine(),
         ProviderDisclosure(settings: s),
-      ],
-    );
-  }
-}
-
-/// Before any provider: what one is for, the setup, and the way for
-/// someone with only a subscription.
-class _NoProvider extends StatelessWidget {
-  const _NoProvider();
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.mtl;
-    final p = MTThemeX.of(context).palette;
-    final text = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(l.aiProviderHint, style: text.bodyMedium?.copyWith(color: p.ink2)),
-        const SizedBox(height: MTSpace.lg),
-        LinkHeading(l.aiProviderNoneTitle),
-        const SizedBox(height: MTSpace.xs),
-        Text(l.aiProviderNoneBody, style: text.bodyMedium),
-        const SizedBox(height: MTSpace.md),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: FilledButton.icon(
-            icon: const MTIcon(MTIcons.plus, size: 16),
-            label: Text(l.aiProviderAdd),
-            onPressed: () => unawaited(openProviderWizard(context)),
-          ),
-        ),
-        const SizedBox(height: MTSpace.lg),
-        Divider(height: 1, color: p.line),
-        const SizedBox(height: MTSpace.md),
-        Text(
-          l.aiProviderSubscriptionNote,
-          style: text.bodySmall?.copyWith(color: p.ink2),
-        ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: MTLinkButton(
-            label: l.desktopAssistantTitle,
-            icon: MTIcons.link,
-            onPressed: () => context.go(EmberSettingsPane.assistant.route),
-          ),
-        ),
       ],
     );
   }

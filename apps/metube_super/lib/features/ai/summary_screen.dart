@@ -79,21 +79,30 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
           children: [
             ProviderCard(
               children: [
-                ProviderRow(
-                  title: l.translateFactModel,
-                  value: modelValue(l, model),
-                  onTap: () => unawaited(_pickModel(model)),
+                MTSettingFlash(
+                  id: 'sum.model',
+                  child: ProviderRow(
+                    title: l.translateFactModel,
+                    value: modelValue(l, model),
+                    onTap: () => unawaited(_pickModel(model)),
+                  ),
                 ),
-                ProviderRow(
-                  title: l.aiSummaryLength,
-                  value: cardLengthName(l, length),
-                  hint: cardLengthHint(l, length),
-                  onTap: () => unawaited(_pickLength(length)),
+                MTSettingFlash(
+                  id: 'sum.length',
+                  child: ProviderRow(
+                    title: l.aiSummaryLength,
+                    value: cardLengthName(l, length),
+                    hint: cardLengthHint(l, length),
+                    onTap: () => unawaited(_pickLength(length)),
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: MTSpace.lg),
-            Text(l.aiSummaryExtra, style: text.titleSmall),
+            MTSettingFlash(
+              id: 'sum.extra',
+              child: Text(l.aiSummaryExtra, style: text.titleSmall),
+            ),
             const SizedBox(height: MTSpace.sm),
             TextField(
               controller: _extra,

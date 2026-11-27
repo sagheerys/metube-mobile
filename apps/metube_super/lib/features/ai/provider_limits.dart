@@ -72,11 +72,14 @@ class DailyCapCard extends ConsumerWidget {
     if (perDay == null) return const SizedBox.shrink();
     return ProviderCard(
       children: [
-        ProviderRow(
-          title: l.aiAutoPerDay,
-          value: l.aiAutoPerDayValue(perDay),
-          hint: l.aiAutoPerDayHint,
-          onTap: () => unawaited(_edit(context, ref, perDay)),
+        MTSettingFlash(
+          id: 'ai.daily',
+          child: ProviderRow(
+            title: l.aiAutoPerDay,
+            value: l.aiAutoPerDayValue(perDay),
+            hint: l.aiAutoPerDayHint,
+            onTap: () => unawaited(_edit(context, ref, perDay)),
+          ),
         ),
       ],
     );
@@ -118,11 +121,14 @@ class AiNoticesRow extends ConsumerWidget {
       ref.invalidate(aiNoticesOnProvider);
     }
 
-    return ProviderRow(
-      title: l.aiNoticesTitle,
-      hint: l.aiNoticesHint,
-      trailing: Switch(value: on, onChanged: (v) => unawaited(set(v))),
-      onTap: () => unawaited(set(!on)),
+    return MTSettingFlash(
+      id: 'ai.notices',
+      child: ProviderRow(
+        title: l.aiNoticesTitle,
+        hint: l.aiNoticesHint,
+        trailing: Switch(value: on, onChanged: (v) => unawaited(set(v))),
+        onTap: () => unawaited(set(!on)),
+      ),
     );
   }
 }

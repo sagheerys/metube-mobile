@@ -103,27 +103,30 @@ class _LogsPaneState extends ConsumerState<LogsPane> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: MTSpace.md,
-          runSpacing: MTSpace.xs,
-          children: [
-            MTLinkButton(
-              label: l.desktopLogsSave,
-              icon: MTIcons.saveTo,
-              onPressed: some ? () => unawaited(_save()) : null,
-            ),
-            MTLinkButton(
-              label: l.desktopLogsCopy,
-              icon: MTIcons.copy,
-              onPressed: some ? () => unawaited(_copy()) : null,
-            ),
-            MTLinkButton(
-              label: l.clearLogs,
-              danger: true,
-              icon: MTIcons.trash,
-              onPressed: some ? () => unawaited(_clear()) : null,
-            ),
-          ],
+        MTSettingFlash(
+          id: 'logs.main',
+          child: Wrap(
+            spacing: MTSpace.md,
+            runSpacing: MTSpace.xs,
+            children: [
+              MTLinkButton(
+                label: l.desktopLogsSave,
+                icon: MTIcons.saveTo,
+                onPressed: some ? () => unawaited(_save()) : null,
+              ),
+              MTLinkButton(
+                label: l.desktopLogsCopy,
+                icon: MTIcons.copy,
+                onPressed: some ? () => unawaited(_copy()) : null,
+              ),
+              MTLinkButton(
+                label: l.clearLogs,
+                danger: true,
+                icon: MTIcons.trash,
+                onPressed: some ? () => unawaited(_clear()) : null,
+              ),
+            ],
+          ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: MTSpace.xs),

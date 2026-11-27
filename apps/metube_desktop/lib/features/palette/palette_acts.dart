@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mt_ui/mt_ui.dart';
 
 import '../../router.dart';
 import 'palette_model.dart';
@@ -14,7 +15,7 @@ import 'palette_open.dart';
 typedef PaletteAct = ({VoidCallback run, bool page, bool stays});
 
 /// Every row Enter can open, in the order they are drawn: the searches
-/// kept, the titles (or the clips played last), the moments said, the
+/// kept, the settings found, the titles (or the clips played last), the moments said, the
 /// summaries and names found, the commands, then saving the search.
 List<PaletteAct> paletteActs(
   PaletteResults r, {
@@ -25,6 +26,16 @@ List<PaletteAct> paletteActs(
 }) => [
   for (final search in r.saved)
     (run: () => ask(search.query), page: false, stays: true),
+  // The setting lights once its page is built.
+  for (final (:hit, :pane) in r.settings)
+    (
+      run: () {
+        MTSettingFlash.request(hit.entry.openId);
+        router.go(pane.route);
+      },
+      page: true,
+      stays: false,
+    ),
   for (final item in r.titles)
     (
       run: () => router.go(EmberRoutes.item(item.canonicalUrl)),

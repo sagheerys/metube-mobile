@@ -23,7 +23,7 @@ class LinkPromptsSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LinkHeading(l.desktopAssistantPrompts),
+        LinkHeading(l.desktopAssistantPrompts, searchId: 'link.prompts'),
         const SizedBox(height: MTSpace.xs),
         Text(
           l.desktopAssistantPromptsHint,

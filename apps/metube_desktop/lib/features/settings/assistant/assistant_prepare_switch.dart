@@ -33,6 +33,7 @@ class PrepareSwitch extends ConsumerWidget {
       children: [
         SwitchLine(
           title: l.desktopAssistantPrepare,
+          searchId: 'link.prepare',
           hint: on ? l.desktopAssistantPrepareOn : l.desktopAssistantPrepareOff,
           value: on,
           onChanged: (value) async {

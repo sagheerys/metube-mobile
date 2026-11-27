@@ -51,6 +51,7 @@ class TranscriptsPane extends ConsumerWidget {
           valueListenable: ref.watch(emberSubtitlesProvider).shown,
           builder: (context, on, _) => SwitchLine(
             title: l.subtitlesShow,
+            searchId: 'tr.show',
             hint: l.subtitlesShowHelp,
             value: on,
             onChanged: (v) => ref.read(emberSubtitlesProvider).shown.value = v,
@@ -59,6 +60,7 @@ class TranscriptsPane extends ConsumerWidget {
         const CaptionStyleChoices(),
         SettingLine(
           title: l.transcriptsClips(summary?.$1 ?? 0),
+          searchId: 'tr.data',
           value: summary == null || none ? null : mtFormatSize(summary.$2),
         ),
         Wrap(
@@ -111,6 +113,7 @@ class TranscriptsPane extends ConsumerWidget {
           onTap: () => context.go(EmberSettingsPane.transcriptsManage.route),
           child: SettingLine(
             title: l.transcriptsManage,
+            searchId: 'tr.manage',
             hint: l.transcriptsManageHint,
             trailing: MTIcon(
               MTIcons.forward,

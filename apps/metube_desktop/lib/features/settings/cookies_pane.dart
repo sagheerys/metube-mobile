@@ -122,6 +122,7 @@ class _CookiesPaneState extends ConsumerState<CookiesPane> {
                   false => l.cookiesAbsent,
                   null => l.cookiesUnknown,
                 },
+          searchId: 'cookies.main',
           hint: l.cookiesSubtitle,
           trailing: MTLinkButton(
             label: has == true ? l.cookiesReplace : l.cookiesUpload,
@@ -134,6 +135,7 @@ class _CookiesPaneState extends ConsumerState<CookiesPane> {
         if (has == true)
           SettingLine(
             title: l.cookiesDelete,
+            searchId: 'cookies.delete',
             hint: l.cookiesDeleteBody,
             trailing: MTLinkButton(
               label: l.delete,

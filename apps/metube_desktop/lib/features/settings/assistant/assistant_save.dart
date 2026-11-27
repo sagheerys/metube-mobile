@@ -30,6 +30,7 @@ class SaveSwitch extends ConsumerWidget {
       children: [
         SwitchLine(
           title: l.desktopAssistantSave,
+          searchId: 'link.save',
           hint: on ? l.desktopAssistantSaveOn : l.desktopAssistantSaveOff,
           value: on,
           onChanged: (value) =>

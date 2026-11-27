@@ -4,6 +4,9 @@ import 'package:mt_media/library.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../../router.dart';
+import '../settings/search/settings_index.dart';
+
 /// One thing the palette can run: a place, a section, a list.
 class PaletteCommand {
   const PaletteCommand({
@@ -27,6 +30,9 @@ typedef SummaryMatch = ({LibraryItem item, CardHit hit});
 /// that named it.
 typedef MentionMatch = ({MentionHit mention, LibraryItem item, Duration? at});
 
+/// A setting found, and the pane it opens.
+typedef SettingMatch = ({SettingHit hit, EmberSettingsPane pane});
+
 /// A search the user kept: its name, and the query it runs again.
 typedef PaletteSaved = ({String name, String query});
 
@@ -34,6 +40,7 @@ typedef PaletteSaved = ({String name, String query});
 class PaletteResults {
   const PaletteResults({
     this.saved = const [],
+    this.settings = const [],
     this.commands = const [],
     this.titles = const [],
     this.said = const [],
@@ -45,6 +52,9 @@ class PaletteResults {
 
   /// The searches kept, offered before a word is typed.
   final List<PaletteSaved> saved;
+
+  /// The settings whose names, other words or pages fit the query.
+  final List<SettingMatch> settings;
   final List<PaletteCommand> commands;
   final List<LibraryItem> titles;
   final List<SaidMatch> said;
@@ -60,6 +70,7 @@ class PaletteResults {
 
   bool get isEmpty =>
       saved.isEmpty &&
+      settings.isEmpty &&
       commands.isEmpty &&
       titles.isEmpty &&
       said.isEmpty &&
@@ -75,6 +86,7 @@ const paletteCommandMark = '>';
 const paletteTitlesShown = 8;
 const paletteSaidShown = 8;
 const paletteCommandsBeside = 4;
+const paletteSettingsShown = 6;
 
 /// **The palette's ranking**: titles and what was said for a query, the
 /// commands whose names fit it, and nothing but commands after `>`.
@@ -97,6 +109,7 @@ PaletteResults paletteResults({
   Set<String> savedQueries = const {},
   List<PaletteSaved> saved = const [],
   List<LibraryItem> recent = const [],
+  List<EmberSetting> settings = const [],
 }) {
   final trimmed = query.trim();
   if (trimmed.isEmpty) {
@@ -137,7 +150,14 @@ PaletteResults paletteResults({
         (mention: m, item: byUrl[c.canonicalUrl]!, at: c.at),
   ].take(paletteSaidShown).toList();
 
+  final paneOf = {for (final s in settings) s.entry: s.pane};
+  final found = <SettingMatch>[
+    for (final hit in searchSettings(paneOf.keys.toList(), trimmed))
+      (hit: hit, pane: paneOf[hit.entry]!),
+  ].take(paletteSettingsShown).toList();
+
   return PaletteResults(
+    settings: found,
     titles: titles,
     said: said,
     summaries: summaries,

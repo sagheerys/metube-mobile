@@ -71,30 +71,33 @@ class _AddressesPaneState extends ConsumerState<AddressesPane> {
           ),
         ),
         const SizedBox(height: MTSpace.lg),
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _field,
-                keyboardType: TextInputType.url,
-                textDirection: TextDirection.ltr,
-                onSubmitted: (_) => unawaited(_add()),
-                onChanged: (_) {
-                  if (_invalid) setState(() => _invalid = false);
-                },
-                decoration: InputDecoration(
-                  hintText: l.desktopAddressNew,
-                  hintTextDirection: TextDirection.ltr,
-                  errorText: _invalid ? l.desktopAddressInvalid : null,
+        MTSettingFlash(
+          id: 'network.add',
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _field,
+                  keyboardType: TextInputType.url,
+                  textDirection: TextDirection.ltr,
+                  onSubmitted: (_) => unawaited(_add()),
+                  onChanged: (_) {
+                    if (_invalid) setState(() => _invalid = false);
+                  },
+                  decoration: InputDecoration(
+                    hintText: l.desktopAddressNew,
+                    hintTextDirection: TextDirection.ltr,
+                    errorText: _invalid ? l.desktopAddressInvalid : null,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: MTSpace.sm),
-            MTLinkButton(
-              label: l.desktopAddressAdd,
-              onPressed: () => unawaited(_add()),
-            ),
-          ],
+              const SizedBox(width: MTSpace.sm),
+              MTLinkButton(
+                label: l.desktopAddressAdd,
+                onPressed: () => unawaited(_add()),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -129,6 +132,7 @@ class _AddressLine extends StatelessWidget {
     };
     return SettingLine(
       title: url,
+      searchId: SettingLine.unlisted,
       hint: checking ? l.serverStatusChecking : addressStatusText(l, status),
       // Wraps, so two buttons at a large text size go under each other.
       trailing: Wrap(

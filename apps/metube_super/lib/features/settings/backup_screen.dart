@@ -160,17 +160,23 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
             const SizedBox(height: MTSpace.md),
             BackupStatusLine(backups: _backups),
             const SizedBox(height: MTSpace.md),
-            tile(
-              MTIcons.share,
-              l10n.exportShare,
-              l10n.exportShareSubtitle,
-              () => _run(_exportAndShare),
+            MTSettingFlash(
+              id: 'bk.export',
+              child: tile(
+                MTIcons.share,
+                l10n.exportShare,
+                l10n.exportShareSubtitle,
+                () => _run(_exportAndShare),
+              ),
             ),
-            tile(
-              MTIcons.folder,
-              l10n.pickAnotherFile,
-              l10n.pickAnotherFileSubtitle,
-              () => _run(_importPicked),
+            MTSettingFlash(
+              id: 'bk.file',
+              child: tile(
+                MTIcons.folder,
+                l10n.pickAnotherFile,
+                l10n.pickAnotherFileSubtitle,
+                () => _run(_importPicked),
+              ),
             ),
             const SizedBox(height: MTSpace.lg),
             // **The copies are shown rather than hidden behind a button**

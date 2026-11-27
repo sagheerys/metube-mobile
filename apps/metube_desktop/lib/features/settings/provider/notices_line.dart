@@ -23,6 +23,7 @@ class AiNoticesLine extends ConsumerWidget {
     final l = context.mtl;
     return SwitchLine(
       title: l.aiNoticesTitle,
+      searchId: 'ai.notices',
       hint: l.aiNoticesHint,
       value: ref.watch(aiNoticesOnProvider).valueOrNull ?? true,
       onChanged: (on) => unawaited(() async {

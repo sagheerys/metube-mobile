@@ -13,6 +13,8 @@ import '../../data/saved_searches.dart';
 import '../../data/transcripts_data.dart';
 import '../../shell/focus_regions.dart';
 import 'palette_acts.dart';
+import '../settings/search/settings_index.dart';
+import '../settings/search/settings_state.dart';
 import 'palette_grow.dart';
 import 'palette_ai_rows.dart';
 import 'palette_model.dart';
@@ -103,6 +105,10 @@ class _PaletteState extends ConsumerState<_Palette> {
       savedQueries: {for (final s in saved) s.query},
       saved: [for (final s in saved) (name: s.name, query: s.query)],
       recent: recent.valueOrNull ?? const [],
+      settings: emberSettings(
+        context.mtl,
+        ref.watch(emberSettingsStateProvider),
+      ),
     );
   }
 
@@ -237,6 +243,12 @@ class _PaletteState extends ConsumerState<_Palette> {
                       ...paletteSavedSection(
                         l: l,
                         results: results,
+                        pick: pick,
+                      ),
+                      ...paletteSettingsSection(
+                        l: l,
+                        results: results,
+                        query: query,
                         pick: pick,
                       ),
                       if (results.titles.isNotEmpty)

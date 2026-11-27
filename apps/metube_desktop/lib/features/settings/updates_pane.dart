@@ -56,6 +56,7 @@ class UpdatesPane extends ConsumerWidget {
       children: [
         SettingLine(
           title: l.version,
+          searchId: 'up.version',
           value: version,
           hint: checked == null
               ? l.neverChecked
@@ -79,6 +80,7 @@ class UpdatesPane extends ConsumerWidget {
         const SizedBox(height: MTSpace.md),
         SwitchLine(
           title: l.autoCheckUpdates,
+          searchId: 'up.auto',
           hint: l.autoCheckUpdatesHelp,
           value: state.autoCheck,
           onChanged: (on) => unawaited(update.setAutoCheck(on)),

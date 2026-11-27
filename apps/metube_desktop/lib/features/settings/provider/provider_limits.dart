@@ -27,6 +27,7 @@ class DailyCapLine extends ConsumerWidget {
     if (perDay == null) return const SizedBox.shrink();
     return SettingLine(
       title: l.aiAutoPerDay,
+      searchId: 'ai.daily',
       value: l.aiAutoPerDayValue(perDay),
       hint: l.aiAutoPerDayHint,
       trailing: MTLinkButton(

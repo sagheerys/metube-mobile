@@ -34,7 +34,11 @@ class ServerPane extends ConsumerWidget {
       onPressed: () => unawaited(showSetupDialog(context)),
     );
     if (config == null) {
-      return SettingLine(title: l.serverStatusUnconfigured, trailing: again);
+      return SettingLine(
+        title: l.serverStatusUnconfigured,
+        searchId: 'server.url',
+        trailing: again,
+      );
     }
     final history = ref.watch(historyProvider);
     final status = switch (history) {
@@ -47,16 +51,18 @@ class ServerPane extends ConsumerWidget {
       children: [
         SettingLine(
           title: l.serverUrl,
+          searchId: 'server.url',
           value: config.baseUrl,
           hint: status,
           trailing: again,
         ),
         if (config.username case final user? when user.isNotEmpty)
-          SettingLine(title: l.username, value: user),
+          SettingLine(title: l.username, value: user, searchId: 'server.user'),
         // Without it, a server locked by a token alone looks unprotected.
         if (config.access?.isComplete ?? false)
           SettingLine(
             title: l.settingsValueCloudflare,
+            searchId: 'server.cloudflare',
             value: l.cloudflareTokenSaved,
           ),
         const ServerVersionLine(),
@@ -79,6 +85,7 @@ class DownloadsPane extends ConsumerWidget {
       children: [
         ChoiceGroup(
           title: l.defaultQuality,
+          searchId: 'dl.quality',
           hint: l.desktopDefaultQualityHint,
           children: [
             for (final (choice, label) in qualityLabels(l))
@@ -93,6 +100,7 @@ class DownloadsPane extends ConsumerWidget {
         ),
         SwitchLine(
           title: l.desktopTranscriptFirst,
+          searchId: 'dl.text',
           hint: l.transcriptsSearchHelp,
           value: ref.watch(transcriptsFirstProvider),
           onChanged: (on) =>
@@ -126,6 +134,7 @@ class DesktopPane extends ConsumerWidget {
       children: [
         SwitchLine(
           title: l.desktopTrayOnClose,
+          searchId: 'desk.tray',
           hint: l.desktopTrayOnCloseHint,
           value: ref.watch(closeToTrayProvider),
           onChanged: (on) =>
@@ -133,6 +142,7 @@ class DesktopPane extends ConsumerWidget {
         ),
         SwitchLine(
           title: l.desktopStartWithWindows,
+          searchId: 'desk.startup',
           hint: l.desktopStartWithWindowsHint,
           value: ref.watch(startWithWindowsProvider),
           onChanged: (on) => unawaited(
@@ -145,6 +155,7 @@ class DesktopPane extends ConsumerWidget {
         ),
         SwitchLine(
           title: l.desktopGlobalShortcut,
+          searchId: 'desk.hotkey',
           hint: l.desktopGlobalShortcutHint(GlobalPlayKey.label),
           value: ref.watch(globalPlayKeyProvider),
           onChanged: (on) => unawaited(
@@ -157,6 +168,7 @@ class DesktopPane extends ConsumerWidget {
         ),
         SwitchLine(
           title: l.desktopOfferCopiedLinks,
+          searchId: 'desk.links',
           hint: l.desktopOfferCopiedLinksHint,
           value: ref.watch(offerCopiedLinksProvider),
           onChanged: (on) =>
@@ -165,6 +177,7 @@ class DesktopPane extends ConsumerWidget {
         const BrowserButtonLine(),
         SwitchLine(
           title: l.desktopHints,
+          searchId: 'desk.tips',
           hint: l.desktopHintsHint,
           value: hints.on,
           onChanged: (on) =>

@@ -85,38 +85,50 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
           children: [
             ProviderCard(
               children: [
-                ProviderRow(
-                  title: l.aiTaskTranslation,
-                  hint: on
-                      ? l.translateSwitchHintPhone
-                      : l.translateOffHintPhone,
-                  trailing: Switch(
-                    value: on,
-                    onChanged: (v) => unawaited(
-                      ref.read(translateOnProvider.notifier).set(v),
+                MTSettingFlash(
+                  id: 'tx.on',
+                  child: ProviderRow(
+                    title: l.aiTaskTranslation,
+                    hint: on
+                        ? l.translateSwitchHintPhone
+                        : l.translateOffHintPhone,
+                    trailing: Switch(
+                      value: on,
+                      onChanged: (v) => unawaited(
+                        ref.read(translateOnProvider.notifier).set(v),
+                      ),
+                    ),
+                    onTap: () => unawaited(
+                      ref.read(translateOnProvider.notifier).set(!on),
                     ),
                   ),
-                  onTap: () => unawaited(
-                    ref.read(translateOnProvider.notifier).set(!on),
+                ),
+                MTSettingFlash(
+                  id: 'tx.model',
+                  child: ProviderRow(
+                    title: l.translateFactModel,
+                    value: modelValue(l, model),
+                    onTap: () => unawaited(_pickModel(model)),
                   ),
                 ),
-                ProviderRow(
-                  title: l.translateFactModel,
-                  value: modelValue(l, model),
-                  onTap: () => unawaited(_pickModel(model)),
-                ),
-                ProviderRow(
-                  title: l.translateFirst,
-                  value: first == interface && wishes?.first == null
-                      ? l.translateFirstValue(mtSpokenLanguageName(first))
-                      : mtSpokenLanguageName(first),
-                  hint: l.translateFirstHint,
-                  onTap: () => unawaited(_pickFirst()),
+                MTSettingFlash(
+                  id: 'tx.first',
+                  child: ProviderRow(
+                    title: l.translateFirst,
+                    value: first == interface && wishes?.first == null
+                        ? l.translateFirstValue(mtSpokenLanguageName(first))
+                        : mtSpokenLanguageName(first),
+                    hint: l.translateFirstHint,
+                    onTap: () => unawaited(_pickFirst()),
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: MTSpace.lg),
-            Text(l.translateTerms, style: text.titleSmall),
+            MTSettingFlash(
+              id: 'tx.terms',
+              child: Text(l.translateTerms, style: text.titleSmall),
+            ),
             const SizedBox(height: MTSpace.sm),
             TextField(
               controller: _terms,

@@ -37,6 +37,7 @@ class AutoTagsPane extends ConsumerWidget {
         if (work.running) _Progress(work: work),
         SwitchLine(
           title: l.aiTaskTags,
+          searchId: 'tags.on',
           hint: on ? l.autoTagsSwitchHint : l.autoTagsOffHint,
           value: on,
           onChanged: model == null && !on
@@ -46,10 +47,15 @@ class AutoTagsPane extends ConsumerWidget {
                 ),
         ),
         if (model == null)
-          SettingLine(title: l.autoTagsModel, hint: l.autoTagsNoModel),
+          SettingLine(
+            title: l.autoTagsModel,
+            hint: l.autoTagsNoModel,
+            searchId: 'tags.model',
+          ),
         if (on) ...[
           SettingLine(
             title: l.autoTagsModel,
+            searchId: 'tags.model',
             value: model ?? l.aiProviderNoModel,
             trailing: MTLinkButton(
               label: l.aiProviderEdit,
@@ -59,6 +65,7 @@ class AutoTagsPane extends ConsumerWidget {
           if (failure != null)
             SettingLine(
               title: l.autoTagsStatus,
+              searchId: SettingLine.unlisted,
               value: failureText(l, failure, local: local),
               trailing: MTLinkButton(
                 label: l.autoTagsResume,
@@ -73,6 +80,7 @@ class AutoTagsPane extends ConsumerWidget {
           if (work.waiting > 0)
             SettingLine(
               title: l.autoTagsStatus,
+              searchId: SettingLine.unlisted,
               value: l.autoTagsWaiting(work.waiting),
               trailing: MTLinkButton(
                 label: l.autoTagsApprove,
@@ -203,6 +211,7 @@ class _Status extends ConsumerWidget {
     final unread = urls.length - read;
     return SettingLine(
       title: l.autoTagsStatus,
+      searchId: SettingLine.unlisted,
       value: work.paused
           ? l.autoTagsPaused
           : read == 0

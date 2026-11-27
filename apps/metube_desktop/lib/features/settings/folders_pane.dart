@@ -52,6 +52,7 @@ class FoldersPane extends ConsumerWidget {
       children: [
         SettingLine(
           title: l.desktopOfflineFolder,
+          searchId: 'folders.offline',
           value: offline ?? l.desktopFolderUnavailable,
           hint: l.desktopOfflineFolderHint,
         ),
@@ -59,6 +60,7 @@ class FoldersPane extends ConsumerWidget {
         const SizedBox(height: MTSpace.lg),
         SettingLine(
           title: l.desktopDownloadFolder,
+          searchId: 'folders.download',
           value: settings.askEachTime
               ? l.desktopAskEachTime
               : download ?? l.desktopFolderUnavailable,
@@ -67,12 +69,14 @@ class FoldersPane extends ConsumerWidget {
         if (!settings.askEachTime) actions(download, notifier.setDownload),
         SwitchLine(
           title: l.desktopAskEachTime,
+          searchId: 'folders.ask',
           hint: l.desktopAskEachTimeHint,
           value: settings.askEachTime,
           onChanged: (on) => unawaited(notifier.setAskEachTime(on)),
         ),
         SwitchLine(
           title: l.desktopServerFolders,
+          searchId: 'folders.server',
           hint: l.desktopServerFoldersHint,
           value: settings.serverFolders,
           onChanged: settings.askEachTime
@@ -81,6 +85,7 @@ class FoldersPane extends ConsumerWidget {
         ),
         SwitchLine(
           title: l.desktopRevealAfterDownload,
+          searchId: 'folders.reveal',
           hint: l.desktopRevealAfterDownloadHint,
           value: ref.watch(revealAfterDownloadProvider),
           onChanged: (on) =>

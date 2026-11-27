@@ -17,6 +17,7 @@ import 'keep_in_view.dart';
 import 'logs_pane.dart';
 import 'manage/manage_pane.dart';
 import 'pane_entry.dart';
+import 'search/settings_find_line.dart';
 import 'privacy/ai_off_line.dart';
 import 'privacy/privacy_pane.dart';
 import 'provider/auto_tags_pane.dart';
@@ -104,6 +105,7 @@ class SettingsPlace extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const SettingsFindLine(),
                 for (final (title, panes) in groups) ...[
                   Padding(
                     padding: const EdgeInsetsDirectional.fromSTEB(
@@ -123,7 +125,10 @@ class SettingsPlace extends StatelessWidget {
                         // The AI group carries its own switch: one place
                         // stops it all.
                         if (panes.contains(EmberSettingsPane.privacy))
-                          const AiGroupSwitch(),
+                          const MTSettingFlash(
+                            id: 'ai.stopAll',
+                            child: AiGroupSwitch(),
+                          ),
                       ],
                     ),
                   ),

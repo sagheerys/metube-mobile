@@ -20,6 +20,7 @@ class ServerVersionLine extends ConsumerWidget {
     final version = release.version;
     return SettingLine(
       title: l.desktopServerVersion,
+      searchId: 'server.version',
       value: [
         switch (version) {
           final ServerVersion v when v.isKnown => l.serverVersionLabel(

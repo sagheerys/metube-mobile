@@ -4534,6 +4534,9 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopServerVersion => 'نسخة السيرفر';
 
   @override
+  String get desktopSettingsFind => 'ابحث عن أي إعداد';
+
+  @override
   String get desktopSetupAgain => 'إعداد من جديد';
 
   @override
@@ -6524,6 +6527,51 @@ class MTLocalizationsAr extends MTLocalizations {
   String get settingsSaved => 'حُفظت الإعدادات';
 
   @override
+  String settingsSearchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count إعداد',
+      many: '$count إعداداً',
+      few: '$count إعدادات',
+      two: 'إعدادان',
+      one: 'إعداد واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsSearchHiddenAfter(String name) {
+    return 'يظهر بعد تشغيل «$name»';
+  }
+
+  @override
+  String get settingsSearchHiddenLocal => 'للمزوّد المحلي على شبكتك وحده';
+
+  @override
+  String get settingsSearchHiddenOnline => 'للمزوّد عبر الإنترنت وحده';
+
+  @override
+  String get settingsSearchHiddenProvider => 'يظهر بعد إضافة مزوّد';
+
+  @override
+  String get settingsSearchHint => 'ابحث في الإعدادات';
+
+  @override
+  String get settingsSearchNone => 'لا إعداد بهذه الكلمة';
+
+  @override
+  String get settingsSearchSuggest => 'جودة، إشعار، مفتاح، ترجمة';
+
+  @override
+  String get settingsSearchTry => 'جرّب كلمة أخرى، مثل:';
+
+  @override
+  String settingsSearchVia(String word) {
+    return 'يطابق: $word';
+  }
+
+  @override
   String get settingsTranscripts => 'النصوص والترجمة';
 
   @override
@@ -6585,6 +6633,176 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get settingsValueWifiOnly => 'Wi‑Fi فقط';
+
+  @override
+  String get settingsWordsAbout => 'المطور، رخصة، مصدر، GitHub، الإصدار';
+
+  @override
+  String get settingsWordsAddresses => 'عنوان خارجي، داخلي، بديل، احتياطي';
+
+  @override
+  String get settingsWordsArrivals => 'إشعار، تنبيه، اشتراكات، قنوات، جديد';
+
+  @override
+  String get settingsWordsAutoSwitch => 'تلقائي، بديل، شبكة خارجية';
+
+  @override
+  String get settingsWordsBackup => 'نسخة احتياطية، استرجاع، نقل، جوال جديد';
+
+  @override
+  String get settingsWordsBrowser => 'إضافة، كروم، إشارة مرجعية، متصفح';
+
+  @override
+  String get settingsWordsCap => 'سقف، ميزانية، تكلفة، حد، دولار، استهلاك';
+
+  @override
+  String get settingsWordsChannels => 'قنوات، متابعة، اشتراك';
+
+  @override
+  String get settingsWordsClipboard => 'حافظة، نسخ، لصق';
+
+  @override
+  String get settingsWordsCloudflare => 'مفتاح الوصول، رمز، توكن، نفق';
+
+  @override
+  String get settingsWordsCompat => 'تقطيع، لا يعمل، توافق، AV1، فيديو أسود';
+
+  @override
+  String get settingsWordsCookies =>
+      'تسجيل الدخول، 403، محظور، مقيّد بالعمر، يوتيوب';
+
+  @override
+  String get settingsWordsDaily => 'حد يومي، تلقائي';
+
+  @override
+  String get settingsWordsErase => 'حذف، مسح، تنظيف';
+
+  @override
+  String get settingsWordsFetchText => 'نص، ترجمة، كابشن';
+
+  @override
+  String get settingsWordsFolders => 'مسار، مكان الحفظ، تنزيلات، مجلد';
+
+  @override
+  String get settingsWordsFrames => 'لقطات، صور، إطارات، فيديو';
+
+  @override
+  String get settingsWordsHear =>
+      'سماع، تفريغ، صوت، Gemini، Whisper، مقطع بلا نص';
+
+  @override
+  String get settingsWordsHotkey =>
+      'اختصار، مفتاح، لوحة المفاتيح، أزرار الوسائط';
+
+  @override
+  String get settingsWordsKey => 'مفتاح، API، رمز، توكن';
+
+  @override
+  String get settingsWordsLan => 'اكتشاف، شبكة محلية، بحث تلقائي';
+
+  @override
+  String get settingsWordsLanguage => 'عربي، إنجليزي، لغة الواجهة';
+
+  @override
+  String get settingsWordsLocal => 'محلي، بلا إنترنت، Ollama، LM Studio';
+
+  @override
+  String get settingsWordsLogin => 'حساب، دخول، مصادقة، مفتاح السيرفر';
+
+  @override
+  String get settingsWordsLogs => 'سجل، أخطاء، مشكلة، تشخيص، بلاغ';
+
+  @override
+  String get settingsWordsManageText => 'حذف النصوص، مساحة، تنظيف';
+
+  @override
+  String get settingsWordsMcp => 'MCP، Claude، مساعد، ربط، Claude Code';
+
+  @override
+  String get settingsWordsNotices => 'إشعار، تنبيه، انتهى';
+
+  @override
+  String get settingsWordsOcr => 'OCR، نص الشاشة، قراءة الصورة';
+
+  @override
+  String get settingsWordsPip => 'نافذة عائمة، نافذة صغيرة، PiP';
+
+  @override
+  String get settingsWordsPrivate => 'خاص، مخفي، حماية، خصوصية';
+
+  @override
+  String get settingsWordsProvider =>
+      'ذكاء، DeepSeek، Gemini، OpenAI، Claude، نموذج، API';
+
+  @override
+  String get settingsWordsQuality => 'دقة، 1080، 720، صوت فقط، MP3، حجم الملف';
+
+  @override
+  String get settingsWordsQuick => 'بنقرة، فوري، مباشر';
+
+  @override
+  String get settingsWordsRetry => 'انقطاع، فشل، إعادة';
+
+  @override
+  String get settingsWordsSave => 'حفظ، كتابة، وسم، قائمة';
+
+  @override
+  String get settingsWordsSearchInside => 'بحث، نص، فهرسة، ما قيل';
+
+  @override
+  String get settingsWordsSent => 'ما أُرسل، سجل، خصوصية';
+
+  @override
+  String get settingsWordsServer => 'عنوان، رابط، IP، NAS، اتصال، منفذ';
+
+  @override
+  String get settingsWordsShorts => 'ريلز، شورتس، مقاطع قصيرة';
+
+  @override
+  String get settingsWordsSpeech => 'تفريغ، Whisper، سماع، نص من الصوت';
+
+  @override
+  String get settingsWordsStartup => 'إقلاع، تشغيل تلقائي، بدء';
+
+  @override
+  String get settingsWordsStopAi => 'إيقاف، تعطيل، إطفاء الذكاء';
+
+  @override
+  String get settingsWordsSubtitles => 'ترجمة، كابشن، خط، حجم';
+
+  @override
+  String get settingsWordsSummary => 'ملخص، تلخيص، طول، تعليمات';
+
+  @override
+  String get settingsWordsSync =>
+      'Syncthing، مزامنة، مجلد، أجهزة، الجوال والكمبيوتر';
+
+  @override
+  String get settingsWordsTags => 'وسوم، تصنيف، تلقائي، تاغ';
+
+  @override
+  String get settingsWordsTest => 'فحص، اتصال، يعمل';
+
+  @override
+  String get settingsWordsTheme => 'ليلي، داكن، فاتح، نهاري، وضع';
+
+  @override
+  String get settingsWordsTips => 'شرح، مساعدة، تلميح';
+
+  @override
+  String get settingsWordsTranslate => 'ترجمة، لغة، مصطلحات';
+
+  @override
+  String get settingsWordsTray => 'إغلاق، خلفية، تصغير، درج';
+
+  @override
+  String get settingsWordsUiSize => 'تكبير، تصغير، حجم الخط، زوم';
+
+  @override
+  String get settingsWordsUpdates => 'إصدار جديد، تحديث، نسخة';
+
+  @override
+  String get settingsWordsWifi => 'بيانات الجوال، باقة، واي فاي';
 
   @override
   String get setupServer => 'إعداد السيرفر';

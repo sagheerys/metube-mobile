@@ -62,6 +62,7 @@ class _SummaryPaneState extends ConsumerState<SummaryPane> {
       children: [
         SettingLine(
           title: l.translateFactModel,
+          searchId: 'sum.model',
           value: model,
           hint: model == null ? l.aiSummaryNoModel : null,
           trailing: MTLinkButton(
@@ -71,6 +72,7 @@ class _SummaryPaneState extends ConsumerState<SummaryPane> {
         ),
         SettingLine(
           title: l.aiSummaryLength,
+          searchId: 'sum.length',
           value: cardLengthName(l, length),
           hint: cardLengthHint(l, length),
           trailing: MTLinkButton(
@@ -80,13 +82,17 @@ class _SummaryPaneState extends ConsumerState<SummaryPane> {
         ),
         SwitchLine(
           title: l.aiSummaryScreenSetting,
+          searchId: 'sum.screen',
           hint: l.aiSummaryScreenSettingHint,
           value: ref.watch(summaryScreenOnProvider).valueOrNull ?? true,
           onChanged: (on) =>
               unawaited(ref.read(summaryScreenOnProvider.notifier).set(on)),
         ),
         const SizedBox(height: MTSpace.md),
-        Text(l.aiSummaryExtra, style: text.titleSmall),
+        MTSettingFlash(
+          id: 'sum.extra',
+          child: Text(l.aiSummaryExtra, style: text.titleSmall),
+        ),
         const SizedBox(height: MTSpace.sm),
         TextField(
           controller: _extra,

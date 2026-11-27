@@ -113,6 +113,7 @@ class _ManageState extends ConsumerState<TranscriptsManagePane> {
             const SizedBox(height: MTSpace.lg),
             SettingLine(
               title: l.transcriptsManageMachine,
+              searchId: 'trm.machine',
               value: l.transcriptsManageMachineValue(
                 l.transcriptsManageCount(machine.length),
                 mtFormatSmallSize(machine.fold(0, (sum, e) => sum + e.bytes)),

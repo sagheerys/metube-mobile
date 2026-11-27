@@ -30,7 +30,7 @@ class AssistantRows extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LinkHeading(l.desktopAssistants),
+        LinkHeading(l.desktopAssistants, searchId: 'link.assistants'),
         const SizedBox(height: MTSpace.xs),
         for (final a in rows) _LinkableRow(status: a),
         _Row(

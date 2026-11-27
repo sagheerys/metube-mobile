@@ -72,6 +72,7 @@ class SyncPane extends ConsumerWidget {
         const SizedBox(height: MTSpace.sm),
         SettingLine(
           title: l.desktopSyncFolder,
+          searchId: 'sync.folder',
           value: on ? settings!.folder : null,
           hint: on ? null : l.desktopSyncOff,
           trailing: Wrap(
@@ -99,6 +100,7 @@ class SyncPane extends ConsumerWidget {
             title: l.desktopSyncThisComputer(
               syncDeviceName(l, settings!.deviceId!),
             ),
+            searchId: SettingLine.unlisted,
             hint: switch (report) {
               null => null,
               SyncReport(failed: true) => l.desktopSyncFailed,
@@ -123,6 +125,7 @@ class SyncPane extends ConsumerWidget {
                   ),
                 ),
               ),
+              searchId: SettingLine.unlisted,
               hint: device.isQuietAt(DateTime.now()) ? l.syncDeviceQuiet : null,
               trailing: MTLinkButton(
                 label: l.desktopSyncForget,

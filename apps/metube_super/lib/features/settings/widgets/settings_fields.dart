@@ -71,35 +71,38 @@ class DownloadFields extends ConsumerWidget {
         Row(
           children: [
             Expanded(
-              child: DropdownMenu<Quality>(
-                trailingIcon: const MTIcon(MTIcons.chevronDown),
-                selectedTrailingIcon: const MTIcon(MTIcons.chevronUp),
-                initialSelection: settings.quality,
-                label: Text(l10n.defaultQuality),
-                expandedInsets: EdgeInsets.zero,
-                dropdownMenuEntries: [
-                  DropdownMenuEntry(
-                    value: Quality.best,
-                    label: l10n.qualityBest,
-                  ),
-                  DropdownMenuEntry(
-                    value: Quality.q1080,
-                    label: l10n.quality1080,
-                  ),
-                  DropdownMenuEntry(
-                    value: Quality.q720,
-                    label: l10n.quality720,
-                  ),
-                  DropdownMenuEntry(
-                    value: Quality.q480,
-                    label: l10n.quality480,
-                  ),
-                  DropdownMenuEntry(
-                    value: Quality.audio,
-                    label: l10n.audioOnly,
-                  ),
-                ],
-                onSelected: (q) => q == null ? null : notifier.setQuality(q),
+              child: MTSettingFlash(
+                id: 'dl.quality',
+                child: DropdownMenu<Quality>(
+                  trailingIcon: const MTIcon(MTIcons.chevronDown),
+                  selectedTrailingIcon: const MTIcon(MTIcons.chevronUp),
+                  initialSelection: settings.quality,
+                  label: Text(l10n.defaultQuality),
+                  expandedInsets: EdgeInsets.zero,
+                  dropdownMenuEntries: [
+                    DropdownMenuEntry(
+                      value: Quality.best,
+                      label: l10n.qualityBest,
+                    ),
+                    DropdownMenuEntry(
+                      value: Quality.q1080,
+                      label: l10n.quality1080,
+                    ),
+                    DropdownMenuEntry(
+                      value: Quality.q720,
+                      label: l10n.quality720,
+                    ),
+                    DropdownMenuEntry(
+                      value: Quality.q480,
+                      label: l10n.quality480,
+                    ),
+                    DropdownMenuEntry(
+                      value: Quality.audio,
+                      label: l10n.audioOnly,
+                    ),
+                  ],
+                  onSelected: (q) => q == null ? null : notifier.setQuality(q),
+                ),
               ),
             ),
             HelpButton(title: l10n.defaultQuality, body: l10n.qualityHelper),
@@ -109,23 +112,32 @@ class DownloadFields extends ConsumerWidget {
         // filled in the add sheet and the user re-chose it every time. With
         // "quick download" it becomes the actual decision, and the sheet is
         // skipped entirely.
-        _SwitchTile(
-          title: l10n.quickDownload,
-          subtitle: l10n.quickDownloadHelp,
-          value: settings.quickDownload,
-          onChanged: notifier.setQuickDownload,
+        MTSettingFlash(
+          id: 'dl.quick',
+          child: _SwitchTile(
+            title: l10n.quickDownload,
+            subtitle: l10n.quickDownloadHelp,
+            value: settings.quickDownload,
+            onChanged: notifier.setQuickDownload,
+          ),
         ),
-        _SwitchTile(
-          title: l10n.wifiOnly,
-          subtitle: l10n.wifiOnlyHelp,
-          value: settings.wifiOnly,
-          onChanged: notifier.setWifiOnly,
+        MTSettingFlash(
+          id: 'dl.wifi',
+          child: _SwitchTile(
+            title: l10n.wifiOnly,
+            subtitle: l10n.wifiOnlyHelp,
+            value: settings.wifiOnly,
+            onChanged: notifier.setWifiOnly,
+          ),
         ),
-        _SwitchTile(
-          title: l10n.autoRetry,
-          subtitle: l10n.autoRetryHelp,
-          value: settings.autoRetry,
-          onChanged: notifier.setAutoRetry,
+        MTSettingFlash(
+          id: 'dl.retry',
+          child: _SwitchTile(
+            title: l10n.autoRetry,
+            subtitle: l10n.autoRetryHelp,
+            value: settings.autoRetry,
+            onChanged: notifier.setAutoRetry,
+          ),
         ),
       ],
     );
@@ -142,17 +154,25 @@ class PlaybackFields extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     return Column(
       children: [
-        _SwitchTile(
-          title: l10n.compatiblePlayback,
-          subtitle: l10n.compatiblePlaybackHelp,
-          value: settings.compatiblePlayback,
-          onChanged: ref.read(settingsProvider.notifier).setCompatiblePlayback,
+        MTSettingFlash(
+          id: 'play.compat',
+          child: _SwitchTile(
+            title: l10n.compatiblePlayback,
+            subtitle: l10n.compatiblePlaybackHelp,
+            value: settings.compatiblePlayback,
+            onChanged: ref
+                .read(settingsProvider.notifier)
+                .setCompatiblePlayback,
+          ),
         ),
-        _SwitchTile(
-          title: l10n.pictureInPicture,
-          subtitle: l10n.pictureInPictureHelp,
-          value: settings.pictureInPicture,
-          onChanged: ref.read(settingsProvider.notifier).setPictureInPicture,
+        MTSettingFlash(
+          id: 'play.pip',
+          child: _SwitchTile(
+            title: l10n.pictureInPicture,
+            subtitle: l10n.pictureInPictureHelp,
+            value: settings.pictureInPicture,
+            onChanged: ref.read(settingsProvider.notifier).setPictureInPicture,
+          ),
         ),
       ],
     );
@@ -167,11 +187,14 @@ class ArrivalsSwitch extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.mtl;
-    return _SwitchTile(
-      title: l10n.notifyArrivals,
-      subtitle: l10n.notifyArrivalsDesc,
-      value: ref.watch(settingsProvider).notifyArrivals,
-      onChanged: ref.read(settingsProvider.notifier).setNotifyArrivals,
+    return MTSettingFlash(
+      id: 'subs.notify',
+      child: _SwitchTile(
+        title: l10n.notifyArrivals,
+        subtitle: l10n.notifyArrivalsDesc,
+        value: ref.watch(settingsProvider).notifyArrivals,
+        onChanged: ref.read(settingsProvider.notifier).setNotifyArrivals,
+      ),
     );
   }
 }
@@ -190,18 +213,25 @@ class AppearanceFields extends ConsumerWidget {
       children: [
         Text(l10n.theme, style: title),
         const SizedBox(height: MTSpace.xs),
-        SegmentedButton<ThemeMode>(
-          segments: [
-            ButtonSegment(
-              value: ThemeMode.system,
-              label: Text(l10n.themeSystem),
-            ),
-            ButtonSegment(value: ThemeMode.light, label: Text(l10n.themeLight)),
-            ButtonSegment(value: ThemeMode.dark, label: Text(l10n.themeDark)),
-          ],
-          selected: {settings.themeMode},
-          onSelectionChanged: (selection) =>
-              ref.read(settingsProvider.notifier).setThemeMode(selection.first),
+        MTSettingFlash(
+          id: 'look.theme',
+          child: SegmentedButton<ThemeMode>(
+            segments: [
+              ButtonSegment(
+                value: ThemeMode.system,
+                label: Text(l10n.themeSystem),
+              ),
+              ButtonSegment(
+                value: ThemeMode.light,
+                label: Text(l10n.themeLight),
+              ),
+              ButtonSegment(value: ThemeMode.dark, label: Text(l10n.themeDark)),
+            ],
+            selected: {settings.themeMode},
+            onSelectionChanged: (selection) => ref
+                .read(settingsProvider.notifier)
+                .setThemeMode(selection.first),
+          ),
         ),
         const SizedBox(height: MTSpace.lg),
         Text(l10n.language, style: title),
@@ -215,13 +245,16 @@ class AppearanceFields extends ConsumerWidget {
         // 2026-09-08): `SegmentedButton` divides the width by the number of
         // options, so three fit 360dp **and six break**, and the declared
         // plan is to support the common languages.
-        SettingsNavTile(
-          icon: MTIcons.globe,
-          title: l10n.language,
-          subtitle: settings.localeCode == null
-              ? l10n.languageSystem
-              : mtLanguageName(settings.localeCode!),
-          route: '/settings/language',
+        MTSettingFlash(
+          id: 'look.language',
+          child: SettingsNavTile(
+            icon: MTIcons.globe,
+            title: l10n.language,
+            subtitle: settings.localeCode == null
+                ? l10n.languageSystem
+                : mtLanguageName(settings.localeCode!),
+            route: '/settings/language',
+          ),
         ),
       ],
     );

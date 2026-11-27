@@ -154,9 +154,12 @@ class _ManageState extends ConsumerState<TranscriptsManageScreen> {
           ),
           if (census.language == null && machine.isNotEmpty) ...[
             const SizedBox(height: MTSpace.lg),
-            Text(
-              l.transcriptsManageMachine,
-              style: text.titleSmall?.copyWith(color: p.ink),
+            MTSettingFlash(
+              id: 'trm.machine',
+              child: Text(
+                l.transcriptsManageMachine,
+                style: text.titleSmall?.copyWith(color: p.ink),
+              ),
             ),
             Text(
               l.transcriptsManageMachineValue(

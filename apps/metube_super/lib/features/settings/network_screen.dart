@@ -125,25 +125,28 @@ class NetworkScreen extends ConsumerWidget {
             MTSpace.xxl,
           ),
           children: [
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Row(
-                children: [
-                  Expanded(child: Text(l10n.autoUrlSwitching)),
-                  HelpButton(
-                    title: l10n.autoUrlSwitching,
-                    body: l10n.autoUrlSwitchingDesc,
-                  ),
-                ],
-              ),
-              subtitle: settings.autoSwitch
-                  ? null
-                  : Text(
-                      l10n.autoSwitchDisabledHint,
-                      style: Theme.of(context).textTheme.bodySmall,
+            MTSettingFlash(
+              id: 'net.auto',
+              child: SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Row(
+                  children: [
+                    Expanded(child: Text(l10n.autoUrlSwitching)),
+                    HelpButton(
+                      title: l10n.autoUrlSwitching,
+                      body: l10n.autoUrlSwitchingDesc,
                     ),
-              value: settings.autoSwitch,
-              onChanged: notifier.setAutoSwitch,
+                  ],
+                ),
+                subtitle: settings.autoSwitch
+                    ? null
+                    : Text(
+                        l10n.autoSwitchDisabledHint,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                value: settings.autoSwitch,
+                onChanged: notifier.setAutoSwitch,
+              ),
             ),
             const SizedBox(height: MTSpace.md),
 
@@ -161,14 +164,19 @@ class NetworkScreen extends ConsumerWidget {
                   const SizedBox(width: MTSpace.sm),
                 ],
                 Expanded(
-                  child: TextFormField(
-                    initialValue: settings.localUrl,
-                    textDirection: TextDirection.ltr,
-                    decoration: InputDecoration(labelText: l10n.localUrlLabel),
-                    onFieldSubmitted: (value) async {
-                      await notifier.setLocalUrl(value);
-                      ref.invalidate(endpointsStatusProvider);
-                    },
+                  child: MTSettingFlash(
+                    id: 'net.local',
+                    child: TextFormField(
+                      initialValue: settings.localUrl,
+                      textDirection: TextDirection.ltr,
+                      decoration: InputDecoration(
+                        labelText: l10n.localUrlLabel,
+                      ),
+                      onFieldSubmitted: (value) async {
+                        await notifier.setLocalUrl(value);
+                        ref.invalidate(endpointsStatusProvider);
+                      },
+                    ),
                   ),
                 ),
               ],
@@ -225,10 +233,13 @@ class NetworkScreen extends ConsumerWidget {
                     : () => notifier.adoptActiveUrl(url),
               ),
             const SizedBox(height: MTSpace.sm),
-            OutlinedButton.icon(
-              onPressed: () => _addExternalDialog(context, ref),
-              icon: const MTIcon(MTIcons.plus, size: 18),
-              label: Text(l10n.addEndpoint),
+            MTSettingFlash(
+              id: 'net.add',
+              child: OutlinedButton.icon(
+                onPressed: () => _addExternalDialog(context, ref),
+                icon: const MTIcon(MTIcons.plus, size: 18),
+                label: Text(l10n.addEndpoint),
+              ),
             ),
             const SizedBox(height: MTSpace.xl),
             const ServerStatusCard(),

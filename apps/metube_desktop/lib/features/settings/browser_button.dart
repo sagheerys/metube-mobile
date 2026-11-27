@@ -78,6 +78,7 @@ class BrowserButtonLine extends StatelessWidget {
     final l = context.mtl;
     return SettingLine(
       title: l.desktopBrowserButton,
+      searchId: 'desk.browser',
       hint: l.desktopBrowserButtonHint,
       trailing: Wrap(
         alignment: WrapAlignment.end,

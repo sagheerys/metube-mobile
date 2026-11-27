@@ -138,9 +138,12 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
                 MTSpace.pagePad,
                 MTSpace.xs,
               ),
-              child: MTSearchField(
-                hint: l10n.searchLogs,
-                onChanged: (value) => setState(() => _search.text = value),
+              child: MTSettingFlash(
+                id: 'logs.main',
+                child: MTSearchField(
+                  hint: l10n.searchLogs,
+                  onChanged: (value) => setState(() => _search.text = value),
+                ),
               ),
             ),
             Padding(

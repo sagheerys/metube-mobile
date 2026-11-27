@@ -97,6 +97,7 @@ class _AssistantPaneState extends ConsumerState<AssistantPane> {
         ),
         SwitchLine(
           title: l.desktopAssistantAllow,
+          searchId: 'link.allow',
           hint: settings.on
               ? l.desktopAssistantAllowOn
               : l.desktopAssistantAllowOff,
@@ -147,13 +148,25 @@ class _AssistantPaneState extends ConsumerState<AssistantPane> {
 
 /// A heading inside the page ("What the assistant sees").
 class LinkHeading extends StatelessWidget {
-  const LinkHeading(this.title, {super.key, this.trailing});
+  const LinkHeading(this.title, {super.key, this.trailing, this.searchId});
 
   final String title;
   final Widget? trailing;
 
+  /// Its mark in the settings index, for a section that is a setting of
+  /// its own (what the assistant sees, the queue).
+  final String? searchId;
+
   @override
   Widget build(BuildContext context) {
+    final heading = _heading(context);
+    final id = searchId;
+    return id == null || id.isEmpty
+        ? heading
+        : MTSettingFlash(id: id, child: heading);
+  }
+
+  Widget _heading(BuildContext context) {
     final p = MTThemeX.of(context).palette;
     // The action beside the heading takes at most its share, so a long
     // label at a large text size wraps rather than spilling out.

@@ -49,6 +49,7 @@ class ScreenPane extends ConsumerWidget {
         ),
         SwitchLine(
           title: l.desktopScreenSwitch,
+          searchId: 'screen.on',
           hint: on ? l.desktopScreenSwitchOn : l.desktopScreenSwitchOff,
           value: on,
           onChanged: (value) =>
@@ -56,7 +57,7 @@ class ScreenPane extends ConsumerWidget {
         ),
         if (on) ...[
           const SizedBox(height: MTSpace.lg),
-          LinkHeading(l.desktopScreenLanguages),
+          LinkHeading(l.desktopScreenLanguages, searchId: 'screen.langs'),
           const SizedBox(height: MTSpace.xs),
           for (final code in screenReadLanguages)
             Padding(

@@ -59,12 +59,15 @@ class HearPhoneRow extends ConsumerWidget {
     };
     final on = state is PhoneSpeechReady || state is PhoneSpeechFetching;
     void tap() => unawaited(_toggle(context, ref, state));
-    return ProviderRow(
-      title: l.hearPhone,
-      hint: hint,
-      hintColor: failed ? p.err : null,
-      trailing: Switch(value: on, onChanged: (_) => tap()),
-      onTap: tap,
+    return MTSettingFlash(
+      id: 'hear.phone',
+      child: ProviderRow(
+        title: l.hearPhone,
+        hint: hint,
+        hintColor: failed ? p.err : null,
+        trailing: Switch(value: on, onChanged: (_) => tap()),
+        onTap: tap,
+      ),
     );
   }
 }

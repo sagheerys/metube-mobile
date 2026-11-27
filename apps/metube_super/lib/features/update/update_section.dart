@@ -23,60 +23,63 @@ class UpdateSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: MTIcon(
-            hasUpdate ? MTIcons.saveTo : MTIcons.refresh,
-            // **The accent colour when an update exists**, read from the
-            // palette so
-            // Super's ember never leaks into Lite's petrol bay.
-            color: hasUpdate ? p.accent : p.ink2,
+        MTSettingFlash(
+          id: 'up.check',
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: MTIcon(
+              hasUpdate ? MTIcons.saveTo : MTIcons.refresh,
+              // **The accent colour when an update exists**, read from the
+              // palette so
+              // Super's ember never leaks into Lite's petrol bay.
+              color: hasUpdate ? p.accent : p.ink2,
+            ),
+            title: Text(
+              hasUpdate ? l10n.updateAvailable : l10n.checkForUpdates,
+              style: hasUpdate
+                  ? text.bodyLarge!.copyWith(
+                      color: p.accent,
+                      fontWeight: FontWeight.w700,
+                    )
+                  : null,
+            ),
+            subtitle: Text(
+              _subtitle(context, state),
+              style: text.bodySmall!.copyWith(color: p.ink3),
+            ),
+            trailing: state.phase == UpdatePhase.checking
+                ? const MTSpinner(size: 18)
+                : MTIcon(hasUpdate ? MTIcons.forward : MTIcons.refresh),
+            onTap: state.busy
+                ? null
+                : () async {
+                    if (hasUpdate) {
+                      showUpdateSheet(context);
+                      return;
+                    }
+                    await controller.checkNow();
+                    // After a manual check: an update opens the sheet
+                    // immediately, and its
+                    // absence is said plainly. Silence looks like a fault.
+                    if (!context.mounted) return;
+                    final after = ref.read(updateControllerProvider);
+                    if (after.release != null) {
+                      showUpdateSheet(context);
+                    } else if (after.failure == UpdateFailure.check) {
+                      showMTSnack(
+                        context,
+                        l10n.updateCheckFailed,
+                        type: MTSnackType.error,
+                      );
+                    } else if (after.upToDate) {
+                      showMTSnack(
+                        context,
+                        l10n.updateUpToDate,
+                        type: MTSnackType.success,
+                      );
+                    }
+                  },
           ),
-          title: Text(
-            hasUpdate ? l10n.updateAvailable : l10n.checkForUpdates,
-            style: hasUpdate
-                ? text.bodyLarge!.copyWith(
-                    color: p.accent,
-                    fontWeight: FontWeight.w700,
-                  )
-                : null,
-          ),
-          subtitle: Text(
-            _subtitle(context, state),
-            style: text.bodySmall!.copyWith(color: p.ink3),
-          ),
-          trailing: state.phase == UpdatePhase.checking
-              ? const MTSpinner(size: 18)
-              : MTIcon(hasUpdate ? MTIcons.forward : MTIcons.refresh),
-          onTap: state.busy
-              ? null
-              : () async {
-                  if (hasUpdate) {
-                    showUpdateSheet(context);
-                    return;
-                  }
-                  await controller.checkNow();
-                  // After a manual check: an update opens the sheet
-                  // immediately, and its
-                  // absence is said plainly. Silence looks like a fault.
-                  if (!context.mounted) return;
-                  final after = ref.read(updateControllerProvider);
-                  if (after.release != null) {
-                    showUpdateSheet(context);
-                  } else if (after.failure == UpdateFailure.check) {
-                    showMTSnack(
-                      context,
-                      l10n.updateCheckFailed,
-                      type: MTSnackType.error,
-                    );
-                  } else if (after.upToDate) {
-                    showMTSnack(
-                      context,
-                      l10n.updateUpToDate,
-                      type: MTSnackType.success,
-                    );
-                  }
-                },
         ),
         // What the running version brought, for whoever closed the sheet
         // after the update, or never saw it.
@@ -87,12 +90,15 @@ class UpdateSection extends ConsumerWidget {
           trailing: const MTIcon(MTIcons.forward, matchTextDirection: true),
           onTap: () => showWhatsNewNow(context, ref),
         ),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(l10n.autoCheckUpdates, style: text.bodyMedium),
-          subtitle: Text(l10n.autoCheckUpdatesHelp, style: text.bodySmall),
-          value: state.autoCheck,
-          onChanged: controller.setAutoCheck,
+        MTSettingFlash(
+          id: 'up.auto',
+          child: SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.autoCheckUpdates, style: text.bodyMedium),
+            subtitle: Text(l10n.autoCheckUpdatesHelp, style: text.bodySmall),
+            value: state.autoCheck,
+            onChanged: controller.setAutoCheck,
+          ),
         ),
       ],
     );

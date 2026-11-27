@@ -31,7 +31,7 @@ class LinkScopeSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LinkHeading(l.desktopAssistantScope),
+        LinkHeading(l.desktopAssistantScope, searchId: 'link.scope'),
         const SizedBox(height: MTSpace.sm),
         Wrap(
           spacing: MTSpace.xs,

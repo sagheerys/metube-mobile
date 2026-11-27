@@ -26,7 +26,7 @@ class AutoTagList extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: MTSpace.lg),
-        LinkHeading(l.autoTagsListTitle),
+        LinkHeading(l.autoTagsListTitle, searchId: 'tags.list'),
         Text(
           l.autoTagsListNote,
           style: text.labelSmall?.copyWith(color: p.ink3),

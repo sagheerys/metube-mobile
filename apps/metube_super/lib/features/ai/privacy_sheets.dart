@@ -48,7 +48,16 @@ List<Widget> sentRows(
   final l = context.mtl;
   final p = MTThemeX.of(context).palette;
   final all = ref.watch(aiSentProvider).valueOrNull ?? const <AiSent>[];
-  if (all.isEmpty) return [ProviderRow(title: l.aiProviderSentEmpty)];
+  // Lines of a log, not settings: marked so the settings index's guard
+  // knows they were not missed.
+  if (all.isEmpty) {
+    return [
+      MTSettingFlash(
+        id: MTSettingFlash.unlisted,
+        child: ProviderRow(title: l.aiProviderSentEmpty),
+      ),
+    ];
+  }
   final titles = {
     for (final LibraryItem i
         in ref.watch(libraryItemsProvider).valueOrNull ?? const [])
@@ -57,18 +66,21 @@ List<Widget> sentRows(
   final m = MaterialLocalizations.of(context);
   return [
     for (final s in limit == null ? all : all.take(limit))
-      ProviderRow(
-        title: '${_job(l, s.task)} · ${titles[s.clip] ?? s.clip ?? '—'}',
-        value: mtMetaLine([
-          mtWesternDigits(m.formatShortMonthDay(s.at.toLocal())),
-          mtWesternDigits(
-            m.formatTimeOfDay(TimeOfDay.fromDateTime(s.at.toLocal())),
-          ),
-          l.aiProviderSentLine(_job(l, s.task), s.input + s.output),
-          if (withHost) s.host,
-        ]),
-        hint: _outcome(l, s.outcome),
-        hintColor: s.outcome == 'ok' ? null : p.err,
+      MTSettingFlash(
+        id: MTSettingFlash.unlisted,
+        child: ProviderRow(
+          title: '${_job(l, s.task)} · ${titles[s.clip] ?? s.clip ?? '—'}',
+          value: mtMetaLine([
+            mtWesternDigits(m.formatShortMonthDay(s.at.toLocal())),
+            mtWesternDigits(
+              m.formatTimeOfDay(TimeOfDay.fromDateTime(s.at.toLocal())),
+            ),
+            l.aiProviderSentLine(_job(l, s.task), s.input + s.output),
+            if (withHost) s.host,
+          ]),
+          hint: _outcome(l, s.outcome),
+          hintColor: s.outcome == 'ok' ? null : p.err,
+        ),
       ),
   ];
 }

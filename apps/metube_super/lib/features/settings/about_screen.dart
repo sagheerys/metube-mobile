@@ -104,17 +104,24 @@ class AboutScreen extends StatelessWidget {
               subtitle: 'sagheerys/metube-mobile',
               url: _repo,
             ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: MTIcon(MTIcons.list, color: p.ink2),
-              title: Text(l10n.licenses),
-              trailing: const MTIcon(MTIcons.forward, matchTextDirection: true),
-              onTap: () => showLicensePage(
-                context: context,
-                applicationName: l10n.appTitle,
-                // The licences page lists the packages alone; the app's own
-                // licence is passed here, or it would appear nowhere at all.
-                applicationLegalese: '${l10n.copyright}\n${l10n.licensedUnder}',
+            MTSettingFlash(
+              id: 'about.licenses',
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: MTIcon(MTIcons.list, color: p.ink2),
+                title: Text(l10n.licenses),
+                trailing: const MTIcon(
+                  MTIcons.forward,
+                  matchTextDirection: true,
+                ),
+                onTap: () => showLicensePage(
+                  context: context,
+                  applicationName: l10n.appTitle,
+                  // The licences page lists the packages alone; the app's own
+                  // licence is passed here, or it would appear nowhere at all.
+                  applicationLegalese:
+                      '${l10n.copyright}\n${l10n.licensedUnder}',
+                ),
               ),
             ),
             const SizedBox(height: MTSpace.xl),

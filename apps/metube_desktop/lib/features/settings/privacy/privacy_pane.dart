@@ -58,7 +58,7 @@ class _PrivacyPaneState extends ConsumerState<PrivacyPane> {
             ),
           ),
           const SizedBox(height: MTSpace.sm),
-          LinkHeading(l.aiProviderSentLog),
+          LinkHeading(l.aiProviderSentLog, searchId: 'priv.sent'),
           Text(l.aiSentLead, style: text.bodySmall?.copyWith(color: p.ink2)),
           const SizedBox(height: MTSpace.md),
           const SentTable(withHost: true),
@@ -78,7 +78,7 @@ class _PrivacyPaneState extends ConsumerState<PrivacyPane> {
         const SizedBox(height: MTSpace.lg),
         const _PrivateSection(),
         const SizedBox(height: MTSpace.xl),
-        LinkHeading(l.aiProviderSentLog),
+        LinkHeading(l.aiProviderSentLog, searchId: 'priv.sent'),
         Text(l.aiSentHint, style: text.labelSmall?.copyWith(color: p.ink3)),
         const SizedBox(height: MTSpace.sm),
         const SentTable(limit: PrivacyPane.sentShown),
@@ -97,6 +97,7 @@ class _PrivacyPaneState extends ConsumerState<PrivacyPane> {
         LinkHeading(l.aiMadeTitle),
         SettingLine(
           title: l.aiEraseRow,
+          searchId: 'priv.erase',
           value: made == null
               ? null
               : lines.isEmpty
@@ -113,7 +114,7 @@ class _PrivacyPaneState extends ConsumerState<PrivacyPane> {
                 ),
         ),
         const SizedBox(height: MTSpace.xl),
-        LinkHeading(l.aiUnprotectedTitle),
+        LinkHeading(l.aiUnprotectedTitle, searchId: 'priv.unprotected'),
         for (final line in [
           l.aiUnprotectedProgram,
           l.aiUnprotectedHolder,
@@ -161,7 +162,7 @@ class _PrivateSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LinkHeading(l.aiPrivateTitle),
+        LinkHeading(l.aiPrivateTitle, searchId: 'priv.private'),
         Text(l.aiPrivateHint, style: text.bodySmall?.copyWith(color: p.ink2)),
         const SizedBox(height: MTSpace.sm),
         Wrap(

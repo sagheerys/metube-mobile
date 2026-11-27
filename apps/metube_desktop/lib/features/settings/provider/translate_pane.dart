@@ -68,6 +68,7 @@ class _TranslatePaneState extends ConsumerState<TranslatePane> {
       children: [
         SwitchLine(
           title: l.aiTaskTranslation,
+          searchId: 'tx.on',
           hint: on ? l.translateSwitchHint : l.translateOffHint,
           value: on,
           onChanged: (v) =>
@@ -75,6 +76,7 @@ class _TranslatePaneState extends ConsumerState<TranslatePane> {
         ),
         SettingLine(
           title: l.translateFactModel,
+          searchId: 'tx.model',
           value: model,
           hint: model == null ? l.translateNoModel : null,
           trailing: MTLinkButton(
@@ -84,6 +86,7 @@ class _TranslatePaneState extends ConsumerState<TranslatePane> {
         ),
         SettingLine(
           title: l.translateFirst,
+          searchId: 'tx.first',
           value: first == interface && wishes?.first == null
               ? l.translateFirstValue(mtSpokenLanguageName(first))
               : mtSpokenLanguageName(first),
@@ -94,7 +97,10 @@ class _TranslatePaneState extends ConsumerState<TranslatePane> {
           ),
         ),
         const SizedBox(height: MTSpace.md),
-        Text(l.translateTerms, style: text.titleSmall),
+        MTSettingFlash(
+          id: 'tx.terms',
+          child: Text(l.translateTerms, style: text.titleSmall),
+        ),
         const SizedBox(height: MTSpace.sm),
         TextField(
           controller: _terms,
