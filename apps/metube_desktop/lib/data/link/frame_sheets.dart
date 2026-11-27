@@ -5,6 +5,7 @@ import 'package:image/image.dart' as img;
 import 'package:mt_ai/mt_ai.dart';
 
 import '../../platform/cores.dart';
+import 'sheet_draw.dart';
 
 /// What an assistant is shown of a clip: its frames, each at most
 /// [_largest] pixels on its long side, and sheets of up to nine of them,
@@ -99,11 +100,6 @@ Future<ComposedFrames> composeFrames({
 
 const _largest = 1280;
 
-/// A sheet's longer frame side: three across stays under about 1280
-/// pixels, where assistants start shrinking a picture.
-const _tileSide = 426;
-const _gap = 4;
-
 /// Runs [work] over [items] in small chunks, [workerCores] at a time, and
 /// tells [done] how many items are finished after each chunk.
 Future<List<R>> _pool<R>(
@@ -180,14 +176,14 @@ Future<List<int>> _lookSheet(String raw, String sheet) => Isolate.run(() {
     if (ms == null) continue;
     // Shrunk as each is read: nine 4K frames held at once take 300 MB.
     if (_read(f.path) case final picture?) {
-      frames.add((ms, img.copyResize(picture, width: _tileSide * 2)));
+      frames.add((ms, img.copyResize(picture, width: sheetTileSide * 2)));
     }
     if (frames.length == LookLimits.maxFrames) break;
   }
   if (frames.isEmpty) return const <int>[];
   File(sheet)
     ..parent.createSync(recursive: true)
-    ..writeAsBytesSync(img.encodeJpg(_sheet(frames), quality: 80));
+    ..writeAsBytesSync(img.encodeJpg(drawSheet(frames), quality: 80));
   return [for (final (ms, _) in frames) ms];
 });
 
@@ -218,7 +214,7 @@ void _writeSheet(List<int> group, String data, String clip, int index) {
   if (frames.isEmpty) return;
   files
       .sheetOf(clip, index)
-      .writeAsBytesSync(img.encodeJpg(_sheet(frames), quality: 80));
+      .writeAsBytesSync(img.encodeJpg(drawSheet(frames), quality: 80));
 }
 
 List<int> _greyOf(img.Image picture) {
@@ -229,60 +225,4 @@ List<int> _greyOf(img.Image picture) {
     for (var y = 0; y < frameGreySide; y++)
       for (var x = 0; x < frameGreySide; x++) small.getPixel(x, y).r.toInt(),
   ];
-}
-
-img.Image _sheet(List<(int, img.Image)> group) {
-  final first = group.first.$2;
-  final wide = first.width >= first.height;
-  final tileW = wide
-      ? _tileSide
-      : (_tileSide * first.width / first.height).round();
-  final tileH = wide
-      ? (_tileSide * first.height / first.width).round()
-      : _tileSide;
-  final columns = group.length < 3 ? group.length : 3;
-  final rows = (group.length / 3).ceil();
-  final sheet = img.Image(
-    width: columns * tileW + (columns + 1) * _gap,
-    height: rows * tileH + (rows + 1) * _gap,
-  );
-  img.fill(sheet, color: img.ColorRgb8(23, 21, 19));
-  for (final (i, (ms, frame)) in group.indexed) {
-    final x = _gap + (i % 3) * (tileW + _gap);
-    final y = _gap + (i ~/ 3) * (tileH + _gap);
-    img.compositeImage(
-      sheet,
-      img.copyResize(frame, width: tileW, height: tileH),
-      dstX: x,
-      dstY: y,
-    );
-    final label = _clock(ms);
-    // A dark box under the time, so it reads over any picture.
-    img.fillRect(
-      sheet,
-      x1: x,
-      y1: y + tileH - 30,
-      x2: x + 14 * label.length + 12,
-      y2: y + tileH,
-      color: img.ColorRgba8(0, 0, 0, 190),
-    );
-    img.drawString(
-      sheet,
-      label,
-      font: img.arial24,
-      x: x + 6,
-      y: y + tileH - 28,
-      color: img.ColorRgb8(255, 255, 255),
-    );
-  }
-  return sheet;
-}
-
-/// `m:ss`, or `h:mm:ss` past an hour.
-String _clock(int ms) {
-  final s = ms ~/ 1000;
-  String two(int n) => n.toString().padLeft(2, '0');
-  return s >= 3600
-      ? '${s ~/ 3600}:${two(s ~/ 60 % 60)}:${two(s % 60)}'
-      : '${s ~/ 60}:${two(s % 60)}';
 }

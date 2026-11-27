@@ -109,21 +109,20 @@ class StyleWords {
   }
 }
 
-/// How much of the clip carries writing, from what Ember read on screen.
+/// How much writing the clip shows, from what Ember read on its screen:
+/// the lines it read, each counted once for as long as it stays.
 class StyleScreen {
-  const StyleScreen({required this.withText, required this.of});
+  const StyleScreen({required this.lines});
 
-  /// Frames with writing on them, of [of] read.
-  final int withText;
-  final int of;
+  final int lines;
 
-  Map<String, Object> toJson() => {'withText': withText, 'of': of};
+  Map<String, Object> toJson() => {'lines': lines};
 
   static StyleScreen? fromJson(Object? raw) {
     if (raw is! Map) return null;
-    final w = raw['withText'], o = raw['of'];
-    if (w is! int || o is! int || o <= 0 || w < 0 || w > o) return null;
-    return StyleScreen(withText: w, of: o);
+    final n = raw['lines'];
+    if (n is! int || n < 0) return null;
+    return StyleScreen(lines: n);
   }
 }
 

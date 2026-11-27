@@ -79,6 +79,7 @@ class PrepareSwitch extends ConsumerWidget {
         rows: [
           (l.desktopAssistantPrepareDoes, l.desktopAssistantPrepareDoesText),
           (l.desktopAssistantPrepareSees, l.desktopAssistantPrepareSeesText),
+          (l.desktopAssistantPrepareKnows, l.desktopAssistantPrepareKnowsText),
           (
             l.desktopAssistantPrepareNotSees,
             l.desktopAssistantPrepareNotSeesText,
@@ -95,8 +96,8 @@ class PrepareSwitch extends ConsumerWidget {
   }
 }
 
-/// The dialog's rows: what it does, sees, does not see, costs, when it
-/// works, and where the frames go.
+/// The dialog's rows: what it does, sees, knows of the sound, does not
+/// see, costs, when it works, and where the frames go.
 class _Disclosure extends StatelessWidget {
   const _Disclosure({required this.rows});
 

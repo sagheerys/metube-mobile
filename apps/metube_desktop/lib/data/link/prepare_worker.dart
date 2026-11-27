@@ -96,7 +96,8 @@ class PrepareWorker extends Notifier<Map<String, PrepareStatus>> {
   }
 
   /// Tries a clip that did not finish again, as if the assistant asked.
-  void retry(String clip) => _accept(clip, _now());
+  void retry(String clip) =>
+      _accept(clip, _now(), style: state[clip]?.styleAsked ?? false);
 
   /// Erases the frames of every clip not being prepared right now. What
   /// was read and transcribed stays in the library.
@@ -159,12 +160,12 @@ class PrepareWorker extends Notifier<Map<String, PrepareStatus>> {
         if (_gone) return;
         if (entry is! File) continue;
         final clip = PrepareFiles.clipOfRequest(entry.uri.pathSegments.last);
-        final at = clip == null ? null : await requestedAt(entry);
+        final asked = clip == null ? null : await readRequest(entry);
         await deleteQuietly(entry);
         // Off, a request is dropped unread: it is no one's to grant.
-        if (!allowed || clip == null || at == null) continue;
-        if (now.difference(at) > PrepareLimits.requestLife) continue;
-        _accept(clip, at);
+        if (!allowed || clip == null || asked == null) continue;
+        if (now.difference(asked.at) > PrepareLimits.requestLife) continue;
+        _accept(clip, asked.at, style: asked.style);
       }
     } on FileSystemException catch (e) {
       _log('inbox not read: ${e.message}');
@@ -173,7 +174,7 @@ class PrepareWorker extends Notifier<Map<String, PrepareStatus>> {
     }
   }
 
-  void _accept(String clip, DateTime at) {
+  void _accept(String clip, DateTime at, {bool style = false}) {
     final files = ref.read(prepareFilesProvider);
     if (files == null || _current == clip || _queue.contains(clip)) return;
     if (_itemOf(clip) == null) {
@@ -184,11 +185,7 @@ class PrepareWorker extends Notifier<Map<String, PrepareStatus>> {
     }
     final now = _now();
     _started.removeWhere((t) => now.difference(t) > const Duration(hours: 1));
-    final asked = PrepareStatus(
-      clip: clip,
-      state: PrepareState.waiting,
-      askedAt: at,
-    );
+    final asked = askedAgain(state[clip], clip, at, style: style, now: now);
     if (_started.length >= PrepareLimits.perHour) {
       unawaited(
         _save(

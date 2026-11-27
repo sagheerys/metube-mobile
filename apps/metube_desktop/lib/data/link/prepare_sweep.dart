@@ -69,12 +69,15 @@ Future<List<PrepareStatus>> _underLimit(
 File prepareStopFile(PrepareFiles files, String clip) =>
     File('${files.folderOf(clip).path}.stop');
 
-/// When a request was written, or null for a file that is not a request.
-Future<DateTime?> requestedAt(File request) async {
+/// When a request was written and whether it asks for the clip's style
+/// too, or null for a file that is not a request.
+Future<({DateTime at, bool style})?> readRequest(File request) async {
   try {
     if (await request.length() > 4096) return null;
     final raw = jsonDecode(await request.readAsString());
-    return raw is Map ? DateTime.tryParse('${raw['at']}')?.toUtc() : null;
+    if (raw is! Map) return null;
+    final at = DateTime.tryParse('${raw['at']}')?.toUtc();
+    return at == null ? null : (at: at, style: raw['style'] == true);
   } on FileSystemException {
     return null;
   } on FormatException {
@@ -88,4 +91,41 @@ Future<void> deleteQuietly(FileSystemEntity e) async {
   } on FileSystemException {
     // Tried again on the next pass.
   }
+}
+
+/// The status a new request starts from. A clip ready with its frames
+/// still kept, asked again for its style, keeps them: its style is
+/// measured without taking them again. Any other starts afresh.
+PrepareStatus askedAgain(
+  PrepareStatus? before,
+  String clip,
+  DateTime at, {
+  required bool style,
+  required DateTime now,
+}) {
+  final keep =
+      style &&
+      before != null &&
+      before.state == PrepareState.ready &&
+      before.frames.isNotEmpty &&
+      !before.isExpired(now);
+  if (!keep) {
+    return PrepareStatus(
+      clip: clip,
+      state: PrepareState.waiting,
+      askedAt: at,
+      styleAsked: style,
+    );
+  }
+  return PrepareStatus(
+    clip: clip,
+    state: PrepareState.waiting,
+    askedAt: at,
+    expiresAt: before.expiresAt,
+    frames: before.frames,
+    sheets: before.sheets,
+    speech: before.speech,
+    screen: before.screen,
+    styleAsked: true,
+  );
 }

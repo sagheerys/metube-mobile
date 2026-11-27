@@ -144,13 +144,22 @@ void main() {
           [0, 200, 400, 600, 800, 1000],
         ],
         words: StyleWords(perSecond: 2.8, perWord: true),
-        screen: StyleScreen(withText: 31, of: 48),
+        screen: StyleScreen(lines: 31),
         colours: [StyleColour(rgb: 0x1E1A17, percent: 34)],
         silencePercent: 3,
         speechPercent: 88,
       );
       final back = StyleCard.fromJson(card.toJson())!;
       expect(back.toJson(), card.toJson());
+      // By name, so a field dropped on both sides is still missed.
+      expect(back.lengthMs, 43000);
+      expect(back.changes, [1600, 3200]);
+      expect(back.bursts.single, hasLength(6));
+      expect(back.words!.perSecond, 2.8);
+      expect(back.words!.perWord, isTrue);
+      expect(back.screen!.lines, 31);
+      expect(back.silencePercent, 3);
+      expect(back.speechPercent, 88);
       expect(back.colours.single.hex, '#1E1A17');
       expect(back.sceneLengths, [1600, 1600, 39800]);
     });

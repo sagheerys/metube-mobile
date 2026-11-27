@@ -3163,14 +3163,14 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopAssistantPromptMakeText =>
-      'من مكتبتي في MeTube، خذ من ثلاثة إلى خمسة مقاطع عليها الوسم «اكتب الوسم هنا»، وحلّل أسلوبها المشترك من نصوصها ولقطاتها: الافتتاح، وطول المشاهد، والكتابة على الشاشة، والألوان، والإيقاع. ثم اكتب لي خطة فيديو جديد عن «اكتب موضوعك هنا» بهذا الأسلوب: كل مشهد بثوانيه، وما يُقال فيه، وما يُكتب على الشاشة. وإن كانت عندك طرفية كما في Claude Code، فاكتب كود Remotion أو HyperFrames يصنعه، وأوامر ffmpeg اللازمة. الصناعة تجري عندك أنت: MeTube يعطيك المقاطع ولا يصنع الفيديو.';
+      'من مكتبتي في MeTube، خذ من ثلاثة إلى خمسة مقاطع عليها الوسم «اكتب الوسم هنا»، وادرس أسلوبها المشترك من نصوصها ولقطاتها وبطاقة أسلوب كلٍّ منها: الافتتاح، وطول المشاهد، والكتابة على الشاشة، والألوان، والإيقاع. ثم اكتب لي خطة فيديو جديد عن «اكتب موضوعك هنا» بهذا الأسلوب: كل مشهد بثوانيه، وما يُقال فيه، وما يُكتب على الشاشة. وإن كانت عندك طرفية كما في Claude Code، فاكتب كود Remotion أو HyperFrames يصنعه، وأوامر ffmpeg اللازمة. الصناعة تجري عندك أنت: MeTube يعطيك المقاطع ولا يصنع الفيديو.';
 
   @override
   String get desktopAssistantPromptStyle => 'حلّل أسلوب مقطع';
 
   @override
   String get desktopAssistantPromptStyleText =>
-      'من مكتبتي في MeTube، افتح المقطع «اكتب اسمه هنا» وجهّزه إن احتاج. اقرأ ما قيل فيه، وما كُتب على شاشته، وفصوله، وانظر في لقطاته من أوله إلى آخره. ثم صِف لي أسلوبه: كيف يفتتح، وطول المشاهد وإيقاع القطع، وشكل الكتابة على الشاشة، والألوان والخطوط، والموسيقى، وبناء المقطع. واختم بوصف قصير أطلب به مقطعاً بالأسلوب نفسه.';
+      'من مكتبتي في MeTube، افتح المقطع «اكتب اسمه هنا» وجهّزه إن احتاج. اقرأ ما قيل فيه، وما كُتب على شاشته، وفصوله، وانظر في لقطاته من أوله إلى آخره، واطلب بطاقة أسلوبه لترى القطع والحركة وتوقيت الكلمات والصوت. ثم صِف لي أسلوبه: كيف يفتتح، وطول المشاهد وإيقاع القطع، وشكل الكتابة على الشاشة، والألوان والخطوط، والموسيقى، وبناء المقطع. واختم بوصف قصير أطلب به مقطعاً بالأسلوب نفسه.';
 
   @override
   String get desktopAssistantPromptSummary => 'لخّصه واحفظ الملخص';
@@ -3444,7 +3444,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopAssistantPrepareOn =>
-      'يطلب المساعد تجهيز مقطع ممّا اخترته: يفرّغ Ember كلامه، ويقرأ ما كُتب على شاشته، وينتقي لقطات منه. ثم يرى المساعد اللقطات صوراً.';
+      'يطلب المساعد تجهيز مقطع ممّا اخترته: يفرّغ Ember كلامه، ويقرأ ما كُتب على شاشته، وينتقي لقطات منه، ويقيس أسلوبه: القطع والحركة عندها والألوان والصوت. ثم يرى المساعد اللقطات صوراً.';
 
   @override
   String get desktopAssistantPrepareOpen =>
@@ -3452,7 +3452,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopAssistantPrepareLimit =>
-      'يرى المساعد لقطات متفرقة ويقرأ الكلام نصاً. فتفوته الحركة بين اللقطات، والموسيقى، ونبرة الصوت.';
+      'يرى المساعد لقطات، ورشقات قصيرة عند الانتقالات، وأرقاماً عن الصوت. ولا يسمع الصوت نفسه، ولا يرى الفيديو كاملاً.';
 
   @override
   String get desktopAssistantPrepareNoSpeech =>
@@ -3504,6 +3504,13 @@ class MTLocalizationsAr extends MTLocalizations {
       'تُحفظ مؤقتاً على هذا الكمبيوتر، وتُمحى بعد 24 ساعة.';
 
   @override
+  String get desktopAssistantPrepareKnows => 'يعرف';
+
+  @override
+  String get desktopAssistantPrepareKnowsText =>
+      'عن الصوت: نسبة الصمت فيه ونسبة الكلام، أرقاماً لا صوتاً.';
+
+  @override
   String get desktopAssistantPrepared => 'مقاطع جهّزها المساعد';
 
   @override
@@ -3529,6 +3536,9 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopAssistantPreparedStepSpeech => 'يُفرَّغ كلامه';
+
+  @override
+  String get desktopAssistantPreparedStepStyle => 'يُقاس أسلوبه';
 
   @override
   String get desktopAssistantPreparedReady => 'جاهز';
@@ -3581,10 +3591,16 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopAssistantPreparedStopped => 'أوقفته';
 
   @override
+  String get desktopAssistantPreparedStyleCard => 'بطاقة أسلوب';
+
+  @override
   String get desktopAssistantPreparedClosed => 'أُغلق Ember أثناء تجهيزه';
 
   @override
   String get desktopAssistantPreparedTooMany => 'أكثر من 30 طلباً في ساعة';
+
+  @override
+  String get desktopAssistantPreparedViewCard => 'اعرض البطاقة';
 
   @override
   String get desktopAssistantPreparedStop => 'أوقف';
@@ -4919,6 +4935,122 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopStatsWorthALook => 'قد تستحق نظرة';
+
+  @override
+  String desktopStyleCardBursts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رشقة',
+      many: '$count رشقة',
+      few: '$count رشقات',
+      two: 'رشقتان',
+      one: 'رشقة واحدة',
+    );
+    return '$_temp0 عند الافتتاح وأوضح الانتقالات، في كل رشقة 6 لقطات من ثانية واحدة';
+  }
+
+  @override
+  String get desktopStyleCardBurstsNote =>
+      'كل رشقة صورة واحدة تصل المساعد، فيرى انتقالاً من ثلث ثانية لا تراه اللقطات المتفرقة.';
+
+  @override
+  String desktopStyleCardChanges(int count, String seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يتغيّر المشهد $count مرة',
+      many: 'يتغيّر المشهد $count مرة',
+      few: 'يتغيّر المشهد $count مرات',
+      two: 'يتغيّر المشهد مرتين',
+      one: 'يتغيّر المشهد مرة',
+      zero: 'لا يتغيّر المشهد',
+    );
+    return '$_temp0 في $seconds ث';
+  }
+
+  @override
+  String get desktopStyleCardColoursLabel => 'الألوان';
+
+  @override
+  String get desktopStyleCardGone => 'مُحيت هذه البطاقة مع لقطات المقطع.';
+
+  @override
+  String get desktopStyleCardLead =>
+      'هذا ما وصل المساعد عن أسلوب المقطع، أرقاماً وصوراً. حُسب على هذا الكمبيوتر بلا إنترنت.';
+
+  @override
+  String get desktopStyleCardLineTimed => 'توقيت الجمل فقط';
+
+  @override
+  String get desktopStyleCardMotionLabel => 'الحركة';
+
+  @override
+  String desktopStyleCardScenes(
+    String average,
+    String shortest,
+    String longest,
+  ) {
+    return 'متوسط المشهد $average ث · أقصره $shortest ث وأطوله $longest ث';
+  }
+
+  @override
+  String get desktopStyleCardScenesLabel => 'المشاهد';
+
+  @override
+  String get desktopStyleCardScenesNote =>
+      'تغيّر المكان أو الصورة: قطع أو مسح أو تلاشٍ. ولا تُحسب القفزة الصغيرة داخل اللقطة نفسها.';
+
+  @override
+  String get desktopStyleCardScreenLabel => 'الكتابة على الشاشة';
+
+  @override
+  String desktopStyleCardScreenLines(int lines, String perMinute) {
+    String _temp0 = intl.Intl.pluralLogic(
+      lines,
+      locale: localeName,
+      other: '$lines سطر',
+      many: '$lines سطراً',
+      few: '$lines أسطر',
+      two: 'سطران',
+      one: 'سطر واحد',
+    );
+    return '$_temp0 · نحو $perMinute في الدقيقة';
+  }
+
+  @override
+  String get desktopStyleCardScreenNone => 'لا كتابة على الشاشة';
+
+  @override
+  String desktopStyleCardSilence(int percent) {
+    return 'صمت $percent%';
+  }
+
+  @override
+  String get desktopStyleCardSoundLabel => 'الصوت';
+
+  @override
+  String get desktopStyleCardSoundNote =>
+      'أرقام عن الصوت لا الصوت نفسه. والموسيقى وإيقاعها لا يُقاسان.';
+
+  @override
+  String desktopStyleCardSpeech(int percent) {
+    return 'كلام في $percent% منه';
+  }
+
+  @override
+  String get desktopStyleCardSpeechLabel => 'الكلام';
+
+  @override
+  String get desktopStyleCardTitle => 'بطاقة أسلوب';
+
+  @override
+  String get desktopStyleCardWordTimed => 'توقيت كل كلمة';
+
+  @override
+  String desktopStyleCardWordsRate(String rate) {
+    return 'نحو $rate كلمة في الثانية';
+  }
 
   @override
   String get desktopSubtitleOptions => 'خيارات الترجمة';

@@ -3046,14 +3046,14 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopAssistantPromptMakeText =>
-      'From my MeTube library, take three to five clips tagged [the tag], and analyse the style they share from their transcripts and frames: the opening, the length of the shots, the text on screen, the colours and the rhythm. Then write me a plan for a new video about [your topic] in that style: every shot with its seconds, what is said in it and what is written on screen. If you have a terminal, as in Claude Code, write the Remotion or HyperFrames code that makes it, and the ffmpeg commands it needs. The making happens on your side: MeTube gives you the clips and does not make the video.';
+      'From my MeTube library, take three to five clips tagged [the tag], and study the style they share from their transcripts, their frames and each one\'s style card: the opening, the length of the shots, the text on screen, the colours and the rhythm. Then write me a plan for a new video about [your topic] in that style: every shot with its seconds, what is said in it and what is written on screen. If you have a terminal, as in Claude Code, write the Remotion or HyperFrames code that makes it, and the ffmpeg commands it needs. The making happens on your side: MeTube gives you the clips and does not make the video.';
 
   @override
   String get desktopAssistantPromptStyle => 'Analyse a clip\'s style';
 
   @override
   String get desktopAssistantPromptStyleText =>
-      'From my MeTube library, open the clip [its name] and prepare it if it needs it. Read what is said in it, what is written on its screen, and its chapters, and look at its frames from start to end. Then describe its style to me: how it opens, the length of its shots and the rhythm of its cuts, how text looks on screen, its colours and fonts, its music, and how the clip is built. End with a short description I can use to ask for a clip in the same style.';
+      'From my MeTube library, open the clip [its name] and prepare it if it needs it. Read what is said in it, what is written on its screen, and its chapters, and look at its frames from start to end, and ask for its style card to see the cuts, the motion, the timing of the words and the sound. Then describe its style to me: how it opens, the length of its shots and the rhythm of its cuts, how text looks on screen, its colours and fonts, its music, and how the clip is built. End with a short description I can use to ask for a clip in the same style.';
 
   @override
   String get desktopAssistantPromptSummary =>
@@ -3301,7 +3301,7 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopAssistantPrepareOn =>
-      'The assistant asks to prepare a clip from your selection: Ember transcribes its speech, reads what is written on its screen and picks frames from it. The assistant then sees the frames as pictures.';
+      'The assistant asks to prepare a clip from your selection: Ember transcribes its speech, reads what is written on its screen, picks frames from it and measures its style: the cuts, the motion at them, the colours and the sound. The assistant then sees the frames as pictures.';
 
   @override
   String get desktopAssistantPrepareOpen =>
@@ -3309,7 +3309,7 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopAssistantPrepareLimit =>
-      'The assistant sees separate frames and reads the speech as text. It misses the motion between frames, the music and the tone of voice.';
+      'The assistant sees frames, short bursts at the changes of scene, and numbers about the sound. It does not hear the sound itself, nor see the whole video.';
 
   @override
   String get desktopAssistantPrepareNoSpeech =>
@@ -3361,6 +3361,13 @@ class MTLocalizationsEn extends MTLocalizations {
       'Kept for a while on this computer, and erased after 24 hours.';
 
   @override
+  String get desktopAssistantPrepareKnows => 'Knows';
+
+  @override
+  String get desktopAssistantPrepareKnowsText =>
+      'About the sound: how much of it is silent and how much is speech, as numbers, not sound.';
+
+  @override
   String get desktopAssistantPrepared => 'Clips the assistant prepared';
 
   @override
@@ -3386,6 +3393,9 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopAssistantPreparedStepSpeech => 'transcribing';
+
+  @override
+  String get desktopAssistantPreparedStepStyle => 'measuring its style';
 
   @override
   String get desktopAssistantPreparedReady => 'Ready';
@@ -3433,12 +3443,18 @@ class MTLocalizationsEn extends MTLocalizations {
   String get desktopAssistantPreparedStopped => 'you stopped it';
 
   @override
+  String get desktopAssistantPreparedStyleCard => 'style card';
+
+  @override
   String get desktopAssistantPreparedClosed =>
       'Ember closed while preparing it';
 
   @override
   String get desktopAssistantPreparedTooMany =>
       'more than 30 requests in an hour';
+
+  @override
+  String get desktopAssistantPreparedViewCard => 'View the card';
 
   @override
   String get desktopAssistantPreparedStop => 'Stop';
@@ -4759,6 +4775,114 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopStatsWorthALook => 'Worth a look';
+
+  @override
+  String desktopStyleCardBursts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bursts',
+      one: '1 burst',
+    );
+    return '$_temp0 at the opening and the clearest changes, six frames from one second each';
+  }
+
+  @override
+  String get desktopStyleCardBurstsNote =>
+      'Each burst reaches the assistant as one picture, so it sees a change that lasts a third of a second.';
+
+  @override
+  String desktopStyleCardChanges(int count, String seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes of scene',
+      one: '1 change of scene',
+      zero: 'No change of scene',
+    );
+    return '$_temp0 in $seconds s';
+  }
+
+  @override
+  String get desktopStyleCardColoursLabel => 'Colours';
+
+  @override
+  String get desktopStyleCardGone =>
+      'This card was erased with the clip\'s frames.';
+
+  @override
+  String get desktopStyleCardLead =>
+      'What the assistant got about this clip\'s style, as numbers and pictures. Worked out on this computer, offline.';
+
+  @override
+  String get desktopStyleCardLineTimed => 'sentence timing only';
+
+  @override
+  String get desktopStyleCardMotionLabel => 'Motion';
+
+  @override
+  String desktopStyleCardScenes(
+    String average,
+    String shortest,
+    String longest,
+  ) {
+    return 'average scene $average s · shortest $shortest s, longest $longest s';
+  }
+
+  @override
+  String get desktopStyleCardScenesLabel => 'Scenes';
+
+  @override
+  String get desktopStyleCardScenesNote =>
+      'A change of setting: a cut, a wipe or a fade. A small jump closer within the same shot is not counted.';
+
+  @override
+  String get desktopStyleCardScreenLabel => 'Writing on screen';
+
+  @override
+  String desktopStyleCardScreenLines(int lines, String perMinute) {
+    String _temp0 = intl.Intl.pluralLogic(
+      lines,
+      locale: localeName,
+      other: '$lines lines read',
+      one: '1 line read',
+    );
+    return '$_temp0 · about $perMinute a minute';
+  }
+
+  @override
+  String get desktopStyleCardScreenNone => 'nothing written on screen';
+
+  @override
+  String desktopStyleCardSilence(int percent) {
+    return '$percent% silence';
+  }
+
+  @override
+  String get desktopStyleCardSoundLabel => 'Sound';
+
+  @override
+  String get desktopStyleCardSoundNote =>
+      'Numbers about the sound, not the sound itself. Music and its beat are not measured.';
+
+  @override
+  String desktopStyleCardSpeech(int percent) {
+    return 'speech in $percent%';
+  }
+
+  @override
+  String get desktopStyleCardSpeechLabel => 'Speech';
+
+  @override
+  String get desktopStyleCardTitle => 'Style card';
+
+  @override
+  String get desktopStyleCardWordTimed => 'each word timed';
+
+  @override
+  String desktopStyleCardWordsRate(String rate) {
+    return 'About $rate words a second';
+  }
 
   @override
   String get desktopSubtitleOptions => 'Subtitle options';

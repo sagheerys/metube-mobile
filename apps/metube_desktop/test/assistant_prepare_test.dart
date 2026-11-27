@@ -22,7 +22,9 @@ import 'package:metube_desktop/data/speech/speech_settings.dart';
 import 'package:metube_desktop/data/transcripts_data.dart';
 import 'package:metube_desktop/data/update_data.dart';
 import 'package:metube_desktop/di.dart';
+import 'package:metube_desktop/features/settings/assistant/assistant_style_card.dart';
 import 'package:metube_desktop/features/settings/simple_panes.dart';
+import 'package:metube_desktop/shell/ember_dialog.dart';
 import 'package:metube_desktop/shell/sidebar.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
@@ -403,6 +405,7 @@ void main() {
       LinkSettings settings, {
       Map<String, PrepareStatus> jobs = const {},
       String title = 'Three copies, no fewer',
+      List<Override> also = const [],
     }) => ShellHarness(
       library: [
         LibraryItem(
@@ -441,6 +444,7 @@ void main() {
         ),
         playlistsProvider.overrideWith((ref) async => const []),
         prepareWorkerProvider.overrideWith(() => _HeldWorker(jobs)),
+        ...also,
       ],
     );
 
@@ -455,10 +459,11 @@ void main() {
       LinkSettings settings, {
       Map<String, PrepareStatus> jobs = const {},
       String title = 'Three copies, no fewer',
+      List<Override> also = const [],
     }) async {
       ShellHarness.useWindow(tester, const Size(1440, 900));
       await tester.pumpWidget(
-        harness(settings, jobs: jobs, title: title).app(),
+        harness(settings, jobs: jobs, title: title, also: also).app(),
       );
       await tester.pumpAndSettle();
       await go(tester);
@@ -571,6 +576,178 @@ void main() {
         ).app(),
         then: go,
       );
+    });
+
+    group('the style card', () {
+      const card = StyleCard(
+        lengthMs: 43000,
+        changes: [1600, 3200, 20000, 31000],
+        bursts: [
+          [0, 200, 400, 600, 800, 1000],
+          [19500, 19700, 19900, 20100, 20300, 20500],
+        ],
+        words: StyleWords(perSecond: 2.8, perWord: false),
+        screen: StyleScreen(lines: 31),
+        colours: [
+          StyleColour(rgb: 0x1E1A17, percent: 34),
+          StyleColour(rgb: 0xF4EFE6, percent: 22),
+        ],
+        silencePercent: 3,
+        speechPercent: 88,
+      );
+      final studied = {
+        'c_0000000000000001': PrepareStatus(
+          clip: clipIdFor(_kids),
+          state: PrepareState.ready,
+          askedAt: now,
+          expiresAt: now.add(const Duration(hours: 23, minutes: 30)),
+          frames: [for (var i = 0; i < 48; i++) i * 900],
+          styleAsked: true,
+          style: PreparePart.done,
+        ),
+        'c_0000000000000002': PrepareStatus(
+          clip: 'c_0000000000000002',
+          state: PrepareState.working,
+          askedAt: now,
+          step: PrepareStep.style,
+          percent: 64,
+          styleAsked: true,
+        ),
+      };
+
+      testWidgets('**the guard**: measuring is a step of its own, and a '
+          'studied clip offers its card', (tester) async {
+        await open(
+          tester,
+          const LinkSettings(on: true, whole: true, prepare: true),
+          jobs: studied,
+        );
+        expect(
+          find.text('Preparing now · measuring its style · 64%'),
+          findsOneWidget,
+        );
+        // Each part of the line is wrapped in direction marks.
+        expect(
+          find.byWidgetPredicate(
+            (w) =>
+                w is Text &&
+                (w.data ?? '').contains('48 frames') &&
+                w.data!.contains('style card'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('View the card'), findsOneWidget);
+      });
+
+      testWidgets('**the guard**: the card shows what the assistant got, '
+          'read from the file, and nothing about music', (tester) async {
+        final data = Directory('${dir.path}/link_data')..createSync();
+        final files = PrepareFiles(data);
+        await tester.runAsync(() => files.writeStyle(clipIdFor(_kids), card));
+        await open(
+          tester,
+          const LinkSettings(on: true, whole: true, prepare: true),
+          jobs: studied,
+          also: [linkDataFolderProvider.overrideWithValue(data)],
+        );
+        await tester.ensureVisible(find.text('View the card'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('View the card'));
+        // The card is read from disk in more than one step, each finishing
+        // in real time.
+        for (
+          var i = 0;
+          i < 20 && find.byType(AlertDialog).evaluate().isEmpty;
+          i++
+        ) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)),
+          );
+          await tester.pump();
+        }
+        await tester.pumpAndSettle();
+        expect(find.text('Style card'), findsOneWidget);
+        expect(
+          find.textContaining('4 changes of scene in 43.0 s'),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('shortest 1.6 s, longest 16.8 s'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('2 bursts at the opening'), findsOneWidget);
+        expect(find.textContaining('About 2.8 words a second'), findsOneWidget);
+        expect(find.textContaining('sentence timing only'), findsOneWidget);
+        expect(
+          find.text('31 lines read · about 43.3 a minute'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('3% silence'), findsOneWidget);
+        expect(find.textContaining('speech in 88%'), findsOneWidget);
+        expect(find.text('34%'), findsOneWidget);
+        expect(
+          find.textContaining('Music and its beat are not measured'),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('a card already erased says so instead of showing nothing', (
+        tester,
+      ) async {
+        final data = Directory('${dir.path}/link_empty')..createSync();
+        await open(
+          tester,
+          const LinkSettings(on: true, whole: true, prepare: true),
+          jobs: studied,
+          also: [linkDataFolderProvider.overrideWithValue(data)],
+        );
+        await tester.ensureVisible(find.text('View the card'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('View the card'));
+        // The card is read from disk in more than one step, each finishing
+        // in real time.
+        for (
+          var i = 0;
+          i < 20 && find.byType(AlertDialog).evaluate().isEmpty;
+          i++
+        ) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)),
+          );
+          await tester.pump();
+        }
+        await tester.pumpAndSettle();
+        expect(
+          find.text("This card was erased with the clip's frames."),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('the card fits every window, text size and language', (
+        tester,
+      ) async {
+        await expectNoOverflow(
+          tester,
+          () => harness(
+            const LinkSettings(on: true, whole: true, prepare: true),
+            jobs: studied,
+          ).app(),
+          then: (tester) async {
+            await go(tester);
+            unawaited(
+              showEmberDialog<void>(
+                context: tester.element(find.byType(EmberSidebar)),
+                builder: (_) => StyleCardDialog(
+                  job: studied.values.first,
+                  title: 'Five morning habits that changed my day',
+                  card: card,
+                  files: PrepareFiles(Directory('${dir.path}/none')),
+                ),
+              ),
+            );
+          },
+        );
+      });
     });
   });
 }

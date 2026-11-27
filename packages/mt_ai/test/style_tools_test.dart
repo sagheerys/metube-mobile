@@ -19,7 +19,7 @@ const _card = StyleCard(
     [1100, 1300, 1500, 1700, 1900, 2100],
   ],
   words: StyleWords(perSecond: 2.8, perWord: false),
-  screen: StyleScreen(withText: 31, of: 48),
+  screen: StyleScreen(lines: 31),
   colours: [StyleColour(rgb: 0x1E1A17, percent: 34)],
   silencePercent: 3,
   speechPercent: 88,
@@ -120,7 +120,8 @@ void main() {
       expect(b['longest_scene_sec'], 23.0);
       expect(b['words_per_second'], 2.8);
       expect(b['word_timing'], contains('only each line'));
-      expect(b['writing_on_screen'], '31 of 48 frames');
+      expect(b['lines_written_on_screen'], 31);
+      expect(b['new_writing_per_minute'], 43.3);
       expect(b['main_colours'], [
         {'colour': '#1E1A17', 'percent': 34},
       ]);

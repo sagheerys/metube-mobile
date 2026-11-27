@@ -15,6 +15,7 @@ import '../speech/speech_setup.dart';
 import '../speech/speech_task.dart';
 import '../transcripts_data.dart';
 import 'frame_sheets.dart';
+import 'style_run.dart';
 
 /// Prepares one clip for an assistant: its frames first (quick, and the
 /// assistant can look at them while the rest goes on), then what is
@@ -45,44 +46,47 @@ Future<PrepareStatus> runPrepare(
   if (take == null) return failed(PrepareFailure.frames);
 
   // Frames: taking them is the first half of the step, choosing and
-  // writing them the second, so its share keeps rising to the end.
+  // writing them the second, so its share keeps rising to the end. A clip
+  // asked again for its style keeps the frames it has.
   update(s.copyWith(step: PrepareStep.frames, percent: 0));
   final raw = Directory('${files.folderOf(status.clip).path}\\raw');
-  try {
-    if (raw.existsSync()) await raw.delete(recursive: true);
-    final outcome = await take(
-      source: source.url,
-      headers: source.headers,
-      into: raw,
-      stop: stop,
-      spacing: FrameSpacing.assistant,
-      onProgress: (got, total) =>
-          update(s.copyWith(percent: got * 50 ~/ total.clamp(1, 1 << 30))),
-    );
-    switch (outcome) {
-      case FrameOutcome.stopped:
-        return failed(PrepareFailure.stopped);
-      case FrameOutcome.failed:
-        return failed(PrepareFailure.frames);
-      case FrameOutcome.noPicture:
-        update(s.copyWith(expiresAt: clock().add(PrepareLimits.frameLife)));
-      case FrameOutcome.done:
-        final made = await composeFrames(
-          raw: raw,
-          files: files,
-          clip: status.clip,
-          onProgress: (p) => update(s.copyWith(percent: 50 + p ~/ 2)),
-        );
-        update(
-          s.copyWith(
-            frames: made.frames,
-            sheets: made.sheets,
-            expiresAt: clock().add(PrepareLimits.frameLife),
-          ),
-        );
+  if (status.frames.isEmpty) {
+    try {
+      if (raw.existsSync()) await raw.delete(recursive: true);
+      final outcome = await take(
+        source: source.url,
+        headers: source.headers,
+        into: raw,
+        stop: stop,
+        spacing: FrameSpacing.assistant,
+        onProgress: (got, total) =>
+            update(s.copyWith(percent: got * 50 ~/ total.clamp(1, 1 << 30))),
+      );
+      switch (outcome) {
+        case FrameOutcome.stopped:
+          return failed(PrepareFailure.stopped);
+        case FrameOutcome.failed:
+          return failed(PrepareFailure.frames);
+        case FrameOutcome.noPicture:
+          update(s.copyWith(expiresAt: clock().add(PrepareLimits.frameLife)));
+        case FrameOutcome.done:
+          final made = await composeFrames(
+            raw: raw,
+            files: files,
+            clip: status.clip,
+            onProgress: (p) => update(s.copyWith(percent: 50 + p ~/ 2)),
+          );
+          update(
+            s.copyWith(
+              frames: made.frames,
+              sheets: made.sheets,
+              expiresAt: clock().add(PrepareLimits.frameLife),
+            ),
+          );
+      }
+    } finally {
+      if (raw.existsSync()) await raw.delete(recursive: true);
     }
-  } finally {
-    if (raw.existsSync()) await raw.delete(recursive: true);
   }
   if (halted()) return failed(PrepareFailure.stopped);
 
@@ -102,9 +106,24 @@ Future<PrepareStatus> runPrepare(
     (p) => update(s.copyWith(percent: p)),
   );
   if (halted()) return failed(PrepareFailure.stopped);
+  update(s.copyWith(speech: speech));
+
+  if (s.styleAsked) {
+    update(s.copyWith(step: PrepareStep.style, percent: 0));
+    final style = await runStyle(
+      ref,
+      item: item,
+      status: s,
+      files: files,
+      source: source,
+      stop: stop,
+      progress: (p) => update(s.copyWith(percent: p)),
+    );
+    if (halted()) return failed(PrepareFailure.stopped);
+    update(s.copyWith(style: style));
+  }
   return s.copyWith(
     state: PrepareState.ready,
-    speech: speech,
     percent: 100,
     preparedAt: clock(),
   );

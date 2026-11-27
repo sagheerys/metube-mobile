@@ -94,8 +94,10 @@ Map<String, Object> styleCardFacts(StyleCard card) {
           ? 'each word is timed in the transcript'
           : 'only each line is timed in the transcript',
     },
-    if (card.screen case final s?)
-      'writing_on_screen': '${s.withText} of ${s.of} frames',
+    if (card.screen case final s?) ...{
+      'lines_written_on_screen': s.lines,
+      'new_writing_per_minute': (s.lines * 600000 / card.lengthMs).round() / 10,
+    },
     if (card.colours.isNotEmpty)
       'main_colours': [
         for (final c in card.colours) {'colour': c.hex, 'percent': c.percent},

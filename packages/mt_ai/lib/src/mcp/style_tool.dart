@@ -7,8 +7,8 @@ final _styleTool = ToolSpec(
   'See a clip\'s style',
   'The style card of one prepared clip, for making a video in its manner: '
       'where its scenes change and how long they last, how fast it is '
-      'spoken and whether each word is timed, how much of it carries '
-      'writing, its main colours, and how much of it is silent; with up '
+      'spoken and whether each word is timed, how often writing appears '
+      'on screen, its main colours, and how much of it is silent; with up '
       'to six bursts of six frames from one second each, at the opening '
       'and the clearest changes, to see the motion. Worked out by MeTube '
       'Ember on the user\'s computer, offline. Call metube_prepare_clip '

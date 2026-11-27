@@ -4715,7 +4715,7 @@ abstract class MTLocalizations {
   /// No description provided for @desktopAssistantPromptMakeText.
   ///
   /// In en, this message translates to:
-  /// **'From my MeTube library, take three to five clips tagged [the tag], and analyse the style they share from their transcripts and frames: the opening, the length of the shots, the text on screen, the colours and the rhythm. Then write me a plan for a new video about [your topic] in that style: every shot with its seconds, what is said in it and what is written on screen. If you have a terminal, as in Claude Code, write the Remotion or HyperFrames code that makes it, and the ffmpeg commands it needs. The making happens on your side: MeTube gives you the clips and does not make the video.'**
+  /// **'From my MeTube library, take three to five clips tagged [the tag], and study the style they share from their transcripts, their frames and each one\'s style card: the opening, the length of the shots, the text on screen, the colours and the rhythm. Then write me a plan for a new video about [your topic] in that style: every shot with its seconds, what is said in it and what is written on screen. If you have a terminal, as in Claude Code, write the Remotion or HyperFrames code that makes it, and the ffmpeg commands it needs. The making happens on your side: MeTube gives you the clips and does not make the video.'**
   String get desktopAssistantPromptMakeText;
 
   /// No description provided for @desktopAssistantPromptStyle.
@@ -4727,7 +4727,7 @@ abstract class MTLocalizations {
   /// No description provided for @desktopAssistantPromptStyleText.
   ///
   /// In en, this message translates to:
-  /// **'From my MeTube library, open the clip [its name] and prepare it if it needs it. Read what is said in it, what is written on its screen, and its chapters, and look at its frames from start to end. Then describe its style to me: how it opens, the length of its shots and the rhythm of its cuts, how text looks on screen, its colours and fonts, its music, and how the clip is built. End with a short description I can use to ask for a clip in the same style.'**
+  /// **'From my MeTube library, open the clip [its name] and prepare it if it needs it. Read what is said in it, what is written on its screen, and its chapters, and look at its frames from start to end, and ask for its style card to see the cuts, the motion, the timing of the words and the sound. Then describe its style to me: how it opens, the length of its shots and the rhythm of its cuts, how text looks on screen, its colours and fonts, its music, and how the clip is built. End with a short description I can use to ask for a clip in the same style.'**
   String get desktopAssistantPromptStyleText;
 
   /// No description provided for @desktopAssistantPromptSummary.
@@ -5045,7 +5045,7 @@ abstract class MTLocalizations {
   /// No description provided for @desktopAssistantPrepareOn.
   ///
   /// In en, this message translates to:
-  /// **'The assistant asks to prepare a clip from your selection: Ember transcribes its speech, reads what is written on its screen and picks frames from it. The assistant then sees the frames as pictures.'**
+  /// **'The assistant asks to prepare a clip from your selection: Ember transcribes its speech, reads what is written on its screen, picks frames from it and measures its style: the cuts, the motion at them, the colours and the sound. The assistant then sees the frames as pictures.'**
   String get desktopAssistantPrepareOn;
 
   /// No description provided for @desktopAssistantPrepareOpen.
@@ -5057,7 +5057,7 @@ abstract class MTLocalizations {
   /// No description provided for @desktopAssistantPrepareLimit.
   ///
   /// In en, this message translates to:
-  /// **'The assistant sees separate frames and reads the speech as text. It misses the motion between frames, the music and the tone of voice.'**
+  /// **'The assistant sees frames, short bursts at the changes of scene, and numbers about the sound. It does not hear the sound itself, nor see the whole video.'**
   String get desktopAssistantPrepareLimit;
 
   /// No description provided for @desktopAssistantPrepareNoSpeech.
@@ -5144,6 +5144,18 @@ abstract class MTLocalizations {
   /// **'Kept for a while on this computer, and erased after 24 hours.'**
   String get desktopAssistantPrepareFramesText;
 
+  /// No description provided for @desktopAssistantPrepareKnows.
+  ///
+  /// In en, this message translates to:
+  /// **'Knows'**
+  String get desktopAssistantPrepareKnows;
+
+  /// No description provided for @desktopAssistantPrepareKnowsText.
+  ///
+  /// In en, this message translates to:
+  /// **'About the sound: how much of it is silent and how much is speech, as numbers, not sound.'**
+  String get desktopAssistantPrepareKnowsText;
+
   /// No description provided for @desktopAssistantPrepared.
   ///
   /// In en, this message translates to:
@@ -5191,6 +5203,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'transcribing'**
   String get desktopAssistantPreparedStepSpeech;
+
+  /// No description provided for @desktopAssistantPreparedStepStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'measuring its style'**
+  String get desktopAssistantPreparedStepStyle;
 
   /// No description provided for @desktopAssistantPreparedReady.
   ///
@@ -5240,6 +5258,12 @@ abstract class MTLocalizations {
   /// **'you stopped it'**
   String get desktopAssistantPreparedStopped;
 
+  /// No description provided for @desktopAssistantPreparedStyleCard.
+  ///
+  /// In en, this message translates to:
+  /// **'style card'**
+  String get desktopAssistantPreparedStyleCard;
+
   /// No description provided for @desktopAssistantPreparedClosed.
   ///
   /// In en, this message translates to:
@@ -5251,6 +5275,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'more than 30 requests in an hour'**
   String get desktopAssistantPreparedTooMany;
+
+  /// No description provided for @desktopAssistantPreparedViewCard.
+  ///
+  /// In en, this message translates to:
+  /// **'View the card'**
+  String get desktopAssistantPreparedViewCard;
 
   /// No description provided for @desktopAssistantPreparedStop.
   ///
@@ -7441,6 +7471,142 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Worth a look'**
   String get desktopStatsWorthALook;
+
+  /// No description provided for @desktopStyleCardBursts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 burst} other{{count} bursts}} at the opening and the clearest changes, six frames from one second each'**
+  String desktopStyleCardBursts(int count);
+
+  /// No description provided for @desktopStyleCardBurstsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Each burst reaches the assistant as one picture, so it sees a change that lasts a third of a second.'**
+  String get desktopStyleCardBurstsNote;
+
+  /// No description provided for @desktopStyleCardChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No change of scene} =1{1 change of scene} other{{count} changes of scene}} in {seconds} s'**
+  String desktopStyleCardChanges(int count, String seconds);
+
+  /// No description provided for @desktopStyleCardColoursLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours'**
+  String get desktopStyleCardColoursLabel;
+
+  /// No description provided for @desktopStyleCardGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This card was erased with the clip\'s frames.'**
+  String get desktopStyleCardGone;
+
+  /// No description provided for @desktopStyleCardLead.
+  ///
+  /// In en, this message translates to:
+  /// **'What the assistant got about this clip\'s style, as numbers and pictures. Worked out on this computer, offline.'**
+  String get desktopStyleCardLead;
+
+  /// No description provided for @desktopStyleCardLineTimed.
+  ///
+  /// In en, this message translates to:
+  /// **'sentence timing only'**
+  String get desktopStyleCardLineTimed;
+
+  /// No description provided for @desktopStyleCardMotionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Motion'**
+  String get desktopStyleCardMotionLabel;
+
+  /// No description provided for @desktopStyleCardScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'average scene {average} s · shortest {shortest} s, longest {longest} s'**
+  String desktopStyleCardScenes(
+    String average,
+    String shortest,
+    String longest,
+  );
+
+  /// No description provided for @desktopStyleCardScenesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenes'**
+  String get desktopStyleCardScenesLabel;
+
+  /// No description provided for @desktopStyleCardScenesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A change of setting: a cut, a wipe or a fade. A small jump closer within the same shot is not counted.'**
+  String get desktopStyleCardScenesNote;
+
+  /// No description provided for @desktopStyleCardScreenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing on screen'**
+  String get desktopStyleCardScreenLabel;
+
+  /// No description provided for @desktopStyleCardScreenLines.
+  ///
+  /// In en, this message translates to:
+  /// **'{lines, plural, =1{1 line read} other{{lines} lines read}} · about {perMinute} a minute'**
+  String desktopStyleCardScreenLines(int lines, String perMinute);
+
+  /// No description provided for @desktopStyleCardScreenNone.
+  ///
+  /// In en, this message translates to:
+  /// **'nothing written on screen'**
+  String get desktopStyleCardScreenNone;
+
+  /// No description provided for @desktopStyleCardSilence.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% silence'**
+  String desktopStyleCardSilence(int percent);
+
+  /// No description provided for @desktopStyleCardSoundLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get desktopStyleCardSoundLabel;
+
+  /// No description provided for @desktopStyleCardSoundNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers about the sound, not the sound itself. Music and its beat are not measured.'**
+  String get desktopStyleCardSoundNote;
+
+  /// No description provided for @desktopStyleCardSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'speech in {percent}%'**
+  String desktopStyleCardSpeech(int percent);
+
+  /// No description provided for @desktopStyleCardSpeechLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech'**
+  String get desktopStyleCardSpeechLabel;
+
+  /// No description provided for @desktopStyleCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Style card'**
+  String get desktopStyleCardTitle;
+
+  /// No description provided for @desktopStyleCardWordTimed.
+  ///
+  /// In en, this message translates to:
+  /// **'each word timed'**
+  String get desktopStyleCardWordTimed;
+
+  /// No description provided for @desktopStyleCardWordsRate.
+  ///
+  /// In en, this message translates to:
+  /// **'About {rate} words a second'**
+  String desktopStyleCardWordsRate(String rate);
 
   /// No description provided for @desktopSubtitleOptions.
   ///

@@ -11,6 +11,7 @@ import '../../../data/link/look_worker.dart';
 import '../../../data/link/prepare_worker.dart';
 import '../../palette/palette_rows.dart' show PaletteCover;
 import 'assistant_pane.dart' show LinkHeading, LinkRowLayout;
+import 'assistant_style_card.dart';
 
 /// "Clips the assistant prepared": what is being prepared, what is ready
 /// and until when, and what did not finish and why. Shown once there is
@@ -56,6 +57,12 @@ class PreparedSection extends ConsumerWidget {
             item: items[job.clip],
             onStop: () => worker.stop(job.clip),
             onRetry: () => worker.retry(job.clip),
+            onView: () => showStyleCardDialog(
+              context,
+              ref.read(prepareFilesProvider),
+              job,
+              items[job.clip]?.title ?? '',
+            ),
           ),
         const SizedBox(height: MTSpace.xs),
         Text(
@@ -73,12 +80,14 @@ class _PreparedRow extends StatelessWidget {
     required this.item,
     required this.onStop,
     required this.onRetry,
+    required this.onView,
   });
 
   final PrepareStatus job;
   final LibraryItem? item;
   final VoidCallback onStop;
   final VoidCallback onRetry;
+  final VoidCallback onView;
 
   @override
   Widget build(BuildContext context) {
@@ -105,6 +114,11 @@ class _PreparedRow extends StatelessWidget {
                 label: l.desktopAssistantPreparedRetry,
                 icon: MTIcons.refresh,
                 onPressed: onRetry,
+              )
+            : job.state == PrepareState.ready && job.style == PreparePart.done
+            ? MTLinkButton(
+                label: l.desktopAssistantPreparedViewCard,
+                onPressed: onView,
               )
             : null,
         children: [
@@ -157,6 +171,7 @@ String preparedLine(
   PrepareState.working => l.desktopAssistantPreparedWorking(switch (job.step) {
     PrepareStep.screen => l.desktopAssistantPreparedStepScreen,
     PrepareStep.speech => l.desktopAssistantPreparedStepSpeech,
+    PrepareStep.style => l.desktopAssistantPreparedStepStyle,
     _ => l.desktopAssistantPreparedStepFrames,
   }, job.percent),
   PrepareState.ready => mtMetaLine([
@@ -165,6 +180,7 @@ String preparedLine(
       l.desktopAssistantPreparedSoundOnly
     else ...[
       l.desktopAssistantPreparedFrameCount(job.frames.length),
+      if (job.style == PreparePart.done) l.desktopAssistantPreparedStyleCard,
       if (job.expiresAt case final end?)
         l.desktopAssistantPreparedErasedIn(end.difference(now).inHours),
     ],
