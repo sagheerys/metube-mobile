@@ -35,8 +35,10 @@ class StyleTimeline extends StatelessWidget {
                   start: at(b.first),
                   top: 0,
                   bottom: 0,
-                  width: burstWidth < 2 ? 2 : burstWidth,
-                  child: ColoredBox(color: p.accentSoft),
+                  // A second is a sliver of a long clip; shaded wider than
+                  // that and in the action colour, or it does not show.
+                  width: burstWidth < MTSpace.xs ? MTSpace.xs : burstWidth,
+                  child: ColoredBox(color: p.accent.withValues(alpha: 0.4)),
                 ),
               for (final ms in card.changes)
                 PositionedDirectional(

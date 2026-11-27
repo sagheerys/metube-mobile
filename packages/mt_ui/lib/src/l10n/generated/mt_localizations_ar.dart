@@ -5035,7 +5035,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String desktopStyleCardSpeech(int percent) {
-    return 'كلام في $percent% منه';
+    return 'كلام $percent%';
   }
 
   @override

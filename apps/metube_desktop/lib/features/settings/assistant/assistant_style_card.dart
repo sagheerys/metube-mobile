@@ -195,6 +195,8 @@ class _Row extends StatelessWidget {
     final p = MTThemeX.of(context).palette;
     final text = Theme.of(context).textTheme;
     return Container(
+      // The full width, so every row's line above it runs edge to edge.
+      width: double.infinity,
       margin: const EdgeInsets.only(top: MTSpace.md),
       padding: const EdgeInsets.only(top: MTSpace.sm),
       decoration: BoxDecoration(

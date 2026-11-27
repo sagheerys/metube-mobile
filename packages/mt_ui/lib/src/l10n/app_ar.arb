@@ -1489,7 +1489,7 @@
   "desktopStyleCardSilence": "صمت {percent}%",
   "desktopStyleCardSoundLabel": "الصوت",
   "desktopStyleCardSoundNote": "أرقام عن الصوت لا الصوت نفسه. والموسيقى وإيقاعها لا يُقاسان.",
-  "desktopStyleCardSpeech": "كلام في {percent}% منه",
+  "desktopStyleCardSpeech": "كلام {percent}%",
   "desktopStyleCardSpeechLabel": "الكلام",
   "desktopStyleCardTitle": "بطاقة أسلوب",
   "desktopStyleCardWordTimed": "توقيت كل كلمة",
