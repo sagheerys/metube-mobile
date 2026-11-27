@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import 'source_sheet.dart';
+
 /// The top of a transcript: its title, the match count with arrows to
 /// step between matches, the languages, and a search field that stays
 /// folded away until asked for.
@@ -24,6 +26,7 @@ class TranscriptHeading extends StatelessWidget {
     required this.onQueryChanged,
     required this.onStep,
     required this.onShow,
+    this.onSource,
     this.onClose,
     this.onRead,
     this.languageAction,
@@ -43,6 +46,10 @@ class TranscriptHeading extends StatelessWidget {
   /// Moves to the next match (1) or the one before (-1).
   final void Function(int step) onStep;
   final void Function(Transcript transcript) onShow;
+
+  /// Another source of the shown language was picked: it takes that
+  /// language's place. Null hides the source button.
+  final void Function(Transcript transcript)? onSource;
 
   /// Shown as a close button when the transcript sits in a panel rather
   /// than a sheet, which has no edge to drag down.
@@ -117,6 +124,8 @@ class TranscriptHeading extends StatelessWidget {
                 style: text.bodySmall!.copyWith(color: p.ink3),
               ),
             ),
+            if (onSource case final picked?)
+              SourceButton(shown: shown, onPicked: picked),
             if (hasQuery && matchCount > 0) ...[
               IconButton(
                 onPressed: () => onStep(-1),

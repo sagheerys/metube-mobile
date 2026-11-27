@@ -137,8 +137,7 @@ AiClipRef translateClipOf(Iterable<LibraryItem> items, String canonicalUrl) {
 
 /// Every transcript this phone keeps for one clip.
 Future<List<Transcript>> keptFor(Ref ref, String canonicalUrl) async =>
-    (await ref.read(transcriptIndexProvider.future))
-        .transcriptsFor(canonicalUrl);
+    (await ref.read(transcriptIndexProvider.future)).shownFor(canonicalUrl);
 
 typedef TranslateAsk = ({String canonicalUrl, String to});
 

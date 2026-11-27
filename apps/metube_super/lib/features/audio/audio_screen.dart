@@ -48,7 +48,7 @@ class AudioScreen extends ConsumerWidget {
       // The line being said, under the controls on a tall phone; the
       // transcript button above stands in for it everywhere else.
       peek: (item) {
-        final all = transcripts?.transcriptsFor(item.canonicalUrl) ?? [];
+        final all = transcripts?.shownFor(item.canonicalUrl) ?? [];
         final chosen = ref.read(subtitlePrefsProvider).language;
         // Only another language kept: the transcript button offers it,
         // the peek does not show it unasked.

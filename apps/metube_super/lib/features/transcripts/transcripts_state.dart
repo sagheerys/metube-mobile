@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../di.dart';
 import '../sync/phone_sync.dart';
+import 'text_sources_state.dart';
 
 /// "Search inside clips": off until the user turns it on.
 final transcriptsEnabledProvider =
@@ -59,6 +60,7 @@ final transcriptsGoneProvider = Provider(
 
 final transcriptIndexProvider = FutureProvider<TranscriptIndex>((ref) async {
   final index = TranscriptIndex();
+  followChoices(ref, index);
   if (!await ref.watch(transcriptsEnabledProvider.future)) return index;
   final store = await ref.watch(transcriptStoreProvider.future);
   await for (final transcript in store.readAll()) {

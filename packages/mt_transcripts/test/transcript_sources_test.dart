@@ -258,6 +258,25 @@ void main() {
       expect(hit.source, Transcript.speech);
     });
 
+    test('**the guard**: what a clip shows is one transcript a language, '
+        'in the chosen source', () {
+      final index = TranscriptIndex()
+        ..add(_t(Transcript.captions, 'platform'))
+        ..add(_t(Transcript.speech, 'heard'))
+        ..add(_t(Transcript.captions, 'منصة', language: 'ar'));
+      expect(index.shownFor(_url).map((t) => (t.language, t.source)), [
+        ('en', 'captions'),
+        ('ar', 'captions'),
+      ]);
+      index.chosenSource = (url, language) =>
+          language == 'en' ? Transcript.speech : null;
+      expect(index.shownFor(_url).first.source, Transcript.speech);
+      index
+        ..chosenSource = null
+        ..preferAi = true;
+      expect(index.shownFor(_url).first.source, Transcript.speech);
+    });
+
     test('an empty transcript takes only its own source out', () {
       final index = TranscriptIndex()
         ..add(_t(Transcript.captions, 'the nightly backup job'))

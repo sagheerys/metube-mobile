@@ -171,7 +171,7 @@ void _openFollowing(
 
 /// The transcripts kept for [url]; empty while transcripts are off.
 List<Transcript> transcriptsOf(ProviderContainer container, String url) =>
-    container.read(transcriptIndexProvider).valueOrNull?.transcriptsFor(url) ??
+    container.read(transcriptIndexProvider).valueOrNull?.shownFor(url) ??
     const [];
 
 void _open(BuildContext context, WidgetBuilder builder) {

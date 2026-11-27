@@ -19,10 +19,7 @@ final clipChaptersProvider =
       }
       ref.watch(transcriptsRevisionProvider);
       final kept =
-          ref
-              .watch(transcriptIndexProvider)
-              .valueOrNull
-              ?.transcriptsFor(key.url) ??
+          ref.watch(transcriptIndexProvider).valueOrNull?.shownFor(key.url) ??
           const <Transcript>[];
       final shown = preferredTranscript(
         kept,

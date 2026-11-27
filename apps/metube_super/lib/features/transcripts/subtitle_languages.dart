@@ -33,7 +33,7 @@ class SubtitleLanguages extends ConsumerWidget {
         ref
             .watch(transcriptIndexProvider)
             .valueOrNull
-            ?.transcriptsFor(canonicalUrl) ??
+            ?.shownFor(canonicalUrl) ??
         const [];
     if (kept.isEmpty) return const SizedBox.shrink();
     final l = context.mtl;

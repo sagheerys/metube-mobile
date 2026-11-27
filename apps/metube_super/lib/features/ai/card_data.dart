@@ -78,7 +78,7 @@ final summaryShownForProvider = Provider<bool Function(String canonicalUrl)>((
 final cardTextProvider = Provider.family<Transcript?, String>((ref, url) {
   ref.watch(transcriptsRevisionProvider);
   final kept =
-      ref.watch(transcriptIndexProvider).valueOrNull?.transcriptsFor(url) ??
+      ref.watch(transcriptIndexProvider).valueOrNull?.shownFor(url) ??
       const <Transcript>[];
   return preferredTranscript(
         kept,

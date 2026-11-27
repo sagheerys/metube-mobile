@@ -43,7 +43,8 @@ final class SettingEntry {
 typedef SettingHit = ({SettingEntry entry, String? via});
 
 /// A comma-separated list of other words, as the language files keep it:
-/// `،` in Arabic and `,` in English, empty items dropped.
+/// the Arabic comma (U+060C) in Arabic and `,` in English, empty items
+/// dropped.
 List<String> settingWords(String list) => [
   for (final word in list.split(RegExp('[,،]')))
     if (word.trim().isNotEmpty) word.trim(),
@@ -52,7 +53,8 @@ List<String> settingWords(String list) => [
 /// **The settings that fit [query]**: those whose name holds every word
 /// first, in the order given, then those found by another word or by the
 /// page they are on. Spelling is folded as everywhere else in the app, so
-/// "اشعار" finds "إشعارات" and "Notif" finds "notifications".
+/// an Arabic word written without its hamza still finds it, and "Notif"
+/// finds "notifications".
 List<SettingHit> searchSettings(List<SettingEntry> entries, String query) {
   final words = SearchText.wordsOf(query);
   if (words.isEmpty) return const [];

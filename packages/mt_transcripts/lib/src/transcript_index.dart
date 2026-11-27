@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'search_text.dart';
+import 'source_choice.dart';
 import 'transcript.dart';
 
 /// How closely a moment matched, best first.
@@ -108,6 +109,17 @@ class TranscriptIndex {
   void clear() => _clips.clear();
 
   bool contains(String canonicalUrl) => _clips.containsKey(canonicalUrl);
+
+  /// "Prefer AI text when there is one", for [shownFor].
+  bool preferAi = false;
+
+  /// One transcript for each language kept for a clip, in the source the
+  /// reader is shown: what every view of the clip's text reads.
+  List<Transcript> shownFor(String canonicalUrl) => SourceChoice.pickEach(
+    transcriptsFor(canonicalUrl),
+    chosenFor: (language) => chosenSource?.call(canonicalUrl, language),
+    preferAi: preferAi,
+  );
 
   /// Every language and source kept for a clip, for reading it whole.
   List<Transcript> transcriptsFor(String canonicalUrl) => [

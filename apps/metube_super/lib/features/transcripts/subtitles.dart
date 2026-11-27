@@ -136,7 +136,7 @@ final subtitleTracksProvider =
       final kept = ref
           .watch(transcriptIndexProvider)
           .valueOrNull
-          ?.transcriptsFor(url);
+          ?.shownFor(url);
       if (kept == null || kept.isEmpty) return null;
       final order = ref.read(transcriptsServiceProvider).languages;
       int rank(String language) {

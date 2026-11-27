@@ -13,6 +13,7 @@ import '../settings/auto_backup.dart';
 import '../shared/error_report.dart';
 import 'transcripts_state.dart';
 import 'subtitles.dart';
+import 'text_sources_state.dart';
 
 /// The settings section for searching inside clips: the switch, and once
 /// it is on, what it holds and what can be done with it.
@@ -96,6 +97,21 @@ class TranscriptsSection extends ConsumerWidget {
                 onTap: open,
               ),
             ),
+          // Off by default: the platform's text is shown, and what a model
+          // wrote sits beside it until chosen.
+          MTSettingFlash(
+            id: 'tr.preferAi',
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.textSourcePreferAi, style: text.bodyMedium),
+              subtitle: Text(
+                l10n.textSourcePreferAiHint,
+                style: text.bodySmall,
+              ),
+              value: ref.watch(preferAiTextProvider).valueOrNull ?? false,
+              onChanged: (on) => setPreferAiText(ref, on),
+            ),
+          ),
           const SubtitleSettings(),
         ],
       ],

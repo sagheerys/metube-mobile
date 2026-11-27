@@ -53,7 +53,7 @@ bool heardOnPhone(WidgetRef ref, String url) =>
     ref
         .read(transcriptIndexProvider)
         .valueOrNull
-        ?.transcriptsFor(url)
+        ?.shownFor(url)
         .any((t) => t.approxTiming || t.model == phoneSpeechModel.id) ??
     false;
 

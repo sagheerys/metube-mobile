@@ -71,11 +71,10 @@ List<int> transcriptMatches(Transcript transcript, String query) => [
         i,
 ];
 
-/// [kept] with [made] in, in place of one in its language.
+/// [kept] with [made] in, in place of one in its language, or last.
 List<Transcript> withLanguage(List<Transcript> kept, Transcript made) => [
-  for (final t in kept)
-    if (t.language != made.language) t,
-  made,
+  for (final t in kept) t.language == made.language ? made : t,
+  if (!kept.any((t) => t.language == made.language)) made,
 ];
 
 /// What a transcript sheet shows of translation: "+ Translate" at the end

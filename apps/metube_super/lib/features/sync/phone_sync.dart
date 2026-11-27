@@ -11,6 +11,7 @@ import '../ai/privacy_data.dart';
 import '../ai/results_sync.dart';
 import '../library/library_providers.dart';
 import '../playlists/playlists_providers.dart';
+import '../transcripts/text_sources_state.dart';
 import '../transcripts/transcripts_state.dart';
 import 'phone_sync_settings.dart';
 import 'sync_tree.dart';
@@ -205,10 +206,20 @@ class PhoneSync {
   void _report(PhoneSyncReport report) =>
       _ref.read(phoneSyncReportProvider.notifier).state = report;
 
-  void _refresh() => _ref
-    ..invalidate(libraryItemsProvider)
-    ..invalidate(playlistsProvider)
-    ..invalidate(tagCountsProvider);
+  void _refresh() {
+    _ref
+      ..invalidate(libraryItemsProvider)
+      ..invalidate(playlistsProvider)
+      ..invalidate(tagCountsProvider);
+    // A source chosen on the computer: the index follows it, and the
+    // screens reading it are told once it has.
+    _ref.read(textSourcesRevisionProvider.notifier).state++;
+    unawaited(
+      _ref.read(chosenSourcesProvider.future).then((_) {
+        _ref.read(transcriptsRevisionProvider.notifier).state++;
+      }),
+    );
+  }
 }
 
 /// **When the phone syncs**, for the life of the app: on opening, on coming

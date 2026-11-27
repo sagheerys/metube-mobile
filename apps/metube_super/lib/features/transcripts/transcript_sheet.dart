@@ -45,8 +45,7 @@ class TranscriptSheet extends StatefulWidget {
   /// Closes the panel this transcript sits in; null in a sheet.
   final VoidCallback? onClose;
 
-  /// The language picked last, shared with the players: it opens the text
-  /// and follows a pick made here.
+  /// The language picked last, shared with the players: it opens the text.
   final ValueNotifier<String?>? language;
 
   /// Opens the transcript shown as an article.
@@ -136,7 +135,7 @@ class _TranscriptSheetState extends State<TranscriptSheet> {
     }
   }
 
-  /// A translation finished: among the languages, and shown.
+  /// A translation finished, or another source picked: shown in its place.
   void _added(Transcript transcript) {
     if (!mounted) return;
     setState(() => _transcripts = withLanguage(_transcripts, transcript));
@@ -238,6 +237,7 @@ class _TranscriptSheetState extends State<TranscriptSheet> {
                 },
                 onStep: _step,
                 onShow: _show,
+                onSource: _added,
                 onClose: widget.onClose,
                 onRead: switch (widget.onRead) {
                   final read? => () => read(shown),

@@ -135,6 +135,7 @@ List<SuperSetting> superSettings(MTLocalizations l, SuperSettingsState s) {
     ('tr.size', l.subtitlesSize, l.settingsWordsSubtitles),
     ('tr.background', l.subtitlesBackground, l.settingsWordsSubtitles),
     ('tr.shorts', l.subtitlesInShorts, l.settingsWordsShorts),
+    ('tr.preferAi', l.textSourcePreferAi, l.settingsWordsHear),
   ]) {
     add(tr, id, title, words, hidden: afterText, reveal: 'tr.search');
   }
