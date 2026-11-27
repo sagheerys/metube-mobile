@@ -152,7 +152,7 @@ Future<void> removeSpeech(WidgetRef ref, String canonicalUrl) async {
   ];
   // Marked first, so the other devices drop the copies they took of it.
   await ref.read(transcriptsGoneProvider).mark([
-    for (final t in spoken) TranscriptStore.nameFor(t.canonicalUrl, t.language),
+    for (final t in spoken) TranscriptStore.nameOf(t),
   ]);
   await store.removeWhere((t) => t.canonicalUrl == canonicalUrl && t.isSpeech);
   for (final t in spoken) {

@@ -108,6 +108,7 @@ Future<void> _share(
 ) => shareTranscripts(context, ref, () async {
   final store = await ref.read(transcriptStoreProvider.future);
   return TranscriptBundle.encode([
-    for (final e in texts) ?await store.read(e.canonicalUrl, e.language),
+    for (final e in texts)
+      ?await store.read(e.canonicalUrl, e.language, source: e.source),
   ]);
 });

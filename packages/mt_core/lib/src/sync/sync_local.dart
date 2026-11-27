@@ -7,6 +7,7 @@ import '../storage/playlist_removals.dart';
 import '../storage/playlists_store.dart';
 import '../storage/private_list.dart';
 import '../storage/tags_index.dart';
+import '../storage/text_sources.dart';
 import '../storage/transcripts_gone.dart';
 import 'stamped_json.dart';
 import 'sync_snapshot.dart';
@@ -120,6 +121,9 @@ class SyncLocal {
       ),
       transcriptsGone: TranscriptsGone.decode(
         await store.getString(TranscriptsGone.prefsKey),
+      ),
+      textSources: TextSources.decode(
+        await store.getString(TextSources.prefsKey),
       ),
     );
   }

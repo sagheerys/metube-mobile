@@ -17,8 +17,11 @@ import 'transcript_store.dart';
 /// - forgetting a device moves the transcripts only it held into this
 ///   device's folder first ([adopt]), so none is lost with it.
 ///
-/// Files are named as [TranscriptStore] names them, one per clip and
-/// language, so the same transcript is the same file on every device.
+/// Files are named as [TranscriptStore] names them, one per clip, language
+/// and source, so the same transcript is the same file on every device.
+/// A device on an older version, which names a file from the clip and
+/// language alone, takes one only when it keeps nothing in that language,
+/// so what a model wrote never replaces its platform text.
 class SyncTranscripts {
   SyncTranscripts({required this.folder, required this.myId, this.local});
 
@@ -29,8 +32,7 @@ class SyncTranscripts {
   /// keeps none, and then only [publish] and [adopt] have work to do.
   final TranscriptStore? local;
 
-  static String _name(Transcript t) =>
-      TranscriptStore.nameFor(t.canonicalUrl, t.language);
+  static String _name(Transcript t) => TranscriptStore.nameOf(t);
 
   /// Puts a transcript this device fetched where the others will find it.
   Future<void> publish(Transcript transcript) => folder.writeTranscript(
@@ -68,8 +70,21 @@ class SyncTranscripts {
         if (!seen.add(name)) continue;
         final transcript = await _read(device.id, name);
         if (transcript == null || erased(transcript, aiErasedAt)) continue;
-        if (TranscriptsGone.isGone(gone, name, transcript.fetchedAt)) continue;
-        if (await local.read(transcript.canonicalUrl, transcript.language) !=
+        // By its own name too: a device that held it before a model's text
+        // had a name of its own may still hold a copy under the other.
+        if (TranscriptsGone.isGone(gone, name, transcript.fetchedAt) ||
+            TranscriptsGone.isGone(
+              gone,
+              _name(transcript),
+              transcript.fetchedAt,
+            )) {
+          continue;
+        }
+        if (await local.read(
+              transcript.canonicalUrl,
+              transcript.language,
+              source: transcript.source,
+            ) !=
             null) {
           continue;
         }

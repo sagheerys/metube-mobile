@@ -32,13 +32,10 @@ extension TranscriptsEverywhere on TranscriptStore {
     Iterable<TranscriptEntry> entries,
     TranscriptsGone gone,
   ) async {
-    final picked = {for (final e in entries) (e.canonicalUrl, e.language)};
+    final picked = {for (final e in entries) e.name};
     if (picked.isEmpty) return 0;
-    await gone.mark([
-      for (final (url, language) in picked)
-        TranscriptStore.nameFor(url, language),
-    ]);
-    return removeWhere((t) => picked.contains((t.canonicalUrl, t.language)));
+    await gone.mark(picked);
+    return removeWhere((t) => picked.contains(_nameOf(t)));
   }
 
   /// "Delete every transcript", on every device: returns how many went.
@@ -87,6 +84,5 @@ extension TranscriptsEverywhere on TranscriptStore {
     }
   }
 
-  static String _nameOf(Transcript t) =>
-      TranscriptStore.nameFor(t.canonicalUrl, t.language);
+  static String _nameOf(Transcript t) => TranscriptStore.nameOf(t);
 }

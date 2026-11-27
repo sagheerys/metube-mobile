@@ -89,6 +89,7 @@ List<LibraryEntry> linkEntries({
             if (TranscriptStore.namesFor(
                   item.canonicalUrl,
                   t.language,
+                  source: t.source,
                 ).where(filesOnDisk.contains).firstOrNull
                 case final file?)
               SnapshotTranscript(

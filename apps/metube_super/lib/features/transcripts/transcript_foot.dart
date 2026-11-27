@@ -41,7 +41,7 @@ class TranscriptFoot extends ConsumerWidget {
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final store = await ref.read(transcriptStoreProvider.future);
     final all = await store.entries().toList();
-    final name = TranscriptStore.nameFor(shown.canonicalUrl, shown.language);
+    final name = TranscriptStore.nameOf(shown);
     final entry = all.where((e) => e.name == name).firstOrNull;
     if (entry == null || !context.mounted) return;
     final before = all.length;

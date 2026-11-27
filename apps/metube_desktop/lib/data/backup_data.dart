@@ -108,7 +108,11 @@ class EmberBackups {
     );
     var added = 0;
     for (final t in transcripts) {
-      final mine = await store.read(t.canonicalUrl, t.language);
+      final mine = await store.read(
+        t.canonicalUrl,
+        t.language,
+        source: t.source,
+      );
       if (mine != null && !t.fetchedAt.isAfter(mine.fetchedAt)) continue;
       await keepTranscript(_ref, store, t);
       added++;

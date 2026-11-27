@@ -56,6 +56,7 @@ export 'src/storage/playlist_removals.dart';
 export 'src/storage/playlists_store.dart';
 export 'src/storage/auto_tag_keys.dart';
 export 'src/storage/private_list.dart';
+export 'src/storage/text_sources.dart';
 export 'src/storage/transcripts_gone.dart';
 export 'src/storage/probe_failure_index.dart';
 export 'src/storage/secret_store.dart';

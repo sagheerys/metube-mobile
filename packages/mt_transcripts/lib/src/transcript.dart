@@ -117,7 +117,22 @@ class Transcript {
   /// Whether a model wrote it rather than the platform or a person: what
   /// "erase everything AI made" removes, and the platform's text it never
   /// touches.
-  bool get machineMade => source == speech || source == translation;
+  bool get machineMade => modelWrote(source);
+
+  /// Whether text from [source] was written by a model. Every other source
+  /// is the platform's, whatever older code named it.
+  static bool modelWrote(String source) =>
+      source == speech || source == translation;
+
+  /// The sources one language of a clip can hold at once, in the order a
+  /// reader is offered them when nothing was chosen: the platform's text
+  /// first, then what a model heard, then what a model translated.
+  static const sources = [captions, speech, translation];
+
+  /// Whether [a] and [b] name the same source: the platform's text under
+  /// any of its names is one source.
+  static bool sameSource(String a, String b) =>
+      modelWrote(a) || modelWrote(b) ? a == b : true;
 
   /// The key of every piece of app data, as `/history` reports it.
   final String canonicalUrl;

@@ -37,10 +37,7 @@ class TranscriptAction extends ConsumerWidget {
     final store = ref.read(transcriptStoreProvider);
     if (store == null) return;
     final all = await store.entries().toList();
-    final name = TranscriptStore.nameFor(
-      transcript.canonicalUrl,
-      transcript.language,
-    );
+    final name = TranscriptStore.nameOf(transcript);
     final entry = all.where((e) => e.name == name).firstOrNull;
     if (entry == null || !context.mounted) return;
     await confirmAndDelete(context, ref, TranscriptCensus.of(all), [entry]);

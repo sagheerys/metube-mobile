@@ -164,8 +164,7 @@ class TranscriptsService {
     ];
     // Marked first, so the other devices drop the copies they took of it.
     await _ref.read(transcriptsGoneProvider).mark([
-      for (final t in heard)
-        TranscriptStore.nameFor(t.canonicalUrl, t.language),
+      for (final t in heard) TranscriptStore.nameOf(t),
     ]);
     await store.removeWhere(
       (t) => t.canonicalUrl == canonicalUrl && t.approxTiming,

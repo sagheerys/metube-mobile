@@ -12,5 +12,6 @@ export 'src/chapters.dart';
 export 'src/reading.dart';
 export 'src/screen_text.dart' show ScreenLine, ScreenText;
 export 'src/search_text.dart';
+export 'src/source_choice.dart';
 export 'src/transcript.dart';
 export 'src/transcript_index.dart';

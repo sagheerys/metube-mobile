@@ -86,7 +86,8 @@ Future<void> exportTexts(
   final store = ref.read(transcriptStoreProvider);
   if (store == null) return;
   final whole = [
-    for (final e in texts) ?await store.read(e.canonicalUrl, e.language),
+    for (final e in texts)
+      ?await store.read(e.canonicalUrl, e.language, source: e.source),
   ];
   final folders = ref.read(desktopFoldersProvider);
   const name = 'transcripts.json';

@@ -61,6 +61,7 @@ class SyncSnapshot {
     this.autoTagRejections = const {},
     this.autoTagVocab = const {},
     this.transcriptsGone = const {},
+    this.textSources = const {},
   });
 
   /// The format this version writes. A file with a higher number is still
@@ -117,6 +118,10 @@ class SyncSnapshot {
   /// a removal is a fetch the user asked for after, which beats it.
   final Map<String, Stamped<bool>> transcriptsGone;
 
+  /// The source of a clip's text the user chose to read, by
+  /// [TextSources.keyOf]; a removal is a choice taken back.
+  final Map<String, Stamped<String>> textSources;
+
   SyncSnapshot copyWith({
     String? deviceId,
     String? deviceKind,
@@ -133,6 +138,7 @@ class SyncSnapshot {
     Map<String, Map<String, Stamped<bool>>>? autoTagRejections,
     Map<String, Stamped<Map<String, Object?>>>? autoTagVocab,
     Map<String, Stamped<bool>>? transcriptsGone,
+    Map<String, Stamped<String>>? textSources,
   }) => SyncSnapshot(
     deviceId: deviceId ?? this.deviceId,
     deviceKind: deviceKind ?? this.deviceKind,
@@ -149,6 +155,7 @@ class SyncSnapshot {
     autoTagRejections: autoTagRejections ?? this.autoTagRejections,
     autoTagVocab: autoTagVocab ?? this.autoTagVocab,
     transcriptsGone: transcriptsGone ?? this.transcriptsGone,
+    textSources: textSources ?? this.textSources,
   );
 
   String encode() => const JsonEncoder.withIndent(' ').convert({
@@ -170,6 +177,8 @@ class SyncSnapshot {
       'autoTagVocab': StampedJson.flat(autoTagVocab, _same),
     if (transcriptsGone.isNotEmpty)
       'transcriptsGone': StampedJson.flat(transcriptsGone, (v) => v),
+    if (textSources.isNotEmpty)
+      'textSources': StampedJson.flat(textSources, (v) => v),
   });
 
   static Object? _same(Object? v) => v;
@@ -231,6 +240,10 @@ class SyncSnapshot {
       transcriptsGone: StampedJson.readFlat(
         json['transcriptsGone'],
         (v) => v == true ? true : null,
+      ),
+      textSources: StampedJson.readFlat(
+        json['textSources'],
+        (v) => v is String && v.isNotEmpty ? v : null,
       ),
     );
   }

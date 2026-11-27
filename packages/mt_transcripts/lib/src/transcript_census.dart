@@ -41,7 +41,8 @@ final class TranscriptEntry {
   String get group => machineMade ? source : Transcript.captions;
 
   /// Its file's name, which is also its name in the deletions synced.
-  String get name => TranscriptStore.nameFor(canonicalUrl, language);
+  String get name =>
+      TranscriptStore.nameFor(canonicalUrl, language, source: source);
 }
 
 /// A row of the page's table, or what the user picked from it: a source,

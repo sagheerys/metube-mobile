@@ -4,8 +4,10 @@ import 'dart:io';
 import 'transcript.dart';
 import 'transcript_census.dart';
 
-/// Where transcripts live: one JSON file per clip and language, in a folder
-/// of their own.
+part 'transcript_parts.dart';
+
+/// Where transcripts live: one JSON file per clip, language and source, in
+/// a folder of their own.
 ///
 /// **Files, not a database, are the record**: a search index can always be
 /// rebuilt from them, and a folder of plain files is what an export copies
@@ -23,16 +25,35 @@ class TranscriptStore {
 
   File _file(String name) => File('${root.path}${Platform.pathSeparator}$name');
 
-  /// A clip holds one file per language, named from both. Public so the
-  /// sync folder names its copies the same way.
-  static String nameFor(String canonicalUrl, String language) =>
-      _hashName('$canonicalUrl\n$language');
+  /// A clip holds one file per language and source. The platform's text
+  /// keeps the name it always had, from the clip and language alone, so a
+  /// device on an older version still finds it there; what a model wrote
+  /// is named from its [source] too and sits beside it, so a speech
+  /// transcript never takes the place of the platform's in the same
+  /// language. Public so the sync folder, and the deletions synced, name a
+  /// transcript the same way on every device.
+  static String nameFor(
+    String canonicalUrl,
+    String language, {
+    String source = Transcript.captions,
+  }) => Transcript.modelWrote(source)
+      ? _hashName('$canonicalUrl\n$language\n$source')
+      : _hashName('$canonicalUrl\n$language');
 
-  /// The names the file of [canonicalUrl] in [language] may have on disk,
-  /// the current one first. For a reader outside the store that must name
-  /// the file without opening the folder.
-  static List<String> namesFor(String canonicalUrl, String language) => [
-    nameFor(canonicalUrl, language),
+  /// The name of [t]'s own file.
+  static String nameOf(Transcript t) =>
+      nameFor(t.canonicalUrl, t.language, source: t.source);
+
+  /// The names the file of [canonicalUrl] in [language] from [source] may
+  /// have on disk, the current one first. For a reader outside the store
+  /// that must name the file without opening the folder.
+  static List<String> namesFor(
+    String canonicalUrl,
+    String language, {
+    String source = Transcript.captions,
+  }) => [
+    nameFor(canonicalUrl, language, source: source),
+    if (Transcript.modelWrote(source)) nameFor(canonicalUrl, language),
     _legacyNameFor(canonicalUrl),
   ];
 
@@ -59,17 +80,42 @@ class TranscriptStore {
     return '${half(hash >>> 32)}${half(hash & 0xFFFFFFFF)}.json';
   }
 
-  Future<Transcript?> read(String canonicalUrl, String language) async {
-    for (final name in [
-      nameFor(canonicalUrl, language),
-      _legacyNameFor(canonicalUrl),
-    ]) {
+  /// The transcript of [canonicalUrl] in [language] from [source]. With no
+  /// source, the first of [Transcript.sources] there is one from: the
+  /// platform's text whenever it is kept.
+  Future<Transcript?> read(
+    String canonicalUrl,
+    String language, {
+    String? source,
+  }) async {
+    for (final from in [?source, if (source == null) ...Transcript.sources]) {
+      if (await _readOne(canonicalUrl, language, from) case final t?) return t;
+    }
+    return null;
+  }
+
+  /// Every source kept for [canonicalUrl] in [language], in the order of
+  /// [Transcript.sources].
+  Future<List<Transcript>> readLanguage(
+    String canonicalUrl,
+    String language,
+  ) async => [
+    for (final from in Transcript.sources)
+      ?await _readOne(canonicalUrl, language, from),
+  ];
+
+  /// A transcript written before a model's text had a name of its own sits
+  /// under the platform's, and is still read from there.
+  Future<Transcript?> _readOne(String url, String language, String from) async {
+    for (final name in namesFor(url, language, source: from)) {
       final file = _file(name);
       if (!await file.exists()) continue;
-      final transcript = _decode(await file.readAsString());
-      if (transcript?.canonicalUrl == canonicalUrl &&
-          transcript?.language == language) {
-        return transcript;
+      final t = _decode(await file.readAsString());
+      if (t != null &&
+          t.canonicalUrl == url &&
+          t.language == language &&
+          Transcript.sameSource(t.source, from)) {
+        return t;
       }
     }
     return null;
@@ -107,21 +153,37 @@ class TranscriptStore {
   /// the previous transcript whole rather than half of a new one.
   Future<void> write(Transcript transcript) async {
     await root.create(recursive: true);
-    final url = transcript.canonicalUrl;
-    final file = _file(nameFor(url, transcript.language));
+    final file = _file(nameOf(transcript));
+    await _makeRoom(file, transcript);
     final temp = File('${file.path}.tmp');
     await temp.writeAsString(jsonEncode(transcript.toJson()), flush: true);
     await temp.rename(file.path);
-    // The same clip and language under the old name would now be read
+    // The same transcript under a name it had before would now be read
     // twice.
-    final legacy = _file(_legacyNameFor(url));
-    if (await legacy.exists()) {
-      final old = _decode(await legacy.readAsString());
-      if (old?.canonicalUrl == url && old?.language == transcript.language) {
-        await legacy.delete();
-      }
+    for (final name in _olderNames(transcript)) {
+      final older = _file(name);
+      if (!await older.exists()) continue;
+      final old = _decode(await older.readAsString());
+      if (old != null && _same(old, transcript)) await older.delete();
     }
   }
+
+  /// A model's text written before it had a name of its own sits where the
+  /// platform's text goes; it moves to its own name rather than be written
+  /// over.
+  Future<void> _makeRoom(File file, Transcript incoming) async {
+    if (incoming.machineMade || !await file.exists()) return;
+    final there = _decode(await file.readAsString());
+    if (there == null || !there.machineMade) return;
+    final own = _file(nameOf(there));
+    if (await own.exists()) return;
+    await file.rename(own.path);
+  }
+
+  static bool _same(Transcript a, Transcript b) =>
+      a.canonicalUrl == b.canonicalUrl &&
+      a.language == b.language &&
+      Transcript.sameSource(a.source, b.source);
 
   /// Removes every language kept for one clip, and any translation of it
   /// still under way.
@@ -156,32 +218,6 @@ class TranscriptStore {
 
   bool _heldHere(File f) => f.path.endsWith('.json') || f.path.endsWith(_part);
 
-  /// What a translation has done so far, kept beside the finished files
-  /// under a name [readAll] never reads: a run cut short resumes from it,
-  /// and a half-made language is never shown as a transcript.
-  Future<void> writePart(Transcript part) async {
-    await root.create(recursive: true);
-    final file = _file('${nameFor(part.canonicalUrl, part.language)}$_part');
-    final temp = File('${file.path}.tmp');
-    await temp.writeAsString(jsonEncode(part.toJson()), flush: true);
-    await temp.rename(file.path);
-  }
-
-  /// The translation of [canonicalUrl] into [language] still under way.
-  Future<Transcript?> readPart(String canonicalUrl, String language) async {
-    final file = _file('${nameFor(canonicalUrl, language)}$_part');
-    if (!await file.exists()) return null;
-    final part = _decode(await file.readAsString());
-    return part?.canonicalUrl == canonicalUrl && part?.language == language
-        ? part
-        : null;
-  }
-
-  Future<void> removePart(String canonicalUrl, String language) async {
-    final file = _file('${nameFor(canonicalUrl, language)}$_part');
-    if (await file.exists()) await file.delete();
-  }
-
   Future<bool> has(String canonicalUrl) async =>
       (await readFor(canonicalUrl)).isNotEmpty;
 
@@ -201,25 +237,37 @@ class TranscriptStore {
 
   Stream<(Transcript, int)> _readAll() async* {
     if (!await root.exists()) return;
-    await for (final entry in root.list()) {
+    // Listed before reading: a file moved to its own name below must not
+    // be met a second time under it.
+    final listed = await root.list().toList();
+    for (final entry in listed) {
       if (entry is! File || !entry.path.endsWith('.json')) continue;
-      final text = await entry.readAsString();
-      final transcript = _decode(text);
+      if (!await entry.exists()) continue;
+      final transcript = _decode(await entry.readAsString());
       if (transcript == null) continue;
-      if (await _superseded(entry, transcript)) {
+      final name = entry.uri.pathSegments.last;
+      // A name this transcript never had is a collision of the short
+      // names, and is left alone.
+      if (name == nameOf(transcript) ||
+          !_olderNames(transcript).contains(name)) {
+        yield (transcript, await entry.length());
+        continue;
+      }
+      final own = _file(nameOf(transcript));
+      if (await own.exists()) {
         await entry.delete();
         continue;
       }
-      yield (transcript, await entry.length());
+      // What a model wrote before it had a name of its own takes it now,
+      // so the deletions synced, which go by that name, reach it.
+      await entry.rename(own.path);
+      yield (transcript, await own.length());
     }
   }
 
-  Future<bool> _superseded(File file, Transcript transcript) async {
-    final url = transcript.canonicalUrl;
-    final name = file.uri.pathSegments.last;
-    if (name != _legacyNameFor(url)) return false;
-    return _file(nameFor(url, transcript.language)).exists();
-  }
+  /// The names [t] may have had before its own.
+  Iterable<String> _olderNames(Transcript t) =>
+      namesFor(t.canonicalUrl, t.language, source: t.source).skip(1);
 
   /// The folder's size, for the settings line that tells the user what
   /// the feature costs in space.
