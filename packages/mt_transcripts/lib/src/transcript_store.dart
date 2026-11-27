@@ -4,6 +4,7 @@ import 'dart:io';
 import 'transcript.dart';
 import 'transcript_census.dart';
 
+part 'transcript_listing.dart';
 part 'transcript_parts.dart';
 
 /// Where transcripts live: one JSON file per clip, language and source, in
@@ -107,10 +108,15 @@ class TranscriptStore {
   /// A transcript written before a model's text had a name of its own sits
   /// under the platform's, and is still read from there.
   Future<Transcript?> _readOne(String url, String language, String from) async {
-    for (final name in namesFor(url, language, source: from)) {
+    final names = namesFor(url, language, source: from);
+    // Its own name is looked at once more last: a reader of the whole
+    // folder may move the file there from an older one between the looks.
+    for (final name in [...names, names.first]) {
       final file = _file(name);
       if (!await file.exists()) continue;
-      final t = _decode(await file.readAsString());
+      final raw = await _text(file);
+      if (raw == null) continue;
+      final t = _decode(raw);
       if (t != null &&
           t.canonicalUrl == url &&
           t.language == language &&
@@ -132,8 +138,8 @@ class TranscriptStore {
   /// [isName] refuses.
   Future<Transcript?> readNamed(String name) async {
     if (!isName(name)) return null;
-    final file = _file(name);
-    return await file.exists() ? _decode(await file.readAsString()) : null;
+    final raw = await _text(_file(name));
+    return raw == null ? null : _decode(raw);
   }
 
   /// Deletes the file [name]; nothing for a name [isName] refuses.
@@ -163,8 +169,8 @@ class TranscriptStore {
     for (final name in _olderNames(transcript)) {
       final older = _file(name);
       if (!await older.exists()) continue;
-      final old = _decode(await older.readAsString());
-      if (old != null && _same(old, transcript)) await older.delete();
+      final old = _decode(await _text(older) ?? '');
+      if (old != null && _same(old, transcript)) await _drop(older);
     }
   }
 
@@ -188,11 +194,8 @@ class TranscriptStore {
   /// Removes every language kept for one clip, and any translation of it
   /// still under way.
   Future<void> remove(String canonicalUrl) async {
-    if (!await root.exists()) return;
-    await for (final entry in root.list()) {
-      if (entry is! File || !_heldHere(entry)) continue;
-      final transcript = _decode(await entry.readAsString());
-      if (transcript?.canonicalUrl == canonicalUrl) await entry.delete();
+    await for (final (file, raw) in _files(parts: true)) {
+      if (_decode(raw)?.canonicalUrl == canonicalUrl) await _drop(file);
     }
   }
 
@@ -201,22 +204,18 @@ class TranscriptStore {
   /// A translation still under way is removed with them, uncounted: it
   /// was never shown as a transcript.
   Future<int> removeWhere(bool Function(Transcript t) test) async {
-    if (!await root.exists()) return 0;
     var count = 0;
-    await for (final entry in root.list()) {
-      if (entry is! File || !_heldHere(entry)) continue;
-      final transcript = _decode(await entry.readAsString());
+    await for (final (file, raw) in _files(parts: true)) {
+      final transcript = _decode(raw);
       if (transcript != null && test(transcript)) {
-        await entry.delete();
-        if (!entry.path.endsWith(_part)) count++;
+        await _drop(file);
+        if (!file.path.endsWith(_part)) count++;
       }
     }
     return count;
   }
 
   static const _part = '.part';
-
-  bool _heldHere(File f) => f.path.endsWith('.json') || f.path.endsWith(_part);
 
   Future<bool> has(String canonicalUrl) async =>
       (await readFor(canonicalUrl)).isNotEmpty;
@@ -234,40 +233,6 @@ class TranscriptStore {
   /// page that counts them, which holds hundreds at once.
   Stream<TranscriptEntry> entries() =>
       _readAll().map((kept) => TranscriptEntry.of(kept.$1, kept.$2));
-
-  Stream<(Transcript, int)> _readAll() async* {
-    if (!await root.exists()) return;
-    // Listed before reading: a file moved to its own name below must not
-    // be met a second time under it.
-    final listed = await root.list().toList();
-    for (final entry in listed) {
-      if (entry is! File || !entry.path.endsWith('.json')) continue;
-      if (!await entry.exists()) continue;
-      final transcript = _decode(await entry.readAsString());
-      if (transcript == null) continue;
-      final name = entry.uri.pathSegments.last;
-      // A name this transcript never had is a collision of the short
-      // names, and is left alone.
-      if (name == nameOf(transcript) ||
-          !_olderNames(transcript).contains(name)) {
-        yield (transcript, await entry.length());
-        continue;
-      }
-      final own = _file(nameOf(transcript));
-      if (await own.exists()) {
-        await entry.delete();
-        continue;
-      }
-      // What a model wrote before it had a name of its own takes it now,
-      // so the deletions synced, which go by that name, reach it.
-      await entry.rename(own.path);
-      yield (transcript, await own.length());
-    }
-  }
-
-  /// The names [t] may have had before its own.
-  Iterable<String> _olderNames(Transcript t) =>
-      namesFor(t.canonicalUrl, t.language, source: t.source).skip(1);
 
   /// The folder's size, for the settings line that tells the user what
   /// the feature costs in space.

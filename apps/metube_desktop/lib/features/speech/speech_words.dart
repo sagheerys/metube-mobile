@@ -1,3 +1,4 @@
+import 'package:mt_ai/mt_ai.dart' show hearingModelName;
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../data/speech/speech_catalog.dart';
@@ -21,14 +22,19 @@ String speechModelHint(MTLocalizations l, SpeechModel m) => switch (m) {
   SpeechModel.fast => l.desktopSpeechModelFastHint,
 };
 
-/// The model named in a transcript, by the id written into it; one this
-/// version does not offer keeps its id.
+/// The model named in a transcript, by the id written into it. One this
+/// version does not offer (a phone's, synced here) reads as the phone
+/// names it, not as a file id.
 String speechModelNameOf(MTLocalizations l, String? id) {
   for (final m in SpeechModel.values) {
     if (m.id == id) return speechModelName(l, m);
   }
-  return id ?? '';
+  return hearingModelName(id);
 }
+
+/// Whether [id] is one of the speech models this version offers, whose
+/// name is a word in the reader's language rather than a Latin id.
+bool isOwnSpeechModel(String? id) => SpeechModel.values.any((m) => m.id == id);
 
 String speechFailureText(MTLocalizations l, SpeechFailure f) => switch (f) {
   SpeechFailure.noSource => l.desktopSpeechFailedNoSource,

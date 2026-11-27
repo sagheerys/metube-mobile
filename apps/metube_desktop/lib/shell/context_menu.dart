@@ -150,9 +150,13 @@ Future<T?> showEmberMenu<T>(
                 ),
                 if (entry.note case final note?) ...[
                   const SizedBox(width: MTSpace.lg),
-                  // Shares the row with the label rather than pushing past
-                  // the menu's edge in a narrow menu or at a large text size.
-                  Flexible(
+                  // Its own width up to about half the menu's, the label
+                  // keeping the rest: shared half and half, a short hint
+                  // left room empty while the label beside it was cut.
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: MTSpace.xxl * 4,
+                    ),
                     child: Text(
                       note,
                       maxLines: 1,

@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +9,7 @@ import 'package:metube_desktop/router.dart';
 import 'package:metube_desktop/shell/context_menu.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
+import 'package:mt_ui/mt_ui.dart';
 
 import 'support/shell_harness.dart';
 
@@ -124,6 +126,43 @@ void main() {
             .first,
       );
       expect(tester.getRect(delete).bottom, lessThanOrEqualTo(menu.bottom));
+    });
+
+    testWidgets('**the guard**: a short hint leaves its room to the label '
+        'beside it, which is not cut while room is left empty', (
+      tester,
+    ) async {
+      ShellHarness.useWindow(tester, const Size(1440, 900));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: mtDesktopTheme(MTVariant.superApp, Brightness.light),
+          localizationsDelegates: MTLocalizations.localizationsDelegates,
+          supportedLocales: MTLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showEmberMenu<int>(
+                  context,
+                  const Offset(100, 100),
+                  [const EmberMenuEntry(1, null, 'Transcribed', note: 'M')],
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      final label = tester.getSize(find.text('Transcribed')).width;
+      final hint = tester.getSize(find.text('M')).width;
+      // Shared half and half, the label had the hint's half however
+      // little of it the hint used.
+      expect(label, greaterThan(hint * 3));
+      final cut = tester.renderObject<RenderParagraph>(
+        find.text('Transcribed'),
+      );
+      expect(cut.didExceedMaxLines, isFalse);
     });
   });
 }

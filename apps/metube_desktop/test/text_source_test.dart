@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_desktop/data/library_data.dart';
+import 'package:metube_desktop/data/speech/speech_catalog.dart';
 import 'package:metube_desktop/data/text_sources_data.dart';
 import 'package:metube_desktop/data/transcripts_data.dart';
 import 'package:metube_desktop/di.dart';
 import 'package:metube_desktop/features/clip/text_source_menu.dart';
+import 'package:metube_desktop/features/speech/speech_words.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
@@ -21,7 +23,7 @@ Transcript _t(String source, String text, {String language = 'en'}) =>
       language: language,
       source: source,
       fetchedAt: DateTime(2026, 11, 20),
-      model: source == Transcript.speech ? 'medium' : null,
+      model: source == Transcript.speech ? SpeechModel.accurate.id : null,
       segments: [
         TranscriptSegment(
           start: Duration.zero,
@@ -158,6 +160,12 @@ void main() {
     await settle();
     expect(find.text(l.transcriptsManageSpeech), findsOneWidget);
     expect(find.text(l.textSourceRefetch), findsOneWidget);
+    // One of this computer's speech models, by its name in the app, not
+    // its file's id.
+    expect(
+      find.text(speechModelName(l, SpeechModel.accurate)),
+      findsOneWidget,
+    );
     await tester.tap(find.text(l.transcriptsManageSpeech));
     await settle();
     final chosen = await tester.runAsync(

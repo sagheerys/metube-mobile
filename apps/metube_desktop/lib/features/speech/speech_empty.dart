@@ -167,8 +167,11 @@ String? speechSourceLine(BuildContext context, Transcript t) {
       westernDigits(day),
     );
   }
+  // A phone's model is a Latin name: kept left-to-right on its own, or in
+  // Arabic it pulls the date's digits across it.
+  final name = speechModelNameOf(l, t.model);
   return l.desktopSpeechSourceLine(
-    speechModelNameOf(l, t.model),
+    isOwnSpeechModel(t.model) ? name : mtLtrRun(name),
     westernDigits(day),
   );
 }

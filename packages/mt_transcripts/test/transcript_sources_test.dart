@@ -123,6 +123,41 @@ void main() {
     expect(await store.readAll().toList(), hasLength(1));
   });
 
+  test('**the guard**: a clip read while the whole folder is read, and its '
+      'file moved to its own name, is still found', () async {
+    // At start-up the panel reads the clip playing while the search index
+    // reads the folder, each of them moving older files to their own
+    // names; one reader's move must not hide a file from another.
+    final urls = [for (var i = 0; i < 300; i++) '$_url-$i'];
+    for (var round = 0; round < 3; round++) {
+      if (store.root.existsSync()) store.root.deleteSync(recursive: true);
+      store.root.createSync(recursive: true);
+      for (final url in urls) {
+        final heard = Transcript(
+          canonicalUrl: url,
+          language: 'en',
+          source: Transcript.speech,
+          fetchedAt: DateTime.utc(2026, 11, 20),
+          segments: const [],
+        );
+        File(
+          '${store.root.path}/${_plainName(url, 'en')}',
+        ).writeAsStringSync(jsonEncode(heard.toJson()));
+      }
+      final everything = store.readAll().toList();
+      final again = store.readAll().toList();
+      final one = store.readFor(urls[150]);
+      final each = Future.wait([
+        for (final url in urls.reversed)
+          store.read(url, 'en', source: Transcript.speech),
+      ]);
+      expect((await each).where((t) => t == null), isEmpty);
+      expect(await everything, hasLength(urls.length));
+      expect(await again, hasLength(urls.length));
+      expect(await one, hasLength(1));
+    }
+  });
+
   group('sync', () {
     late Directory root;
     late SyncFolder folder;

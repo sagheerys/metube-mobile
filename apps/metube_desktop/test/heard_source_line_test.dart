@@ -77,5 +77,24 @@ void main() {
     );
     final line = speechSourceLine(context, own)!;
     expect(line, isNot(contains(context.mtl.transcriptApproxTiming)));
+    expect(line, contains(context.mtl.desktopSpeechModelAccurate));
+  });
+
+  testWidgets("**the guard**: a phone's model, heard with measured times, "
+      'reads by its name and stays apart from the date in Arabic', (
+    tester,
+  ) async {
+    final context = await host(tester, const Locale('ar'));
+    final phone = Transcript(
+      canonicalUrl: 'https://www.instagram.com/reel/sleep000000/',
+      language: 'en',
+      source: Transcript.speech,
+      fetchedAt: DateTime(2026, 11, 24, 12),
+      segments: const [],
+      model: 'base.en-q5_1',
+    );
+    final line = speechSourceLine(context, phone)!;
+    expect(line, contains(mtLtrRun('Base.en Q5_1')));
+    expect(line, isNot(contains('base.en-q5_1')));
   });
 }

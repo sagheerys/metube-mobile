@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mt_ai/mt_ai.dart' show hearingModelName;
 import 'package:mt_media/library.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
@@ -13,14 +12,8 @@ import '../../data/speech/speech_settings.dart';
 import '../../data/text_sources_data.dart';
 import '../../data/transcripts_data.dart';
 import '../../shell/context_menu.dart';
+import '../settings/manage/manage_table.dart' show modelName, sourceName;
 import 'text_source_refetch.dart';
-
-/// The name of a text's [source] as the reader sees it.
-String sourceName(MTLocalizations l, String source) => switch (source) {
-  Transcript.speech => l.transcriptsManageSpeech,
-  Transcript.translation => l.transcriptsManageTranslation,
-  _ => l.transcriptsManagePlatform,
-};
 
 /// Above a clip's transcript: the language and source shown, in one
 /// button. Its menu switches between every language and source this
@@ -86,7 +79,9 @@ class TextSourceButton extends ConsumerWidget {
             t,
             _isShown(t) ? MTIcons.check : null,
             sourceName(l, t.source),
-            note: t.model == null ? null : hearingModelName(t.model),
+            // Named as the transcripts page names it: one of this
+            // computer's speech models by its name in the app.
+            note: t.model == null ? null : modelName(l, t.source, t.model),
           ),
       ],
       const EmberMenuEntry.divider(),

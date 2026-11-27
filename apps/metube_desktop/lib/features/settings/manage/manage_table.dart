@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
@@ -18,10 +17,7 @@ String sourceName(MTLocalizations l, String group) => switch (group) {
 String modelName(MTLocalizations l, String group, String? model) {
   if (model == null || model.isEmpty) return l.transcriptsManageNoModel;
   if (group != Transcript.speech) return model;
-  // One of this computer's models by its name here; one a phone heard
-  // with, synced here, by the name the phone gives it.
-  final here = speechModelNameOf(l, model);
-  return here == model ? hearingModelName(model) : here;
+  return speechModelNameOf(l, model);
 }
 
 /// A row's or a pick's whole name: its source, and its model when one.
