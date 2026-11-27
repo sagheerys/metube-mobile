@@ -107,6 +107,38 @@ void main() {
     });
   });
 
+  group('written while a reader holds the file', () {
+    test('**the guard**: the status that says a clip is ready is not lost '
+        'to the companion reading the last one', () async {
+      final working = await writePrepared(
+        f.dir,
+        backups,
+        state: PrepareState.working,
+      );
+      final reader = await files.statusOf(backups).open();
+      final released = Future<void>.delayed(
+        const Duration(milliseconds: 120),
+        reader.close,
+      );
+      await files.writeStatus(working.copyWith(state: PrepareState.ready));
+      await released;
+      expect((await files.readStatus(backups))!.state, PrepareState.ready);
+    });
+
+    test('nor is a style card written over one being read', () async {
+      await studied();
+      final reader = await files.styleOf(backups).open();
+      final released = Future<void>.delayed(
+        const Duration(milliseconds: 120),
+        reader.close,
+      );
+      const newer = StyleCard(lengthMs: 9000, changes: [4000], bursts: []);
+      await files.writeStyle(backups, newer);
+      await released;
+      expect((await files.readStyle(backups))!.lengthMs, 9000);
+    });
+  });
+
   group('the card', () {
     test('**the guard**: facts in seconds, the bursts as pictures, and no '
         'word of music', () async {
