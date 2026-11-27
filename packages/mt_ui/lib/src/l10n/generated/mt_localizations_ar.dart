@@ -5390,9 +5390,6 @@ class MTLocalizationsAr extends MTLocalizations {
       'يُحذف النص وترجمته من هذا الجوال ومن مجلد المزامنة، ويعود زر «ترجم».';
 
   @override
-  String get hearDeleteKey => 'احذف المفتاح';
-
-  @override
   String get hearDeleteTitle => 'أتحذف ما كتبه Gemini لهذا المقطع؟';
 
   @override
@@ -6034,9 +6031,6 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get processingSection => 'قيد المعالجة';
-
-  @override
-  String get processingStop => 'أوقف';
 
   @override
   String get processingSummarised => 'لُخّص';

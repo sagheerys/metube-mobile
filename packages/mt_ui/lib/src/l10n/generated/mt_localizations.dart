@@ -8246,12 +8246,6 @@ abstract class MTLocalizations {
   /// **'The text and its translation are deleted from this phone and the sync folder, and the “Translate” button comes back.'**
   String get hearDeleteBody;
 
-  /// No description provided for @hearDeleteKey.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete the key'**
-  String get hearDeleteKey;
-
   /// No description provided for @hearDeleteTitle.
   ///
   /// In en, this message translates to:
@@ -9331,12 +9325,6 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Processing'**
   String get processingSection;
-
-  /// No description provided for @processingStop.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop'**
-  String get processingStop;
 
   /// No description provided for @processingSummarised.
   ///

@@ -5231,9 +5231,6 @@ class MTLocalizationsEn extends MTLocalizations {
       'The text and its translation are deleted from this phone and the sync folder, and the “Translate” button comes back.';
 
   @override
-  String get hearDeleteKey => 'Delete the key';
-
-  @override
   String get hearDeleteTitle => 'Delete what Gemini wrote for this clip?';
 
   @override
@@ -5870,9 +5867,6 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get processingSection => 'Processing';
-
-  @override
-  String get processingStop => 'Stop';
 
   @override
   String get processingSummarised => 'Summarised';
