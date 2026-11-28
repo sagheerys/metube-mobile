@@ -3046,7 +3046,7 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopAssistantPromptMakeText =>
-      'From my MeTube library, take three to five clips tagged [the tag], and study the style they share from their transcripts, their frames and each one\'s style card: the opening, the length of the shots, the text on screen, the colours and the rhythm. Then write me a plan for a new video about [your topic] in that style: every shot with its seconds, what is said in it and what is written on screen. If you have a terminal, as in Claude Code, write the Remotion or HyperFrames code that makes it, and the ffmpeg commands it needs. The making happens on your side: MeTube gives you the clips and does not make the video.';
+      'From my MeTube library, take three to five clips tagged [the tag], and study their style together with the shared style card, then from their transcripts and frames: the opening, the length of the shots, the text on screen, the colours and the rhythm. Then write me a plan for a new video about [your topic] in that style: every shot with its seconds, what is said in it and what is written on screen. If you have a terminal, as in Claude Code, write the Remotion or HyperFrames code that makes it, and the ffmpeg commands it needs. The making happens on your side: MeTube gives you the clips and does not make the video.';
 
   @override
   String get desktopAssistantPromptStyle => 'Analyse a clip\'s style';
@@ -3089,6 +3089,22 @@ class MTLocalizationsEn extends MTLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get desktopAssistantReferencesList => 'Style references · a list';
+
+  @override
+  String desktopAssistantReferencesReady(int ready, int count) {
+    return '$ready of $count ready';
+  }
+
+  @override
+  String desktopAssistantReferencesTag(String tag) {
+    return 'Style references · tag “$tag”';
+  }
+
+  @override
+  String get desktopAssistantReferencesView => 'View the shared card';
 
   @override
   String get desktopAssistantRefused =>
@@ -3284,6 +3300,9 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopAssistantToolPlaylist => 'Asked to make a playlist';
+
+  @override
+  String get desktopAssistantToolReferences => 'Studied clips\' style together';
 
   @override
   String get desktopAssistantToolSpoken => 'Searched what was said';
@@ -4452,6 +4471,75 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopSetupTitle => 'Connect to your MeTube server';
+
+  @override
+  String get desktopSharedCardColours => 'Colours';
+
+  @override
+  String get desktopSharedCardEachWord => 'each word';
+
+  @override
+  String get desktopSharedCardFirstChange => 'First scene change';
+
+  @override
+  String desktopSharedCardInMost(int count, int of) {
+    return 'in $count of $of';
+  }
+
+  @override
+  String get desktopSharedCardLead =>
+      'The clips\' numbers side by side, and what they agree on. The assistant writes the style in words from them.';
+
+  @override
+  String get desktopSharedCardLinesOnly => 'lines only';
+
+  @override
+  String get desktopSharedCardNoChange => 'none';
+
+  @override
+  String desktopSharedCardNotReady(String which) {
+    return 'Not ready yet: $which. The card fills in as they finish.';
+  }
+
+  @override
+  String get desktopSharedCardNote =>
+      'Ember works out the shared column: the range of each number and what most clips agree on. It does not judge quality.';
+
+  @override
+  String desktopSharedCardPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String desktopSharedCardRange(String least, String most) {
+    return '$least–$most';
+  }
+
+  @override
+  String get desktopSharedCardScene => 'Average scene';
+
+  @override
+  String get desktopSharedCardScreen => 'New writing a minute';
+
+  @override
+  String desktopSharedCardSeconds(String value) {
+    return '$value s';
+  }
+
+  @override
+  String get desktopSharedCardShared => 'Shared';
+
+  @override
+  String get desktopSharedCardSpeech => 'Speech';
+
+  @override
+  String get desktopSharedCardTiming => 'Word timing';
+
+  @override
+  String get desktopSharedCardTitle => 'Shared style';
+
+  @override
+  String get desktopSharedCardWords => 'Words a second';
 
   @override
   String get desktopShortcutsApp => 'App';

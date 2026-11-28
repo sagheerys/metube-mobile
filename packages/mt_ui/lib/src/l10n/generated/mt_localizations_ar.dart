@@ -3163,7 +3163,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopAssistantPromptMakeText =>
-      'من مكتبتي في MeTube، خذ من ثلاثة إلى خمسة مقاطع عليها الوسم «اكتب الوسم هنا»، وادرس أسلوبها المشترك من نصوصها ولقطاتها وبطاقة أسلوب كلٍّ منها: الافتتاح، وطول المشاهد، والكتابة على الشاشة، والألوان، والإيقاع. ثم اكتب لي خطة فيديو جديد عن «اكتب موضوعك هنا» بهذا الأسلوب: كل مشهد بثوانيه، وما يُقال فيه، وما يُكتب على الشاشة. وإن كانت عندك طرفية كما في Claude Code، فاكتب كود Remotion أو HyperFrames يصنعه، وأوامر ffmpeg اللازمة. الصناعة تجري عندك أنت: MeTube يعطيك المقاطع ولا يصنع الفيديو.';
+      'من مكتبتي في MeTube، خذ من ثلاثة إلى خمسة مقاطع عليها الوسم «اكتب الوسم هنا»، وادرس أسلوبها معاً ببطاقة الأسلوب المشتركة، ثم من نصوصها ولقطاتها: الافتتاح، وطول المشاهد، والكتابة على الشاشة، والألوان، والإيقاع. ثم اكتب لي خطة فيديو جديد عن «اكتب موضوعك هنا» بهذا الأسلوب: كل مشهد بثوانيه، وما يُقال فيه، وما يُكتب على الشاشة. وإن كانت عندك طرفية كما في Claude Code، فاكتب كود Remotion أو HyperFrames يصنعه، وأوامر ffmpeg اللازمة. الصناعة تجري عندك أنت: MeTube يعطيك المقاطع ولا يصنع الفيديو.';
 
   @override
   String get desktopAssistantPromptStyle => 'حلّل أسلوب مقطع';
@@ -3218,6 +3218,22 @@ class MTLocalizationsAr extends MTLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get desktopAssistantReferencesList => 'مراجع أسلوب · قائمة';
+
+  @override
+  String desktopAssistantReferencesReady(int ready, int count) {
+    return 'جاهز $ready من $count';
+  }
+
+  @override
+  String desktopAssistantReferencesTag(String tag) {
+    return 'مراجع أسلوب · الوسم «$tag»';
+  }
+
+  @override
+  String get desktopAssistantReferencesView => 'اعرض البطاقة المشتركة';
 
   @override
   String get desktopAssistantRefused =>
@@ -3428,6 +3444,9 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopAssistantToolPlaylist => 'طلب إنشاء قائمة';
+
+  @override
+  String get desktopAssistantToolReferences => 'درس أسلوب مقاطع معاً';
 
   @override
   String get desktopAssistantToolSpoken => 'بحث فيما قيل';
@@ -4607,6 +4626,75 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopSetupTitle => 'اربط البرنامج بسيرفر MeTube';
+
+  @override
+  String get desktopSharedCardColours => 'الألوان';
+
+  @override
+  String get desktopSharedCardEachWord => 'كل كلمة';
+
+  @override
+  String get desktopSharedCardFirstChange => 'أول تغيّر مشهد';
+
+  @override
+  String desktopSharedCardInMost(int count, int of) {
+    return 'في $count من $of';
+  }
+
+  @override
+  String get desktopSharedCardLead =>
+      'أرقام المقاطع جنباً إلى جنب، وما اتفقت عليه. ووصف الأسلوب بالكلام يكتبه المساعد منها.';
+
+  @override
+  String get desktopSharedCardLinesOnly => 'الجمل فقط';
+
+  @override
+  String get desktopSharedCardNoChange => 'لا تغيّر';
+
+  @override
+  String desktopSharedCardNotReady(String which) {
+    return 'لم يجهز بعد: $which. وتكتمل البطاقة بها.';
+  }
+
+  @override
+  String get desktopSharedCardNote =>
+      '«المشترك» يحسبه Ember: مدى كل رقم وما اتفق عليه أغلب المقاطع. ولا يحكم على الجودة.';
+
+  @override
+  String desktopSharedCardPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String desktopSharedCardRange(String least, String most) {
+    return '$least–$most';
+  }
+
+  @override
+  String get desktopSharedCardScene => 'متوسط المشهد';
+
+  @override
+  String get desktopSharedCardScreen => 'كتابة جديدة في الدقيقة';
+
+  @override
+  String desktopSharedCardSeconds(String value) {
+    return '$value ث';
+  }
+
+  @override
+  String get desktopSharedCardShared => 'المشترك';
+
+  @override
+  String get desktopSharedCardSpeech => 'الكلام';
+
+  @override
+  String get desktopSharedCardTiming => 'توقيت الكلمات';
+
+  @override
+  String get desktopSharedCardTitle => 'أسلوب مشترك';
+
+  @override
+  String get desktopSharedCardWords => 'كلمة في الثانية';
 
   @override
   String get desktopShortcutsApp => 'التطبيق';

@@ -578,6 +578,25 @@ void main() {
       expect(find.text('Used a tool'), findsNothing);
     });
 
+    testWidgets('clips studied together have their line, with how many', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        const LinkSettings(on: true, whole: true, prepare: true),
+        log: [
+          LinkLogEntry(
+            at: DateTime.now(),
+            tool: 'metube_study_styles',
+            results: 4,
+            chars: 2000,
+          ),
+        ],
+      );
+      expect(find.text("Studied clips' style together"), findsOneWidget);
+      expect(find.text('4 clips'), findsOneWidget);
+    });
+
     testWidgets('an English title reads left to right under Arabic', (
       tester,
     ) async {

@@ -9,8 +9,10 @@ import 'package:mt_ui/mt_ui.dart';
 import '../../../data/library_data.dart';
 import '../../../data/link/look_worker.dart';
 import '../../../data/link/prepare_worker.dart';
+import '../../../data/link/references_data.dart';
 import '../../palette/palette_rows.dart' show PaletteCover;
 import 'assistant_pane.dart' show LinkHeading, LinkRowLayout;
+import 'assistant_references.dart';
 import 'assistant_style_card.dart';
 
 /// "Clips the assistant prepared": what is being prepared, what is ready
@@ -26,14 +28,38 @@ class PreparedSection extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final jobs = ref.watch(prepareWorkerProvider).values.toList()
       ..sort((a, b) => b.askedAt.compareTo(a.askedAt));
-    if (jobs.isEmpty) return const SizedBox.shrink();
     final items = {
       for (final i
           in ref.watch(libraryItemsProvider).valueOrNull ??
               const <LibraryItem>[])
         clipIdFor(i.canonicalUrl): i,
     };
+    // A request names clips from a folder any program can write to: only
+    // those in the user's library are shown, and a request left with
+    // fewer than two is not one.
+    final groups = [
+      for (final r
+          in ref.watch(styleReferencesProvider).valueOrNull ??
+              const <StyleReferences>[])
+        if (r.clips.where(items.containsKey).length >= ReferenceLimits.least) r,
+    ];
+    if (jobs.isEmpty && groups.isEmpty) return const SizedBox.shrink();
+    final grouped = {for (final r in groups) ...r.clips};
+    final byClip = {for (final j in jobs) j.clip: j};
     final worker = ref.read(prepareWorkerProvider.notifier);
+    final files = ref.read(prepareFilesProvider);
+    Widget row(PrepareStatus job) => _PreparedRow(
+      job: job,
+      item: items[job.clip],
+      onStop: () => worker.stop(job.clip),
+      onRetry: () => worker.retry(job.clip),
+      onView: () => showStyleCardDialog(
+        context,
+        files,
+        job,
+        items[job.clip]?.title ?? '',
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -47,23 +73,22 @@ class PreparedSection extends ConsumerWidget {
             onPressed: () {
               unawaited(worker.eraseFrames());
               unawaited(ref.read(lookWorkerProvider.notifier).erase());
+              if (files != null) unawaited(files.eraseReferences());
+              ref.invalidate(styleReferencesProvider);
             },
           ),
         ),
         const SizedBox(height: MTSpace.xs),
-        for (final job in jobs)
-          _PreparedRow(
-            job: job,
-            item: items[job.clip],
-            onStop: () => worker.stop(job.clip),
-            onRetry: () => worker.retry(job.clip),
-            onView: () => showStyleCardDialog(
-              context,
-              ref.read(prepareFilesProvider),
-              job,
-              items[job.clip]?.title ?? '',
-            ),
+        for (final r in groups)
+          ReferencesGroup(
+            references: r,
+            jobs: byClip,
+            items: items,
+            files: files,
+            row: row,
           ),
+        for (final job in jobs)
+          if (!grouped.contains(job.clip)) row(job),
         const SizedBox(height: MTSpace.xs),
         Text(
           l.desktopAssistantPreparedNote,

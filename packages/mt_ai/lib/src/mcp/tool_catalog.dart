@@ -2,7 +2,6 @@
 import 'package:mcp_dart/src/types.dart';
 
 import '../link/look_files.dart';
-import '../link/style_card.dart' show StyleLimits;
 
 part 'saving_tools.dart';
 part 'style_tool.dart';
@@ -19,6 +18,7 @@ abstract final class Tools {
   static const prepare = 'metube_prepare_clip';
   static const frames = 'metube_get_frames';
   static const styleCard = 'metube_get_style_card';
+  static const studyStyles = 'metube_study_styles';
   static const tagClips = 'metube_tag_clips';
   static const makePlaylist = 'metube_make_playlist';
   static const saveSummary = 'metube_save_summary';
@@ -95,10 +95,9 @@ JsonString _filter(String what) =>
     JsonSchema.string(description: what, maxLength: 200);
 
 /// The six reading tools, cheapest first, then the one that opens a clip,
-/// then the two that prepare a clip and show its frames, then the three
-/// that ask to save (listed only when saving is allowed).
-/// The order and the wording are part of the contract with assistants,
-/// which cache tool lists.
+/// then those that prepare clips and show what was taken, then the three
+/// that ask to save (listed only when saving is allowed). The order and
+/// the wording are part of the contract with assistants, which cache them.
 final List<ToolSpec> catalog = [
   ToolSpec(
     Tools.overview,
@@ -296,6 +295,6 @@ final List<ToolSpec> catalog = [
       additionalProperties: false,
     ),
   ),
-  _styleTool,
+  ..._styleTools,
   ..._savingTools,
 ];

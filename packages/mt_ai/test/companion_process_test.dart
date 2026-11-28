@@ -112,17 +112,19 @@ void main() {
         'metube_prepare_clip',
         'metube_get_frames',
         'metube_get_style_card',
+        'metube_study_styles',
       ],
     );
     expect(init['result']['instructions'], contains('metube_open_clip'));
     for (final t in tools) {
       expect(t['annotations'], {
         'title': t['title'],
-        // Opening a clip and preparing one are the two that are not
-        // reading.
+        // Opening a clip and preparing one or several are the ones that
+        // are not reading.
         'readOnlyHint': !{
           'metube_open_clip',
           'metube_prepare_clip',
+          'metube_study_styles',
         }.contains(t['name']),
         'destructiveHint': false,
         'idempotentHint': true,

@@ -4715,7 +4715,7 @@ abstract class MTLocalizations {
   /// No description provided for @desktopAssistantPromptMakeText.
   ///
   /// In en, this message translates to:
-  /// **'From my MeTube library, take three to five clips tagged [the tag], and study the style they share from their transcripts, their frames and each one\'s style card: the opening, the length of the shots, the text on screen, the colours and the rhythm. Then write me a plan for a new video about [your topic] in that style: every shot with its seconds, what is said in it and what is written on screen. If you have a terminal, as in Claude Code, write the Remotion or HyperFrames code that makes it, and the ffmpeg commands it needs. The making happens on your side: MeTube gives you the clips and does not make the video.'**
+  /// **'From my MeTube library, take three to five clips tagged [the tag], and study their style together with the shared style card, then from their transcripts and frames: the opening, the length of the shots, the text on screen, the colours and the rhythm. Then write me a plan for a new video about [your topic] in that style: every shot with its seconds, what is said in it and what is written on screen. If you have a terminal, as in Claude Code, write the Remotion or HyperFrames code that makes it, and the ffmpeg commands it needs. The making happens on your side: MeTube gives you the clips and does not make the video.'**
   String get desktopAssistantPromptMakeText;
 
   /// No description provided for @desktopAssistantPromptStyle.
@@ -4771,6 +4771,30 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{read nothing today} =1{read 1 clip today} other{read {count} clips today}}'**
   String desktopAssistantReadToday(int count);
+
+  /// No description provided for @desktopAssistantReferencesList.
+  ///
+  /// In en, this message translates to:
+  /// **'Style references · a list'**
+  String get desktopAssistantReferencesList;
+
+  /// No description provided for @desktopAssistantReferencesReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{ready} of {count} ready'**
+  String desktopAssistantReferencesReady(int ready, int count);
+
+  /// No description provided for @desktopAssistantReferencesTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Style references · tag “{tag}”'**
+  String desktopAssistantReferencesTag(String tag);
+
+  /// No description provided for @desktopAssistantReferencesView.
+  ///
+  /// In en, this message translates to:
+  /// **'View the shared card'**
+  String get desktopAssistantReferencesView;
 
   /// No description provided for @desktopAssistantRefused.
   ///
@@ -5017,6 +5041,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Asked to make a playlist'**
   String get desktopAssistantToolPlaylist;
+
+  /// No description provided for @desktopAssistantToolReferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Studied clips\' style together'**
+  String get desktopAssistantToolReferences;
 
   /// No description provided for @desktopAssistantToolSpoken.
   ///
@@ -6955,6 +6985,120 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Connect to your MeTube server'**
   String get desktopSetupTitle;
+
+  /// No description provided for @desktopSharedCardColours.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours'**
+  String get desktopSharedCardColours;
+
+  /// No description provided for @desktopSharedCardEachWord.
+  ///
+  /// In en, this message translates to:
+  /// **'each word'**
+  String get desktopSharedCardEachWord;
+
+  /// No description provided for @desktopSharedCardFirstChange.
+  ///
+  /// In en, this message translates to:
+  /// **'First scene change'**
+  String get desktopSharedCardFirstChange;
+
+  /// No description provided for @desktopSharedCardInMost.
+  ///
+  /// In en, this message translates to:
+  /// **'in {count} of {of}'**
+  String desktopSharedCardInMost(int count, int of);
+
+  /// No description provided for @desktopSharedCardLead.
+  ///
+  /// In en, this message translates to:
+  /// **'The clips\' numbers side by side, and what they agree on. The assistant writes the style in words from them.'**
+  String get desktopSharedCardLead;
+
+  /// No description provided for @desktopSharedCardLinesOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'lines only'**
+  String get desktopSharedCardLinesOnly;
+
+  /// No description provided for @desktopSharedCardNoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get desktopSharedCardNoChange;
+
+  /// No description provided for @desktopSharedCardNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ready yet: {which}. The card fills in as they finish.'**
+  String desktopSharedCardNotReady(String which);
+
+  /// No description provided for @desktopSharedCardNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Ember works out the shared column: the range of each number and what most clips agree on. It does not judge quality.'**
+  String get desktopSharedCardNote;
+
+  /// No description provided for @desktopSharedCardPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String desktopSharedCardPercent(String value);
+
+  /// No description provided for @desktopSharedCardRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{least}–{most}'**
+  String desktopSharedCardRange(String least, String most);
+
+  /// No description provided for @desktopSharedCardScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Average scene'**
+  String get desktopSharedCardScene;
+
+  /// No description provided for @desktopSharedCardScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'New writing a minute'**
+  String get desktopSharedCardScreen;
+
+  /// No description provided for @desktopSharedCardSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} s'**
+  String desktopSharedCardSeconds(String value);
+
+  /// No description provided for @desktopSharedCardShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get desktopSharedCardShared;
+
+  /// No description provided for @desktopSharedCardSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech'**
+  String get desktopSharedCardSpeech;
+
+  /// No description provided for @desktopSharedCardTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'Word timing'**
+  String get desktopSharedCardTiming;
+
+  /// No description provided for @desktopSharedCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared style'**
+  String get desktopSharedCardTitle;
+
+  /// No description provided for @desktopSharedCardWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Words a second'**
+  String get desktopSharedCardWords;
 
   /// No description provided for @desktopShortcutsApp.
   ///
