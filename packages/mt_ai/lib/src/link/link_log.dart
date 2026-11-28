@@ -10,9 +10,15 @@ class LinkLogEntry {
     this.clip,
     this.results,
     this.chars,
+    this.state,
     this.ok = true,
     this.refused = false,
   });
+
+  /// What a preparing call found: `asked` for a new request, `preparing`
+  /// or `ready` when the assistant checked on one. Null for other tools,
+  /// and for lines from a companion before this field.
+  final String? state;
 
   final DateTime at;
 
@@ -56,6 +62,7 @@ class LinkLogEntry {
       clip: clip == null || clip == '-' ? null : clip,
       results: int.tryParse(field('results') ?? ''),
       chars: int.tryParse(field('chars') ?? ''),
+      state: field('state'),
       ok: words.last == 'ok',
       refused: words.last == 'refused',
     );

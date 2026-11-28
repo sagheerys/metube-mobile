@@ -98,6 +98,38 @@ void main() {
     });
   });
 
+  group('writing on screen', () {
+    ScreenLine at(double sec, String text) =>
+        ScreenLine(Duration(milliseconds: (sec * 1000).round()), text);
+
+    test('**the guard**: the reader\'s noise and a line caught while it was '
+        'still appearing are not counted, and nothing written is lost', () {
+      final lines = [
+        at(0, 'oooooo'),
+        at(0, '516 OOOOO'),
+        at(1.5, '•••'),
+        at(3, 'Pick from these'),
+        at(4.5, 'Pick from these 30'),
+        at(6, 'تصاميمك'),
+        at(7.5, 'تصاميمك نفس التصاميم'),
+        // A name and its repository are two lines, not one.
+        at(9, 'Superpowers'),
+        at(9, 'obra/superpowers'),
+        // The same line again at once is one line; much later, a new one.
+        at(12, 'GSD'),
+        at(13.5, 'GSD'),
+        at(30, 'GSD'),
+        // Two letters are a word, not noise.
+        at(33, 'AI'),
+      ];
+      expect(screenLines(lines), 7);
+    });
+
+    test('a line\'s start is only dropped near the whole of it', () {
+      expect(screenLines([at(0, 'Your'), at(10, 'Your Claude will')]), 2);
+    });
+  });
+
   group('speech share', () {
     test('overlapping lines are counted once', () {
       final share = speechPercent([

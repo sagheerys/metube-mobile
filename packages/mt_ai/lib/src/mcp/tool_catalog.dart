@@ -2,6 +2,7 @@
 import 'package:mcp_dart/src/types.dart';
 
 import '../link/look_files.dart';
+import '../link/style_card.dart' show StyleLimits;
 
 part 'saving_tools.dart';
 part 'style_tool.dart';

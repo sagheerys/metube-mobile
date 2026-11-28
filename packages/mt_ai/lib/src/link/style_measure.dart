@@ -123,6 +123,58 @@ int? speechPercent(List<TranscriptSegment> segments, int lengthMs) {
   return (covered * 100 / lengthMs).round().clamp(0, 100);
 }
 
+/// How many of the screen's [lines] are writing a viewer reads, for the
+/// card's count. The screen reader returns more than that: circles and
+/// icons read as "oooooo", and a line caught while it was still appearing,
+/// word by word, sits beside the whole of it ("Pick from these" and "Pick
+/// from these 30"). Counted as kept, a dense reel came out too high, and
+/// two clips side by side compared their readers' noise. The kept text is
+/// not touched: search still finds every line.
+int screenLines(List<ScreenLine> lines) {
+  final kept = [
+    for (final l in lines)
+      if (_plain(l.text) case final text when !_noise(text))
+        (ms: l.at.inMilliseconds, text: text),
+  ]..sort((a, b) => a.ms.compareTo(b.ms));
+  var count = 0;
+  for (var i = 0; i < kept.length; i++) {
+    final me = kept[i];
+    var within = false;
+    for (var j = 0; j < kept.length && !within; j++) {
+      final other = kept[j];
+      if (j == i || (other.ms - me.ms).abs() > _partWindowMs) continue;
+      // The start of a longer line, word for word: a name inside another
+      // line ("superpowers" in "obra/superpowers") is writing of its own.
+      within = other.text == me.text
+          ? j < i
+          : other.text.startsWith('${me.text} ');
+    }
+    if (!within) count++;
+  }
+  return count;
+}
+
+/// A line caught while still appearing is read within a frame or two of
+/// its whole: frames are a second and a half apart.
+const _partWindowMs = 3000;
+
+final _edges = RegExp(r'^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$', unicode: true);
+final _spaces = RegExp(r'\s+');
+final _notLetter = RegExp(r'[^\p{L}]', unicode: true);
+
+String _plain(String text) =>
+    text.toLowerCase().replaceAll(_spaces, ' ').replaceAll(_edges, '');
+
+/// No letter at all, or mostly the letter o: what the reader makes of
+/// rings, dots and icons. Kept narrow on purpose, so no word is lost.
+bool _noise(String text) {
+  final letters = text.replaceAll(_notLetter, '');
+  if (letters.isEmpty) return true;
+  if (letters.length < 3) return false;
+  final os = 'o'.allMatches(letters).length;
+  return os / letters.length >= 0.6;
+}
+
 /// How fast [transcript] is spoken, and whether it times each word.
 StyleWords? styleWords(Transcript transcript) {
   var words = 0, spokenMs = 0;

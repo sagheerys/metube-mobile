@@ -10,7 +10,9 @@ import 'tool_answer.dart';
 /// measured of how the clip is cut, spoken and coloured, with bursts of
 /// frames around its clearest changes, for writing a video in its manner.
 extension StyleTools on LibraryTools {
-  Future<ToolAnswer> styleCard(String id) async {
+  /// Bursts from [fromBurst] on, as many as one answer carries; the rest
+  /// are named for the next call.
+  Future<ToolAnswer> styleCard(String id, {int fromBurst = 0}) async {
     final snap = await library.snapshot();
     final clip = SnapshotClip.isClipId(id) ? snap.clip(id) : null;
     if (clip == null) return ToolAnswer.notInScope;
@@ -33,12 +35,21 @@ extension StyleTools on LibraryTools {
     }
     final card = await files.readStyle(id);
     if (card == null) return _erased;
-    final pictures = <List<int>>[];
-    for (var i = 0; i < card.bursts.length; i++) {
+    final count = card.bursts.length;
+    if (fromBurst < 0 || (fromBurst > 0 && fromBurst >= count)) {
+      return ToolAnswer.error(
+        'This clip has $count bursts, numbered from 0. Leave from_burst out '
+        'to start from the first.',
+      );
+    }
+    final read = <List<int>>[];
+    for (var i = fromBurst; i < count; i++) {
       final bytes = await PrepareFiles.readPicture(files.burstOf(id, i));
       if (bytes == null) return _erased;
-      pictures.add(bytes);
+      read.add(bytes);
     }
+    final pictures = read.take(picturesFitting(read)).toList();
+    final next = fromBurst + pictures.length;
     return ToolAnswer.data(
       ToolAnswer.sourceFrames,
       {
@@ -48,13 +59,18 @@ extension StyleTools on LibraryTools {
         'layout':
             'Each picture is one burst: ${StyleLimits.framesPerBurst} frames '
             'from about one second, three to a row, read left to right and '
-            'top to bottom, each labelled with its time. The first is the '
+            'top to bottom, each labelled with its time. Burst 0 is the '
             'opening; the rest are the clearest changes of scene.',
-        'next':
-            'Read what was said with metube_get_transcript, and see the '
-            'frames between with metube_get_frames.',
+        if (count > 0)
+          'bursts_in_this_answer': [for (var i = fromBurst; i < next; i++) i],
+        'next': next < count
+            ? 'This answer holds bursts up to ${next - 1} of $count. Call '
+                  'metube_get_style_card again with from_burst $next for '
+                  'the rest.'
+            : 'Read what was said with metube_get_transcript, and see the '
+                  'frames between with metube_get_frames.',
       },
-      results: card.bursts.length,
+      results: count,
       pictures: pictures,
     );
   }
@@ -105,7 +121,9 @@ Map<String, Object> styleCardFacts(StyleCard card) {
     'silence_percent': ?card.silencePercent,
     'speech_percent': ?card.speechPercent,
     'sound_note':
-        'Numbers about the sound, not the sound itself. Whether it has music '
-        'and its beat are not measured.',
+        'Numbers about the sound, not the sound itself. Silence comes from '
+        'loudness and speech from the transcript timing, so the two can add '
+        'up to more than 100. Whether it has music and its beat are not '
+        'measured.',
   };
 }

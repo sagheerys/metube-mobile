@@ -406,6 +406,7 @@ void main() {
       Map<String, PrepareStatus> jobs = const {},
       String title = 'Three copies, no fewer',
       List<Override> also = const [],
+      List<LinkLogEntry>? log,
     }) => ShellHarness(
       library: [
         LibraryItem(
@@ -426,21 +427,23 @@ void main() {
           File(r'C:\Ember\metube-mcp.exe'),
         ),
         linkLogProvider.overrideWith(
-          (ref) async => [
-            LinkLogEntry(
-              at: DateTime.now(),
-              tool: 'metube_get_frames',
-              clip: clipIdFor(_kids),
-              results: 18,
-              chars: 900,
-            ),
-            LinkLogEntry(
-              at: DateTime.now(),
-              tool: 'metube_prepare_clip',
-              clip: clipIdFor(_kids),
-              chars: 300,
-            ),
-          ],
+          (ref) async =>
+              log ??
+              [
+                LinkLogEntry(
+                  at: DateTime.now(),
+                  tool: 'metube_get_frames',
+                  clip: clipIdFor(_kids),
+                  results: 18,
+                  chars: 900,
+                ),
+                LinkLogEntry(
+                  at: DateTime.now(),
+                  tool: 'metube_prepare_clip',
+                  clip: clipIdFor(_kids),
+                  chars: 300,
+                ),
+              ],
         ),
         playlistsProvider.overrideWith((ref) async => const []),
         prepareWorkerProvider.overrideWith(() => _HeldWorker(jobs)),
@@ -460,10 +463,11 @@ void main() {
       Map<String, PrepareStatus> jobs = const {},
       String title = 'Three copies, no fewer',
       List<Override> also = const [],
+      List<LinkLogEntry>? log,
     }) async {
       ShellHarness.useWindow(tester, const Size(1440, 900));
       await tester.pumpWidget(
-        harness(settings, jobs: jobs, title: title, also: also).app(),
+        harness(settings, jobs: jobs, title: title, also: also, log: log).app(),
       );
       await tester.pumpAndSettle();
       await go(tester);
@@ -545,6 +549,33 @@ void main() {
       expect(find.text('Took frames'), findsOneWidget);
       expect(find.textContaining('Three copies, no fewer'), findsWidgets);
       expect(find.text('Asked to prepare a clip'), findsOneWidget);
+    });
+
+    testWidgets('**the guard**: checking on a clip under way reads apart from '
+        'asking for it, and the style card has its own line', (tester) async {
+      LinkLogEntry call(String tool, [String? state]) => LinkLogEntry(
+        at: DateTime.now(),
+        tool: tool,
+        clip: clipIdFor(_kids),
+        state: state,
+        chars: 300,
+      );
+      await open(
+        tester,
+        const LinkSettings(on: true, whole: true, prepare: true),
+        log: [
+          call('metube_get_style_card'),
+          call('metube_prepare_clip', 'ready'),
+          call('metube_prepare_clip', 'preparing'),
+          call('metube_prepare_clip', 'asked'),
+          // From a companion before the state was written.
+          call('metube_prepare_clip'),
+        ],
+      );
+      expect(find.text('Asked to prepare a clip'), findsNWidgets(2));
+      expect(find.text('Checked on preparing a clip'), findsNWidgets(2));
+      expect(find.text("Took a clip's style card"), findsOneWidget);
+      expect(find.text('Used a tool'), findsNothing);
     });
 
     testWidgets('an English title reads left to right under Arabic', (

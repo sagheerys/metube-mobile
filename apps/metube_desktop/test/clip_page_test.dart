@@ -4,8 +4,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:metube_desktop/features/clip/clip_action_row.dart';
 import 'package:metube_desktop/features/clip/clip_page.dart';
+import 'package:metube_desktop/features/clip/clip_stage.dart';
 import 'package:metube_desktop/router.dart';
 import 'package:metube_desktop/shell/player_bar.dart';
 import 'package:metube_desktop/shell/right_panel.dart';
@@ -387,6 +389,50 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(h.player.calls, ['loop false']);
+  });
+
+  testWidgets('**the guard**: a short opened while another short sits paused '
+      'in the player shows the one opened, with its play button', (
+    tester,
+  ) async {
+    final h = await open(tester);
+    h.player.showPlaying([_playing(_shortA)], playing: false);
+    await tester.pumpAndSettle();
+    // What a title found by search does: open the clip's page.
+    GoRouter.of(tester.element(find.byType(EmberSidebar)))
+        .go(EmberRoutes.item(_shortB));
+    await tester.pumpAndSettle();
+    final page = find.byType(ClipPage);
+    expect(
+      find.descendant(of: page, matching: find.text('Blue Hour')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: page, matching: find.text('Tidepools at Dawn')),
+      findsNothing,
+    );
+
+    // Played, then moved on in its lane, the page goes with the player.
+    // The short's stage waits out a double click before a single one.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ClipStage),
+        matching: find.byWidgetPredicate(
+          (w) => w is MTIcon && w.icon == MTIcons.play,
+        ),
+      ),
+    );
+    await tester.pump(kDoubleTapTimeout + const Duration(milliseconds: 50));
+    await tester.pumpAndSettle();
+    expect(h.player.played.single.canonicalUrl, _shortB);
+    h.player.showPlaying([_playing(_shortB), _playing(_shortA)]);
+    await tester.pumpAndSettle();
+    h.player.showPlaying([_playing(_shortA), _playing(_shortB)]);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: page, matching: find.text('Tidepools at Dawn')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the player bar title leads back to the clip', (tester) async {

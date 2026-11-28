@@ -112,7 +112,9 @@ Future<PreparePart> runStyle(
       changes: [for (final c in changes) c.ms],
       bursts: bursts,
       words: spoken == null ? null : styleWords(spoken),
-      screen: screen == null ? null : StyleScreen(lines: screen.lines.length),
+      screen: screen == null
+          ? null
+          : StyleScreen(lines: screenLines(screen.lines)),
       colours: colours,
       silencePercent: silence,
       speechPercent: spoken == null

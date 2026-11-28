@@ -3170,7 +3170,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopAssistantPromptStyleText =>
-      'من مكتبتي في MeTube، افتح المقطع «اكتب اسمه هنا» وجهّزه إن احتاج. اقرأ ما قيل فيه، وما كُتب على شاشته، وفصوله، وانظر في لقطاته من أوله إلى آخره، واطلب بطاقة أسلوبه لترى القطع والحركة وتوقيت الكلمات والصوت. ثم صِف لي أسلوبه: كيف يفتتح، وطول المشاهد وإيقاع القطع، وشكل الكتابة على الشاشة، والألوان والخطوط، والموسيقى، وبناء المقطع. واختم بوصف قصير أطلب به مقطعاً بالأسلوب نفسه.';
+      'من مكتبتي في MeTube، افتح المقطع «اكتب اسمه هنا» وجهّزه إن احتاج. اقرأ ما قيل فيه، وما كُتب على شاشته، وفصوله، وانظر في لقطاته من أوله إلى آخره، واطلب بطاقة أسلوبه لترى القطع والحركة وتوقيت الكلمات والصوت. ثم صِف لي أسلوبه: كيف يفتتح، وطول المشاهد وإيقاع القطع، وشكل الكتابة على الشاشة، والألوان والخطوط، وبناء المقطع. واختم بوصف قصير أطلب به مقطعاً بالأسلوب نفسه.';
 
   @override
   String get desktopAssistantPromptSummary => 'لخّصه واحفظ الملخص';
@@ -3433,6 +3433,9 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopAssistantToolSpoken => 'بحث فيما قيل';
 
   @override
+  String get desktopAssistantToolStyleCard => 'أخذ بطاقة أسلوب';
+
+  @override
   String get desktopAssistantToolSummary => 'طلب حفظ ملخص';
 
   @override
@@ -3613,6 +3616,9 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopAssistantToolPrepare => 'طلب تجهيز مقطع';
+
+  @override
+  String get desktopAssistantToolPrepareCheck => 'سأل عن حالة التجهيز';
 
   @override
   String get desktopAssistantToolTag => 'طلب إضافة وسم';
@@ -5031,7 +5037,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopStyleCardSoundNote =>
-      'أرقام عن الصوت لا الصوت نفسه. والموسيقى وإيقاعها لا يُقاسان.';
+      'أرقام عن الصوت لا الصوت نفسه. الصمت من علوّ الصوت والكلام من توقيت النص، فقد يزيد مجموعهما على 100%. والموسيقى وإيقاعها لا يُقاسان.';
 
   @override
   String desktopStyleCardSpeech(int percent) {

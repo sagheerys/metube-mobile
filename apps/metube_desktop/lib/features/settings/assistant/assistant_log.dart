@@ -157,7 +157,13 @@ class _LogLine extends StatelessWidget {
             'metube_get_chapters' => l.desktopAssistantToolChapters,
             'metube_get_transcript' => l.desktopAssistantToolTranscript,
             'metube_open_clip' => l.desktopAssistantToolOpen,
+            // Waiting on a clip, an assistant asks again and again; each of
+            // those read as a new request.
+            'metube_prepare_clip'
+                when entry.state == 'preparing' || entry.state == 'ready' =>
+              l.desktopAssistantToolPrepareCheck,
             'metube_prepare_clip' => l.desktopAssistantToolPrepare,
+            'metube_get_style_card' => l.desktopAssistantToolStyleCard,
             'metube_get_frames' => l.desktopAssistantToolFrames,
             'metube_tag_clips' => l.desktopAssistantToolTag,
             'metube_make_playlist' => l.desktopAssistantToolPlaylist,

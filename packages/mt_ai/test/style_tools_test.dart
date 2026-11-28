@@ -193,6 +193,57 @@ void main() {
       expect(a.text, contains('erased'));
     });
 
+    test('**the guard**: six large bursts never pass what an assistant takes '
+        'in one answer, and the rest come with from_burst', () async {
+      // The size of the card that came back refused (1.1 MB as base64).
+      const big = 150 * 1024;
+      final card = StyleCard(
+        lengthMs: 43000,
+        changes: const [4600, 8600, 15500, 22900, 32200],
+        bursts: [
+          for (var b = 0; b < StyleLimits.bursts; b++)
+            [for (var i = 0; i < 6; i++) b * 5000 + i * 200],
+        ],
+      );
+      await studied();
+      await files.writeStyle(backups, card);
+      for (var i = 0; i < card.bursts.length; i++) {
+        await files.burstOf(backups, i).writeAsBytes([
+          ...jpegBytes,
+          ...List.filled(big, i),
+        ]);
+      }
+
+      int wire(ToolAnswer a) =>
+          a.text.length +
+          a.pictures.fold(0, (n, p) => n + base64Encode(p).length);
+
+      final first = await tools().styleCard(backups);
+      final b1 = body(first);
+      expect(wire(first), lessThan(1000 * 1000));
+      expect(first.pictures.length, lessThan(StyleLimits.bursts));
+      final next = first.pictures.length;
+      expect(b1['next'], contains('from_burst $next'));
+
+      final second = await tools().styleCard(backups, fromBurst: next);
+      final b2 = body(second);
+      expect(wire(second), lessThan(1000 * 1000));
+      expect(b2['bursts_in_this_answer'], [
+        for (var i = next; i < StyleLimits.bursts; i++) i,
+      ]);
+      expect(b2['next'], isNot(contains('from_burst')));
+      expect([...first.pictures, ...second.pictures].map((p) => p.last), [
+        for (var i = 0; i < StyleLimits.bursts; i++) i,
+      ]);
+    });
+
+    test('a burst past the last is told how many there are', () async {
+      await studied();
+      final a = await tools().styleCard(backups, fromBurst: 5);
+      expect(a.isError, isTrue);
+      expect(a.text, contains('2 bursts'));
+    });
+
     test('a missing burst picture is told as erased, not sent half', () async {
       await studied();
       await files.burstOf(backups, 1).delete();

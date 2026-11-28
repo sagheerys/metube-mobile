@@ -67,6 +67,11 @@ McpServer buildCompanionServer(
           clip: clip is String && clip.length <= 32 ? clip : null,
           chars: answer.length,
           results: answer.results,
+          // Asked, preparing or ready: the log tells a new request from
+          // the assistant checking on one under way.
+          state: spec.name == Tools.prepare && !answer.isError
+              ? _stateOf(answer.text)
+              : null,
           ok: !answer.isError,
           refused: answer.refused,
         );
@@ -102,6 +107,18 @@ Future<void> serveOverStdio(LibraryTools tools, CompanionLog log) async {
     log,
     saving: saving,
   ).connect(StdioServerTransport());
+}
+
+/// The `state` of a preparing answer; null when it has none.
+String? _stateOf(String text) {
+  try {
+    return switch (jsonDecode(text)) {
+      {'state': final String s} => s,
+      _ => null,
+    };
+  } on FormatException {
+    return null;
+  }
 }
 
 Future<ToolAnswer> _answer(
@@ -158,7 +175,10 @@ Future<ToolAnswer> _answer(
         text('clip') ?? '',
         style: a['study_style'] == true,
       ),
-      Tools.styleCard => await tools.styleCard(text('clip') ?? ''),
+      Tools.styleCard => await tools.styleCard(
+        text('clip') ?? '',
+        fromBurst: number('from_burst') ?? 0,
+      ),
       Tools.frames => await tools.frames(
         text('clip') ?? '',
         page: number('page') ?? 1,

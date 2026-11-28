@@ -139,6 +139,43 @@ void main() {
     expect(opened, ['metube://open?clip=$backups&t=30']);
   });
 
+  test('**the guard**: the log tells a request to prepare from the '
+      'assistant checking on it', () async {
+    final old = LibrarySnapshot.decode(f.snapshotFile.readAsStringSync())!;
+    await f.writeSnapshot(
+      LibrarySnapshot(
+        writtenAt: old.writtenAt,
+        prepare: true,
+        clips: old.clips,
+      ),
+    );
+    final files = PrepareFiles(f.dir);
+    await files.markAlive(DateTime.now().toUtc());
+    final backups = clipIdFor(backupsUrl);
+    final w = await Wire.connect(
+      LibraryTools(LinkedLibrary(f.dir), waitForEmber: Duration.zero),
+      log,
+    );
+    await w.tool(Tools.prepare, {'clip': backups});
+    await writePrepared(
+      f.dir,
+      backups,
+      expiresAt: DateTime.now().toUtc().add(const Duration(hours: 20)),
+    );
+    await w.tool(Tools.prepare, {'clip': backups});
+    await w.tool(Tools.card, {'clip': backups});
+    await w.close();
+    final states = [
+      for (final e in (await readLinkLog(log.file!)).reversed)
+        (e.tool, e.state),
+    ];
+    expect(states, [
+      (Tools.prepare, 'asked'),
+      (Tools.prepare, 'ready'),
+      (Tools.card, null),
+    ]);
+  });
+
   test('the assistant is told how to link and how to play', () async {
     final w = await Wire.connect(LibraryTools(LinkedLibrary(f.dir)), log);
     final text = w.initialized['instructions'] as String;

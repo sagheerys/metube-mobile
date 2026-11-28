@@ -80,12 +80,28 @@ class _ClipPageState extends ConsumerState<ClipPage> {
     final was = _playing;
     _playing = now?.canonicalUrl;
     if (now == null || now.canonicalUrl == was || was != _shown) return;
-    if (_inLane && now.isShortForm) return;
+    if (_inLane && now.isShortForm) {
+      _lane = now.canonicalUrl;
+      return;
+    }
     if (mounted) GoRouter.of(context).go(EmberRoutes.item(now.canonicalUrl));
   }
 
   /// The page was opened on a short, so its lane follows the player.
   bool _inLane = false;
+
+  /// The short the lane moved to from the one shown, or null while the
+  /// page shows the clip it was opened on. Only a move away from the shown
+  /// short is followed: a short opened from search while another sat
+  /// paused in the player showed the paused one instead, with no way to
+  /// play the one asked for.
+  String? _lane;
+
+  @override
+  void didUpdateWidget(ClipPage old) {
+    super.didUpdateWidget(old);
+    if (old.canonicalUrl != widget.canonicalUrl) _lane = null;
+  }
 
   void _fullScreen(bool on) =>
       ref.read(windowControlsProvider).setFullScreen(on);
@@ -130,8 +146,12 @@ class _ClipPageState extends ConsumerState<ClipPage> {
         // In the lane the page follows the player from short to short.
         final short = opened.isShortForm;
         _inLane = short;
-        final item = short && (current?.isShortForm ?? false)
-            ? current!
+        final item =
+            short &&
+                _lane != null &&
+                current?.canonicalUrl == _lane &&
+                current!.isShortForm
+            ? current
             : opened;
         _shown = item.canonicalUrl;
         final entry = library

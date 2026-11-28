@@ -14,7 +14,17 @@ final _styleTool = ToolSpec(
       'Ember on the user\'s computer, offline. Call metube_prepare_clip '
       'with study_style true first.$_trailer',
   JsonSchema.object(
-    properties: {'clip': _clip},
+    properties: {
+      'clip': _clip,
+      'from_burst': JsonSchema.integer(
+        minimum: 0,
+        maximum: StyleLimits.bursts - 1,
+        defaultValue: 0,
+        description:
+            'The first burst to send, from 0. Only when an answer said '
+            'there are more.',
+      ),
+    },
     required: ['clip'],
     additionalProperties: false,
   ),

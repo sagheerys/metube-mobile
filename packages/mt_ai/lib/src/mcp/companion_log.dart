@@ -23,6 +23,7 @@ class CompanionLog {
     String? clip,
     int? chars,
     int? results,
+    String? state,
     required bool ok,
     bool refused = false,
   }) {
@@ -30,6 +31,9 @@ class CompanionLog {
       [
         'call $tool',
         'clip=${clip ?? '-'}',
+        // One word from a fixed set, so the line still never carries
+        // anything the assistant read.
+        if (state != null && _state.hasMatch(state)) 'state=$state',
         if (results != null) 'results=$results',
         if (chars != null) 'chars=$chars',
         ok
@@ -40,6 +44,8 @@ class CompanionLog {
       ].join(' '),
     );
   }
+
+  static final _state = RegExp(r'^[a-z]{1,16}$');
 
   /// A line of the log, prefixed with the time and the `[mcp]` tag that
   /// Ember's diagnostic logs filter by.

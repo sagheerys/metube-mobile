@@ -4727,7 +4727,7 @@ abstract class MTLocalizations {
   /// No description provided for @desktopAssistantPromptStyleText.
   ///
   /// In en, this message translates to:
-  /// **'From my MeTube library, open the clip [its name] and prepare it if it needs it. Read what is said in it, what is written on its screen, and its chapters, and look at its frames from start to end, and ask for its style card to see the cuts, the motion, the timing of the words and the sound. Then describe its style to me: how it opens, the length of its shots and the rhythm of its cuts, how text looks on screen, its colours and fonts, its music, and how the clip is built. End with a short description I can use to ask for a clip in the same style.'**
+  /// **'From my MeTube library, open the clip [its name] and prepare it if it needs it. Read what is said in it, what is written on its screen, and its chapters, and look at its frames from start to end, and ask for its style card to see the cuts, the motion, the timing of the words and the sound. Then describe its style to me: how it opens, the length of its shots and the rhythm of its cuts, how text looks on screen, its colours and fonts, and how the clip is built. End with a short description I can use to ask for a clip in the same style.'**
   String get desktopAssistantPromptStyleText;
 
   /// No description provided for @desktopAssistantPromptSummary.
@@ -5024,6 +5024,12 @@ abstract class MTLocalizations {
   /// **'Searched what was said'**
   String get desktopAssistantToolSpoken;
 
+  /// No description provided for @desktopAssistantToolStyleCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Took a clip\'s style card'**
+  String get desktopAssistantToolStyleCard;
+
   /// No description provided for @desktopAssistantToolSummary.
   ///
   /// In en, this message translates to:
@@ -5305,6 +5311,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Asked to prepare a clip'**
   String get desktopAssistantToolPrepare;
+
+  /// No description provided for @desktopAssistantToolPrepareCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked on preparing a clip'**
+  String get desktopAssistantToolPrepareCheck;
 
   /// No description provided for @desktopAssistantToolTag.
   ///
@@ -7575,7 +7587,7 @@ abstract class MTLocalizations {
   /// No description provided for @desktopStyleCardSoundNote.
   ///
   /// In en, this message translates to:
-  /// **'Numbers about the sound, not the sound itself. Music and its beat are not measured.'**
+  /// **'Numbers about the sound, not the sound itself. Silence comes from loudness and speech from the transcript\'s timing, so the two can add up to more than 100%. Music and its beat are not measured.'**
   String get desktopStyleCardSoundNote;
 
   /// No description provided for @desktopStyleCardSpeech.
