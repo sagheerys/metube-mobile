@@ -49,7 +49,9 @@ class AskLibrarySliver extends ConsumerWidget {
               size: 18,
               color: p.ink3,
             ),
-            onTap: () => Navigator.of(context).push(
+            // Over the whole app, as the reading page is: inside the
+            // library's frame, "Add link" floated over the page's button.
+            onTap: () => Navigator.of(context, rootNavigator: true).push(
               MaterialPageRoute<void>(
                 builder: (_) => AskLibraryScreen(question: query),
               ),

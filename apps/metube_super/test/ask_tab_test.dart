@@ -357,6 +357,40 @@ void main() {
     expect(find.text('Ask your library about this'), findsOneWidget);
   });
 
+  testWidgets('**the guard**: the question page opens over the whole app, '
+      'not inside the library frame under its "Add link" button', (
+    tester,
+  ) async {
+    await withProvider();
+    final c = container(_Replies([]));
+    c.read(libraryViewProvider.notifier).setQuery('restore');
+    // The library's frame: its own navigator, with a floating button.
+    await tester.pumpWidget(
+      host(
+        c,
+        Scaffold(
+          floatingActionButton: FloatingActionButton.extended(
+            onPressed: () {},
+            label: const Text('Add link'),
+          ),
+          body: Navigator(
+            onGenerateRoute: (_) => MaterialPageRoute<void>(
+              builder: (_) =>
+                  const CustomScrollView(slivers: [AskLibrarySliver()]),
+            ),
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+    expect(find.text('Add link'), findsOneWidget);
+    await tester.tap(find.text('Ask your library about this'));
+    await settle(tester);
+    await tester.pumpAndSettle();
+    expect(find.byType(AskLibraryScreen), findsOneWidget);
+    expect(find.text('Add link'), findsNothing);
+  });
+
   testWidgets('with no words searched, there is no line to ask', (
     tester,
   ) async {
