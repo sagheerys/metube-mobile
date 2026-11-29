@@ -106,6 +106,7 @@ final class AskAnswer {
     required this.usage,
     required this.model,
     this.stop = AskStop.none,
+    this.trail,
   });
 
   final List<AskSentence> sentences;
@@ -114,6 +115,9 @@ final class AskAnswer {
   final AiUsage usage;
   final String model;
   final AskStop stop;
+
+  /// What the search found and did, to go on from it with "search on".
+  final AskTrail? trail;
 
   int get tokens => usage.input + usage.output;
 
@@ -130,4 +134,19 @@ final class AskTurn {
 
   final String question;
   final String answer;
+}
+
+/// How far a question's search got: what it found and what it did. A
+/// question stopped at a limit goes on from here with a fresh budget, and
+/// nothing found is looked for again.
+final class AskTrail {
+  const AskTrail({
+    required this.excerpts,
+    required this.done,
+    required this.queries,
+  });
+
+  final List<AskExcerpt> excerpts;
+  final List<String> done;
+  final List<String> queries;
 }

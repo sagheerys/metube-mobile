@@ -234,6 +234,42 @@ void main() {
     expect(body['response_format'], {'type': 'json_object'});
   });
 
+  test('**the guard**: "search on" goes on from what was found, with a '
+      'fresh budget, and looks for nothing twice', () async {
+    final first = engine([
+      _step({'action': 'search', 'query': 'cabinet'}),
+      _step({
+        'action': 'answer',
+        'answer': [
+          {'text': 'Not found yet.', 'evidence': <int>[]},
+        ],
+      }),
+    ], limits: const AskLimits(steps: 2));
+    final stopped = await first.engine.ask('Where does the disk go?');
+    expect(stopped.stop, AskStop.steps);
+    expect(library.searched, ['Where does the disk go?', 'cabinet']);
+
+    final on = engine([
+      _step({
+        'action': 'answer',
+        'answer': [
+          {
+            'text': 'Not in the cabinet.',
+            'evidence': [2],
+          },
+        ],
+      }),
+    ]);
+    final a = await on.engine.ask(
+      'Where does the disk go?',
+      from: stopped.trail,
+    );
+    // No free search again, and excerpt 2 is the one found before.
+    expect(library.searched, ['Where does the disk go?', 'cabinet']);
+    expect(a.citations.single.atSec, 665);
+    expect(userOf(on.transport.sent.single), contains('searched "cabinet"'));
+  });
+
   test(
     'a token limit too small for another step asks for the answer now',
     () async {

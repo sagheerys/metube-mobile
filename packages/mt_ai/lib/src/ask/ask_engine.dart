@@ -54,6 +54,7 @@ final class AskEngine {
     String? clipTitle,
     List<AskTurn> earlier = const [],
     void Function(AskStep step, int number)? onStep,
+    AskTrail? from,
     AiCancel? cancel,
   }) async {
     final excerpts = <AskExcerpt>[];
@@ -75,10 +76,18 @@ final class AskEngine {
       }
     }
 
+    if (from != null) {
+      keep(from.excerpts);
+      done.addAll(from.done);
+      queries.addAll(from.queries);
+    }
+
     // The first look is free: a short clip is read whole, which answers
     // most questions about a reel in one request; the library is searched
     // for the question as written, before the model asks for anything.
-    if (clip != null) {
+    if (from != null) {
+      // Going on: what was found is already in hand.
+    } else if (clip != null) {
       final whole = await source.read(clip, 0, _wholeClipSec);
       if (whole.fold(0, (n, e) => n + e.text.length) <= _wholeClipChars) {
         keep(whole);
@@ -179,6 +188,11 @@ final class AskEngine {
           usage: AiUsage(input: input, output: output),
           model: answeredBy,
           stop: stop,
+          trail: AskTrail(
+            excerpts: List.of(excerpts),
+            done: List.of(done),
+            queries: List.of(queries),
+          ),
         );
       }
       steps++;
@@ -243,6 +257,7 @@ final class AskEngine {
     required AiUsage usage,
     required String model,
     required AskStop stop,
+    AskTrail? trail,
   }) {
     final numbers = <int, int>{};
     final citations = <AskCitation>[];
@@ -281,6 +296,7 @@ final class AskEngine {
       usage: usage,
       model: model,
       stop: stop,
+      trail: trail,
     );
   }
 
