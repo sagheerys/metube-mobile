@@ -597,6 +597,25 @@ void main() {
       expect(find.text('4 clips'), findsOneWidget);
     });
 
+    testWidgets("asking for a clip's file has its line, with the clip", (
+      tester,
+    ) async {
+      await open(
+        tester,
+        const LinkSettings(on: true, whole: true, prepare: true),
+        log: [
+          LinkLogEntry(
+            at: DateTime.now(),
+            tool: 'metube_get_local_file',
+            clip: clipIdFor(_kids),
+            chars: 400,
+          ),
+        ],
+      );
+      expect(find.text("Asked where a clip's file is"), findsOneWidget);
+      expect(find.text('Used a tool'), findsNothing);
+    });
+
     testWidgets('an English title reads left to right under Arabic', (
       tester,
     ) async {

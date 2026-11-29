@@ -157,6 +157,7 @@ class _LogLine extends StatelessWidget {
             'metube_get_chapters' => l.desktopAssistantToolChapters,
             'metube_get_transcript' => l.desktopAssistantToolTranscript,
             'metube_open_clip' => l.desktopAssistantToolOpen,
+            'metube_get_local_file' => l.desktopAssistantToolLocalFile,
             // Waiting on a clip, an assistant asks again and again; each of
             // those read as a new request.
             'metube_prepare_clip'

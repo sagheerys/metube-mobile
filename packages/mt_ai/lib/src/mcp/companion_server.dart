@@ -14,6 +14,7 @@ import 'package:mcp_dart/src/types.dart';
 
 import '../link/library_tools.dart';
 import '../link/linked_library.dart';
+import '../link/local_file_tools.dart';
 import '../link/prepare_tools.dart';
 import '../link/references_tools.dart';
 import '../link/save_tools.dart';
@@ -172,6 +173,7 @@ Future<ToolAnswer> _answer(
         text('clip') ?? '',
         atSec: number('at_sec') ?? 0,
       ),
+      Tools.localFile => await tools.localFile(text('clip') ?? ''),
       Tools.prepare => await tools.prepareClip(
         text('clip') ?? '',
         style: a['study_style'] == true,

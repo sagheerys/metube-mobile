@@ -19,6 +19,7 @@ class LibraryEntry {
     this.transcripts = const [],
     this.screenFile,
     this.cardFile,
+    this.localFile,
   });
 
   /// The library's key for the clip. Never written to the snapshot as
@@ -39,6 +40,9 @@ class LibraryEntry {
 
   /// The name of its card's file in the language summaries show in.
   final String? cardFile;
+
+  /// Where the clip is kept on this computer, when a copy is.
+  final String? localFile;
 }
 
 /// What the user lets the linked assistant see.
@@ -109,6 +113,10 @@ LibrarySnapshot buildSnapshot({
         },
         card: switch (e.cardFile) {
           final String f when SnapshotTranscript.isTranscriptFile(f) => f,
+          _ => null,
+        },
+        localFile: switch (e.localFile) {
+          final String f when SnapshotClip.isMediaPath(f) => f,
           _ => null,
         },
       ),

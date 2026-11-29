@@ -60,6 +60,7 @@ class SnapshotClip {
     this.transcripts = const [],
     this.screen,
     this.card,
+    this.localFile,
   });
 
   /// Opaque and stable, see `clipIdFor`; the only handle a tool accepts.
@@ -87,6 +88,24 @@ class SnapshotClip {
   /// name on every read.
   final String? card;
 
+  /// The clip's copy on this computer, for an assistant with a terminal to
+  /// work on instead of fetching the clip from the internet.
+  final String? localFile;
+
+  /// A full path to a video or sound file and nothing else: the snapshot
+  /// sits in a folder any program can write to, and a path to any other
+  /// kind of file is never handed on.
+  static bool isMediaPath(String path) =>
+      path.length <= 1024 &&
+      !path.contains('\u0000') &&
+      (path.startsWith('/') || _drive.hasMatch(path)) &&
+      _media.hasMatch(path.toLowerCase());
+
+  static final _drive = RegExp(r'^[A-Za-z]:[\\/]');
+  static final _media = RegExp(
+    r'\.(mp4|m4v|webm|mkv|mov|avi|m4a|mp3|opus|ogg|oga|flac|wav|aac)$',
+  );
+
   Map<String, Object> toJson() => {
     'id': id,
     'title': title,
@@ -102,6 +121,7 @@ class SnapshotClip {
       'transcripts': [for (final t in transcripts) t.toJson()],
     'screen': ?screen,
     'card': ?card,
+    'localFile': ?localFile,
   };
 
   static SnapshotClip? fromJson(Object? raw) {
@@ -134,6 +154,10 @@ class SnapshotClip {
       },
       card: switch (raw['card']) {
         final String f when SnapshotTranscript.isTranscriptFile(f) => f,
+        _ => null,
+      },
+      localFile: switch (raw['localFile']) {
+        final String f when isMediaPath(f) => f,
         _ => null,
       },
     );

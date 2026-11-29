@@ -109,6 +109,7 @@ void main() {
         'metube_get_chapters',
         'metube_get_transcript',
         'metube_open_clip',
+        'metube_get_local_file',
         'metube_prepare_clip',
         'metube_get_frames',
         'metube_get_style_card',

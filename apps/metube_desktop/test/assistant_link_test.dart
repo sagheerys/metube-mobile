@@ -152,6 +152,28 @@ void main() {
         isNull,
       );
     });
+
+    test('**the guard**: a clip kept on this computer carries its file, and '
+        'one only on the server none', () {
+      final entries = linkEntries(
+        items: [
+          LibraryItem(
+            canonicalUrl: _kids,
+            title: 'Counting songs',
+            localPath: r'C:\Users\me\Videos\MeTube\Counting songs.mp4',
+          ),
+          _library[1],
+        ],
+        playlists: const [],
+        transcriptsOf: (_) => const [],
+        filesOnDisk: const {},
+      );
+      expect(
+        entries.first.localFile,
+        r'C:\Users\me\Videos\MeTube\Counting songs.mp4',
+      );
+      expect(entries.last.localFile, isNull);
+    });
   });
 
   group('the snapshot writer', () {
@@ -398,6 +420,20 @@ void main() {
       // Turned on, nothing is chosen yet: the assistant sees no clip.
       expect(
         find.text('Nothing chosen yet, so the assistant sees no clips.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('**the guard**: once reading is on, the page says plainly '
+        'that the scope does not fence a terminal assistant off the folders', (
+      tester,
+    ) async {
+      await open(tester, const LinkSettings());
+      expect(find.textContaining('runs in a terminal'), findsNothing);
+      await tester.tap(paneSwitches());
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('such as Claude Code, from reading MeTube Ember'),
         findsOneWidget,
       );
     });

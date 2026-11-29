@@ -127,6 +127,7 @@ List<LibraryEntry> linkEntries({
                 cardLanguage,
               ).fileName
             : null,
+        localFile: item.localPath,
       ),
   ];
 }

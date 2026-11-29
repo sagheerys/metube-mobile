@@ -132,6 +132,7 @@ class _AssistantPaneState extends ConsumerState<AssistantPane> {
         if (settings.on) ...[
           _FootLine(icon: MTIcons.shield, text: l.desktopAssistantRisk),
           _FootLine(icon: MTIcons.info, text: l.desktopAssistantShared),
+          _FootLine(icon: MTIcons.code, text: l.desktopAssistantTerminal),
         ],
         Align(
           alignment: AlignmentDirectional.centerEnd,

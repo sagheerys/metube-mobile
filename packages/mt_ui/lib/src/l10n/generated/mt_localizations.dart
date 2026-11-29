@@ -4994,6 +4994,12 @@ abstract class MTLocalizations {
   /// **'An assistant'**
   String get desktopAssistantSomeAssistant;
 
+  /// No description provided for @desktopAssistantTerminal.
+  ///
+  /// In en, this message translates to:
+  /// **'The link scope limits what MeTube\'s tools give an assistant, but it cannot stop an assistant that runs in a terminal, such as Claude Code, from reading MeTube Ember\'s folders with your permissions on this computer. What protects you there is the permission prompts that assistant shows you.'**
+  String get desktopAssistantTerminal;
+
   /// No description provided for @desktopAssistantTitle.
   ///
   /// In en, this message translates to:
@@ -5017,6 +5023,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Searched for clips'**
   String get desktopAssistantToolFind;
+
+  /// No description provided for @desktopAssistantToolLocalFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked where a clip\'s file is'**
+  String get desktopAssistantToolLocalFile;
 
   /// No description provided for @desktopAssistantToolOpen.
   ///

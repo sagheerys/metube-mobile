@@ -3278,6 +3278,10 @@ class MTLocalizationsEn extends MTLocalizations {
   String get desktopAssistantSomeAssistant => 'An assistant';
 
   @override
+  String get desktopAssistantTerminal =>
+      'The link scope limits what MeTube\'s tools give an assistant, but it cannot stop an assistant that runs in a terminal, such as Claude Code, from reading MeTube Ember\'s folders with your permissions on this computer. What protects you there is the permission prompts that assistant shows you.';
+
+  @override
   String get desktopAssistantTitle => 'Link an assistant (MCP)';
 
   @override
@@ -3288,6 +3292,9 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopAssistantToolFind => 'Searched for clips';
+
+  @override
+  String get desktopAssistantToolLocalFile => 'Asked where a clip\'s file is';
 
   @override
   String get desktopAssistantToolOpen => 'Opened a clip in MeTube';

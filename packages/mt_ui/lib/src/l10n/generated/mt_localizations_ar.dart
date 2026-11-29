@@ -3422,6 +3422,10 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopAssistantSomeAssistant => 'مساعد';
 
   @override
+  String get desktopAssistantTerminal =>
+      'نطاق الربط يحدّد ما تعطيه أدوات MeTube للمساعد، لكنه لا يمنع مساعداً يعمل في الطرفية، مثل Claude Code، من قراءة مجلدات MeTube Ember بصلاحياتك على هذا الكمبيوتر. ما يحميك هناك هو طلبات الإذن التي يعرضها عليك ذلك المساعد.';
+
+  @override
   String get desktopAssistantTitle => 'ربط مساعد (MCP)';
 
   @override
@@ -3432,6 +3436,9 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopAssistantToolFind => 'بحث عن مقاطع';
+
+  @override
+  String get desktopAssistantToolLocalFile => 'سأل عن مكان ملف مقطع';
 
   @override
   String get desktopAssistantToolOpen => 'فتح مقطعاً في MeTube';

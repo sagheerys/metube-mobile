@@ -5,6 +5,7 @@ import '../link/look_files.dart';
 
 part 'saving_tools.dart';
 part 'style_tool.dart';
+part 'tool_spec.dart';
 
 /// The tool names, prefixed so another server's tools cannot shadow them.
 abstract final class Tools {
@@ -15,6 +16,7 @@ abstract final class Tools {
   static const chapters = 'metube_get_chapters';
   static const transcript = 'metube_get_transcript';
   static const open = 'metube_open_clip';
+  static const localFile = 'metube_get_local_file';
   static const prepare = 'metube_prepare_clip';
   static const frames = 'metube_get_frames';
   static const styleCard = 'metube_get_style_card';
@@ -22,30 +24,6 @@ abstract final class Tools {
   static const tagClips = 'metube_tag_clips';
   static const makePlaylist = 'metube_make_playlist';
   static const saveSummary = 'metube_save_summary';
-}
-
-/// One tool as the assistant sees it.
-class ToolSpec {
-  const ToolSpec(
-    this.name,
-    this.title,
-    this.description,
-    this.input, {
-    this.readOnly = true,
-    this.saving = false,
-  });
-  final String name;
-  final String title;
-  final String description;
-  final ToolInputSchema input;
-
-  /// False for the one tool that does something on the computer, so the
-  /// assistant can ask the user before calling it.
-  final bool readOnly;
-
-  /// One of the tools that ask to save into the library: listed only when
-  /// the user allows saving, so an assistant without leave never sees it.
-  final bool saving;
 }
 
 /// Sent once when an assistant connects. Fixed text, like the tool list.
@@ -94,8 +72,8 @@ JsonInteger _limit(int max, int fallback) => JsonSchema.integer(
 JsonString _filter(String what) =>
     JsonSchema.string(description: what, maxLength: 200);
 
-/// The six reading tools, cheapest first, then the one that opens a clip,
-/// then those that prepare clips and show what was taken, then the three
+/// The six reading tools, cheapest first, then the two that open a clip or
+/// find its file, then those that prepare clips and show what was taken, then the three
 /// that ask to save (listed only when saving is allowed). The order and
 /// the wording are part of the contract with assistants, which cache them.
 final List<ToolSpec> catalog = [
@@ -220,6 +198,7 @@ final List<ToolSpec> catalog = [
     ),
     readOnly: false,
   ),
+  _localFileTool,
   ToolSpec(
     Tools.prepare,
     'Prepare a clip',
