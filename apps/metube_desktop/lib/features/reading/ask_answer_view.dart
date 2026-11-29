@@ -55,28 +55,38 @@ class AskAnswerView extends StatelessWidget {
         for (final s in answer.sentences)
           Padding(
             padding: const EdgeInsets.only(bottom: MTSpace.xxs),
-            child: Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: MTSpace.xxs,
-              runSpacing: MTSpace.xxs,
-              children: [
-                Text(
-                  s.text,
-                  textDirection: mtTextDirectionOf(
-                    s.text,
-                    Directionality.of(context),
-                  ),
-                  style: body,
-                ),
-                for (final n in s.citations)
-                  if (byNumber[n] case final c?)
-                    AskCiteChip(
-                      citation: c,
-                      number: numbered,
-                      onTap: () => onCite(c),
+            // One run of text, the chips inside it: each stays at the end
+            // of its sentence, not alone on a line of its own.
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: s.text),
+                  for (final n in s.citations)
+                    if (byNumber[n] case final c?) ...[
+                      const TextSpan(text: ' '),
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: AskCiteChip(
+                          citation: c,
+                          number: numbered,
+                          onTap: () => onCite(c),
+                        ),
+                      ),
+                    ],
+                  if (s.fromModel) ...[
+                    const TextSpan(text: ' '),
+                    WidgetSpan(
+                      alignment: PlaceholderAlignment.middle,
+                      child: _FromModel(label: l.askFromModel),
                     ),
-                if (s.fromModel) _FromModel(label: l.askFromModel),
-              ],
+                  ],
+                ],
+              ),
+              textDirection: mtTextDirectionOf(
+                s.text,
+                Directionality.of(context),
+              ),
+              style: body,
             ),
           ),
       ],

@@ -185,10 +185,24 @@ void main() {
     await ask(tester, 'How often does he test?');
 
     expect(find.text('How often does he test?'), findsOneWidget);
-    expect(find.text('He restores a folder every month.'), findsOneWidget);
+    expect(
+      find.textContaining('He restores a folder every month.'),
+      findsOneWidget,
+    );
     expect(
       find.text("from the model's knowledge, not your library"),
       findsOneWidget,
+    );
+    // The chip sits inside its sentence's run of text, so it ends the
+    // sentence instead of falling onto a line of its own.
+    final run = tester.widget<RichText>(
+      find
+          .ancestor(of: find.text('14:20'), matching: find.byType(RichText))
+          .last,
+    );
+    expect(
+      run.text.toPlainText(),
+      contains('He restores a folder every month.'),
     );
     await tester.tap(find.text('14:20'));
     expect(cited, [const Duration(seconds: 860)]);
@@ -232,8 +246,8 @@ void main() {
       await tester.pump();
     }
     await tester.pumpAndSettle();
-    expect(find.text('Once a month.'), findsOneWidget);
-    expect(find.text('Not found yet.'), findsNothing);
+    expect(find.textContaining('Once a month.'), findsOneWidget);
+    expect(find.textContaining('Not found yet.'), findsNothing);
     expect(script.sent, 3);
   });
 

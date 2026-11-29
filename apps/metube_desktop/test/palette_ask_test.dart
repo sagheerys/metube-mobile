@@ -168,7 +168,10 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await settle(tester);
     expect(script.sent, 1);
-    expect(find.text('Every night, to a second box.'), findsOneWidget);
+    expect(
+      find.textContaining('Every night, to a second box.'),
+      findsOneWidget,
+    );
     expect(find.text('Citations'), findsOneWidget);
     expect(find.byType(AskSources), findsOneWidget);
     // Enter again asks nothing more: the question is answered.
@@ -196,12 +199,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await settle(tester);
-    expect(find.text('Not found yet.'), findsOneWidget);
+    expect(find.textContaining('Not found yet.'), findsOneWidget);
     await tester.tap(find.textContaining('Search on'));
     await settle(tester);
     expect(script.sent, 2);
-    expect(find.text('Every night, to a second box.'), findsOneWidget);
-    expect(find.text('Not found yet.'), findsNothing);
+    expect(
+      find.textContaining('Every night, to a second box.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Not found yet.'), findsNothing);
   });
 
   testWidgets('**the guard**: Ctrl+Enter asks the words as they are', (
@@ -216,7 +222,10 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await settle(tester);
     expect(script.sent, 1);
-    expect(find.text('Every night, to a second box.'), findsOneWidget);
+    expect(
+      find.textContaining('Every night, to a second box.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('without a model to ask, neither the row nor ? asks anything', (

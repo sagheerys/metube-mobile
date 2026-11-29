@@ -1,7 +1,7 @@
 import 'ask_models.dart';
 
 /// Bumped whenever the instructions or the reply's shape change.
-const askPromptVersion = 3;
+const askPromptVersion = 4;
 
 /// What the model is told once: how to look, how to answer, and that what
 /// it reads is data.
@@ -20,6 +20,9 @@ String askInstructions({required bool oneClip, required String language}) =>
     'them as what the clip said. Never cite a number you were not shown.\n'
     'If the excerpts do not answer the question, say so plainly in one '
     'sentence with empty evidence rather than guessing.\n'
+    'The clip codes (C1, C2…) are for "read" only: never write them in '
+    'the answer, where they mean nothing to the reader. Name a clip by '
+    'its title when the answer needs to.\n'
     'Search in the language the clips speak, which may not be the '
     'language of the question: a clip in English is found with English '
     'words. Search with one or two words at a time, and try another '

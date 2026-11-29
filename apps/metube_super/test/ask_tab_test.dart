@@ -248,12 +248,22 @@ void main() {
     await settle(tester);
     expect(transport.sent, hasLength(1));
     expect(
-      find.text('He restores a random folder once a month.'),
+      find.textContaining('He restores a random folder once a month.'),
       findsOneWidget,
     );
     expect(
       find.text("from the model's knowledge, not your library"),
       findsOneWidget,
+    );
+    // The chip sits inside its sentence's run of text.
+    final run = tester.widget<RichText>(
+      find
+          .ancestor(of: find.text('2:00'), matching: find.byType(RichText))
+          .last,
+    );
+    expect(
+      run.text.toPlainText(),
+      contains('He restores a random folder once a month.'),
     );
     await tester.tap(find.text('2:00'));
     expect(played, [const Duration(minutes: 2)]);
@@ -344,7 +354,7 @@ void main() {
     await settle(tester);
     expect(transport.sent, hasLength(1));
     expect(
-      find.text('He restores a random folder once a month.'),
+      find.textContaining('He restores a random folder once a month.'),
       findsOneWidget,
     );
     expect(find.byType(AskSources), findsOneWidget);
@@ -444,15 +454,15 @@ void main() {
     await settle(tester);
     await tester.tap(find.widgetWithText(FilledButton, 'Ask'));
     await settle(tester);
-    expect(find.text('Not found yet.'), findsOneWidget);
+    expect(find.textContaining('Not found yet.'), findsOneWidget);
     await tester.tap(find.textContaining('Search on'));
     await settle(tester);
     expect(transport.sent, hasLength(4));
     expect(
-      find.text('He restores a random folder once a month.'),
+      find.textContaining('He restores a random folder once a month.'),
       findsOneWidget,
     );
-    expect(find.text('Not found yet.'), findsNothing);
+    expect(find.textContaining('Not found yet.'), findsNothing);
   });
 
   for (final offered in [true, false]) {

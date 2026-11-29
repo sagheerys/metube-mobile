@@ -178,6 +178,7 @@ final class AskEngine {
         // provider without the shape may write it.
         final said = json['answer'];
         return checkedAnswer(
+          names: names,
           said is String
               ? [
                   {'text': said, 'evidence': json['evidence'] ?? const []},
