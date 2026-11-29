@@ -123,7 +123,10 @@ void main() {
     expect(find.text('in 2 of 2'), findsOneWidget);
     // Each number in the list is wrapped in direction marks.
     final waiting = tester.widget<Text>(find.textContaining('Not ready yet'));
-    expect(waiting.data!.replaceAll(RegExp('[⁦-⁩]'), ''), contains(': 3.'));
+    expect(
+      waiting.data!.replaceAll(RegExp(r'[\u2066-\u2069]'), ''),
+      contains(': 3.'),
+    );
     expect(find.textContaining('does not judge quality'), findsOneWidget);
   });
 
