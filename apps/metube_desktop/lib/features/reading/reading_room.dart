@@ -19,6 +19,8 @@ import '../../shell/shell_metrics.dart';
 import '../../shell/video_surface.dart';
 import '../clip/clip_state.dart';
 import '../speech/speech_empty.dart';
+import '../../data/ai/ask_data.dart';
+import 'ask_box.dart';
 import 'reading_article.dart';
 import 'reading_export_menu.dart';
 import 'reading_find.dart';
@@ -263,7 +265,29 @@ class _ReadingRoomState extends ConsumerState<ReadingRoom> {
                             ),
                           )
                         : ReadingArticle(
-                            header: header,
+                            // The question box sits under the header,
+                            // above the text it answers from.
+                            header: ref.watch(askOfferedProvider)
+                                ? Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      header,
+                                      AskBox(
+                                        clip: url,
+                                        title: item.title,
+                                        onCite: (at) => unawaited(
+                                          playFrom(
+                                            _player,
+                                            item,
+                                            isCurrent: isCurrent,
+                                            at: at,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                : header,
                             segments: segments,
                             paragraphs: _paragraphs,
                             player: _player,

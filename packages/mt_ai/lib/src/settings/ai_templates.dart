@@ -2,7 +2,7 @@ import '../provider/ai_endpoint.dart';
 
 /// The jobs a model is chosen for, each with its own model: a summary
 /// wants the better model, tags and translations are many and light.
-enum AiTask { summary, tags, translation }
+enum AiTask { summary, tags, translation, questions }
 
 /// What a provider says it does with what it is sent, as read from its own
 /// pages on the date in the plan. The apps show the matching sentence in
@@ -114,6 +114,7 @@ abstract final class AiTemplates {
       AiTask.summary: 'claude-opus-5-5',
       AiTask.tags: 'claude-haiku-5-5',
       AiTask.translation: 'claude-haiku-5-5',
+      AiTask.questions: 'claude-opus-5-5',
     },
   );
 
@@ -147,6 +148,7 @@ abstract final class AiTemplates {
       AiTask.summary: 'deepseek-flash',
       AiTask.tags: 'deepseek-flash',
       AiTask.translation: 'deepseek-flash',
+      AiTask.questions: 'deepseek-flash',
     },
   );
 

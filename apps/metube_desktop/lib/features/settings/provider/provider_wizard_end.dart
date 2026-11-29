@@ -25,6 +25,7 @@ class ModelsStep extends StatelessWidget {
       AiTask.summary => l.aiTaskSummaryCost,
       AiTask.tags => l.aiTaskTagsCost,
       AiTask.translation => l.aiTaskTranslationCost,
+      AiTask.questions => l.aiTaskQuestionsCost,
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

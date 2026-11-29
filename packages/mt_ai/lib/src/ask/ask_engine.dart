@@ -141,7 +141,7 @@ final class AskEngine {
           for (final c in names.keys)
             if (c != clip) source.refOf(c),
         ],
-        task: 'ask',
+        task: 'questions',
       );
       final reply = await _send(request, cancel);
       input += reply.usage.input;
@@ -305,7 +305,7 @@ final class AskEngine {
     try {
       final reply = await provider.complete(request, cancel: cancel);
       await ledger?.record(
-        task: 'ask',
+        task: 'questions',
         host: host,
         model: reply.model,
         usage: reply.usage,
@@ -316,7 +316,7 @@ final class AskEngine {
     } on AiFailure catch (f) {
       if (f.sent) {
         await ledger?.record(
-          task: 'ask',
+          task: 'questions',
           host: host,
           model: f.model ?? request.model,
           usage: const AiUsage(),

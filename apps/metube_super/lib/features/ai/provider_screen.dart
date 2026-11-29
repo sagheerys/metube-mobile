@@ -357,4 +357,5 @@ String _pageOf(AiTask task) => switch (task) {
   AiTask.tags => 'autoTags',
   AiTask.translation => 'translation',
   AiTask.summary => 'summary',
+  AiTask.questions => 'questions',
 };

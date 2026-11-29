@@ -30,6 +30,7 @@ enum EmberSettingsPane {
   autoTags,
   translation,
   summary,
+  questions,
 
   /// The transcripts' own page, opened from their section.
   transcriptsManage;
@@ -41,7 +42,7 @@ enum EmberSettingsPane {
   /// The section a page belongs to, with an arrow back to it; null for a
   /// section of its own.
   EmberSettingsPane? get parent => switch (this) {
-    autoTags || translation || summary => provider,
+    autoTags || translation || summary || questions => provider,
     transcriptsManage => transcripts,
     _ => null,
   };

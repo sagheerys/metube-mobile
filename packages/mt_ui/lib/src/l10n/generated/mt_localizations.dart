@@ -2144,6 +2144,18 @@ abstract class MTLocalizations {
   /// **'{source} and the screen text'**
   String aiSummaryWithScreen(String source);
 
+  /// No description provided for @aiTaskQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions'**
+  String get aiTaskQuestions;
+
+  /// No description provided for @aiTaskQuestionsCost.
+  ///
+  /// In en, this message translates to:
+  /// **'One question: up to 20 thousand tokens, most far fewer'**
+  String get aiTaskQuestionsCost;
+
   /// No description provided for @aiTaskSummary.
   ///
   /// In en, this message translates to:
@@ -2641,6 +2653,186 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Appearance & language'**
   String get appearanceAndLanguage;
+
+  /// No description provided for @askAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Another question about this clip'**
+  String get askAnother;
+
+  /// No description provided for @askAnswerCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer copied'**
+  String get askAnswerCopied;
+
+  /// No description provided for @askClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear conversation'**
+  String get askClear;
+
+  /// No description provided for @askClipField.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask this clip'**
+  String get askClipField;
+
+  /// No description provided for @askFromModel.
+  ///
+  /// In en, this message translates to:
+  /// **'from the model\'s knowledge, not your library'**
+  String get askFromModel;
+
+  /// No description provided for @askKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep conversations'**
+  String get askKeep;
+
+  /// No description provided for @askKeepHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: a conversation is gone when you close the clip or the search. On keeps it on this computer only.'**
+  String get askKeepHint;
+
+  /// No description provided for @askLimitsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'up to {steps} and {thousands} thousand tokens a question'**
+  String askLimitsLine(String steps, String thousands);
+
+  /// No description provided for @askModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get askModel;
+
+  /// No description provided for @askNoModel.
+  ///
+  /// In en, this message translates to:
+  /// **'No model yet: choose one for questions.'**
+  String get askNoModel;
+
+  /// No description provided for @askNotKept.
+  ///
+  /// In en, this message translates to:
+  /// **'The conversation is not kept: it is gone when you close the clip.'**
+  String get askNotKept;
+
+  /// No description provided for @askNoteCited.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers cite your clips\' transcripts, and each citation jumps to its second. Anything uncited is marked “from the model\'s knowledge, not your library”.'**
+  String get askNoteCited;
+
+  /// No description provided for @askNoteLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'The search runs on this computer; only matching excerpts reach the provider.'**
+  String get askNoteLocal;
+
+  /// No description provided for @askNotePrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing from clips in your private folders and tags is sent to a provider on the internet.'**
+  String get askNotePrivate;
+
+  /// No description provided for @askOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: no question field, and nothing is sent.'**
+  String get askOffHint;
+
+  /// No description provided for @askSearchOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Search on · about {thousands} thousand tokens'**
+  String askSearchOn(String thousands);
+
+  /// No description provided for @askStepRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {n} of {of} · reading what was said at {at}'**
+  String askStepRead(String n, String of, String at);
+
+  /// No description provided for @askStepSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {n} of {of} · searching for “{query}”'**
+  String askStepSearch(String n, String of, String query);
+
+  /// No description provided for @askSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Step limit per question'**
+  String get askSteps;
+
+  /// No description provided for @askStepsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A step is one search of your library or one excerpt read. At the limit it answers with what it found.'**
+  String get askStepsHint;
+
+  /// No description provided for @askStepsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 step} other{{count} steps}}'**
+  String askStepsValue(int count);
+
+  /// No description provided for @askStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get askStop;
+
+  /// No description provided for @askStoppedSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'The search stopped at the limit of {steps} steps. This is what it found so far:'**
+  String askStoppedSteps(String steps);
+
+  /// No description provided for @askStoppedTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'The search stopped at the token limit. This is what it found so far:'**
+  String get askStoppedTokens;
+
+  /// No description provided for @askSwitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'An “Ask this clip” field appears in the reading room, and “Ask your library” in search (Ctrl+K).'**
+  String get askSwitchHint;
+
+  /// No description provided for @askThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking through the clip…'**
+  String get askThinking;
+
+  /// No description provided for @askTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'Token limit per question'**
+  String get askTokens;
+
+  /// No description provided for @askTokensHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It stops there even if steps remain. What is spent counts toward the month\'s usage and cap.'**
+  String get askTokensHint;
+
+  /// No description provided for @askTokensUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 token} other{{count} tokens}}'**
+  String askTokensUsed(int count);
+
+  /// No description provided for @askTokensValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{thousands} thousand tokens'**
+  String askTokensValue(String thousands);
 
   /// No description provided for @audioChannels.
   ///

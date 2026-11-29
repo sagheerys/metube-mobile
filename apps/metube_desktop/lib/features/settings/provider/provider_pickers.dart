@@ -179,4 +179,5 @@ EmberSettingsPane featurePageOf(AiTask task) => switch (task) {
   AiTask.tags => EmberSettingsPane.autoTags,
   AiTask.translation => EmberSettingsPane.translation,
   AiTask.summary => EmberSettingsPane.summary,
+  AiTask.questions => EmberSettingsPane.questions,
 };

@@ -32,6 +32,7 @@ MTIconData _paneIcon(EmberSettingsPane pane) => switch (pane) {
   EmberSettingsPane.autoTags => MTIcons.tags,
   EmberSettingsPane.translation => MTIcons.globe,
   EmberSettingsPane.summary => MTIcons.summary,
+  EmberSettingsPane.questions => MTIcons.help,
   EmberSettingsPane.transcriptsManage => MTIcons.transcript,
 };
 

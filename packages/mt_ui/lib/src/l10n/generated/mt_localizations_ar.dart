@@ -1363,6 +1363,13 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
+  String get aiTaskQuestions => 'الأسئلة';
+
+  @override
+  String get aiTaskQuestionsCost =>
+      'السؤال الواحد: حتى 20 ألف توكن، وأغلبها أقل بكثير';
+
+  @override
   String get aiTaskSummary => 'الملخص';
 
   @override
@@ -1646,6 +1653,138 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get appearanceAndLanguage => 'المظهر واللغة';
+
+  @override
+  String get askAnother => 'سؤال آخر عن هذا المقطع';
+
+  @override
+  String get askAnswerCopied => 'نُسخ الجواب';
+
+  @override
+  String get askClear => 'امسح المحادثة';
+
+  @override
+  String get askClipField => 'اسأل هذا المقطع';
+
+  @override
+  String get askFromModel => 'من معرفة النموذج لا من مكتبتك';
+
+  @override
+  String get askKeep => 'حفظ المحادثات';
+
+  @override
+  String get askKeepHint =>
+      'مطفأ: المحادثة تزول حين تغلق المقطع أو البحث. تفعيله يحفظها على هذا الكمبيوتر وحده.';
+
+  @override
+  String askLimitsLine(String steps, String thousands) {
+    return 'حتى $steps و$thousands ألف توكن للسؤال';
+  }
+
+  @override
+  String get askModel => 'النموذج';
+
+  @override
+  String get askNoModel => 'لا نموذج بعد: اختر واحداً للأسئلة.';
+
+  @override
+  String get askNotKept => 'المحادثة لا تُحفظ: تزول حين تغلق المقطع.';
+
+  @override
+  String get askNoteCited =>
+      'الجواب بشواهد من نصوص مقاطعك، وكل شاهد يقفز إلى ثانيته. وما لا شاهد له يُعلَّم «من معرفة النموذج لا من مكتبتك».';
+
+  @override
+  String get askNoteLocal =>
+      'البحث يجري على هذا الكمبيوتر، ولا يصل إلى المزوّد إلا المقتطفات المطابقة.';
+
+  @override
+  String get askNotePrivate =>
+      'المقاطع التي في مجلداتك ووسومك الخاصة لا يُرسل منها شيء إلى مزوّد على الإنترنت.';
+
+  @override
+  String get askOffHint => 'مطفأة: لا حقل للسؤال، ولا يُرسل شيء.';
+
+  @override
+  String askSearchOn(String thousands) {
+    return 'تابع البحث · نحو $thousands آلاف توكن';
+  }
+
+  @override
+  String askStepRead(String n, String of, String at) {
+    return 'الخطوة $n من $of · يقرأ ما قيل عند $at';
+  }
+
+  @override
+  String askStepSearch(String n, String of, String query) {
+    return 'الخطوة $n من $of · يبحث عن «$query»';
+  }
+
+  @override
+  String get askSteps => 'حدّ الخطوات للسؤال';
+
+  @override
+  String get askStepsHint =>
+      'الخطوة بحث في مكتبتك أو قراءة مقتطف. عند الحد يجيب بما وجد.';
+
+  @override
+  String askStepsValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count خطوة',
+      many: '$count خطوة',
+      few: '$count خطوات',
+      two: 'خطوتان',
+      one: 'خطوة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get askStop => 'أوقف';
+
+  @override
+  String askStoppedSteps(String steps) {
+    return 'وقف البحث عند حدّ الخطوات ($steps). هذا ما وُجد حتى الآن:';
+  }
+
+  @override
+  String get askStoppedTokens =>
+      'وقف البحث عند حدّ التوكن. هذا ما وُجد حتى الآن:';
+
+  @override
+  String get askSwitchHint =>
+      'يظهر حقل «اسأل هذا المقطع» في غرفة القراءة، و«اسأل مكتبتك» في البحث (Ctrl+K).';
+
+  @override
+  String get askThinking => 'يقرأ المقطع…';
+
+  @override
+  String get askTokens => 'حدّ التوكن للسؤال';
+
+  @override
+  String get askTokensHint =>
+      'يقف عنده ولو لم تنتهِ الخطوات. ويدخل ما يُصرف في استهلاك الشهر وسقفه.';
+
+  @override
+  String askTokensUsed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count توكن',
+      many: '$count توكناً',
+      few: '$count توكنات',
+      two: 'توكنان',
+      one: 'توكن واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String askTokensValue(String thousands) {
+    return '$thousands ألف توكن';
+  }
 
   @override
   String audioChannels(int count) {

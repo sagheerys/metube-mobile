@@ -149,12 +149,14 @@ String taskName(MTLocalizations l, AiTask t) => switch (t) {
   AiTask.summary => l.aiTaskSummary,
   AiTask.tags => l.aiTaskTags,
   AiTask.translation => l.aiTaskTranslation,
+  AiTask.questions => l.aiTaskQuestions,
 };
 
 String taskCost(MTLocalizations l, AiTask t) => switch (t) {
   AiTask.summary => l.aiTaskSummaryCost,
   AiTask.tags => l.aiTaskTagsCost,
   AiTask.translation => l.aiTaskTranslationCost,
+  AiTask.questions => l.aiTaskQuestionsCost,
 };
 
 String policyLine(MTLocalizations l, AiPolicy p) => switch (p) {

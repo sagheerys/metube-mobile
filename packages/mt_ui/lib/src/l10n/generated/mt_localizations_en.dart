@@ -1333,6 +1333,13 @@ class MTLocalizationsEn extends MTLocalizations {
   }
 
   @override
+  String get aiTaskQuestions => 'Questions';
+
+  @override
+  String get aiTaskQuestionsCost =>
+      'One question: up to 20 thousand tokens, most far fewer';
+
+  @override
   String get aiTaskSummary => 'Summary';
 
   @override
@@ -1618,6 +1625,133 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get appearanceAndLanguage => 'Appearance & language';
+
+  @override
+  String get askAnother => 'Another question about this clip';
+
+  @override
+  String get askAnswerCopied => 'Answer copied';
+
+  @override
+  String get askClear => 'Clear conversation';
+
+  @override
+  String get askClipField => 'Ask this clip';
+
+  @override
+  String get askFromModel => 'from the model\'s knowledge, not your library';
+
+  @override
+  String get askKeep => 'Keep conversations';
+
+  @override
+  String get askKeepHint =>
+      'Off: a conversation is gone when you close the clip or the search. On keeps it on this computer only.';
+
+  @override
+  String askLimitsLine(String steps, String thousands) {
+    return 'up to $steps and $thousands thousand tokens a question';
+  }
+
+  @override
+  String get askModel => 'Model';
+
+  @override
+  String get askNoModel => 'No model yet: choose one for questions.';
+
+  @override
+  String get askNotKept =>
+      'The conversation is not kept: it is gone when you close the clip.';
+
+  @override
+  String get askNoteCited =>
+      'Answers cite your clips\' transcripts, and each citation jumps to its second. Anything uncited is marked “from the model\'s knowledge, not your library”.';
+
+  @override
+  String get askNoteLocal =>
+      'The search runs on this computer; only matching excerpts reach the provider.';
+
+  @override
+  String get askNotePrivate =>
+      'Nothing from clips in your private folders and tags is sent to a provider on the internet.';
+
+  @override
+  String get askOffHint => 'Off: no question field, and nothing is sent.';
+
+  @override
+  String askSearchOn(String thousands) {
+    return 'Search on · about $thousands thousand tokens';
+  }
+
+  @override
+  String askStepRead(String n, String of, String at) {
+    return 'Step $n of $of · reading what was said at $at';
+  }
+
+  @override
+  String askStepSearch(String n, String of, String query) {
+    return 'Step $n of $of · searching for “$query”';
+  }
+
+  @override
+  String get askSteps => 'Step limit per question';
+
+  @override
+  String get askStepsHint =>
+      'A step is one search of your library or one excerpt read. At the limit it answers with what it found.';
+
+  @override
+  String askStepsValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count steps',
+      one: '1 step',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get askStop => 'Stop';
+
+  @override
+  String askStoppedSteps(String steps) {
+    return 'The search stopped at the limit of $steps steps. This is what it found so far:';
+  }
+
+  @override
+  String get askStoppedTokens =>
+      'The search stopped at the token limit. This is what it found so far:';
+
+  @override
+  String get askSwitchHint =>
+      'An “Ask this clip” field appears in the reading room, and “Ask your library” in search (Ctrl+K).';
+
+  @override
+  String get askThinking => 'Looking through the clip…';
+
+  @override
+  String get askTokens => 'Token limit per question';
+
+  @override
+  String get askTokensHint =>
+      'It stops there even if steps remain. What is spent counts toward the month\'s usage and cap.';
+
+  @override
+  String askTokensUsed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tokens',
+      one: '1 token',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String askTokensValue(String thousands) {
+    return '$thousands thousand tokens';
+  }
 
   @override
   String audioChannels(int count) {

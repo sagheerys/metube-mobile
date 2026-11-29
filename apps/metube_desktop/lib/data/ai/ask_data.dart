@@ -1,0 +1,95 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mt_ai/mt_ai.dart';
+import 'package:mt_core/mt_core.dart' show PrivateList;
+import 'package:mt_media/library.dart';
+
+import '../../di.dart';
+import '../library_data.dart';
+import '../screen/screen_data.dart';
+import '../transcripts_data.dart';
+import 'ask_source.dart';
+import 'card_data.dart';
+import 'privacy_data.dart';
+import 'provider_data.dart';
+
+/// The user's choices for questions on this computer.
+final askSettingsProvider =
+    AsyncNotifierProvider<AskSettingsState, AskSettings>(AskSettingsState.new);
+
+class AskSettingsState extends AsyncNotifier<AskSettings> {
+  AskSettingsStore get _store =>
+      AskSettingsStore(ref.read(keyValueStoreProvider), prefix: 'ember_');
+
+  @override
+  Future<AskSettings> build() => _store.read();
+
+  Future<void> change(AskSettings Function(AskSettings s) edit) async {
+    final next = edit(state.valueOrNull ?? const AskSettings());
+    await _store.write(next);
+    state = AsyncData(next);
+  }
+}
+
+/// The model questions are asked of, or null when there is none to ask:
+/// no provider, no model, or all AI stopped.
+final askModelProvider = Provider<String?>((ref) {
+  if (ref.watch(aiOffProvider)) return null;
+  final settings = ref.watch(aiProviderStateProvider).valueOrNull?.settings;
+  return settings?.modelFor(AiTask.questions);
+});
+
+/// "Ask this clip" and "Ask your library" show: turned on, and a model to
+/// ask.
+final askOfferedProvider = Provider<bool>(
+  (ref) =>
+      (ref.watch(askSettingsProvider).valueOrNull?.on ?? false) &&
+      ref.watch(askModelProvider) != null,
+);
+
+/// Makes the engine for a question; replaced in tests by one that answers
+/// from a script.
+final askEngineMakerProvider =
+    Provider<Future<AskEngine?> Function({String? clip})>(
+      (ref) =>
+          ({String? clip}) => askEngineFor(ref, clip: clip),
+    );
+
+/// The engine for the provider as it is set up now, over [clip] alone or
+/// the whole library; null without a provider or a model.
+Future<AskEngine?> askEngineFor(Ref ref, {String? clip}) async {
+  final model = ref.read(askModelProvider);
+  if (model == null) return null;
+  final provider = await ref.read(aiProviderStateProvider.notifier).provider();
+  if (provider == null) return null;
+  final items = await ref.read(libraryItemsProvider.future);
+  final screens = ref.read(screenStoreProvider);
+  final source = EmberAskSource(
+    index: await ref.read(transcriptIndexProvider.future),
+    items: {for (final i in items) i.canonicalUrl: i},
+    screenOf: (url) async => await screens?.read(url),
+    private: ref.read(aiPrivateProvider).valueOrNull ?? PrivateList.empty,
+    onlyClip: clip,
+  );
+  final settings = ref.read(askSettingsProvider).valueOrNull;
+  return AskEngine(
+    provider: provider,
+    model: model,
+    source: source,
+    limits: settings?.limits ?? const AskLimits(),
+    ledger: ref.read(aiLedgerProvider),
+    language: languageName(ref.read(cardLanguageProvider)),
+    languages: source.languages(),
+  );
+}
+
+/// How many clips the library leaves out of a question for being private,
+/// for the line under the library's question.
+final askPrivateCountProvider = FutureProvider<int>((ref) async {
+  final private = await ref.watch(aiPrivateProvider.future);
+  final items = await ref.watch(libraryItemsProvider.future);
+  return items
+      .where(
+        (LibraryItem i) => private.covers(folder: i.topFolder, tags: i.tags),
+      )
+      .length;
+});

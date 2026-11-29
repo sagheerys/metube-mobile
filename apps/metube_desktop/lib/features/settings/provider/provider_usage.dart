@@ -28,6 +28,7 @@ String taskName(MTLocalizations l, AiTask t) => switch (t) {
   AiTask.summary => l.aiTaskSummary,
   AiTask.tags => l.aiTaskTags,
   AiTask.translation => l.aiTaskTranslation,
+  AiTask.questions => l.aiTaskQuestions,
 };
 
 String policyLine(MTLocalizations l, AiPolicy p) => switch (p) {
