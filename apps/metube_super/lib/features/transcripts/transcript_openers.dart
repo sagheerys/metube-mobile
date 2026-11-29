@@ -5,6 +5,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 import 'package:mt_media/library.dart';
 
+import '../ai/ask_pane.dart';
 import '../ai/translate_bar.dart';
 import '../ai/summary_tab.dart';
 import '../reading/reading_parts.dart';
@@ -43,6 +44,7 @@ void showTranscriptSheet(
       translate: translatePartsFor(item.canonicalUrl, item.title),
       onMoment: moment,
       summary: summaryTab(summaryClipOfItem(item), moment),
+      ask: askTab(item.canonicalUrl, item.title, moment),
       summaryFirst: summaryFirst,
       onRead: (transcript) => openReading(
         context,
@@ -150,6 +152,7 @@ void _openFollowing(
       stillPlaying: stillPlaying,
       onMoment: seek,
       summary: summaryTab(summaryClipOf(playing), seek),
+      ask: askTab(playing.canonicalUrl, playing.title, seek),
       summaryFirst: summaryFirst,
       onRead: (shown) => openReading(
         context,

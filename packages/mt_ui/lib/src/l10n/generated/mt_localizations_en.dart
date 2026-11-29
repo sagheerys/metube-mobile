@@ -1627,7 +1627,21 @@ class MTLocalizationsEn extends MTLocalizations {
   String get appearanceAndLanguage => 'Appearance & language';
 
   @override
+  String askAbout(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'about $count thousand tokens',
+      one: 'about 1 thousand tokens',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get askAnother => 'Another question about this clip';
+
+  @override
+  String get askAnotherQuestion => 'Another question';
 
   @override
   String get askAnswerCopied => 'Answer copied';
@@ -1639,6 +1653,12 @@ class MTLocalizationsEn extends MTLocalizations {
   String get askClipField => 'Ask this clip';
 
   @override
+  String get askCost => 'Cost';
+
+  @override
+  String get askEnterToAsk => 'Enter asks. Nothing is sent before.';
+
+  @override
   String get askFromModel => 'from the model\'s knowledge, not your library';
 
   @override
@@ -1647,6 +1667,20 @@ class MTLocalizationsEn extends MTLocalizations {
   @override
   String get askKeepHint =>
       'Off: a conversation is gone when you close the clip or the search. On keeps it on this computer only.';
+
+  @override
+  String askLibraryHere(String where) {
+    return 'Searches your library on this computer, then sends only the matching excerpts to $where.';
+  }
+
+  @override
+  String get askLibraryRow => 'Ask your library about this';
+
+  @override
+  String get askLibraryTitle => 'Ask your library';
+
+  @override
+  String get askLibraryType => 'Type your question after the ?';
 
   @override
   String askLimitsLine(String steps, String thousands) {
@@ -1664,6 +1698,9 @@ class MTLocalizationsEn extends MTLocalizations {
       'The conversation is not kept: it is gone when you close the clip.';
 
   @override
+  String get askNotSent => 'Not sent';
+
+  @override
   String get askNoteCited =>
       'Answers cite your clips\' transcripts, and each citation jumps to its second. Anything uncited is marked “from the model\'s knowledge, not your library”.';
 
@@ -1679,9 +1716,48 @@ class MTLocalizationsEn extends MTLocalizations {
   String get askOffHint => 'Off: no question field, and nothing is sent.';
 
   @override
+  String askPrivateBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nothing from $count clips in your private folders and tags.',
+      one: 'Nothing from 1 clip in your private folders and tags.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get askPrivateClip =>
+      'This clip is in a private folder or tag, so its text is not sent to a provider on the internet. A provider on your own network can be asked about it.';
+
+  @override
+  String askPrivateNotSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nothing was sent from $count private clips.',
+      one: 'Nothing was sent from 1 private clip.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String askSearchOn(String thousands) {
     return 'Search on · about $thousands thousand tokens';
   }
+
+  @override
+  String get askSends => 'Sent';
+
+  @override
+  String get askSendsTo => 'To';
+
+  @override
+  String get askSendsWhat =>
+      'Your question, and the excerpts the search finds in your library.';
+
+  @override
+  String get askSources => 'Citations';
 
   @override
   String askStepRead(String n, String of, String at) {
@@ -1726,6 +1802,9 @@ class MTLocalizationsEn extends MTLocalizations {
   @override
   String get askSwitchHint =>
       'An “Ask this clip” field appears in the reading room, and “Ask your library” in search (Ctrl+K).';
+
+  @override
+  String get askTab => 'Ask';
 
   @override
   String get askThinking => 'Looking through the clip…';
@@ -6898,6 +6977,9 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get settingsWordsQuality => 'resolution, 1080p, audio only, MP3';
+
+  @override
+  String get settingsWordsQuestions => 'questions, ask, steps, tokens, limit';
 
   @override
   String get settingsWordsQuick => 'one tap, instant';

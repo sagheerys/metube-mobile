@@ -13,8 +13,9 @@ import '../simple_panes.dart';
 import 'provider_pickers.dart';
 
 /// "Questions", opened from its line on the provider page: whether the
-/// question fields show, the model, how far one question may go, and
-/// whether conversations are kept. Nothing here sends anything.
+/// question fields show, the model, and how far one question may go.
+/// Nothing here sends anything. A conversation is not kept: the switch to
+/// keep one waits for its storage, and is not shown before.
 class QuestionsPane extends ConsumerWidget {
   const QuestionsPane({super.key});
 
@@ -78,13 +79,6 @@ class QuestionsPane extends ConsumerWidget {
               ),
             ),
           ),
-        ),
-        SwitchLine(
-          title: l.askKeep,
-          searchId: 'ask.keep',
-          hint: l.askKeepHint,
-          value: s.keepConversations,
-          onChanged: (v) => unawaited(state.change((s) => s.copyWith(keep: v))),
         ),
         const SizedBox(height: MTSpace.lg),
         for (final note in [l.askNoteCited, l.askNoteLocal, l.askNotePrivate])

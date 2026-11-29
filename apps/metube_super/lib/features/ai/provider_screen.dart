@@ -13,6 +13,7 @@ import '../settings/settings_sections.dart';
 import 'auto_tags_data.dart';
 import 'auto_tags_screen.dart';
 import 'hear_card.dart';
+import 'questions_screen.dart';
 import 'summary_screen.dart';
 import 'translate_screen.dart';
 import 'provider_data.dart';
@@ -123,7 +124,12 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
   /// A search on a tablet asked for one of this pane's pages.
   void _asked() {
     if (!mounted) return;
-    for (final page in const ['autoTags', 'translation', 'summary']) {
+    for (final page in const [
+      'autoTags',
+      'translation',
+      'summary',
+      'questions',
+    ]) {
       if (SettingsSubPage.take(page)) setState(() => _page = page);
     }
   }
@@ -149,6 +155,8 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
         return TranslateScreen(onBack: back);
       case 'summary':
         return SummaryScreen(onBack: back);
+      case 'questions':
+        return QuestionsScreen(onBack: back);
     }
     final state = ref.watch(aiProviderStateProvider).valueOrNull;
     final s = state?.settings;

@@ -20,6 +20,7 @@ export 'src/ask/ask_engine.dart';
 export 'src/ask/ask_models.dart';
 export 'src/ask/ask_prompt.dart' show askPromptVersion;
 export 'src/ask/ask_settings.dart';
+export 'src/ask/library_source.dart';
 export 'src/card/card_check.dart';
 export 'src/card/card_copy.dart';
 export 'src/card/card_from_draft.dart';

@@ -233,6 +233,11 @@ void _ai(MTLocalizations l, EmberSettingsState s, _Add add) {
   add(sum, 'sum.length', l.aiSummaryLength, l.settingsWordsSummary);
   add(sum, 'sum.screen', l.aiSummaryScreenSetting, l.settingsWordsSummary);
   add(sum, 'sum.extra', l.aiSummaryExtra, l.settingsWordsSummary);
+  final ask = EmberSettingsPane.questions;
+  add(ask, 'ask.on', l.aiTaskQuestions, l.settingsWordsQuestions);
+  add(ask, 'ask.model', l.askModel, l.settingsWordsQuestions);
+  add(ask, 'ask.steps', l.askSteps, l.settingsWordsQuestions);
+  add(ask, 'ask.tokens', l.askTokens, l.settingsWordsQuestions);
 
   final speech = EmberSettingsPane.speech;
   final afterSpeech = s.speech

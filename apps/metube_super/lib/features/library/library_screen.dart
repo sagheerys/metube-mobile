@@ -14,6 +14,7 @@ import '../player/playback_providers.dart';
 import '../settings/settings_sections.dart';
 import '../ai/ai_ends.dart';
 import '../ai/ai_open.dart';
+import '../ai/ask_library_line.dart';
 import '../ai/summary_results.dart';
 import '../transcripts/transcript_results.dart';
 import 'library_providers.dart';
@@ -280,6 +281,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         },
         const TranscriptResultsSliver(),
         const SummaryResultsSliver(),
+        const AskLibrarySliver(),
         const SliverToBoxAdapter(child: SizedBox(height: 140)),
       ],
     );

@@ -10,14 +10,23 @@ import '../stats/stats_page.dart' show westernDigits;
 class AskAnswerView extends StatelessWidget {
   const AskAnswerView({
     super.key,
-    required this.question,
+    this.question = '',
     required this.answer,
     required this.onCite,
+    this.numbered = false,
+    this.showQuestion = true,
   });
 
   final String question;
   final AskAnswer answer;
   final void Function(AskCitation citation) onCite;
+
+  /// Citations by number, for an answer with its sources listed under it;
+  /// otherwise by the second, the clip being the one in view.
+  final bool numbered;
+
+  /// False where the question is the page's heading already.
+  final bool showQuestion;
 
   @override
   Widget build(BuildContext context) {
@@ -29,18 +38,20 @@ class AskAnswerView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          question,
-          textDirection: mtTextDirectionOf(
+        if (showQuestion) ...[
+          Text(
             question,
-            Directionality.of(context),
+            textDirection: mtTextDirectionOf(
+              question,
+              Directionality.of(context),
+            ),
+            style: text.titleSmall?.copyWith(
+              color: p.ink,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-          style: text.titleSmall?.copyWith(
-            color: p.ink,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: MTSpace.xs),
+          const SizedBox(height: MTSpace.xs),
+        ],
         for (final s in answer.sentences)
           Padding(
             padding: const EdgeInsets.only(bottom: MTSpace.xxs),
@@ -59,7 +70,11 @@ class AskAnswerView extends StatelessWidget {
                 ),
                 for (final n in s.citations)
                   if (byNumber[n] case final c?)
-                    AskCiteChip(citation: c, onTap: () => onCite(c)),
+                    AskCiteChip(
+                      citation: c,
+                      number: numbered,
+                      onTap: () => onCite(c),
+                    ),
                 if (s.fromModel) _FromModel(label: l.askFromModel),
               ],
             ),
@@ -148,6 +163,110 @@ class _FromModel extends StatelessWidget {
           color: p.accentInk,
           fontWeight: FontWeight.w700,
         ),
+      ),
+    );
+  }
+}
+
+/// A library answer's citations as a list: the number its text shows, the
+/// clip, the words quoted, and the second, which opens the clip there.
+class AskSources extends StatelessWidget {
+  const AskSources({super.key, required this.answer, required this.onCite});
+
+  final AskAnswer answer;
+  final void Function(AskCitation citation) onCite;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.mtl;
+    final p = MTThemeX.of(context).palette;
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l.askSources,
+          style: text.labelLarge?.copyWith(
+            color: p.ink2,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: MTSpace.xxs),
+        for (final c in answer.citations)
+          InkWell(
+            onTap: () => onCite(c),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: MTSpace.xs),
+              child: Row(
+                children: [
+                  AskCiteChip(
+                    citation: c,
+                    number: true,
+                    onTap: () => onCite(c),
+                  ),
+                  const SizedBox(width: MTSpace.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          c.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.bodyMedium?.copyWith(color: p.ink),
+                        ),
+                        Text(
+                          '«${c.quote}»',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textDirection: mtTextDirectionOf(
+                            c.quote,
+                            Directionality.of(context),
+                          ),
+                          style: text.labelSmall?.copyWith(color: p.ink3),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: MTSpace.sm),
+                  AskCiteChip(citation: c, onTap: () => onCite(c)),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// In place of the question field for a private clip and a provider on
+/// the internet: its text stays here, and why.
+class AskKeptNotice extends StatelessWidget {
+  const AskKeptNotice({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = MTThemeX.of(context).palette;
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(MTSpace.sm),
+      decoration: BoxDecoration(
+        color: p.cardAlt,
+        borderRadius: BorderRadius.circular(MTRadius.badge),
+        border: Border.all(color: p.line),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          MTIcon(MTIcons.lock, size: 18, color: p.ink2),
+          const SizedBox(width: MTSpace.sm),
+          Expanded(
+            child: Text(
+              context.mtl.askPrivateClip,
+              style: text.bodySmall?.copyWith(color: p.ink2),
+            ),
+          ),
+        ],
       ),
     );
   }

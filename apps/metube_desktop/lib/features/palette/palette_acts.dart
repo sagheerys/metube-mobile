@@ -16,13 +16,15 @@ typedef PaletteAct = ({VoidCallback run, bool page, bool stays});
 
 /// Every row Enter can open, in the order they are drawn: the searches
 /// kept, the settings found, the titles (or the clips played last), the moments said, the
-/// summaries and names found, the commands, then saving the search.
+/// summaries and names found, the commands, saving the search, then
+/// asking the library, which costs and so comes last.
 List<PaletteAct> paletteActs(
   PaletteResults r, {
   required WidgetRef ref,
   required GoRouter router,
   required ValueChanged<String> ask,
   required VoidCallback save,
+  VoidCallback? askLibrary,
 }) => [
   for (final search in r.saved)
     (run: () => ask(search.query), page: false, stays: true),
@@ -64,4 +66,6 @@ List<PaletteAct> paletteActs(
   for (final command in r.commands)
     (run: command.run, page: false, stays: false),
   if (r.canSave) (run: save, page: false, stays: false),
+  // The words become the question; Enter then asks it.
+  if (askLibrary != null) (run: askLibrary, page: false, stays: true),
 ];

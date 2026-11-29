@@ -1655,7 +1655,23 @@ class MTLocalizationsAr extends MTLocalizations {
   String get appearanceAndLanguage => 'المظهر واللغة';
 
   @override
+  String askAbout(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'نحو $count ألف توكن',
+      few: 'نحو $count آلاف توكن',
+      two: 'نحو ألفي توكن',
+      one: 'نحو ألف توكن',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get askAnother => 'سؤال آخر عن هذا المقطع';
+
+  @override
+  String get askAnotherQuestion => 'سؤال آخر';
 
   @override
   String get askAnswerCopied => 'نُسخ الجواب';
@@ -1667,6 +1683,12 @@ class MTLocalizationsAr extends MTLocalizations {
   String get askClipField => 'اسأل هذا المقطع';
 
   @override
+  String get askCost => 'الكلفة';
+
+  @override
+  String get askEnterToAsk => 'Enter يسأل، ولا يُرسل شيء قبله.';
+
+  @override
   String get askFromModel => 'من معرفة النموذج لا من مكتبتك';
 
   @override
@@ -1675,6 +1697,20 @@ class MTLocalizationsAr extends MTLocalizations {
   @override
   String get askKeepHint =>
       'مطفأ: المحادثة تزول حين تغلق المقطع أو البحث. تفعيله يحفظها على هذا الكمبيوتر وحده.';
+
+  @override
+  String askLibraryHere(String where) {
+    return 'يبحث في مكتبتك على هذا الكمبيوتر، ثم يرسل المقتطفات المطابقة وحدها إلى $where.';
+  }
+
+  @override
+  String get askLibraryRow => 'اسأل مكتبتك عن هذا';
+
+  @override
+  String get askLibraryTitle => 'اسأل مكتبتك';
+
+  @override
+  String get askLibraryType => 'اكتب سؤالك بعد علامة ?';
 
   @override
   String askLimitsLine(String steps, String thousands) {
@@ -1689,6 +1725,9 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get askNotKept => 'المحادثة لا تُحفظ: تزول حين تغلق المقطع.';
+
+  @override
+  String get askNotSent => 'لا يُرسل';
 
   @override
   String get askNoteCited =>
@@ -1706,9 +1745,53 @@ class MTLocalizationsAr extends MTLocalizations {
   String get askOffHint => 'مطفأة: لا حقل للسؤال، ولا يُرسل شيء.';
 
   @override
+  String askPrivateBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لا شيء من $count مقطع في مجلداتك ووسومك الخاصة.',
+      many: 'لا شيء من $count مقطعاً في مجلداتك ووسومك الخاصة.',
+      few: 'لا شيء من $count مقاطع في مجلداتك ووسومك الخاصة.',
+      two: 'لا شيء من مقطعين في مجلداتك ووسومك الخاصة.',
+      one: 'لا شيء من مقطع واحد في مجلداتك ووسومك الخاصة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get askPrivateClip =>
+      'هذا المقطع في مجلد أو وسم خاص، فلا يُرسل نصه إلى مزوّد على الإنترنت. أما المزوّد الذي في شبكتك فيُسأل عنه.';
+
+  @override
+  String askPrivateNotSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لم يُرسل شيء من $count مقطع خاص.',
+      many: 'لم يُرسل شيء من $count مقطعاً خاصاً.',
+      few: 'لم يُرسل شيء من $count مقاطع خاصة.',
+      two: 'لم يُرسل شيء من المقطعين الخاصين.',
+      one: 'لم يُرسل شيء من المقطع الخاص.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String askSearchOn(String thousands) {
     return 'تابع البحث · نحو $thousands آلاف توكن';
   }
+
+  @override
+  String get askSends => 'يُرسل';
+
+  @override
+  String get askSendsTo => 'إلى';
+
+  @override
+  String get askSendsWhat => 'سؤالك، والمقتطفات التي يجدها البحث في مكتبتك.';
+
+  @override
+  String get askSources => 'الشواهد';
 
   @override
   String askStepRead(String n, String of, String at) {
@@ -1756,6 +1839,9 @@ class MTLocalizationsAr extends MTLocalizations {
   @override
   String get askSwitchHint =>
       'يظهر حقل «اسأل هذا المقطع» في غرفة القراءة، و«اسأل مكتبتك» في البحث (Ctrl+K).';
+
+  @override
+  String get askTab => 'اسأل';
 
   @override
   String get askThinking => 'يقرأ المقطع…';
@@ -7102,6 +7188,9 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get settingsWordsQuality => 'دقة، 1080، 720، صوت فقط، MP3، حجم الملف';
+
+  @override
+  String get settingsWordsQuestions => 'أسئلة، اسأل، خطوات، توكن، حد';
 
   @override
   String get settingsWordsQuick => 'بنقرة، فوري، مباشر';

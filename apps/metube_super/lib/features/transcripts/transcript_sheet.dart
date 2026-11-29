@@ -28,6 +28,7 @@ class TranscriptSheet extends StatefulWidget {
     this.onRead,
     this.summary,
     this.summaryFirst = false,
+    this.ask,
     this.translate,
   });
 
@@ -57,6 +58,9 @@ class TranscriptSheet extends StatefulWidget {
   /// Opens on the summary, for the summary's own button.
   final bool summaryFirst;
 
+  /// "Ask", questions about the clip, as a tab; null hides it.
+  final Widget Function(ScrollController scroll)? ask;
+
   /// "+ Translate" and the translation under way, for the languages' row;
   /// a translation made is given back to [added]. Null shows neither.
   final TranslateParts Function(List<Transcript>, ValueChanged<Transcript>)?
@@ -79,7 +83,9 @@ class _TranscriptSheetState extends State<TranscriptSheet> {
   /// The quote being made, from a long press on a line.
   QuoteRange? _quote;
   bool _searching = false;
-  late bool _onSummary = widget.summary != null && widget.summaryFirst;
+  late var _tab = widget.summary != null && widget.summaryFirst
+      ? ClipTextTab.summary
+      : ClipTextTab.text;
   int _cursor = 0;
   StreamSubscription<Duration>? _ticks;
 
@@ -196,14 +202,16 @@ class _TranscriptSheetState extends State<TranscriptSheet> {
 
   Widget _body(ScrollController scroll) {
     final summary = widget.summary;
-    if (summary == null) return _text(scroll);
+    final ask = widget.ask;
+    if (summary == null && ask == null) return _text(scroll);
     return ClipTextSwitch(
       url: _shown!.canonicalUrl,
-      summary: _onSummary,
-      onPick: (pick) => setState(() => _onSummary = pick),
+      tab: _tab,
+      onPick: (pick) => setState(() => _tab = pick),
       onClose: widget.onClose,
       text: () => _text(scroll),
-      summaryView: () => summary(scroll),
+      summaryView: summary == null ? null : () => summary(scroll),
+      askView: ask == null ? null : () => ask(scroll),
     );
   }
 
@@ -273,18 +281,10 @@ class _TranscriptSheetState extends State<TranscriptSheet> {
             const SizedBox(height: MTSpace.sm),
             ConstrainedBox(
               constraints: BoxConstraints(maxHeight: box.maxHeight * 0.55),
-              child: TranscriptQuotePanel(
-                text: quoteText(
-                  context.mtl,
-                  segments: shown.segments,
-                  range: quote,
-                  title: widget.title,
-                  canonicalUrl: shown.canonicalUrl,
-                ),
-                link: timedLink(
-                  shown.canonicalUrl,
-                  shown.segments[quote.first].start,
-                ),
+              child: TranscriptQuoteOf(
+                shown: shown,
+                range: quote,
+                title: widget.title,
                 onPlay: () {
                   setState(() => _quote = null);
                   widget.onMoment(shown.segments[quote.first].start);

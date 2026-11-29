@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:metube_super/di.dart';
 import 'package:metube_super/features/ai/auto_tags_screen.dart';
 import 'package:metube_super/features/ai/provider_parts.dart';
+import 'package:metube_super/features/ai/questions_screen.dart';
 import 'package:metube_super/features/ai/summary_screen.dart';
 import 'package:metube_super/features/ai/translate_screen.dart';
 import 'package:metube_super/features/settings/search/settings_index.dart';
@@ -92,6 +93,10 @@ void main() {
                     GoRoute(
                       path: 'summary',
                       builder: (_, _) => const SummaryScreen(),
+                    ),
+                    GoRoute(
+                      path: 'questions',
+                      builder: (_, _) => const QuestionsScreen(),
                     ),
                   ],
                   if (pane == SettingsPane.transcripts)

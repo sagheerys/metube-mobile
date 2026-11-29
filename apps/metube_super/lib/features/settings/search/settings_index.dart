@@ -55,6 +55,7 @@ String _pageTitle(MTLocalizations l, String page) => switch (page) {
   'autoTags' => l.aiTaskTags,
   'translation' => l.aiTaskTranslation,
   'summary' => l.aiTaskSummary,
+  'questions' => l.aiTaskQuestions,
   _ => l.transcriptsManage,
 };
 
@@ -243,6 +244,14 @@ void _ai(MTLocalizations l, SuperSettingsState s, _Add add) {
     ('sum.extra', l.aiSummaryExtra),
   ]) {
     add(provider, id, title, l.settingsWordsSummary, page: 'summary');
+  }
+  for (final (id, title) in [
+    ('ask.on', l.aiTaskQuestions),
+    ('ask.model', l.askModel),
+    ('ask.steps', l.askSteps),
+    ('ask.tokens', l.askTokens),
+  ]) {
+    add(provider, id, title, l.settingsWordsQuestions, page: 'questions');
   }
 
   const privacy = SettingsPane.privacy;

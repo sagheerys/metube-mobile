@@ -180,7 +180,7 @@ void main() {
     );
     expect(a.stop, AskStop.none);
     expect(a.tokens, 3 * 1020);
-    expect((await ledger.sent()).map((s) => s.task), ['ask', 'ask', 'ask']);
+    expect((await ledger.sent()).map((s) => s.task), ['questions', 'questions', 'questions']);
     // What the clips say goes in as data, numbered for citing.
     final last = userOf(m.transport.sent.last);
     expect(last, contains('<excerpts>'));
@@ -378,6 +378,6 @@ void main() {
     ]);
     final f = await failureOf(() => m.engine.ask('Anything?'));
     expect(f.kind, AiFailureKind.malformed);
-    expect((await ledger.sent()).single.task, 'ask');
+    expect((await ledger.sent()).single.task, 'questions');
   });
 }

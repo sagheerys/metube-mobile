@@ -7,7 +7,6 @@ import '../../di.dart';
 import '../library_data.dart';
 import '../screen/screen_data.dart';
 import '../transcripts_data.dart';
-import 'ask_source.dart';
 import 'card_data.dart';
 import 'privacy_data.dart';
 import 'provider_data.dart';
@@ -46,6 +45,23 @@ final askOfferedProvider = Provider<bool>(
       ref.watch(askModelProvider) != null,
 );
 
+/// Whether [clip] is kept from the provider set up now: private, and the
+/// provider not on the home network by its address. Its question box says
+/// so in place of the field, rather than failing once asked. Only a first
+/// answer, as the name can resolve anywhere: the provider checks the
+/// address it connects to all the same.
+final askClipKeptProvider = Provider.family<bool, String>((ref, clip) {
+  final settings = ref.watch(aiProviderStateProvider).valueOrNull?.settings;
+  if (settings == null || looksLikeHomeName(settings.endpoint.host)) {
+    return false;
+  }
+  final private = ref.watch(aiPrivateProvider).valueOrNull;
+  final items = ref.watch(libraryItemsProvider).valueOrNull ?? const [];
+  final item = items.where((i) => i.canonicalUrl == clip).firstOrNull;
+  return item != null &&
+      (private?.covers(folder: item.topFolder, tags: item.tags) ?? false);
+});
+
 /// Makes the engine for a question; replaced in tests by one that answers
 /// from a script.
 final askEngineMakerProvider =
@@ -63,9 +79,16 @@ Future<AskEngine?> askEngineFor(Ref ref, {String? clip}) async {
   if (provider == null) return null;
   final items = await ref.read(libraryItemsProvider.future);
   final screens = ref.read(screenStoreProvider);
-  final source = EmberAskSource(
+  final source = LibraryAskSource(
     index: await ref.read(transcriptIndexProvider.future),
-    items: {for (final i in items) i.canonicalUrl: i},
+    items: {
+      for (final i in items)
+        i.canonicalUrl: AskClip(
+          title: i.title,
+          folder: i.topFolder,
+          tags: i.tags,
+        ),
+    },
     screenOf: (url) async => await screens?.read(url),
     private: ref.read(aiPrivateProvider).valueOrNull ?? PrivateList.empty,
     onlyClip: clip,

@@ -64,3 +64,25 @@ List<Widget> paletteSettingsSection({
       (on) => SettingHitRow(match: match, query: query, selected: on),
     ),
 ];
+
+/// The titles found (or the clips played last, before a word is typed),
+/// then the moments said.
+List<Widget> paletteClipSections({
+  required MTLocalizations l,
+  required PaletteResults results,
+  required String query,
+  required PalettePick pick,
+}) => [
+  if (results.titles.isNotEmpty)
+    PaletteHeader(
+      results.recent ? l.desktopPaletteRecent : l.desktopPaletteTitles,
+    ),
+  for (final item in results.titles)
+    pick(TitleRow.spoken(l, item), (on) => TitleRow(item: item, selected: on)),
+  if (results.said.isNotEmpty) PaletteHeader(l.desktopPaletteSaid),
+  for (final match in results.said)
+    pick(
+      SaidRow.spoken(l, match),
+      (on) => SaidRow(match: match, query: query, selected: on),
+    ),
+];

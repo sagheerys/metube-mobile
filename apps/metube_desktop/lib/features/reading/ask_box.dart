@@ -3,15 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../data/ai/ask_data.dart';
-import '../../router.dart';
-import '../ai/ai_failure_text.dart';
 import '../stats/stats_page.dart' show westernDigits;
 import 'ask_answer_view.dart';
+import 'ask_failed.dart';
 import 'ask_state.dart';
 
 /// "Ask this clip", under the reading room's header: a question about the
@@ -79,7 +77,6 @@ class _AskBoxState extends ConsumerState<AskBox> {
             _Turn(
               turn: turn,
               last: i == s.turns.length - 1,
-              steps: limits.steps,
               onCite: (c) => widget.onCite(Duration(seconds: c.atSec)),
               onSearchOn: () =>
                   unawaited(_talk.searchOn(clipTitle: widget.title)),
@@ -89,23 +86,26 @@ class _AskBoxState extends ConsumerState<AskBox> {
             Divider(height: MTSpace.lg, color: p.line),
           ],
           if (s.busy) ...[
-            _Working(state: s, steps: limits.steps, onStop: _talk.stop),
+            AskWorking(state: s, steps: limits.steps, onStop: _talk.stop),
             const SizedBox(height: MTSpace.sm),
           ],
-          TextField(
-            controller: _field,
-            enabled: !s.busy,
-            onSubmitted: (_) => _send(),
-            textInputAction: TextInputAction.send,
-            decoration: InputDecoration(
-              hintText: s.turns.isEmpty ? l.askClipField : l.askAnother,
-              suffixIcon: IconButton(
-                tooltip: l.askClipField,
-                onPressed: s.busy ? null : _send,
-                icon: const MTIcon(MTIcons.upload),
+          if (ref.watch(askClipKeptProvider(widget.clip)))
+            const AskKeptNotice()
+          else
+            TextField(
+              controller: _field,
+              enabled: !s.busy,
+              onSubmitted: (_) => _send(),
+              textInputAction: TextInputAction.send,
+              decoration: InputDecoration(
+                hintText: s.turns.isEmpty ? l.askClipField : l.askAnother,
+                suffixIcon: IconButton(
+                  tooltip: l.askClipField,
+                  onPressed: s.busy ? null : _send,
+                  icon: const MTIcon(MTIcons.upload),
+                ),
               ),
             ),
-          ),
           const SizedBox(height: MTSpace.xxs),
           Row(
             children: [
@@ -117,7 +117,7 @@ class _AskBoxState extends ConsumerState<AskBox> {
                             l.askStepsValue(limits.steps),
                             westernDigits('${limits.tokens ~/ 1000}'),
                           ),
-                          ?(model.isEmpty ? null : mtName(model)),
+                          ?(model.isEmpty ? null : model),
                         ])
                       : l.askNotKept,
                   style: small,
@@ -135,8 +135,9 @@ class _AskBoxState extends ConsumerState<AskBox> {
 
 /// A question being answered: its words, the step it is at, and a way to
 /// stop it.
-class _Working extends StatelessWidget {
-  const _Working({
+class AskWorking extends StatelessWidget {
+  const AskWorking({
+    super.key,
     required this.state,
     required this.steps,
     required this.onStop,
@@ -197,7 +198,6 @@ class _Turn extends StatelessWidget {
   const _Turn({
     required this.turn,
     required this.last,
-    required this.steps,
     required this.onCite,
     required this.onSearchOn,
     required this.onRetry,
@@ -205,7 +205,6 @@ class _Turn extends StatelessWidget {
 
   final AskTurnView turn;
   final bool last;
-  final int steps;
   final void Function(AskCitation c) onCite;
   final VoidCallback onSearchOn;
   final VoidCallback onRetry;
@@ -217,7 +216,7 @@ class _Turn extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final f = turn.failure;
     if (f != null) {
-      return _Failed(question: turn.question, failure: f, onRetry: onRetry);
+      return AskFailed(question: turn.question, failure: f, onRetry: onRetry);
     }
     final a = turn.answer!;
     return Column(
@@ -226,24 +225,28 @@ class _Turn extends StatelessWidget {
         if (a.stop != AskStop.none) ...[
           MTWarningBox(
             message: a.stop == AskStop.steps
-                ? l.askStoppedSteps(westernDigits('$steps'))
+                // The limit the question was asked under: settings may
+                // have changed since.
+                ? l.askStoppedSteps(westernDigits('${a.steps}'))
                 : l.askStoppedTokens,
           ),
           const SizedBox(height: MTSpace.sm),
         ],
         AskAnswerView(question: turn.question, answer: a, onCite: onCite),
         const SizedBox(height: MTSpace.xs),
-        Row(
+        // A wrap, not a row: at a large text size the two links no
+        // longer fit beside the line.
+        Wrap(
+          spacing: MTSpace.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Expanded(
-              child: Text(
-                mtMetaLine([
-                  mtName(a.model),
-                  l.askStepsValue(a.steps),
-                  l.askTokensUsed(a.tokens),
-                ]),
-                style: text.labelSmall?.copyWith(color: p.ink3),
-              ),
+            Text(
+              mtMetaLine([
+                a.model,
+                l.askStepsValue(a.steps),
+                l.askTokensUsed(a.tokens),
+              ]),
+              style: text.labelSmall?.copyWith(color: p.ink3),
             ),
             if (last && a.stop != AskStop.none && a.trail != null)
               MTLinkButton(
@@ -265,83 +268,6 @@ class _Turn extends StatelessWidget {
               },
             ),
           ],
-        ),
-      ],
-    );
-  }
-}
-
-/// A question that got no answer: why, said plainly, and the way on:
-/// try again, or the provider's page where the fix is.
-class _Failed extends StatelessWidget {
-  const _Failed({
-    required this.question,
-    required this.failure,
-    required this.onRetry,
-  });
-
-  final String question;
-  final AiFailure failure;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.mtl;
-    final p = MTThemeX.of(context).palette;
-    final text = Theme.of(context).textTheme;
-    final atProvider = switch (failure.kind) {
-      AiFailureKind.keyRejected ||
-      AiFailureKind.outOfCredit ||
-      AiFailureKind.modelUnavailable => true,
-      AiFailureKind.blockedBySetting =>
-        failure.blockedBy == AiBlockedBy.monthlyCap,
-      _ => false,
-    };
-    // A private clip is not a failure to try again: its text stays home.
-    final again = failure.kind != AiFailureKind.blockedBySetting;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          question,
-          style: text.titleSmall?.copyWith(
-            color: p.ink,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: MTSpace.xs),
-        MTWarningBox(
-          message: aiFailureText(l, failure),
-          actionLabel: atProvider
-              ? l.aiSummaryProviderPage
-              : again
-              ? l.aiUnfinishedRetry
-              : null,
-          onAction: atProvider
-              ? () => GoRouter.of(context).go(EmberSettingsPane.provider.route)
-              : again
-              ? onRetry
-              : null,
-        ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: MTLinkButton(
-            label: l.aiCopyErrorDetails,
-            onPressed: () {
-              unawaited(
-                Clipboard.setData(
-                  ClipboardData(
-                    text: [
-                      failure.kind.name,
-                      ?failure.code,
-                      ?failure.message,
-                    ].join(' · '),
-                  ),
-                ),
-              );
-              showMTNotice(context, message: l.aiErrorDetailsCopied);
-            },
-          ),
         ),
       ],
     );

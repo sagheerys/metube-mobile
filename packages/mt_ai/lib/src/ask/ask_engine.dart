@@ -5,6 +5,7 @@ import '../provider/ai_provider.dart';
 import '../provider/ai_reply.dart';
 import '../store/ai_ledger.dart';
 import '../text/text_pack.dart' show estimateTokens;
+import 'ask_answer.dart';
 import 'ask_models.dart';
 import 'ask_prompt.dart';
 
@@ -39,7 +40,6 @@ final class AskEngine {
 
   static const _outputTokens = 1200;
   static const _maxExcerpts = 40;
-  static const _maxSentences = 12;
 
   /// A clip whose whole text fits in this many characters is shown whole
   /// from the start: a reel's runs to a few thousand.
@@ -177,7 +177,7 @@ final class AskEngine {
         // One answer in a single string, its evidence beside it, as a
         // provider without the shape may write it.
         final said = json['answer'];
-        return _answer(
+        return checkedAnswer(
           said is String
               ? [
                   {'text': said, 'evidence': json['evidence'] ?? const []},
@@ -246,59 +246,6 @@ final class AskEngine {
   }
 
   static final _arabic = RegExp('[\u0600-\u06FF]');
-
-  /// The answer as checked: a citation of an excerpt the model was never
-  /// shown is dropped, and the sentence with no citation left reads as
-  /// the model's own knowledge.
-  AskAnswer _answer(
-    Object? raw,
-    List<AskExcerpt> excerpts, {
-    required int steps,
-    required AiUsage usage,
-    required String model,
-    required AskStop stop,
-    AskTrail? trail,
-  }) {
-    final numbers = <int, int>{};
-    final citations = <AskCitation>[];
-    final sentences = <AskSentence>[];
-    for (final item in raw is List ? raw.take(_maxSentences) : const []) {
-      if (item is! Map) continue;
-      final text = cleanModelText('${item['text'] ?? ''}');
-      if (text.isEmpty) continue;
-      final cited = <int>[];
-      for (final n
-          in item['evidence'] is List ? item['evidence'] as List : []) {
-        if (n is! int || n < 1 || n > excerpts.length) continue;
-        final number = numbers.putIfAbsent(n, () {
-          final e = excerpts[n - 1];
-          citations.add(
-            AskCitation(
-              number: citations.length + 1,
-              clip: e.clip,
-              title: e.title,
-              atSec: e.atSec,
-              quote: e.text,
-            ),
-          );
-          return citations.length;
-        });
-        if (!cited.contains(number)) cited.add(number);
-      }
-      sentences.add(
-        AskSentence(text.length > 600 ? text.substring(0, 600) : text, cited),
-      );
-    }
-    return AskAnswer(
-      sentences: sentences,
-      citations: citations,
-      steps: steps,
-      usage: usage,
-      model: model,
-      stop: stop,
-      trail: trail,
-    );
-  }
 
   Future<AiReply> _send(AiRequest request, AiCancel? cancel) async {
     final host = provider.endpoint.host;

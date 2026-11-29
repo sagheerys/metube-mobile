@@ -2654,11 +2654,23 @@ abstract class MTLocalizations {
   /// **'Appearance & language'**
   String get appearanceAndLanguage;
 
+  /// No description provided for @askAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{about 1 thousand tokens} other{about {count} thousand tokens}}'**
+  String askAbout(int count);
+
   /// No description provided for @askAnother.
   ///
   /// In en, this message translates to:
   /// **'Another question about this clip'**
   String get askAnother;
+
+  /// No description provided for @askAnotherQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Another question'**
+  String get askAnotherQuestion;
 
   /// No description provided for @askAnswerCopied.
   ///
@@ -2678,6 +2690,18 @@ abstract class MTLocalizations {
   /// **'Ask this clip'**
   String get askClipField;
 
+  /// No description provided for @askCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get askCost;
+
+  /// No description provided for @askEnterToAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter asks. Nothing is sent before.'**
+  String get askEnterToAsk;
+
   /// No description provided for @askFromModel.
   ///
   /// In en, this message translates to:
@@ -2695,6 +2719,30 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Off: a conversation is gone when you close the clip or the search. On keeps it on this computer only.'**
   String get askKeepHint;
+
+  /// No description provided for @askLibraryHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Searches your library on this computer, then sends only the matching excerpts to {where}.'**
+  String askLibraryHere(String where);
+
+  /// No description provided for @askLibraryRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your library about this'**
+  String get askLibraryRow;
+
+  /// No description provided for @askLibraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your library'**
+  String get askLibraryTitle;
+
+  /// No description provided for @askLibraryType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your question after the ?'**
+  String get askLibraryType;
 
   /// No description provided for @askLimitsLine.
   ///
@@ -2720,6 +2768,12 @@ abstract class MTLocalizations {
   /// **'The conversation is not kept: it is gone when you close the clip.'**
   String get askNotKept;
 
+  /// No description provided for @askNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get askNotSent;
+
   /// No description provided for @askNoteCited.
   ///
   /// In en, this message translates to:
@@ -2744,11 +2798,53 @@ abstract class MTLocalizations {
   /// **'Off: no question field, and nothing is sent.'**
   String get askOffHint;
 
+  /// No description provided for @askPrivateBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Nothing from 1 clip in your private folders and tags.} other{Nothing from {count} clips in your private folders and tags.}}'**
+  String askPrivateBefore(int count);
+
+  /// No description provided for @askPrivateClip.
+  ///
+  /// In en, this message translates to:
+  /// **'This clip is in a private folder or tag, so its text is not sent to a provider on the internet. A provider on your own network can be asked about it.'**
+  String get askPrivateClip;
+
+  /// No description provided for @askPrivateNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Nothing was sent from 1 private clip.} other{Nothing was sent from {count} private clips.}}'**
+  String askPrivateNotSent(int count);
+
   /// No description provided for @askSearchOn.
   ///
   /// In en, this message translates to:
   /// **'Search on · about {thousands} thousand tokens'**
   String askSearchOn(String thousands);
+
+  /// No description provided for @askSends.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get askSends;
+
+  /// No description provided for @askSendsTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get askSendsTo;
+
+  /// No description provided for @askSendsWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Your question, and the excerpts the search finds in your library.'**
+  String get askSendsWhat;
+
+  /// No description provided for @askSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Citations'**
+  String get askSources;
 
   /// No description provided for @askStepRead.
   ///
@@ -2803,6 +2899,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'An “Ask this clip” field appears in the reading room, and “Ask your library” in search (Ctrl+K).'**
   String get askSwitchHint;
+
+  /// No description provided for @askTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask'**
+  String get askTab;
 
   /// No description provided for @askThinking.
   ///
@@ -10931,6 +11033,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'resolution, 1080p, audio only, MP3'**
   String get settingsWordsQuality;
+
+  /// No description provided for @settingsWordsQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'questions, ask, steps, tokens, limit'**
+  String get settingsWordsQuestions;
 
   /// No description provided for @settingsWordsQuick.
   ///

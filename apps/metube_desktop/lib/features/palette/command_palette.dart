@@ -6,18 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mt_ui/mt_ui.dart';
 
-import '../../data/ai/card_data.dart';
-import '../../data/library_data.dart';
-import '../../data/recent_played.dart';
-import '../../data/saved_searches.dart';
-import '../../data/transcripts_data.dart';
 import '../../shell/focus_regions.dart';
+import '../../data/ai/ask_data.dart';
+import '../../data/saved_searches.dart';
 import 'palette_acts.dart';
-import '../settings/search/settings_index.dart';
-import '../settings/search/settings_state.dart';
+import 'palette_ask.dart';
 import 'palette_grow.dart';
 import 'palette_ai_rows.dart';
 import 'palette_model.dart';
+import 'palette_results.dart';
 import 'palette_rows.dart';
 import 'palette_sections.dart';
 import '../../shell/search_lens.dart';
@@ -88,37 +85,22 @@ class _PaletteState extends ConsumerState<_Palette> {
     super.dispose();
   }
 
-  PaletteResults _results() {
-    final saved = ref.watch(savedSearchesProvider).valueOrNull ?? const [];
-    final recent = ref.watch(recentlyPlayedProvider);
-    // Nothing for the moment the clips played are being read: the
-    // commands shown for that moment would flicker into the clips.
-    if (_query.text.trim().isEmpty && recent.isLoading) {
-      return const PaletteResults();
-    }
-    return paletteResults(
-      query: _query.text,
-      items: ref.watch(libraryItemsProvider).valueOrNull ?? const [],
-      commands: widget.commands,
-      index: ref.watch(transcriptIndexProvider).valueOrNull,
-      cards: ref.watch(searchedCardsProvider).valueOrNull ?? const {},
-      savedQueries: {for (final s in saved) s.query},
-      saved: [for (final s in saved) (name: s.name, query: s.query)],
-      recent: recent.valueOrNull ?? const [],
-      settings: emberSettings(
-        context.mtl,
-        ref.watch(emberSettingsStateProvider),
-      ),
-    );
-  }
-
-  List<PaletteAct> _actions(PaletteResults r) => paletteActs(
-    r,
-    ref: ref,
-    router: GoRouter.of(context),
-    ask: _ask,
-    save: _save,
+  PaletteResults _results() => readPaletteResults(
+    ref,
+    context,
+    query: _query.text,
+    commands: widget.commands,
   );
+
+  List<PaletteAct> _actions(PaletteResults r, {required bool offerAsk}) =>
+      paletteActs(
+        r,
+        ref: ref,
+        router: GoRouter.of(context),
+        ask: _ask,
+        save: _save,
+        askLibrary: offerAsk ? () => _ask('? ${_query.text.trim()}') : null,
+      );
 
   /// A saved search asked again, here: its results replace the list.
   void _ask(String query) {
@@ -167,7 +149,13 @@ class _PaletteState extends ConsumerState<_Palette> {
     final l = context.mtl;
     final p = MTThemeX.of(context).palette;
     final results = _results();
-    final actions = _actions(results);
+    final query = _query.text.trim();
+    final offered = ref.watch(askOfferedProvider);
+    // Kept while the palette is open, with a question under way in it.
+    if (offered) watchLibraryQuestion(ref);
+    final question = offered ? paletteQuestion(query) : null;
+    final offerAsk = offered && question == null && asksAbout(query);
+    final actions = _actions(results, offerAsk: offerAsk);
     if (_selected >= actions.length) _selected = 0;
     var row = 0;
     Widget pick(String spoken, Widget Function(bool selected) build) {
@@ -184,10 +172,17 @@ class _PaletteState extends ConsumerState<_Palette> {
     }
 
     void open() {
+      if (question != null) return askLibrary(ref, question);
       if (actions.isNotEmpty) _run(actions, _selected);
     }
 
-    final query = _query.text.trim();
+    // Ctrl+Enter asks the words as they are, without the row.
+    void askNow() {
+      if (!offered || !asksAbout(query)) return;
+      if (question == null) _ask('? $query');
+      askLibrary(ref, paletteQuestion(_query.text) ?? '');
+    }
+
     // Placed by `paletteTransition`: out of the search box, or at the top.
     return Material(
       color: p.card,
@@ -211,6 +206,8 @@ class _PaletteState extends ConsumerState<_Palette> {
                   _move(-1, actions.length),
               const SingleActivator(LogicalKeyboardKey.enter): open,
               const SingleActivator(LogicalKeyboardKey.numpadEnter): open,
+              const SingleActivator(LogicalKeyboardKey.enter, control: true):
+                  askNow,
             },
             child: Padding(
               padding: EdgeInsets.fromLTRB(
@@ -231,7 +228,19 @@ class _PaletteState extends ConsumerState<_Palette> {
             ),
           ),
           Flexible(
-            child: results.isEmpty
+            child: question != null
+                ? SingleChildScrollView(
+                    child: PaletteAsk(
+                      question: question,
+                      onCite: (c) => openCitation(
+                        context,
+                        ref,
+                        c,
+                        closing: () => _enter = ref.read(contentFocusProvider),
+                      ),
+                    ),
+                  )
+                : results.isEmpty && !offerAsk
                 ? (query.isEmpty
                       ? const SizedBox.shrink()
                       : const PaletteEmpty())
@@ -251,25 +260,12 @@ class _PaletteState extends ConsumerState<_Palette> {
                         query: query,
                         pick: pick,
                       ),
-                      if (results.titles.isNotEmpty)
-                        PaletteHeader(
-                          results.recent
-                              ? l.desktopPaletteRecent
-                              : l.desktopPaletteTitles,
-                        ),
-                      for (final item in results.titles)
-                        pick(
-                          TitleRow.spoken(l, item),
-                          (on) => TitleRow(item: item, selected: on),
-                        ),
-                      if (results.said.isNotEmpty)
-                        PaletteHeader(l.desktopPaletteSaid),
-                      for (final match in results.said)
-                        pick(
-                          SaidRow.spoken(l, match),
-                          (on) =>
-                              SaidRow(match: match, query: query, selected: on),
-                        ),
+                      ...paletteClipSections(
+                        l: l,
+                        results: results,
+                        query: query,
+                        pick: pick,
+                      ),
                       ...paletteSummarySections(
                         l: l,
                         results: results,
@@ -281,6 +277,11 @@ class _PaletteState extends ConsumerState<_Palette> {
                         results: results,
                         pick: pick,
                       ),
+                      if (offerAsk)
+                        pick(
+                          l.askLibraryRow,
+                          (on) => AskLibraryRow(selected: on),
+                        ),
                     ],
                   ),
           ),

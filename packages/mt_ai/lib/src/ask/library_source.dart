@@ -1,17 +1,29 @@
-import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart' show PrivateList;
-import 'package:mt_media/library.dart';
-import 'package:mt_transcripts/mt_transcripts.dart';
+import 'package:mt_transcripts/offline.dart';
 
-/// Where Ember's questions find text: the search index over every kept
-/// transcript, and the text read off each clip's screen. Both are on this
-/// computer; the model only ever sees the excerpts found here.
+import '../card/card_prompt.dart' show languageName;
+import '../provider/ai_reply.dart' show AiClipRef;
+import 'ask_models.dart';
+
+/// What a question needs to know of a clip besides its text: its title to
+/// show, and where it sits, which decides whether it is private.
+final class AskClip {
+  const AskClip({required this.title, this.folder, this.tags = const []});
+
+  final String title;
+  final String? folder;
+  final List<String> tags;
+}
+
+/// Where questions find text: the search index over every kept transcript,
+/// and the text read off each clip's screen. Both are on the device; the
+/// model only ever sees the excerpts found here.
 ///
 /// With [onlyClip], one clip's text alone. Without it, the whole library,
 /// less any clip the user set aside as private: its text never goes to a
 /// provider on the internet, so it is never found for one.
-final class EmberAskSource implements AskSource {
-  EmberAskSource({
+final class LibraryAskSource implements AskSource {
+  LibraryAskSource({
     required this.index,
     required this.items,
     required this.screenOf,
@@ -22,7 +34,7 @@ final class EmberAskSource implements AskSource {
   final TranscriptIndex? index;
 
   /// The library, by canonical URL.
-  final Map<String, LibraryItem> items;
+  final Map<String, AskClip> items;
   final Future<ScreenText?> Function(String canonicalUrl) screenOf;
   final PrivateList private;
   final String? onlyClip;
@@ -37,7 +49,7 @@ final class EmberAskSource implements AskSource {
     if (onlyClip != null) return clip == onlyClip;
     final item = items[clip];
     return item != null &&
-        !private.covers(folder: item.topFolder, tags: item.tags);
+        !private.covers(folder: item.folder, tags: item.tags);
   }
 
   Future<ScreenText?> _screen(String clip) async => _screens.containsKey(clip)
@@ -139,7 +151,7 @@ final class EmberAskSource implements AskSource {
     final item = items[clip];
     return AiClipRef(
       canonicalUrl: clip,
-      folder: item?.topFolder,
+      folder: item?.folder,
       tags: item?.tags ?? const [],
     );
   }

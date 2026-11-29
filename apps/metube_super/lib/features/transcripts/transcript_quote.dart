@@ -35,6 +35,39 @@ String quoteText(
   );
 }
 
+/// The quote panel for [range] of [shown]'s lines, with the quote's text
+/// and its link to the moment made from them.
+class TranscriptQuoteOf extends StatelessWidget {
+  const TranscriptQuoteOf({
+    super.key,
+    required this.shown,
+    required this.range,
+    required this.title,
+    required this.onPlay,
+    required this.onClose,
+  });
+
+  final Transcript shown;
+  final QuoteRange range;
+  final String title;
+  final VoidCallback onPlay;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) => TranscriptQuotePanel(
+    text: quoteText(
+      context.mtl,
+      segments: shown.segments,
+      range: range,
+      title: title,
+      canonicalUrl: shown.canonicalUrl,
+    ),
+    link: timedLink(shown.canonicalUrl, shown.segments[range.first].start),
+    onPlay: onPlay,
+    onClose: onClose,
+  );
+}
+
 /// **The quote under a transcript**, opened by a long press on a line:
 /// what will be copied, and what can be done with it. Touching another
 /// line meanwhile takes it in.
