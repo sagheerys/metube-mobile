@@ -2,7 +2,17 @@ import '../provider/ai_endpoint.dart';
 
 /// The jobs a model is chosen for, each with its own model: a summary
 /// wants the better model, tags and translations are many and light.
-enum AiTask { summary, tags, translation, questions }
+enum AiTask {
+  summary,
+  tags,
+  translation,
+  questions;
+
+  /// The jobs the setup asks a model for. Questions are not among them:
+  /// one less choice for a first setup, and until a model is chosen on
+  /// their own page they use the summary's.
+  static const chosenAtSetup = [summary, tags, translation];
+}
 
 /// What a provider says it does with what it is sent, as read from its own
 /// pages on the date in the plan. The apps show the matching sentence in
@@ -114,7 +124,9 @@ abstract final class AiTemplates {
       AiTask.summary: 'claude-opus-5-5',
       AiTask.tags: 'claude-haiku-5-5',
       AiTask.translation: 'claude-haiku-5-5',
-      AiTask.questions: 'claude-opus-5-5',
+      // Up to six steps a question, each sending its excerpts again: the
+      // middle model reads what it is shown well enough, at less cost.
+      AiTask.questions: 'claude-sonnet-5-5',
     },
   );
 

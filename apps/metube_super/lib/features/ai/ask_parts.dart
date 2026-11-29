@@ -73,6 +73,26 @@ class AskWorking extends StatelessWidget {
   }
 }
 
+/// What a failed question offers: the provider's page where its fix is,
+/// asking again, or nothing (a private clip's text stays home).
+enum AskFix { provider, retry, none }
+
+/// The way on from [failure]. What only the provider's page can mend
+/// (the key, the credit, the model, a cap, today's free requests) leads
+/// there: asking again would fail the same way.
+AskFix askFixFor(AiFailure failure) => switch (failure.kind) {
+  AiFailureKind.keyRejected ||
+  AiFailureKind.outOfCredit ||
+  AiFailureKind.dailyQuota ||
+  AiFailureKind.modelUnavailable ||
+  AiFailureKind.notAProvider ||
+  AiFailureKind.localModelMissing ||
+  AiFailureKind.localModelTooBig => AskFix.provider,
+  AiFailureKind.blockedBySetting =>
+    failure.blockedBy == AiBlockedBy.monthlyCap ? AskFix.provider : AskFix.none,
+  _ => AskFix.retry,
+};
+
 /// A question that got no answer: why, said plainly, and the way on:
 /// try again, or the provider's page where the fix is.
 class AskFailed extends StatelessWidget {
@@ -96,16 +116,9 @@ class AskFailed extends StatelessWidget {
     final l = context.mtl;
     final p = MTThemeX.of(context).palette;
     final text = Theme.of(context).textTheme;
-    final atProvider = switch (failure.kind) {
-      AiFailureKind.keyRejected ||
-      AiFailureKind.outOfCredit ||
-      AiFailureKind.modelUnavailable => true,
-      AiFailureKind.blockedBySetting =>
-        failure.blockedBy == AiBlockedBy.monthlyCap,
-      _ => false,
-    };
-    // A private clip is not a failure to try again: its text stays home.
-    final again = failure.kind != AiFailureKind.blockedBySetting;
+    final fix = askFixFor(failure);
+    final atProvider = fix == AskFix.provider;
+    final again = fix == AskFix.retry;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

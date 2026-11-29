@@ -92,6 +92,7 @@ class AskLibraryScreen extends ConsumerWidget {
                 answer: a,
                 private: private,
                 onCite: (c) => _play(context, ref, c),
+                onSearchOn: () => unawaited(talk.searchOn()),
               )
             else
               _Before(limits: limits, private: private),
@@ -169,11 +170,15 @@ class _Answered extends StatelessWidget {
     required this.answer,
     required this.private,
     required this.onCite,
+    required this.onSearchOn,
   });
 
   final AskAnswer answer;
   final int private;
   final void Function(AskCitation citation) onCite;
+
+  /// Goes on from what a question stopped at a limit had found.
+  final VoidCallback onSearchOn;
 
   @override
   Widget build(BuildContext context) {
@@ -219,6 +224,15 @@ class _Answered extends StatelessWidget {
         Wrap(
           spacing: MTSpace.xs,
           children: [
+            if (a.stop != AskStop.none && a.trail != null)
+              TextButton(
+                onPressed: onSearchOn,
+                child: Text(
+                  l.askSearchOn(
+                    mtWesternDigits('${(a.tokens / 1000).ceil().clamp(1, 99)}'),
+                  ),
+                ),
+              ),
             TextButton.icon(
               onPressed: () {
                 unawaited(Clipboard.setData(ClipboardData(text: a.text)));

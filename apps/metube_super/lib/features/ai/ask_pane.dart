@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mt_ai/mt_ai.dart';
+import 'package:mt_media/mt_media.dart' show MTVideoPanel, PlaylistItem;
 import 'package:mt_ui/mt_ui.dart';
 
 import '../settings/settings_sections.dart';
@@ -29,6 +30,36 @@ Widget Function(ScrollController scroll) askTab(
       controller: scroll,
       inSheet: inSheet,
     );
+
+/// "Ask" as a tab beside the audio player on a tablet, after the
+/// transcript and the summary; null where questions are not offered.
+MTVideoPanel? askPanel(
+  ProviderContainer container,
+  BuildContext context,
+  PlaylistItem item,
+  void Function(Duration at) onMoment,
+) {
+  if (!container.read(askOfferedProvider)) return null;
+  return MTVideoPanel(
+    icon: MTIcons.help,
+    label: context.mtl.askTab,
+    builder: (context, _) => Padding(
+      // The transcript's own padding, so the tabs line up.
+      padding: const EdgeInsets.fromLTRB(
+        MTSpace.lg,
+        MTSpace.md,
+        MTSpace.lg,
+        MTSpace.md,
+      ),
+      child: AskPane(
+        clip: item.canonicalUrl,
+        title: item.title,
+        onCite: onMoment,
+        inSheet: false,
+      ),
+    ),
+  );
+}
 
 /// "Ask", the transcript sheet's third tab: a question about the clip,
 /// answered in place from its own text, each citation playing the clip

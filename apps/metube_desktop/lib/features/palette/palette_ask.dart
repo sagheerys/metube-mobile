@@ -142,6 +142,7 @@ class PaletteAsk extends ConsumerWidget {
           answer: a,
           private: private,
           onCite: onCite,
+          onSearchOn: () => unawaited(talk.searchOn()),
         ),
         _ => const SizedBox.shrink(),
       };
@@ -200,12 +201,16 @@ class _Answered extends StatelessWidget {
     required this.answer,
     required this.private,
     required this.onCite,
+    required this.onSearchOn,
   });
 
   final String question;
   final AskAnswer answer;
   final int private;
   final void Function(AskCitation citation) onCite;
+
+  /// Goes on from what a question stopped at a limit had found.
+  final VoidCallback onSearchOn;
 
   @override
   Widget build(BuildContext context) {
@@ -252,6 +257,13 @@ class _Answered extends StatelessWidget {
               ]),
               style: small,
             ),
+            if (a.stop != AskStop.none && a.trail != null)
+              MTLinkButton(
+                label: l.askSearchOn(
+                  westernDigits('${(a.tokens / 1000).ceil().clamp(1, 99)}'),
+                ),
+                onPressed: onSearchOn,
+              ),
             MTLinkButton(
               label: l.aiSummaryCopy,
               icon: MTIcons.copy,

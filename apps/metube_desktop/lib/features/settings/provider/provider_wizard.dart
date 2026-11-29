@@ -72,7 +72,7 @@ class _ProviderWizardState extends ConsumerState<ProviderWizard> {
           ? _address.text.trim().isNotEmpty
           : AiSecret(_key.text).isEmpty == false,
     3 => _draft.report?.passed ?? false,
-    4 => AiTask.values.every((t) => (_draft.models[t] ?? '').isNotEmpty),
+    4 => AiTask.chosenAtSetup.every((t) => (_draft.models[t] ?? '').isNotEmpty),
     _ => true,
   };
 
@@ -146,6 +146,12 @@ class _ProviderWizardState extends ConsumerState<ProviderWizard> {
           : ids.isEmpty
           ? ''
           : report.models.first.id;
+    }
+    // Not chosen in the setup: the template's own model for questions when
+    // it is on offer, otherwise none, and questions follow the summary's.
+    final ask = _draft.template?.models[AiTask.questions];
+    if (ask == null || (ids.isNotEmpty && !ids.contains(ask))) {
+      _draft.models.remove(AiTask.questions);
     }
   }
 

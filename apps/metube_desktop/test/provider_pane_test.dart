@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:metube_desktop/data/ai/provider_data.dart';
@@ -220,6 +221,9 @@ void main() {
     expect(find.text(l.aiCheckStructured), findsOneWidget);
     await tester.tap(find.text(l.aiWizardNext));
     await tester.pumpAndSettle();
+    // Three models are chosen here; questions are not one of them.
+    expect(find.text(l.aiTaskSummary), findsWidgets);
+    expect(find.text(l.aiTaskQuestions), findsNothing);
     await tester.tap(find.text(l.aiWizardNext));
     await tester.pumpAndSettle();
     expect(find.text(l.aiPolicyUnchecked), findsOneWidget);
@@ -232,6 +236,11 @@ void main() {
     expect(find.textContaining('DeepSeek'), findsWidgets);
     expect(find.textContaining('aaaa1111'), findsNothing);
     expect(find.text(l.aiProviderTestNow), findsOneWidget);
+    // The template's model for questions is kept all the same.
+    final saved = ProviderScope.containerOf(
+      tester.element(find.byType(EmberSidebar)),
+    ).read(aiProviderStateProvider).valueOrNull?.settings;
+    expect(saved?.models[AiTask.questions], 'deepseek-flash');
   });
 
   testWidgets('a failed line of the test says it failed, not that it passed', (

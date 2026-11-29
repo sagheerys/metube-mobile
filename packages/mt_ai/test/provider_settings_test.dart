@@ -60,6 +60,22 @@ void main() {
       expect(saved.modelFor(AiTask.tags), 'gemma3:4b');
     });
 
+    test('**the guard**: questions without a model of their own take the '
+        "summary's, not whichever model comes first", () {
+      final two = AiProviderSettings(
+        templateId: 'ollama',
+        address: 'http://192.168.2.87:11434',
+        addedAt: DateTime.utc(2026, 11, 29),
+        models: const {AiTask.tags: 'gemma3:4b', AiTask.summary: 'qwen3:14b'},
+      );
+      expect(two.modelFor(AiTask.questions), 'qwen3:14b');
+      expect(
+        AiTemplates.anthropic.models[AiTask.questions],
+        'claude-sonnet-5-5',
+      );
+      expect(AiTask.chosenAtSetup, isNot(contains(AiTask.questions)));
+    });
+
     test('**the guard**: a private clip is said to stay home before '
         'anything starts only for a provider at a home address', () {
       expect(saved.looksHome, isTrue);

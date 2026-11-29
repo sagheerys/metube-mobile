@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_super/di.dart';
+import 'package:metube_super/features/ai/ask_data.dart';
 import 'package:metube_super/features/ai/card_data.dart';
 import 'package:metube_super/features/settings/settings_state.dart';
 import 'package:metube_super/features/transcripts/clip_chapters.dart';
@@ -218,6 +219,62 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(session.dispose);
   });
+
+  for (final offered in [true, false]) {
+    testWidgets('**the guard**: "Ask" joins the row beside the video '
+        '${offered ? 'once questions are offered' : 'only when offered'}', (
+      tester,
+    ) async {
+      final store = MemoryKeyValueStore();
+      final mutex = PrefsMutex();
+      final session = MTVideoSession(
+        resolver: PlaybackSourceResolver(
+          endpoint: ServerStreamEndpoint.none,
+          fileExists: (_) => true,
+        ),
+        positions: PlaybackPositionStore(store: store, mutex: mutex),
+        prefs: PlaybackPrefs(store: store, mutex: mutex),
+        saveInterval: const Duration(hours: 1),
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            summaryShownForProvider.overrideWithValue((_) => true),
+            askOfferedProvider.overrideWithValue(offered),
+          ],
+          child: MaterialApp(
+            theme: mtTheme(MTVariant.superApp, Brightness.light),
+            locale: const Locale('en'),
+            localizationsDelegates: MTLocalizations.localizationsDelegates,
+            supportedLocales: MTLocalizations.supportedLocales,
+            home: Scaffold(
+              body: TranscriptPanelTabs(
+                url: 'https://videos.example/watch/photos',
+                transcript: const Text('the transcript'),
+                summary: (_) => const Text('the summary'),
+                ask: (_) => const Text('the questions'),
+                chapters: const [
+                  (start: Duration.zero, opening: 'Where your photos live'),
+                  (start: Duration(minutes: 6), opening: 'One disk'),
+                ],
+                session: session,
+                onClose: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.byType(MTPanelTab), findsNWidgets(offered ? 4 : 3));
+      if (offered) {
+        await tester.tap(find.text('Ask'));
+        await tester.pump();
+        expect(find.text('the questions'), findsOneWidget);
+        expect(find.text('the transcript'), findsNothing);
+      }
+      await tester.pumpWidget(const SizedBox());
+      await tester.runAsync(session.dispose);
+    });
+  }
 
   testWidgets('the section and the label hold on every device and text '
       'scale', (tester) async {

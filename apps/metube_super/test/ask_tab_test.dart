@@ -24,7 +24,7 @@ import 'package:metube_super/features/transcripts/transcripts_state.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
-import 'package:mt_media/mt_media.dart' show MTPanelTab;
+import 'package:mt_media/mt_media.dart' show MTPanelTab, MTVideoPanel;
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
@@ -113,6 +113,37 @@ AiHttpResponse _answer() => AiHttpResponse(
       },
     ],
     'usage': {'prompt_tokens': 1500, 'completion_tokens': 120},
+  }),
+);
+
+/// One step of the model's, as DeepSeek sends it: every field there,
+/// the unused ones null.
+AiHttpResponse _step(Map<String, Object?> step) => AiHttpResponse(
+  status: 200,
+  contentType: 'application/json',
+  body: jsonEncode({
+    'id': 'chat-2',
+    'object': 'chat.completion',
+    'model': 'deepseek-flash',
+    'choices': [
+      {
+        'index': 0,
+        'message': {
+          'role': 'assistant',
+          'content': jsonEncode({
+            'action': null,
+            'query': null,
+            'clip': null,
+            'from_sec': null,
+            'to_sec': null,
+            'answer': null,
+            ...step,
+          }),
+        },
+        'finish_reason': 'stop',
+      },
+    ],
+    'usage': {'prompt_tokens': 1200, 'completion_tokens': 60},
   }),
 );
 
@@ -390,6 +421,64 @@ void main() {
     expect(find.byType(AskLibraryScreen), findsOneWidget);
     expect(find.text('Add link'), findsNothing);
   });
+
+  testWidgets('**the guard**: a library question stopped at its limit '
+      'searches on from what it found', (tester) async {
+    await withProvider();
+    await prefs.setInt('ai_ask_steps', 3);
+    final transport = _Replies([
+      _step({'action': 'search', 'query': 'restore'}),
+      _step({'action': 'search', 'query': 'month'}),
+      _step({
+        'action': 'answer',
+        'answer': [
+          {'text': 'Not found yet.', 'evidence': <int>[]},
+        ],
+      }),
+      _answer(),
+    ]);
+    final c = container(transport);
+    await tester.pumpWidget(
+      host(c, const AskLibraryScreen(question: 'How often to restore?')),
+    );
+    await settle(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Ask'));
+    await settle(tester);
+    expect(find.text('Not found yet.'), findsOneWidget);
+    await tester.tap(find.textContaining('Search on'));
+    await settle(tester);
+    expect(transport.sent, hasLength(4));
+    expect(
+      find.text('He restores a random folder once a month.'),
+      findsOneWidget,
+    );
+    expect(find.text('Not found yet.'), findsNothing);
+  });
+
+  for (final offered in [true, false]) {
+    testWidgets('**the guard**: beside the audio player on a tablet, "Ask" '
+        'is a tab ${offered ? 'once offered' : 'only when offered'}', (
+      tester,
+    ) async {
+      final c = container(
+        _Replies([]),
+        more: [askOfferedProvider.overrideWithValue(offered)],
+      );
+      MTVideoPanel? panel;
+      await tester.pumpWidget(
+        host(
+          c,
+          Builder(
+            builder: (context) {
+              panel = askPanel(c, context, toPlaylistItem(_item), (_) {});
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      expect(panel?.label, offered ? 'Ask' : null);
+    });
+  }
 
   testWidgets('with no words searched, there is no line to ask', (
     tester,

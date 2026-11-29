@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_media/mt_media.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../ai/ask_pane.dart';
 import '../ai/translate_bar.dart';
 import '../ai/summary_tab.dart';
 import '../reading/reading_parts.dart';
@@ -14,7 +15,8 @@ import 'transcript_panel_tabs.dart';
 import 'transcript_sheet.dart';
 
 /// The transcript as a panel beside a full-screen video, for the items
-/// that have one, with the summary and the chapters as tabs beside it.
+/// that have one, with the summary, "Ask" and the chapters as tabs
+/// beside it.
 MTVideoPanel? Function(PlaylistItem item) transcriptPanels(
   BuildContext context,
   MTVideoSession session,
@@ -30,6 +32,12 @@ MTVideoPanel? Function(PlaylistItem item) transcriptPanels(
     );
     final summary = summaryTab(
       summaryClipOf(item),
+      session.seek,
+      inSheet: false,
+    );
+    final ask = askTab(
+      item.canonicalUrl,
+      item.title,
       session.seek,
       inSheet: false,
     );
@@ -50,6 +58,7 @@ MTVideoPanel? Function(PlaylistItem item) transcriptPanels(
               onMoment: session.seek,
               onClose: close,
               summary: withSummary ? summary : null,
+              ask: withSummary ? ask : null,
               onRead: (shown) => openReading(
                 context,
                 title: item.title,
@@ -73,6 +82,7 @@ MTVideoPanel? Function(PlaylistItem item) transcriptPanels(
           url: item.canonicalUrl,
           transcript: transcript(),
           summary: summary,
+          ask: ask,
           chapters: chapters,
           session: session,
           onClose: close,
@@ -125,6 +135,7 @@ List<MTVideoPanel> Function(PlaylistItem item) audioTranscriptPanels(
           ),
         ),
       ?summaryPanel(container, context, item, handler.seek),
+      ?askPanel(container, context, item, handler.seek),
     ];
   };
 }

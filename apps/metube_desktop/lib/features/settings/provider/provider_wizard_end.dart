@@ -30,7 +30,7 @@ class ModelsStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final task in AiTask.values) ...[
+        for (final task in AiTask.chosenAtSetup) ...[
           const SizedBox(height: MTSpace.sm),
           Text(taskName(l, task), style: text.labelLarge),
           Text(cost(task), style: text.labelSmall?.copyWith(color: p.ink3)),

@@ -64,43 +64,44 @@ final class _Script implements AiTransport {
   }
 }
 
-AiHttpResponse _answer() => AiHttpResponse(
-  status: 200,
-  contentType: 'application/json',
-  body: jsonEncode({
-    'id': 'chat-1',
-    'object': 'chat.completion',
-    'model': 'deepseek-flash',
-    'choices': [
-      {
-        'index': 0,
-        'message': {
-          'role': 'assistant',
-          'content': jsonEncode({
-            'action': 'answer',
-            'query': null,
-            'clip': null,
-            'from_sec': null,
-            'to_sec': null,
-            'answer': [
-              {
-                'text': 'Every night, to a second box.',
-                'evidence': [1],
-              },
-            ],
-          }),
-        },
-        'finish_reason': 'stop',
-      },
-    ],
-    'usage': {'prompt_tokens': 1800, 'completion_tokens': 90},
-  }),
-);
+AiHttpResponse _answer({String text = 'Every night, to a second box.'}) =>
+    AiHttpResponse(
+      status: 200,
+      contentType: 'application/json',
+      body: jsonEncode({
+        'id': 'chat-1',
+        'object': 'chat.completion',
+        'model': 'deepseek-flash',
+        'choices': [
+          {
+            'index': 0,
+            'message': {
+              'role': 'assistant',
+              'content': jsonEncode({
+                'action': 'answer',
+                'query': null,
+                'clip': null,
+                'from_sec': null,
+                'to_sec': null,
+                'answer': [
+                  {
+                    'text': text,
+                    'evidence': [1],
+                  },
+                ],
+              }),
+            },
+            'finish_reason': 'stop',
+          },
+        ],
+        'usage': {'prompt_tokens': 1800, 'completion_tokens': 90},
+      }),
+    );
 
 void main() {
   late _Script script;
 
-  ShellHarness harness({String? model}) {
+  ShellHarness harness({String? model, AskLimits limits = const AskLimits()}) {
     final e = AiTemplates.deepSeek.endpoint();
     return ShellHarness(
       library: _library,
@@ -116,6 +117,7 @@ void main() {
             ),
             model: 'deepseek-flash',
             source: _Library(),
+            limits: limits,
           ),
         ),
       ],
@@ -179,6 +181,27 @@ void main() {
     expect(find.byType(PaletteAsk), findsNothing);
     expect(h.player.played.single.canonicalUrl, _pools);
     expect(h.player.sought, const Duration(seconds: 40));
+  });
+
+  testWidgets('**the guard**: a library question stopped at its limit '
+      'searches on from what it found', (tester) async {
+    script = _Script([_answer(text: 'Not found yet.'), _answer()]);
+    ShellHarness.useWindow(tester, const Size(1440, 900));
+    await tester.pumpWidget(
+      harness(model: 'deepseek-flash', limits: const AskLimits(steps: 1)).app(),
+    );
+    await tester.pumpAndSettle();
+    await ctrlK(tester);
+    await tester.enterText(find.byType(TextField).last, '? how often');
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await settle(tester);
+    expect(find.text('Not found yet.'), findsOneWidget);
+    await tester.tap(find.textContaining('Search on'));
+    await settle(tester);
+    expect(script.sent, 2);
+    expect(find.text('Every night, to a second box.'), findsOneWidget);
+    expect(find.text('Not found yet.'), findsNothing);
   });
 
   testWidgets('**the guard**: Ctrl+Enter asks the words as they are', (

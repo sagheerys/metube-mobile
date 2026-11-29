@@ -205,6 +205,9 @@ void main() {
     await tapShown(tester, find.text(l.aiWizardTestButton));
     expect(find.text(l.aiCheckStructured), findsOneWidget);
     await tapShown(tester, find.text(l.aiWizardNext));
+    // Three models are chosen here; questions are not one of them.
+    expect(find.text(l.aiTaskSummary), findsWidgets);
+    expect(find.text(l.aiTaskQuestions), findsNothing);
     await tapShown(tester, find.text(l.aiWizardNext));
     await tapShown(tester, find.text(l.aiWizardAgree));
     expect(
@@ -213,6 +216,11 @@ void main() {
     );
     expect(find.textContaining('aaaa1111'), findsNothing);
     expect(find.text(l.aiProviderRowTest), findsOneWidget);
+    // The template's model for questions is kept all the same.
+    final settings = ProviderScope.containerOf(
+      tester.element(find.byType(ProviderScreen)),
+    ).read(aiProviderStateProvider).valueOrNull?.settings;
+    expect(settings?.models[AiTask.questions], 'deepseek-flash');
   });
 
   testWidgets('a failed line of the test says it failed', (tester) async {

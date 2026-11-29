@@ -180,7 +180,11 @@ void main() {
     );
     expect(a.stop, AskStop.none);
     expect(a.tokens, 3 * 1020);
-    expect((await ledger.sent()).map((s) => s.task), ['questions', 'questions', 'questions']);
+    expect((await ledger.sent()).map((s) => s.task), [
+      'questions',
+      'questions',
+      'questions',
+    ]);
     // What the clips say goes in as data, numbered for citing.
     final last = userOf(m.transport.sent.last);
     expect(last, contains('<excerpts>'));

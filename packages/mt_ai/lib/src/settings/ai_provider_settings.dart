@@ -102,9 +102,12 @@ final class AiProviderSettings {
     }
   }
 
-  /// The model for [task], or the one any task has when it has none.
+  /// The model for [task]; for questions with none, the summary's; else
+  /// the one any task has.
   String? modelFor(AiTask task) =>
-      models[task] ?? (models.isEmpty ? null : models.values.first);
+      models[task] ??
+      (task == AiTask.questions ? models[AiTask.summary] : null) ??
+      (models.isEmpty ? null : models.values.first);
 
   AiProviderSettings copyWith({
     bool? localOnly,

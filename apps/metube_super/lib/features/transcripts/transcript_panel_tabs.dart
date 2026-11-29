@@ -3,12 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_media/mt_media.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../ai/ask_data.dart';
 import '../ai/card_data.dart';
 
-enum _Tab { transcript, summary, chapters }
+enum _Tab { transcript, summary, ask, chapters }
 
-/// The transcript beside a full-screen video, with the clip's summary and
-/// its chapters as tabs: the chapter playing lit as playback moves, and a
+/// The transcript beside a full-screen video, with the clip's summary,
+/// "Ask" and its chapters as tabs: the chapter playing lit as playback moves, and a
 /// tap plays from there without leaving the picture.
 class TranscriptPanelTabs extends ConsumerStatefulWidget {
   const TranscriptPanelTabs({
@@ -16,6 +17,7 @@ class TranscriptPanelTabs extends ConsumerStatefulWidget {
     required this.url,
     required this.transcript,
     required this.summary,
+    this.ask,
     required this.chapters,
     required this.session,
     required this.onClose,
@@ -28,6 +30,9 @@ class TranscriptPanelTabs extends ConsumerStatefulWidget {
 
   /// The summary, shown as a tab once it applies to the clip.
   final Widget Function(ScrollController scroll) summary;
+
+  /// Questions about the clip, a tab once they are offered; null hides it.
+  final Widget Function(ScrollController scroll)? ask;
   final List<MTChapter> chapters;
   final MTVideoSession session;
   final VoidCallback onClose;
@@ -40,10 +45,12 @@ class TranscriptPanelTabs extends ConsumerStatefulWidget {
 class _TranscriptPanelTabsState extends ConsumerState<TranscriptPanelTabs> {
   _Tab _tab = _Tab.transcript;
   final _summaryScroll = ScrollController();
+  final _askScroll = ScrollController();
 
   @override
   void dispose() {
     _summaryScroll.dispose();
+    _askScroll.dispose();
     super.dispose();
   }
 
@@ -51,7 +58,12 @@ class _TranscriptPanelTabsState extends ConsumerState<TranscriptPanelTabs> {
   Widget build(BuildContext context) {
     final l10n = context.mtl;
     final withSummary = ref.watch(summaryShownProvider(widget.url));
-    final tab = !withSummary && _tab == _Tab.summary ? _Tab.transcript : _tab;
+    final withAsk = widget.ask != null && ref.watch(askOfferedProvider);
+    final tab = switch (_tab) {
+      _Tab.summary when !withSummary => _Tab.transcript,
+      _Tab.ask when !withAsk => _Tab.transcript,
+      final chosen => chosen,
+    };
     MTPanelTab chip(_Tab of, MTIconData icon, String label) => MTPanelTab(
       icon: icon,
       label: label,
@@ -78,6 +90,7 @@ class _TranscriptPanelTabsState extends ConsumerState<TranscriptPanelTabs> {
                     chip(_Tab.transcript, MTIcons.transcript, l10n.transcript),
                     if (withSummary)
                       chip(_Tab.summary, MTIcons.summary, l10n.aiSummary),
+                    if (withAsk) chip(_Tab.ask, MTIcons.help, l10n.askTab),
                     chip(
                       _Tab.chapters,
                       MTIcons.list,
@@ -105,6 +118,10 @@ class _TranscriptPanelTabsState extends ConsumerState<TranscriptPanelTabs> {
             _Tab.summary => Padding(
               padding: const EdgeInsets.all(MTSpace.lg),
               child: widget.summary(_summaryScroll),
+            ),
+            _Tab.ask => Padding(
+              padding: const EdgeInsets.all(MTSpace.lg),
+              child: widget.ask!(_askScroll),
             ),
             _Tab.chapters => SingleChildScrollView(
               padding: const EdgeInsets.all(MTSpace.lg),
