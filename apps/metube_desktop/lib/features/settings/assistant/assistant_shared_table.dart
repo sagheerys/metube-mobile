@@ -36,7 +36,16 @@ class SharedTable extends StatelessWidget {
       ),
       (
         l.desktopSharedCardFirstChange,
-        s == null ? '' : range(s.firstChangeMs, sec),
+        // When most never change scene, that is what they share: one
+        // clip's second would read as the rule.
+        s == null
+            ? ''
+            : s.noChange * 2 > s.studied
+            ? mtMetaLine([
+                l.desktopSharedCardNoChange,
+                inMost(s.noChange, s.studied),
+              ])
+            : range(s.firstChangeMs, sec),
         [
           for (final c in numbers)
             c == null
@@ -108,7 +117,7 @@ class SharedTable extends StatelessWidget {
     );
     Widget cell(String value, TextStyle? style) => Padding(
       padding: const EdgeInsetsDirectional.only(
-        end: MTSpace.md,
+        end: MTSpace.sm,
         top: MTSpace.xxs,
         bottom: MTSpace.xxs,
       ),
@@ -177,33 +186,52 @@ class SharedSwatches extends StatelessWidget {
     final l = context.mtl;
     final p = MTThemeX.of(context).palette;
     final text = Theme.of(context).textTheme;
+    Widget swatch(SharedColour c) => Container(
+      width: MTSpace.md,
+      height: MTSpace.md,
+      decoration: BoxDecoration(
+        // The clips' own colour, measured: not one of the app's.
+        color: Color(0xFF000000 | c.rgb),
+        borderRadius: BorderRadius.circular(MTRadius.badge),
+        border: Border.all(color: p.line),
+      ),
+    );
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: MTSpace.md),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final c in colours) ...[
-            Container(
-              width: MTSpace.md,
-              height: MTSpace.md,
-              decoration: BoxDecoration(
-                // The clips' own colour, measured: not one of the app's.
-                color: Color(0xFF000000 | c.rgb),
-                borderRadius: BorderRadius.circular(MTRadius.badge),
-                border: Border.all(color: p.line),
-              ),
+      // With their counts the colours stand one under another: side by
+      // side they widened the shared column until the last clip's column
+      // left the dialog.
+      child: of > 0
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final c in colours)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 1),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        swatch(c),
+                        const SizedBox(width: MTSpace.xxs),
+                        Text(
+                          l.desktopSharedCardInMost(c.clips, of),
+                          style: text.labelSmall?.copyWith(color: p.ink3),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            )
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final c in colours) ...[
+                  swatch(c),
+                  const SizedBox(width: MTSpace.xs),
+                ],
+              ],
             ),
-            if (of > 0) ...[
-              const SizedBox(width: MTSpace.xxs),
-              Text(
-                l.desktopSharedCardInMost(c.clips, of),
-                style: text.labelSmall?.copyWith(color: p.ink3),
-              ),
-            ],
-            const SizedBox(width: MTSpace.xs),
-          ],
-        ],
-      ),
     );
   }
 }

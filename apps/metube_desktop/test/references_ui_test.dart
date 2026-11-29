@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_desktop/features/settings/assistant/assistant_references.dart';
 import 'package:metube_desktop/features/settings/assistant/assistant_shared_card.dart';
+import 'package:metube_desktop/features/settings/assistant/assistant_shared_table.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_media/library.dart';
 import 'package:mt_ui/mt_ui.dart';
@@ -128,6 +129,50 @@ void main() {
       contains(': 3.'),
     );
     expect(find.textContaining('does not judge quality'), findsOneWidget);
+  });
+
+  testWidgets('**the guard**: the shared colours stand one under another, '
+      'so their counts do not widen the shared column', (tester) async {
+    await tester.pumpWidget(dialog());
+    final shared = find.byWidgetPredicate(
+      (w) => w is SharedSwatches && w.of > 0,
+    );
+    expect(shared, findsOneWidget);
+    expect(
+      find.descendant(of: shared, matching: find.byType(Column)),
+      findsOneWidget,
+    );
+    // Each clip's own colours stay side by side: they carry no count.
+    final own = find.byWidgetPredicate((w) => w is SharedSwatches && w.of == 0);
+    expect(
+      find.descendant(of: own.first, matching: find.byType(Column)),
+      findsNothing,
+    );
+  });
+
+  testWidgets('when most clips never change scene, that is what they share', (
+    tester,
+  ) async {
+    StyleCard still() =>
+        const StyleCard(lengthMs: 30000, changes: [], bursts: []);
+    await tester.pumpWidget(
+      _host(
+        SharedCardDialog(
+          references: StyleReferences(
+            tag: 'Reels',
+            clips: [_id(1), _id(2), _id(3)],
+            askedAt: DateTime.utc(2026, 11, 28, 10),
+          ),
+          cards: [_card(3000, 4600, 0x1E1A17), still(), still()],
+          titles: const ['a', 'b', 'c'],
+        ),
+      ),
+    );
+    final shared = tester
+        .widgetList<Text>(find.textContaining('in 2 of 3'))
+        .map((t) => t.data!.replaceAll(RegExp(r'[\u2066-\u2069]'), ''));
+    expect(shared, contains('none · in 2 of 3'));
+    expect(find.text('4.6 s'), findsOneWidget);
   });
 
   testWidgets('the shared card fits every window, text size and language', (

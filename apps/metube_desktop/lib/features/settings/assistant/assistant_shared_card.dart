@@ -61,7 +61,9 @@ class SharedCardDialog extends StatelessWidget {
     return AlertDialog(
       title: Text(l.desktopSharedCardTitle),
       content: SizedBox(
-        width: EmberShellSize.wideDialog * 0.75,
+        // A table of up to seven columns: as wide as the window lets it,
+        // where the other dialogs keep to reading width.
+        width: EmberShellSize.wideDialog * 1.25,
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,18 +86,20 @@ class SharedCardDialog extends StatelessWidget {
                 scrollDirection: Axis.horizontal,
                 child: SharedTable(numbers: numbers, shared: shared),
               ),
-              const SizedBox(height: MTSpace.md),
-              for (final (i, title) in titles.indexed)
-                _Numbered(number: i + 1, title: title),
-              const SizedBox(height: MTSpace.sm),
-              Text(l.desktopSharedCardNote, style: small),
+              // Right under the table, which it explains: below the names
+              // it fell out of sight in a small window.
               if (waiting.isNotEmpty) ...[
-                const SizedBox(height: MTSpace.xxs),
+                const SizedBox(height: MTSpace.xs),
                 Text(
                   l.desktopSharedCardNotReady(mtMetaLine(waiting)),
                   style: small,
                 ),
               ],
+              const SizedBox(height: MTSpace.md),
+              for (final (i, title) in titles.indexed)
+                _Numbered(number: i + 1, title: title),
+              const SizedBox(height: MTSpace.sm),
+              Text(l.desktopSharedCardNote, style: small),
             ],
           ),
         ),
