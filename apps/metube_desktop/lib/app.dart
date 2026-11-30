@@ -10,6 +10,7 @@ import 'identity.dart';
 import 'features/channels/channel_page.dart';
 import 'features/channels/channels_page.dart';
 import 'features/clip/clip_page.dart';
+import 'features/course/course_page.dart';
 import 'features/reading/reading_room.dart';
 import 'features/library/library_page.dart';
 import 'features/lists/lists_page.dart';
@@ -72,6 +73,7 @@ class _EmberAppState extends ConsumerState<EmberApp> {
             ? const ChannelsPage()
             : ChannelPage(key: ValueKey(id), id: id),
         stats: (_) => const StatsPage(),
+        course: (id) => CoursePage(key: ValueKey(id), id: id ?? ''),
         settings: (pane) => SettingsPlace(
           pane:
               EmberSettingsPane.values.asNameMap()[pane] ??

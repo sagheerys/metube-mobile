@@ -18,6 +18,7 @@ import '../../data/ai/batch_plan.dart' show BatchWhere;
 import '../../data/library_data.dart';
 import '../ai/batch/batch_button.dart';
 import '../ai/batch/batch_line.dart';
+import '../course/course_button.dart';
 
 /// One saved list: its actions, then its clips in its order, which a drag
 /// by the grip changes. A click plays the list from that clip.
@@ -250,6 +251,11 @@ class _Header extends ConsumerWidget {
                 ),
               if (clips.isNotEmpty)
                 BatchButton(where: where, clips: clips, pill: true),
+              CourseButton(
+                source: (listId: list.id, folder: null),
+                urls: [for (final c in clips) c.canonicalUrl],
+                pill: true,
+              ),
               EmberPill(
                 label: l.delete,
                 icon: MTIcons.trash,

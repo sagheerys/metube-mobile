@@ -15,6 +15,7 @@ import '../clip/clip_state.dart';
 import '../setup/setup_dialog.dart';
 import '../ai/batch/batch_button.dart';
 import '../ai/batch/batch_line.dart';
+import '../course/course_button.dart';
 import '../../data/ai/batch_plan.dart' show BatchWhere;
 import 'library_chips.dart';
 import 'library_heading.dart';
@@ -98,9 +99,22 @@ class LibraryPage extends ConsumerWidget {
                   onSort: (s) => unawaited(
                     ref.read(libraryViewProvider.notifier).setSort(s),
                   ),
-                  ai: scope == LibraryScope.all
+                  ai: scope != LibraryScope.all
+                      ? null
+                      : folder == null
                       ? BatchButton(where: where, clips: batchClips)
-                      : null,
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CourseButton(
+                              source: (listId: null, folder: folder),
+                              urls: [
+                                for (final c in batchClips) c.canonicalUrl,
+                              ],
+                            ),
+                            BatchButton(where: where, clips: batchClips),
+                          ],
+                        ),
                 ),
               ),
             ),

@@ -76,6 +76,9 @@ abstract final class EmberRoutes {
   /// One saved list's page, by its id.
   static String playlist(String id) => '$playlists/${Uri.encodeComponent(id)}';
 
+  /// A course summary of a saved list or of a folder, by [courseIdOf].
+  static String course(String id) => '/course/${Uri.encodeComponent(id)}';
+
   /// One followed channel's page, by the server's id for it.
   static String channel(String id) => '$channels/${Uri.encodeComponent(id)}';
 }
@@ -138,6 +141,8 @@ Widget _pendingChannels(String? id) => PendingPlace('channels', argument: id);
 
 Widget _pendingStats(String? _) => const PendingPlace('stats');
 
+Widget _pendingCourse(String? id) => PendingPlace('course', argument: id);
+
 Widget _pendingSettings(String? pane) =>
     PendingPlace('settings', argument: pane);
 
@@ -153,6 +158,7 @@ GoRouter buildEmberRouter({
   EmberPlaceBuilder channels = _pendingChannels,
   EmberPlaceBuilder settings = _pendingSettings,
   EmberPlaceBuilder stats = _pendingStats,
+  EmberPlaceBuilder course = _pendingCourse,
 }) => GoRouter(
   initialLocation: initialLocation,
   // An address that names no place (an old link, a typo in a protocol
@@ -208,6 +214,13 @@ GoRouter buildEmberRouter({
           ),
         ),
         GoRoute(path: EmberRoutes.stats, builder: (_, _) => stats(null)),
+        GoRoute(
+          path: '/course/:id',
+          pageBuilder: (_, state) => _ownPage(
+            'course ${state.pathParameters['id']}',
+            course(state.pathParameters['id']),
+          ),
+        ),
         // **One page for every section**, under one key: moving between
         // sections updates the page in place, so the list of sections
         // stays still and only the open section changes (with its own

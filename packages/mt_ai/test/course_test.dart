@@ -92,6 +92,16 @@ void main() {
     expect(guide.staleFor(_lessons.take(1).toList()), isTrue);
   });
 
+  test('**the guard**: every guide kind is one the store keeps', () {
+    for (final t in CourseTemplate.values) {
+      expect(
+        () => ArtifactId(t.kind, courseKey(listId: 'l1'), 'en'),
+        returnsNormally,
+      );
+      expect(CourseTemplate.ofKind(t.kind), t);
+    }
+  });
+
   test('a guide survives the store as it was written', () {
     const guide = CourseGuide(
       sections: [

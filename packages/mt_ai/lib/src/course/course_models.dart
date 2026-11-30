@@ -75,9 +75,9 @@ String courseKey({String? listId, String? folder}) =>
 
 /// The guides written for a course from its lessons' summaries.
 enum CourseTemplate {
-  studyGuide('course_study'),
-  faq('course_faq'),
-  brief('course_brief');
+  studyGuide('coursestudy'),
+  faq('coursefaq'),
+  brief('coursebrief');
 
   const CourseTemplate(this.kind);
 

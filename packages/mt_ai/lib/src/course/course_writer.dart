@@ -38,13 +38,10 @@ final class CourseWriter {
   static const _maxSections = 16;
 
   /// The guide's cost, before it is asked for.
-  CourseEstimate estimate(CourseTemplate template, List<CourseLesson> lessons) {
-    final system = courseInstructions(template, language: language);
-    return (
-      input: estimateTokens(system) + estimateTokens(courseContent(lessons)),
-      output: _outputTokens,
-    );
-  }
+  CourseEstimate estimate(
+    CourseTemplate template,
+    List<CourseLesson> lessons,
+  ) => estimateCourse(template, lessons, language: language);
 
   /// Writes [template] from the summarised [lessons], with their refs for
   /// the provider's privacy check.
@@ -158,6 +155,19 @@ final class CourseWriter {
     }
   }
 }
+
+/// What writing [template] from [lessons] is expected to take, said on
+/// the page before anything is sent.
+CourseEstimate estimateCourse(
+  CourseTemplate template,
+  List<CourseLesson> lessons, {
+  required String language,
+}) => (
+  input:
+      estimateTokens(courseInstructions(template, language: language)) +
+      estimateTokens(courseContent(lessons)),
+  output: CourseWriter._outputTokens,
+);
 
 /// What each guide asks for, before the shared rules.
 String _ask(CourseTemplate template) => switch (template) {

@@ -1,3 +1,5 @@
+import '../ai/course_row.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -156,6 +158,10 @@ class _Actions extends ConsumerWidget {
                 icon: const MTIcon(MTIcons.headphones, size: 19),
               ),
             ],
+          ),
+          CourseRow(
+            listId: playlist.id,
+            urls: [for (final i in view.items) i.canonicalUrl],
           ),
         ],
       ),

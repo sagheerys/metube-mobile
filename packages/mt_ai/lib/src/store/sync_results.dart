@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:mt_core/mt_core.dart';
 
 import '../card/clip_card.dart';
+import '../course/course_models.dart';
 import 'artifact_store.dart';
 
 /// **What a model made, in the sync folder**: a summary made on the
@@ -25,8 +26,12 @@ class SyncResults {
   final String myId;
   final ArtifactStore local;
 
-  /// The kinds that travel: summaries, the one result both apps show.
-  static const kinds = [ClipCard.kind];
+  /// The kinds that travel: summaries, and the course guides written from
+  /// them, the results both apps show.
+  static final kinds = [
+    ClipCard.kind,
+    for (final t in CourseTemplate.values) t.kind,
+  ];
 
   /// [id]'s name among the deletions synced, beside the transcripts' own
   /// file names; the kind before it keeps the two apart.

@@ -2836,6 +2836,196 @@ class MTLocalizationsEn extends MTLocalizations {
       'Couldn\'t load this playlist. Check the URL and your connection.';
 
   @override
+  String courseAboutHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'about $count hours',
+      one: 'about an hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String courseAboutMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'about $count minutes',
+      one: 'about a minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String courseBackFolder(String name) {
+    return 'Folder: $name';
+  }
+
+  @override
+  String courseBackList(String name) {
+    return 'Playlist: $name';
+  }
+
+  @override
+  String get courseBrief => 'Brief';
+
+  @override
+  String get courseBriefNotYet => 'The brief is not written yet';
+
+  @override
+  String courseCite(String lesson, String at) {
+    return 'Lesson $lesson · $at';
+  }
+
+  @override
+  String courseCostWith(String thousands, String model) {
+    return 'About $thousands thousand tokens with $model.';
+  }
+
+  @override
+  String get courseFaq => 'FAQ';
+
+  @override
+  String get courseFaqNotYet => 'The FAQ is not written yet';
+
+  @override
+  String courseFromSummaries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'from the summaries of $count lessons',
+      one: 'from the summary of 1 lesson',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courseIndex => 'Index';
+
+  @override
+  String get courseIndexNoteComputer =>
+      'The index is put together from the lessons\' summaries on this computer: nothing is sent, and it costs nothing.';
+
+  @override
+  String get courseIndexNotePhone =>
+      'The index is put together from the lessons\' summaries on this phone: nothing is sent, and it costs nothing.';
+
+  @override
+  String courseLessons(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lessons',
+      one: '1 lesson',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String courseMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count lessons have no summary, so they are left out of the index and the guides.',
+      one: '1 lesson has no summary, so it is left out of the index and the guides.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courseMissingWhere =>
+      'They are summarised on the computer, or each one from its own page.';
+
+  @override
+  String get courseNeedsProvider =>
+      'Writing a guide needs a provider. Set one up on the provider page.';
+
+  @override
+  String get courseNoSummary => 'No summary';
+
+  @override
+  String get courseNoneBody =>
+      'A course summary is built from its lessons\' summaries. Summarise the lessons first; the index then gathers itself, at no cost.';
+
+  @override
+  String get courseNoneTitle => 'No summaries for these lessons yet';
+
+  @override
+  String coursePrivateLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count private lessons are left out of what is sent.',
+      one: '1 private lesson is left out of what is sent.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courseRewrite => 'Write again';
+
+  @override
+  String courseRowHint(String summarised, String total) {
+    return '$summarised of $total lessons have a summary';
+  }
+
+  @override
+  String get courseStale =>
+      'A lesson was added or summarised after this was written.';
+
+  @override
+  String get courseStudyGuide => 'Study guide';
+
+  @override
+  String get courseStudyNotYet => 'The study guide is not written yet';
+
+  @override
+  String get courseSummariseAll => 'Summarise the lessons';
+
+  @override
+  String get courseSummariseOne => 'Summarise';
+
+  @override
+  String get courseSummariseThem => 'Summarise them';
+
+  @override
+  String courseSummarisedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count have a summary',
+      one: '1 has a summary',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courseTitle => 'Course summary';
+
+  @override
+  String get courseUpdate => 'Update';
+
+  @override
+  String get courseWrite => 'Write it';
+
+  @override
+  String get courseWriting => 'Writing… it takes a few seconds.';
+
+  @override
+  String courseWrittenFrom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Written from the summaries of $count lessons; no lesson\'s text is sent.',
+      one: 'Written from the summary of 1 lesson; no lesson\'s text is sent.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get create => 'Create';
 
   @override

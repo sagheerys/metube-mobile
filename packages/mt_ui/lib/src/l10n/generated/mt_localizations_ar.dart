@@ -2946,6 +2946,214 @@ class MTLocalizationsAr extends MTLocalizations {
       'تعذّر فتح هذه القائمة. تحقّق من الرابط ومن اتصالك.';
 
   @override
+  String courseAboutHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'نحو $count ساعة',
+      few: 'نحو $count ساعات',
+      two: 'نحو ساعتين',
+      one: 'نحو ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String courseAboutMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'نحو $count دقيقة',
+      few: 'نحو $count دقائق',
+      two: 'نحو دقيقتين',
+      one: 'نحو دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String courseBackFolder(String name) {
+    return 'المجلد: $name';
+  }
+
+  @override
+  String courseBackList(String name) {
+    return 'القائمة: $name';
+  }
+
+  @override
+  String get courseBrief => 'موجز';
+
+  @override
+  String get courseBriefNotYet => 'الموجز لم يُكتب بعد';
+
+  @override
+  String courseCite(String lesson, String at) {
+    return 'الدرس $lesson · $at';
+  }
+
+  @override
+  String courseCostWith(String thousands, String model) {
+    return 'نحو $thousands ألف توكن بنموذج $model.';
+  }
+
+  @override
+  String get courseFaq => 'أسئلة شائعة';
+
+  @override
+  String get courseFaqNotYet => 'الأسئلة الشائعة لم تُكتب بعد';
+
+  @override
+  String courseFromSummaries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'من ملخصات $count درس',
+      many: 'من ملخصات $count درساً',
+      few: 'من ملخصات $count دروس',
+      two: 'من ملخصَي درسين',
+      one: 'من ملخص درس واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courseIndex => 'الفهرس';
+
+  @override
+  String get courseIndexNoteComputer =>
+      'الفهرس مجموع من ملخصات الدروس على هذا الكمبيوتر: لا يُرسل شيء، ولا كلفة.';
+
+  @override
+  String get courseIndexNotePhone =>
+      'الفهرس مجموع من ملخصات الدروس على هذا الجوال: لا يُرسل شيء، ولا كلفة.';
+
+  @override
+  String courseLessons(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count درس',
+      many: '$count درساً',
+      few: '$count دروس',
+      two: 'درسان',
+      one: 'درس واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String courseMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count درس بلا ملخص، فلا تدخل الفهرس ولا الأدلة.',
+      many: '$count درساً بلا ملخص، فلا تدخل الفهرس ولا الأدلة.',
+      few: '$count دروس بلا ملخص، فلا تدخل الفهرس ولا الأدلة.',
+      two: 'درسان بلا ملخص، فلا يدخلان الفهرس ولا الأدلة.',
+      one: 'درس بلا ملخص، فلا يدخل الفهرس ولا الأدلة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courseMissingWhere => 'تُلخَّص من الكمبيوتر، أو كل درس من صفحته.';
+
+  @override
+  String get courseNeedsProvider =>
+      'كتابة الدليل تحتاج مزوّداً. أعدّه من صفحة المزوّد.';
+
+  @override
+  String get courseNoSummary => 'بلا ملخص';
+
+  @override
+  String get courseNoneBody =>
+      'ملخص الدورة يُبنى من ملخصات دروسها. لخّص الدروس أولاً، ثم يُجمع الفهرس وحده بلا كلفة.';
+
+  @override
+  String get courseNoneTitle => 'لا ملخصات لهذه الدروس بعد';
+
+  @override
+  String coursePrivateLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count درس خاص لا يُرسل منها شيء.',
+      many: '$count درساً خاصاً لا يُرسل منها شيء.',
+      few: '$count دروس خاصة لا يُرسل منها شيء.',
+      two: 'درسان خاصان لا يُرسل منهما شيء.',
+      one: 'درس خاص لا يُرسل منه شيء.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courseRewrite => 'أعد الكتابة';
+
+  @override
+  String courseRowHint(String summarised, String total) {
+    return 'لها ملخص: $summarised من $total';
+  }
+
+  @override
+  String get courseStale => 'أُضيف درس أو لُخّص بعد كتابة هذا.';
+
+  @override
+  String get courseStudyGuide => 'دليل مذاكرة';
+
+  @override
+  String get courseStudyNotYet => 'دليل المذاكرة لم يُكتب بعد';
+
+  @override
+  String get courseSummariseAll => 'لخّص الدروس';
+
+  @override
+  String get courseSummariseOne => 'لخّصه';
+
+  @override
+  String get courseSummariseThem => 'لخّصها';
+
+  @override
+  String courseSummarisedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count لها ملخص',
+      many: '$count لها ملخص',
+      few: '$count لها ملخص',
+      two: 'اثنان لهما ملخص',
+      one: 'واحد له ملخص',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courseTitle => 'ملخص الدورة';
+
+  @override
+  String get courseUpdate => 'حدّث';
+
+  @override
+  String get courseWrite => 'اكتب';
+
+  @override
+  String get courseWriting => 'يكتب… يأخذ ثوانيَ قليلة.';
+
+  @override
+  String courseWrittenFrom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يُكتب من ملخصات $count درس، ولا يُرسل نص أي درس.',
+      many: 'يُكتب من ملخصات $count درساً، ولا يُرسل نص أي درس.',
+      few: 'يُكتب من ملخصات $count دروس، ولا يُرسل نص أي درس.',
+      two: 'يُكتب من ملخصَي درسين، ولا يُرسل نص أي درس.',
+      one: 'يُكتب من ملخص درس واحد، ولا يُرسل نص أي درس.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get create => 'إنشاء';
 
   @override

@@ -4400,6 +4400,222 @@ abstract class MTLocalizations {
   /// **'Couldn\'t load this playlist. Check the URL and your connection.'**
   String get couldNotLoadPlaylist;
 
+  /// No description provided for @courseAboutHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{about an hour} other{about {count} hours}}'**
+  String courseAboutHours(int count);
+
+  /// No description provided for @courseAboutMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{about a minute} other{about {count} minutes}}'**
+  String courseAboutMinutes(int count);
+
+  /// No description provided for @courseBackFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder: {name}'**
+  String courseBackFolder(String name);
+
+  /// No description provided for @courseBackList.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist: {name}'**
+  String courseBackList(String name);
+
+  /// No description provided for @courseBrief.
+  ///
+  /// In en, this message translates to:
+  /// **'Brief'**
+  String get courseBrief;
+
+  /// No description provided for @courseBriefNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'The brief is not written yet'**
+  String get courseBriefNotYet;
+
+  /// No description provided for @courseCite.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson {lesson} · {at}'**
+  String courseCite(String lesson, String at);
+
+  /// No description provided for @courseCostWith.
+  ///
+  /// In en, this message translates to:
+  /// **'About {thousands} thousand tokens with {model}.'**
+  String courseCostWith(String thousands, String model);
+
+  /// No description provided for @courseFaq.
+  ///
+  /// In en, this message translates to:
+  /// **'FAQ'**
+  String get courseFaq;
+
+  /// No description provided for @courseFaqNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'The FAQ is not written yet'**
+  String get courseFaqNotYet;
+
+  /// No description provided for @courseFromSummaries.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{from the summary of 1 lesson} other{from the summaries of {count} lessons}}'**
+  String courseFromSummaries(int count);
+
+  /// No description provided for @courseIndex.
+  ///
+  /// In en, this message translates to:
+  /// **'Index'**
+  String get courseIndex;
+
+  /// No description provided for @courseIndexNoteComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'The index is put together from the lessons\' summaries on this computer: nothing is sent, and it costs nothing.'**
+  String get courseIndexNoteComputer;
+
+  /// No description provided for @courseIndexNotePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'The index is put together from the lessons\' summaries on this phone: nothing is sent, and it costs nothing.'**
+  String get courseIndexNotePhone;
+
+  /// No description provided for @courseLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 lesson} other{{count} lessons}}'**
+  String courseLessons(int count);
+
+  /// No description provided for @courseMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 lesson has no summary, so it is left out of the index and the guides.} other{{count} lessons have no summary, so they are left out of the index and the guides.}}'**
+  String courseMissing(int count);
+
+  /// No description provided for @courseMissingWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'They are summarised on the computer, or each one from its own page.'**
+  String get courseMissingWhere;
+
+  /// No description provided for @courseNeedsProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing a guide needs a provider. Set one up on the provider page.'**
+  String get courseNeedsProvider;
+
+  /// No description provided for @courseNoSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'No summary'**
+  String get courseNoSummary;
+
+  /// No description provided for @courseNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A course summary is built from its lessons\' summaries. Summarise the lessons first; the index then gathers itself, at no cost.'**
+  String get courseNoneBody;
+
+  /// No description provided for @courseNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No summaries for these lessons yet'**
+  String get courseNoneTitle;
+
+  /// No description provided for @coursePrivateLeftOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 private lesson is left out of what is sent.} other{{count} private lessons are left out of what is sent.}}'**
+  String coursePrivateLeftOut(int count);
+
+  /// No description provided for @courseRewrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write again'**
+  String get courseRewrite;
+
+  /// No description provided for @courseRowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{summarised} of {total} lessons have a summary'**
+  String courseRowHint(String summarised, String total);
+
+  /// No description provided for @courseStale.
+  ///
+  /// In en, this message translates to:
+  /// **'A lesson was added or summarised after this was written.'**
+  String get courseStale;
+
+  /// No description provided for @courseStudyGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Study guide'**
+  String get courseStudyGuide;
+
+  /// No description provided for @courseStudyNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'The study guide is not written yet'**
+  String get courseStudyNotYet;
+
+  /// No description provided for @courseSummariseAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarise the lessons'**
+  String get courseSummariseAll;
+
+  /// No description provided for @courseSummariseOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarise'**
+  String get courseSummariseOne;
+
+  /// No description provided for @courseSummariseThem.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarise them'**
+  String get courseSummariseThem;
+
+  /// No description provided for @courseSummarisedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 has a summary} other{{count} have a summary}}'**
+  String courseSummarisedCount(int count);
+
+  /// No description provided for @courseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Course summary'**
+  String get courseTitle;
+
+  /// No description provided for @courseUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get courseUpdate;
+
+  /// No description provided for @courseWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write it'**
+  String get courseWrite;
+
+  /// No description provided for @courseWriting.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing… it takes a few seconds.'**
+  String get courseWriting;
+
+  /// No description provided for @courseWrittenFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Written from the summary of 1 lesson; no lesson\'s text is sent.} other{Written from the summaries of {count} lessons; no lesson\'s text is sent.}}'**
+  String courseWrittenFrom(int count);
+
   /// No description provided for @create.
   ///
   /// In en, this message translates to:

@@ -1,0 +1,158 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mt_ai/mt_ai.dart';
+import 'package:mt_ui/mt_ui.dart';
+
+import '../../data/ai/course_data.dart';
+import '../../router.dart';
+import '../../shell/context_menu.dart';
+import '../../shell/pill.dart';
+import '../library/library_state.dart';
+import '../stats/stats_page.dart' show westernDigits;
+import 'course_export.dart';
+import 'course_guide_view.dart';
+import 'course_index_view.dart';
+
+/// "Course summary" of a saved list or a folder: the index of its lessons
+/// first, gathered from their summaries at no cost, then the three guides
+/// written from them on request, and the export. Opened from the list's
+/// page or the folder's heading, in that page's place.
+class CoursePage extends ConsumerStatefulWidget {
+  const CoursePage({super.key, required this.id});
+
+  /// `list:<id>` or `folder:<path>`.
+  final String id;
+
+  @override
+  ConsumerState<CoursePage> createState() => _CoursePageState();
+}
+
+class _CoursePageState extends ConsumerState<CoursePage> {
+  /// Null is the index; otherwise the guide shown.
+  CourseTemplate? _tab;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.mtl;
+    final p = MTThemeX.of(context).palette;
+    final text = Theme.of(context).textTheme;
+    final source = courseSourceOf(widget.id);
+    final asked = source == null ? null : ref.watch(courseViewProvider(source));
+    final view = asked?.valueOrNull;
+    if (source == null || (asked != null && !asked.isLoading && view == null)) {
+      return Center(
+        child: MTEmptyFrame(
+          title: l.courseTitle,
+          message: l.noPlaylistsMessage,
+          actionLabel: l.navPlaylists,
+          onAction: () => context.go(EmberRoutes.playlists),
+        ),
+      );
+    }
+    if (view == null) return const Center(child: MTSpinner());
+    final length = view.length;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(MTSpace.xl),
+      child: MTReadableWidth(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            EmberPill(
+              label: source.listId != null
+                  ? l.courseBackList(mtName(view.name))
+                  : l.courseBackFolder(mtName(view.name)),
+              icon: MTIcons.back,
+              mirrored: true,
+              selected: false,
+              onTap: () => _back(source),
+            ),
+            const SizedBox(height: MTSpace.md),
+            Text(l.courseTitle, style: text.headlineSmall),
+            const SizedBox(height: MTSpace.xxs),
+            Text(
+              mtMetaLine([
+                l.courseLessons(view.lessons.length),
+                l.courseSummarisedCount(view.summarised),
+                if (length.inMinutes >= 60)
+                  l.courseAboutHours((length.inMinutes / 60).round())
+                else if (length > Duration.zero)
+                  l.courseAboutMinutes(length.inMinutes.clamp(1, 59)),
+              ]),
+              style: text.bodySmall?.copyWith(color: p.ink3),
+            ),
+            const SizedBox(height: MTSpace.md),
+            Row(
+              children: [
+                Expanded(
+                  child: Wrap(
+                    spacing: MTSpace.sm,
+                    runSpacing: MTSpace.sm,
+                    children: [
+                      for (final (tab, label) in [
+                        (null, l.courseIndex),
+                        (CourseTemplate.studyGuide, l.courseStudyGuide),
+                        (CourseTemplate.faq, l.courseFaq),
+                        (CourseTemplate.brief, l.courseBrief),
+                      ])
+                        EmberPill(
+                          label: label,
+                          selected: _tab == tab,
+                          onTap: () => setState(() => _tab = tab),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: MTSpace.sm),
+                Builder(
+                  builder: (context) => EmberPill(
+                    label: l.desktopExport,
+                    icon: MTIcons.upload,
+                    opensMenu: true,
+                    selected: false,
+                    onTap: () => unawaited(_export(context, view)),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: MTSpace.lg),
+            if (view.summarised == 0)
+              CourseNone(view: view, source: source)
+            else if (_tab case final template?)
+              CourseGuideView(view: view, template: template)
+            else
+              CourseIndexView(view: view, source: source),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Back to the list, or to the library with the folder open.
+  void _back(CourseSource source) {
+    if (source.listId case final id?) {
+      context.go(EmberRoutes.playlist(id));
+      return;
+    }
+    ref.read(libraryViewProvider.notifier).setFolder(source.folder);
+    context.go(EmberRoutes.library);
+  }
+
+  /// "Export": the tab shown, as Markdown.
+  Future<void> _export(BuildContext context, CourseView view) async {
+    final l = context.mtl;
+    final box = context.findRenderObject()! as RenderBox;
+    final at = box.localToGlobal(box.size.bottomLeft(Offset.zero));
+    final chosen = await showEmberMenu<bool>(context, at, [
+      EmberMenuEntry(true, MTIcons.upload, l.desktopExportMarkdown),
+    ]);
+    if (chosen != true || !context.mounted) return;
+    await exportCourse(context, ref, view, _tab);
+  }
+}
+
+/// [tokens] in thousands, rounded up, for a cost line.
+String courseThousands(int tokens) =>
+    westernDigits('${(tokens / 1000).ceil().clamp(1, 999)}');
