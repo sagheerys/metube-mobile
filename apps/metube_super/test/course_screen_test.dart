@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_super/di.dart';
 import 'package:metube_super/features/ai/card_data.dart';
 import 'package:metube_super/features/ai/course_data.dart';
+import 'package:metube_super/features/ai/course_pdf.dart';
+import 'package:metube_super/features/reading/reading_pdf.dart';
 import 'package:metube_super/features/ai/course_row.dart';
 import 'package:metube_super/features/ai/course_screen.dart';
 import 'package:metube_super/features/ai/privacy_data.dart';
@@ -115,6 +117,44 @@ AiHttpResponse _guide() => AiHttpResponse(
       },
     ],
     'usage': {'prompt_tokens': 2000, 'completion_tokens': 300},
+  }),
+);
+
+AiHttpResponse _cards() => AiHttpResponse(
+  status: 200,
+  contentType: 'application/json',
+  body: jsonEncode({
+    'id': 'chat-2',
+    'object': 'chat.completion',
+    'model': 'deepseek-flash',
+    'choices': [
+      {
+        'index': 0,
+        'message': {
+          'role': 'assistant',
+          'content': jsonEncode({
+            'sections': [
+              {
+                'title': 'What comes before the processor?',
+                'text': 'Memory.',
+                'evidence': [
+                  {'lesson': 2, 'at': 255},
+                ],
+              },
+              {
+                'title': 'Why run a lab at home?',
+                'text': 'Privacy and learning.',
+                'evidence': [
+                  {'lesson': 1, 'at': 130},
+                ],
+              },
+            ],
+          }),
+        },
+        'finish_reason': 'stop',
+      },
+    ],
+    'usage': {'prompt_tokens': 2000, 'completion_tokens': 200},
   }),
 );
 
@@ -253,6 +293,49 @@ void main() {
     expect(find.text('Why?'), findsOneWidget);
     expect(find.textContaining('added or summarised after'), findsOneWidget);
     expect(find.text('Update'), findsOneWidget);
+  });
+
+  testWidgets('**the guard**: review cards keep each answer hidden until '
+      'asked for, with its lesson moment', (tester) async {
+    script = _Script([_cards()]);
+    await tester.pumpWidget(host(_view()));
+    await settle(tester);
+    await tester.tap(find.text('Review cards'));
+    await settle(tester);
+    expect(find.text('The review cards are not written yet'), findsOneWidget);
+    await tester.tap(find.text('Write it'));
+    await settle(tester);
+    expect(find.text('2 cards'), findsOneWidget);
+    expect(find.text('What comes before the processor?'), findsOneWidget);
+    expect(find.text('Memory.'), findsNothing);
+    await tester.tap(find.text('Show the answer').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Memory.'), findsOneWidget);
+    expect(find.text('Lesson 2 · 4:15'), findsOneWidget);
+    expect(find.text('Hide the answer'), findsOneWidget);
+  });
+
+  testWidgets('**the guard**: the course PDF is a real document, in '
+      'either direction', (tester) async {
+    for (final direction in TextDirection.values) {
+      final bytes = await tester.runAsync(
+        () async => coursePdfOf(
+          fonts: await loadReadingFonts(),
+          title: 'ملخص الدورة · Home lab basics',
+          meta: '3 lessons',
+          blocks: const [
+            CourseBlock(
+              heading: '1. Why a lab at home?',
+              text: 'What is worth running yourself.',
+              links: [(label: '2:10  Three reasons', url: '$_why&t=130s')],
+            ),
+          ],
+          footer: const ['Gathered from the summaries'],
+          fallback: direction,
+        ),
+      );
+      expect(String.fromCharCodes(bytes!.take(4)), '%PDF');
+    }
   });
 
   testWidgets('without a provider, a guide says how to get one instead of '

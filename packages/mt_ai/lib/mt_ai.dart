@@ -30,6 +30,7 @@ export 'src/card/card_prompt.dart';
 export 'src/card/card_search.dart';
 export 'src/card/card_text.dart';
 export 'src/card/clip_card.dart';
+export 'src/course/course_blocks.dart';
 export 'src/course/course_markdown.dart';
 export 'src/course/course_models.dart';
 export 'src/course/course_writer.dart';

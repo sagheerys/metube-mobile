@@ -77,7 +77,11 @@ String courseKey({String? listId, String? folder}) =>
 enum CourseTemplate {
   studyGuide('coursestudy'),
   faq('coursefaq'),
-  brief('coursebrief');
+  brief('coursebrief'),
+
+  /// Review cards: a question as each part's heading, its short answer as
+  /// the text, resting on one lesson moment.
+  cards('coursecards');
 
   const CourseTemplate(this.kind);
 

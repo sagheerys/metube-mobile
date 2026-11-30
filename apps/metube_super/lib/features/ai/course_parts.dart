@@ -11,6 +11,15 @@ import 'ask_answer_view.dart' show askClock;
 import 'card_data.dart';
 import 'course_data.dart';
 
+/// The heading of [template] in the reader's language.
+String courseTemplateName(MTLocalizations l, CourseTemplate template) =>
+    switch (template) {
+      CourseTemplate.studyGuide => l.courseStudyGuide,
+      CourseTemplate.faq => l.courseFaq,
+      CourseTemplate.brief => l.courseBrief,
+      CourseTemplate.cards => l.courseCards,
+    };
+
 /// [tokens] in thousands, rounded up, for a cost line.
 String courseThousands(int tokens) =>
     mtWesternDigits('${(tokens / 1000).ceil().clamp(1, 999)}');
@@ -252,6 +261,7 @@ class CourseNotYet extends ConsumerWidget {
               CourseTemplate.studyGuide => l.courseStudyNotYet,
               CourseTemplate.faq => l.courseFaqNotYet,
               CourseTemplate.brief => l.courseBriefNotYet,
+              CourseTemplate.cards => l.courseCardsNotYet,
             },
             textAlign: TextAlign.center,
             style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),

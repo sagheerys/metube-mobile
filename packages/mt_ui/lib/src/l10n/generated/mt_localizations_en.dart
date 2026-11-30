@@ -2874,6 +2874,23 @@ class MTLocalizationsEn extends MTLocalizations {
   String get courseBriefNotYet => 'The brief is not written yet';
 
   @override
+  String courseCardCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards',
+      one: '1 card',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courseCards => 'Review cards';
+
+  @override
+  String get courseCardsNotYet => 'The review cards are not written yet';
+
+  @override
   String courseCite(String lesson, String at) {
     return 'Lesson $lesson · $at';
   }
@@ -2882,6 +2899,19 @@ class MTLocalizationsEn extends MTLocalizations {
   String courseCostWith(String thousands, String model) {
     return 'About $thousands thousand tokens with $model.';
   }
+
+  @override
+  String get courseExportAnki => 'Anki import file';
+
+  @override
+  String get courseExportAnkiHint => 'The review cards alone';
+
+  @override
+  String get courseExportMarkdownHint =>
+      'Each lesson and moment linked to its second';
+
+  @override
+  String get courseExportPdfHint => 'To print or keep';
 
   @override
   String get courseFaq => 'FAQ';
@@ -2899,6 +2929,9 @@ class MTLocalizationsEn extends MTLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get courseHideAnswer => 'Hide the answer';
 
   @override
   String get courseIndex => 'Index';
@@ -2970,6 +3003,9 @@ class MTLocalizationsEn extends MTLocalizations {
   String courseRowHint(String summarised, String total) {
     return '$summarised of $total lessons have a summary';
   }
+
+  @override
+  String get courseShowAnswer => 'Show the answer';
 
   @override
   String get courseStale =>

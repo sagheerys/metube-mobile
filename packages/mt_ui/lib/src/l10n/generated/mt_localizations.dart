@@ -4436,6 +4436,24 @@ abstract class MTLocalizations {
   /// **'The brief is not written yet'**
   String get courseBriefNotYet;
 
+  /// No description provided for @courseCardCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card} other{{count} cards}}'**
+  String courseCardCount(int count);
+
+  /// No description provided for @courseCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Review cards'**
+  String get courseCards;
+
+  /// No description provided for @courseCardsNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'The review cards are not written yet'**
+  String get courseCardsNotYet;
+
   /// No description provided for @courseCite.
   ///
   /// In en, this message translates to:
@@ -4447,6 +4465,30 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'About {thousands} thousand tokens with {model}.'**
   String courseCostWith(String thousands, String model);
+
+  /// No description provided for @courseExportAnki.
+  ///
+  /// In en, this message translates to:
+  /// **'Anki import file'**
+  String get courseExportAnki;
+
+  /// No description provided for @courseExportAnkiHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The review cards alone'**
+  String get courseExportAnkiHint;
+
+  /// No description provided for @courseExportMarkdownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each lesson and moment linked to its second'**
+  String get courseExportMarkdownHint;
+
+  /// No description provided for @courseExportPdfHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To print or keep'**
+  String get courseExportPdfHint;
 
   /// No description provided for @courseFaq.
   ///
@@ -4465,6 +4507,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{from the summary of 1 lesson} other{from the summaries of {count} lessons}}'**
   String courseFromSummaries(int count);
+
+  /// No description provided for @courseHideAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the answer'**
+  String get courseHideAnswer;
 
   /// No description provided for @courseIndex.
   ///
@@ -4543,6 +4591,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'{summarised} of {total} lessons have a summary'**
   String courseRowHint(String summarised, String total);
+
+  /// No description provided for @courseShowAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the answer'**
+  String get courseShowAnswer;
 
   /// No description provided for @courseStale.
   ///

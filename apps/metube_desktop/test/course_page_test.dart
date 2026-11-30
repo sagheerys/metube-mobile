@@ -8,7 +8,9 @@ import 'package:go_router/go_router.dart';
 import 'package:metube_desktop/data/ai/card_data.dart';
 import 'package:metube_desktop/data/ai/course_data.dart';
 import 'package:metube_desktop/data/ai/privacy_data.dart';
+import 'package:metube_desktop/data/folders_data.dart';
 import 'package:metube_desktop/di.dart';
+import 'package:metube_desktop/features/course/course_export.dart';
 import 'package:metube_desktop/features/course/course_button.dart';
 import 'package:metube_desktop/features/course/course_page.dart';
 import 'package:mt_ai/mt_ai.dart';
@@ -120,8 +122,70 @@ AiHttpResponse _guide() => AiHttpResponse(
   }),
 );
 
+/// Keeps what an export saves, by file name.
+class _Folders extends NoFolders {
+  final saved = <String, List<int>>{};
+
+  @override
+  Future<String?> saveText({required String name, required String text}) async {
+    saved[name] = text.codeUnits;
+    return name;
+  }
+
+  @override
+  Future<String?> saveBytes({
+    required String name,
+    required List<int> bytes,
+  }) async {
+    saved[name] = bytes;
+    return name;
+  }
+
+  @override
+  Future<void> reveal(String path) async {}
+}
+
+AiHttpResponse _cards() => AiHttpResponse(
+  status: 200,
+  contentType: 'application/json',
+  body: jsonEncode({
+    'id': 'chat-2',
+    'object': 'chat.completion',
+    'model': 'deepseek-flash',
+    'choices': [
+      {
+        'index': 0,
+        'message': {
+          'role': 'assistant',
+          'content': jsonEncode({
+            'sections': [
+              {
+                'title': 'What comes before the processor?',
+                'text': 'Memory.',
+                'evidence': [
+                  {'lesson': 2, 'at': 255},
+                ],
+              },
+              {
+                'title': 'Why run a lab at home?',
+                'text': 'Privacy and learning.',
+                'evidence': [
+                  {'lesson': 1, 'at': 130},
+                ],
+              },
+            ],
+          }),
+        },
+        'finish_reason': 'stop',
+      },
+    ],
+    'usage': {'prompt_tokens': 2000, 'completion_tokens': 200},
+  }),
+);
+
 void main() {
   late Directory dir;
+  late _Folders folders;
   late ArtifactStore store;
   late _Script script;
 
@@ -129,6 +193,7 @@ void main() {
     dir = Directory.systemTemp.createTempSync('course_page');
     store = ArtifactStore(Directory('${dir.path}${Platform.pathSeparator}r'));
     script = _Script([]);
+    folders = _Folders();
   });
   tearDown(() => dir.deleteSync(recursive: true));
 
@@ -153,6 +218,7 @@ void main() {
         keyValueStoreProvider.overrideWithValue(MemoryKeyValueStore()),
         courseViewProvider(_source).overrideWith((ref) async => view),
         aiArtifactStoreProvider.overrideWithValue(store),
+        desktopFoldersProvider.overrideWithValue(folders),
         cardLanguageProvider.overrideWithValue('en'),
         cardProviderProvider.overrideWithValue(
           provider ? CardProvider(settings, 'deepseek-flash') : null,
@@ -266,6 +332,58 @@ void main() {
     expect(find.text('Why?'), findsOneWidget);
     expect(find.textContaining('added or summarised after'), findsOneWidget);
     expect(find.text('Update'), findsOneWidget);
+  });
+
+  testWidgets('**the guard**: review cards keep each answer hidden until '
+      'asked for, with its lesson moment', (tester) async {
+    script = _Script([_cards()]);
+    await tester.pumpWidget(host(_view()));
+    await settle(tester);
+    await tester.tap(find.text('Review cards'));
+    await settle(tester);
+    expect(find.text('The review cards are not written yet'), findsOneWidget);
+    await tester.tap(find.text('Write it'));
+    await settle(tester);
+    expect(find.text('2 cards'), findsOneWidget);
+    expect(find.text('What comes before the processor?'), findsOneWidget);
+    expect(find.text('Memory.'), findsNothing);
+    await tester.tap(find.text('Show the answer').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Memory.'), findsOneWidget);
+    expect(find.text('Lesson 2 · 4:15'), findsOneWidget);
+    expect(find.text('Hide the answer'), findsOneWidget);
+  });
+
+  testWidgets('**the guard**: the course exports as Markdown, as a PDF and, '
+      'once the cards are written, as an Anki file', (tester) async {
+    script = _Script([_cards()]);
+    await tester.pumpWidget(host(_view()));
+    await settle(tester);
+    await tester.tap(find.text('Review cards'));
+    await settle(tester);
+    await tester.tap(find.text('Write it'));
+    await settle(tester);
+    final context = tester.element(find.byType(CoursePage));
+    final ref = tester
+        .state<ConsumerState<CoursePage>>(find.byType(CoursePage))
+        .ref;
+    final view = _view();
+    for (final form in CourseExport.values) {
+      await tester.runAsync(
+        () => exportCourse(context, ref, view, CourseTemplate.cards, form),
+      );
+      await tester.pump();
+    }
+    final names = folders.saved.keys.toList();
+    expect(names.where((n) => n.endsWith('.md')), hasLength(1));
+    expect(names.where((n) => n.endsWith('.txt')), hasLength(1));
+    final pdf = folders.saved.entries.where((e) => e.key.endsWith('.pdf'));
+    expect(String.fromCharCodes(pdf.single.value.take(4)), '%PDF');
+    final anki = String.fromCharCodes(
+      folders.saved.entries.firstWhere((e) => e.key.endsWith('.txt')).value,
+    );
+    expect(anki, startsWith('#separator:tab'));
+    expect(anki, contains('What comes before the processor?'));
   });
 
   testWidgets('without a provider, a guide says how to get one instead of '

@@ -36,6 +36,7 @@ final class CourseWriter {
 
   static const _outputTokens = 3000;
   static const _maxSections = 16;
+  static const _maxCards = 30;
 
   /// The guide's cost, before it is asked for.
   CourseEstimate estimate(
@@ -89,7 +90,8 @@ final class CourseWriter {
         },
     };
     final sections = <CourseSection>[];
-    for (final item in raw.take(_maxSections)) {
+    final most = template == CourseTemplate.cards ? _maxCards : _maxSections;
+    for (final item in raw.take(most)) {
       if (item is! Map) continue;
       final text = cleanModelText('${item['text'] ?? ''}');
       if (text.isEmpty) continue;
@@ -183,6 +185,11 @@ String _ask(CourseTemplate template) => switch (template) {
     'Write a brief of the whole course in three to five short paragraphs, '
         'with no headings ("title" null): what it covers and what one comes '
         'away with.',
+  CourseTemplate.cards =>
+    'Write review cards for the course, 12 to 24 of them: each a question '
+        'a learner should be able to answer after it (its "title") and the '
+        'answer in one or two sentences (its "text"), resting on exactly one '
+        'lesson moment.',
 };
 
 /// The instructions for [template], in the course's language.

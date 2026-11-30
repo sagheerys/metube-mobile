@@ -96,6 +96,7 @@ class _CoursePageState extends ConsumerState<CoursePage> {
                         (CourseTemplate.studyGuide, l.courseStudyGuide),
                         (CourseTemplate.faq, l.courseFaq),
                         (CourseTemplate.brief, l.courseBrief),
+                        (CourseTemplate.cards, l.courseCards),
                       ])
                         EmberPill(
                           label: label,
@@ -140,16 +141,39 @@ class _CoursePageState extends ConsumerState<CoursePage> {
     context.go(EmberRoutes.library);
   }
 
-  /// "Export": the tab shown, as Markdown.
+  /// "Export": the tab shown as text or a document, or the review cards
+  /// for Anki once they are written.
   Future<void> _export(BuildContext context, CourseView view) async {
     final l = context.mtl;
     final box = context.findRenderObject()! as RenderBox;
     final at = box.localToGlobal(box.size.bottomLeft(Offset.zero));
-    final chosen = await showEmberMenu<bool>(context, at, [
-      EmberMenuEntry(true, MTIcons.upload, l.desktopExportMarkdown),
+    final cards = await ref.read(
+      courseGuideProvider((view.key, CourseTemplate.cards)).future,
+    );
+    if (!context.mounted) return;
+    final chosen = await showEmberMenu<CourseExport>(context, at, [
+      EmberMenuEntry(
+        CourseExport.markdown,
+        MTIcons.upload,
+        l.desktopExportMarkdown,
+        note: l.courseExportMarkdownHint,
+      ),
+      EmberMenuEntry(
+        CourseExport.pdf,
+        MTIcons.upload,
+        l.desktopExportPdf,
+        note: l.courseExportPdfHint,
+      ),
+      EmberMenuEntry(
+        CourseExport.anki,
+        MTIcons.upload,
+        l.courseExportAnki,
+        note: l.courseExportAnkiHint,
+        enabled: cards != null,
+      ),
     ]);
-    if (chosen != true || !context.mounted) return;
-    await exportCourse(context, ref, view, _tab);
+    if (chosen == null || !context.mounted) return;
+    await exportCourse(context, ref, view, _tab, chosen);
   }
 }
 

@@ -263,4 +263,73 @@ void main() {
     expect(guide, contains('### Start small'));
     expect(guide, contains('[Lesson 2 · 4:15]($_hardware&t=255s)'));
   });
+
+  group('blocks and Anki', () {
+    String clock(Duration d) =>
+        '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+    final words = (
+      cite: (int lesson, String at) => 'Lesson $lesson · $at',
+      noSummary: 'No summary',
+      footer: const <String>[],
+    );
+
+    test('the index blocks carry each lesson, what it covers and its '
+        'moments as links', () {
+      final blocks = courseIndexBlocks(
+        entries: courseIndex(_lessons),
+        clock: clock,
+        words: words,
+      );
+      expect(blocks.first.heading, '1. Why a lab at home?');
+      expect(blocks.first.links.first, (
+        label: '2:10  Three reasons',
+        url: '$_why&t=130s',
+      ));
+      expect(blocks.last.text, 'No summary');
+    });
+
+    test('**the guard**: the Anki file is one card a line, tabs and line '
+        'breaks inside a card flattened and markup escaped, the moment a '
+        'link on the back', () {
+      const cards = CourseGuide(
+        sections: [
+          CourseSection(
+            title: 'Why\tat <home>?',
+            text: 'Privacy\nand learning & cost.',
+            cites: [(lesson: 1, at: Duration(seconds: 130))],
+          ),
+          CourseSection(title: 'What first?', text: 'Memory.'),
+        ],
+        lessons: [_why],
+      );
+      final text = courseAnkiText(
+        cards: cards,
+        lessons: _lessons,
+        clock: clock,
+        words: words,
+      );
+      final lines = text.trimRight().split('\n');
+      expect(lines.take(3), [
+        '#separator:tab',
+        '#html:true',
+        '#columns:Front\tBack',
+      ]);
+      expect(lines, hasLength(5));
+      expect(
+        lines[3],
+        'Why at &lt;home&gt;?\tPrivacy and learning &amp; cost.'
+        '<br><a href="$_why&t=130s">Lesson 1 · 2:10</a>',
+      );
+      expect(lines[4].split('\t'), ['What first?', 'Memory.']);
+    });
+
+    test('the cards template is kept and travels like the guides', () {
+      expect(CourseTemplate.ofKind('coursecards'), CourseTemplate.cards);
+      expect(SyncResults.kinds, contains('coursecards'));
+      expect(
+        courseInstructions(CourseTemplate.cards, language: 'English'),
+        contains('review cards'),
+      );
+    });
+  });
 }

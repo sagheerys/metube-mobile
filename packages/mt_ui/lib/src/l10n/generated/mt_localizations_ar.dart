@@ -2988,6 +2988,26 @@ class MTLocalizationsAr extends MTLocalizations {
   String get courseBriefNotYet => 'الموجز لم يُكتب بعد';
 
   @override
+  String courseCardCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count بطاقة',
+      many: '$count بطاقة',
+      few: '$count بطاقات',
+      two: 'بطاقتان',
+      one: 'بطاقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courseCards => 'بطاقات المراجعة';
+
+  @override
+  String get courseCardsNotYet => 'بطاقات المراجعة لم تُكتب بعد';
+
+  @override
   String courseCite(String lesson, String at) {
     return 'الدرس $lesson · $at';
   }
@@ -2996,6 +3016,18 @@ class MTLocalizationsAr extends MTLocalizations {
   String courseCostWith(String thousands, String model) {
     return 'نحو $thousands ألف توكن بنموذج $model.';
   }
+
+  @override
+  String get courseExportAnki => 'ملف استيراد إلى Anki';
+
+  @override
+  String get courseExportAnkiHint => 'بطاقات المراجعة وحدها';
+
+  @override
+  String get courseExportMarkdownHint => 'عند كل درس ووقته رابط إلى لحظته';
+
+  @override
+  String get courseExportPdfHint => 'للطباعة أو الحفظ';
 
   @override
   String get courseFaq => 'أسئلة شائعة';
@@ -3016,6 +3048,9 @@ class MTLocalizationsAr extends MTLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get courseHideAnswer => 'أخفِ الجواب';
 
   @override
   String get courseIndex => 'الفهرس';
@@ -3094,6 +3129,9 @@ class MTLocalizationsAr extends MTLocalizations {
   String courseRowHint(String summarised, String total) {
     return 'لها ملخص: $summarised من $total';
   }
+
+  @override
+  String get courseShowAnswer => 'أظهر الجواب';
 
   @override
   String get courseStale => 'أُضيف درس أو لُخّص بعد كتابة هذا.';

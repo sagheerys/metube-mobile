@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 import 'dart:ui' show Color, TextDirection;
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:mt_media/mt_media.dart' show mtFormatDuration;
 import 'package:mt_transcripts/mt_transcripts.dart';
@@ -35,7 +34,6 @@ Future<ReadingFonts> loadReadingFonts() async {
 /// end (after an alef, say) came out as a stray mark, and the space after a letter that
 /// does not join the next vanished, running two words into one. On screen
 /// the system's shaper never asks for those forms. Kufi draws them all.
-@visibleForTesting
 ({pw.Font font, List<pw.Font> fallback}) readingFontFor(
   ReadingFonts fonts,
   pw.TextDirection direction,

@@ -19,6 +19,7 @@ String courseTemplateName(MTLocalizations l, CourseTemplate template) =>
       CourseTemplate.studyGuide => l.courseStudyGuide,
       CourseTemplate.faq => l.courseFaq,
       CourseTemplate.brief => l.courseBrief,
+      CourseTemplate.cards => l.courseCards,
     };
 
 /// One of a course's guides: what writing it takes before the button,
@@ -81,46 +82,49 @@ class CourseGuideView extends ConsumerWidget {
           ),
           const SizedBox(height: MTSpace.md),
         ],
-        for (final section in guide.sections) ...[
-          if (section.title case final t?) ...[
-            Text(
-              t,
-              textDirection: mtTextDirectionOf(t, Directionality.of(context)),
-              style: text.titleMedium?.copyWith(
-                color: p.ink,
-                fontWeight: FontWeight.w700,
+        if (template == CourseTemplate.cards)
+          CourseCardsList(view: view, cards: guide)
+        else
+          for (final section in guide.sections) ...[
+            if (section.title case final t?) ...[
+              Text(
+                t,
+                textDirection: mtTextDirectionOf(t, Directionality.of(context)),
+                style: text.titleMedium?.copyWith(
+                  color: p.ink,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ),
-            const SizedBox(height: MTSpace.xxs),
-          ],
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: section.text),
-                for (final c in section.cites) ...[
-                  const TextSpan(text: ' '),
-                  WidgetSpan(
-                    alignment: PlaceholderAlignment.middle,
-                    child: CourseMoment(
-                      label: l.courseCite(
-                        westernDigits('${c.lesson}'),
-                        askClock(c.at.inSeconds),
+              const SizedBox(height: MTSpace.xxs),
+            ],
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: section.text),
+                  for (final c in section.cites) ...[
+                    const TextSpan(text: ' '),
+                    WidgetSpan(
+                      alignment: PlaceholderAlignment.middle,
+                      child: CourseMoment(
+                        label: l.courseCite(
+                          westernDigits('${c.lesson}'),
+                          askClock(c.at.inSeconds),
+                        ),
+                        onTap: () =>
+                            playLesson(context, ref, view, c.lesson, c.at),
                       ),
-                      onTap: () =>
-                          playLesson(context, ref, view, c.lesson, c.at),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
+              textDirection: mtTextDirectionOf(
+                section.text,
+                Directionality.of(context),
+              ),
+              style: text.bodyMedium?.copyWith(color: p.ink, height: 1.7),
             ),
-            textDirection: mtTextDirectionOf(
-              section.text,
-              Directionality.of(context),
-            ),
-            style: text.bodyMedium?.copyWith(color: p.ink, height: 1.7),
-          ),
-          const SizedBox(height: MTSpace.md),
-        ],
+            const SizedBox(height: MTSpace.md),
+          ],
         Divider(height: MTSpace.lg, color: p.line),
         Wrap(
           spacing: MTSpace.sm,
@@ -173,6 +177,7 @@ class _NotYet extends ConsumerWidget {
       CourseTemplate.studyGuide => l.courseStudyNotYet,
       CourseTemplate.faq => l.courseFaqNotYet,
       CourseTemplate.brief => l.courseBriefNotYet,
+      CourseTemplate.cards => l.courseCardsNotYet,
     };
     return Container(
       padding: const EdgeInsets.all(MTSpace.xl),
@@ -214,6 +219,79 @@ class _NotYet extends ConsumerWidget {
             FilledButton(onPressed: onWrite, child: Text(l.courseWrite)),
         ],
       ),
+    );
+  }
+}
+
+/// The review cards: how many, then each question with its answer hidden
+/// until asked for, the answer playing its lesson from its moment.
+class CourseCardsList extends ConsumerStatefulWidget {
+  const CourseCardsList({super.key, required this.view, required this.cards});
+
+  final CourseView view;
+  final CourseGuide cards;
+
+  @override
+  ConsumerState<CourseCardsList> createState() => _CourseCardsListState();
+}
+
+class _CourseCardsListState extends ConsumerState<CourseCardsList> {
+  final _shown = <int>{};
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.mtl;
+    final p = MTThemeX.of(context).palette;
+    final text = Theme.of(context).textTheme;
+    final cards = widget.cards.sections;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l.courseCardCount(cards.length),
+          style: text.labelSmall?.copyWith(color: p.ink3),
+        ),
+        const SizedBox(height: MTSpace.sm),
+        for (final (i, card) in cards.indexed) ...[
+          Text(
+            card.title ?? card.text,
+            style: text.titleSmall?.copyWith(
+              color: p.ink,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: MTSpace.xxs),
+          if (_shown.contains(i)) ...[
+            Text(card.text, style: text.bodyMedium?.copyWith(color: p.ink)),
+            Wrap(
+              spacing: MTSpace.sm,
+              children: [
+                for (final c in card.cites)
+                  CourseMoment(
+                    label: l.courseCite(
+                      westernDigits('${c.lesson}'),
+                      askClock(c.at.inSeconds),
+                    ),
+                    onTap: () =>
+                        playLesson(context, ref, widget.view, c.lesson, c.at),
+                  ),
+              ],
+            ),
+          ],
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: MTLinkButton(
+              label: _shown.contains(i)
+                  ? l.courseHideAnswer
+                  : l.courseShowAnswer,
+              onPressed: () => setState(
+                () => _shown.contains(i) ? _shown.remove(i) : _shown.add(i),
+              ),
+            ),
+          ),
+          Divider(height: MTSpace.lg, color: p.line),
+        ],
+      ],
     );
   }
 }

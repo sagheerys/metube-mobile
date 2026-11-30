@@ -6,22 +6,15 @@ import 'package:go_router/go_router.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_media/mt_media.dart' show MTPanelTab;
 import 'package:mt_ui/mt_ui.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../settings/settings_sections.dart';
 import 'ask_answer_view.dart' show askClock;
 import 'ask_parts.dart';
 import 'card_data.dart';
 import 'course_data.dart';
+import 'course_cards_view.dart';
 import 'course_parts.dart';
-
-/// The heading of [template] in the reader's language.
-String courseTemplateName(MTLocalizations l, CourseTemplate template) =>
-    switch (template) {
-      CourseTemplate.studyGuide => l.courseStudyGuide,
-      CourseTemplate.faq => l.courseFaq,
-      CourseTemplate.brief => l.courseBrief,
-    };
+import 'course_share.dart';
 
 /// "Course summary" of a saved list on the phone: the index first, at no
 /// cost, then the guides written from the lessons' summaries on request,
@@ -51,8 +44,8 @@ class _CourseScreenState extends ConsumerState<CourseScreen> {
         actions: [
           if (view != null && view.summarised > 0)
             IconButton(
-              tooltip: l.desktopExportMarkdown,
-              onPressed: () => unawaited(_share(view)),
+              tooltip: l.exportShare,
+              onPressed: () => unawaited(shareCourse(context, ref, view, _tab)),
               icon: const MTIcon(MTIcons.share),
             ),
         ],
@@ -92,6 +85,7 @@ class _CourseScreenState extends ConsumerState<CourseScreen> {
                           (CourseTemplate.studyGuide, l.courseStudyGuide),
                           (CourseTemplate.faq, l.courseFaq),
                           (CourseTemplate.brief, l.courseBrief),
+                          (CourseTemplate.cards, l.courseCards),
                         ])
                           MTPanelTab(
                             icon: tab == null ? MTIcons.list : MTIcons.summary,
@@ -112,54 +106,6 @@ class _CourseScreenState extends ConsumerState<CourseScreen> {
             ),
     );
   }
-
-  /// The tab shown as Markdown, through the phone's share sheet: the
-  /// guide when it is written, the index otherwise.
-  Future<void> _share(CourseView view) async {
-    final l = context.mtl;
-    final title = '${l.courseTitle} · ${view.name}';
-    String clock(Duration at) => askClock(at.inSeconds);
-    final tab = _tab;
-    final made = tab == null
-        ? null
-        : await ref.read(courseGuideProvider((view.key, tab)).future);
-    final guide = made == null ? null : CourseGuide.fromJson(made.data);
-    if (!mounted) return;
-    final CourseWords words = (
-      cite: (lesson, at) => l.courseCite(mtWesternDigits('$lesson'), at),
-      noSummary: l.courseNoSummary,
-      footer: made == null || guide == null
-          ? [l.courseIndexNotePhone]
-          : [
-              l.aiSummaryMade(made.model, _day(made.createdAt)),
-              l.courseFromSummaries(guide.lessons.length),
-            ],
-    );
-    final text = made != null && guide != null && tab != null
-        ? courseGuideMarkdown(
-            title: title,
-            heading: courseTemplateName(l, tab),
-            guide: guide,
-            lessons: view.lessons,
-            clock: clock,
-            words: words,
-          )
-        : courseIndexMarkdown(
-            title: title,
-            meta: mtMetaLine([
-              l.courseLessons(view.lessons.length),
-              l.courseSummarisedCount(view.summarised),
-            ]),
-            entries: courseIndex(view.lessons),
-            clock: clock,
-            words: words,
-          );
-    await Share.share(text, subject: title);
-  }
-
-  String _day(DateTime at) => mtWesternDigits(
-    MaterialLocalizations.of(context).formatShortMonthDay(at.toLocal()),
-  );
 }
 
 /// One guide: its cost before the button, then its parts with their lesson
@@ -212,38 +158,42 @@ class _Guide extends ConsumerWidget {
           ),
           const SizedBox(height: MTSpace.md),
         ],
-        for (final section in guide.sections) ...[
-          if (section.title case final t?) ...[
-            Text(
-              t,
-              style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: MTSpace.xxs),
-          ],
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: section.text),
-                for (final c in section.cites) ...[
-                  const TextSpan(text: ' '),
-                  WidgetSpan(
-                    alignment: PlaceholderAlignment.middle,
-                    child: CourseMoment(
-                      label: l.courseCite(
-                        mtWesternDigits('${c.lesson}'),
-                        askClock(c.at.inSeconds),
+        if (template == CourseTemplate.cards)
+          CourseCardsList(view: view, cards: guide)
+        else
+          for (final section in guide.sections) ...[
+            if (section.title case final t?) ...[
+              Text(
+                t,
+                style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: MTSpace.xxs),
+            ],
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: section.text),
+                  for (final c in section.cites) ...[
+                    const TextSpan(text: ' '),
+                    WidgetSpan(
+                      alignment: PlaceholderAlignment.middle,
+                      child: CourseMoment(
+                        label: l.courseCite(
+                          mtWesternDigits('${c.lesson}'),
+                          askClock(c.at.inSeconds),
+                        ),
+                        onTap: () => unawaited(
+                          playLesson(context, view, c.lesson, c.at),
+                        ),
                       ),
-                      onTap: () =>
-                          unawaited(playLesson(context, view, c.lesson, c.at)),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
+              style: text.bodyMedium?.copyWith(color: p.ink, height: 1.7),
             ),
-            style: text.bodyMedium?.copyWith(color: p.ink, height: 1.7),
-          ),
-          const SizedBox(height: MTSpace.md),
-        ],
+            const SizedBox(height: MTSpace.md),
+          ],
         Divider(height: MTSpace.lg, color: p.line),
         Text(
           mtMetaLine([
