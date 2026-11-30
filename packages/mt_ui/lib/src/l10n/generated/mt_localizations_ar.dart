@@ -1354,6 +1354,16 @@ class MTLocalizationsAr extends MTLocalizations {
   String get aiSummaryStaleAction => 'أعد التلخيص من النص الحالي';
 
   @override
+  String get aiSummaryTerms => 'أسماء تبقى كما هي';
+
+  @override
+  String get aiSummaryTermsExample => 'مثلاً: RAG، Transformer، Claude Code';
+
+  @override
+  String get aiSummaryTermsHint =>
+      'أدوات وأشخاص ومصطلحات يكتبها الملخص كما تكتبها أنت بالضبط، حتى حيث أخطأ فيها التفريغ الآلي.';
+
+  @override
   String get aiSummaryTranscribeFirst =>
       'فرّغ الكلام أولاً، ليُلخَّص من الاثنين';
 

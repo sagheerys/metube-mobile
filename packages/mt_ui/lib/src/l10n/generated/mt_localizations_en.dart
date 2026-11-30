@@ -1324,6 +1324,16 @@ class MTLocalizationsEn extends MTLocalizations {
   String get aiSummaryStaleAction => 'Summarize again from the current text';
 
   @override
+  String get aiSummaryTerms => 'Names kept as written';
+
+  @override
+  String get aiSummaryTermsExample => 'e.g. RAG, Transformer, Claude Code';
+
+  @override
+  String get aiSummaryTermsHint =>
+      'Tools, people and terms the summary spells exactly as you write them, even where a machine transcript misheard them.';
+
+  @override
   String get aiSummaryTranscribeFirst =>
       'Transcribe the speech first, to summarize both';
 

@@ -64,6 +64,25 @@ void main() {
     );
   });
 
+  test('**the guard**: names to keep are sent as written, cut at their '
+      'limit, and not at all when blank', () async {
+    final m = cardMaker([providerReply('deepseek_card_ar')], store: store);
+    await m.maker.make(
+      clip: clip,
+      transcript: t,
+      language: 'ar',
+      wishes: const CardWishes(terms: '  RAG, Claude Code  '),
+    );
+    final (_, user) = sentOf(m.transport);
+    expect(
+      user,
+      contains('Names to keep exactly as written: RAG, Claude Code'),
+    );
+    final long = CardWishes(terms: 'n' * (CardWishes.termsLimit + 40));
+    expect(long.termsSent, hasLength(CardWishes.termsLimit));
+    expect(const CardWishes(terms: '  ').termsSent, isNull);
+  });
+
   test('a short card asks for fewer sentences and points', () async {
     final m = cardMaker([providerReply('deepseek_card_ar')], store: store);
     await m.maker.make(

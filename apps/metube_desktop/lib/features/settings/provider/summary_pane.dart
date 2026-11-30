@@ -23,7 +23,9 @@ class SummaryPane extends ConsumerStatefulWidget {
 
 class _SummaryPaneState extends ConsumerState<SummaryPane> {
   final _extra = TextEditingController();
+  final _terms = TextEditingController();
   Timer? _save;
+  Timer? _saveTerms;
   bool _filled = false;
 
   @override
@@ -33,7 +35,12 @@ class _SummaryPaneState extends ConsumerState<SummaryPane> {
       _save!.cancel();
       unawaited(ref.read(summaryWishesProvider.notifier).setExtra(_extra.text));
     }
+    if (_saveTerms?.isActive ?? false) {
+      _saveTerms!.cancel();
+      unawaited(ref.read(summaryWishesProvider.notifier).setTerms(_terms.text));
+    }
     _extra.dispose();
+    _terms.dispose();
     super.dispose();
   }
 
@@ -45,6 +52,14 @@ class _SummaryPaneState extends ConsumerState<SummaryPane> {
     );
   }
 
+  void _typedTerms(String text) {
+    _saveTerms?.cancel();
+    _saveTerms = Timer(
+      const Duration(milliseconds: 600),
+      () => unawaited(ref.read(summaryWishesProvider.notifier).setTerms(text)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.mtl;
@@ -53,6 +68,7 @@ class _SummaryPaneState extends ConsumerState<SummaryPane> {
     if (wishes != null && !_filled) {
       _filled = true;
       _extra.text = wishes.extra ?? '';
+      _terms.text = wishes.terms ?? '';
     }
     final length = wishes?.length ?? CardLength.medium;
     final text = Theme.of(context).textTheme;
@@ -104,6 +120,22 @@ class _SummaryPaneState extends ConsumerState<SummaryPane> {
         ),
         Text(
           l.aiSummaryExtraHint,
+          style: text.bodySmall?.copyWith(color: p.ink2),
+        ),
+        const SizedBox(height: MTSpace.md),
+        MTSettingFlash(
+          id: 'sum.terms',
+          child: Text(l.aiSummaryTerms, style: text.titleSmall),
+        ),
+        const SizedBox(height: MTSpace.sm),
+        TextField(
+          controller: _terms,
+          onChanged: _typedTerms,
+          maxLength: CardWishes.termsLimit,
+          decoration: InputDecoration(hintText: l.aiSummaryTermsExample),
+        ),
+        Text(
+          l.aiSummaryTermsHint,
           style: text.bodySmall?.copyWith(color: p.ink2),
         ),
         const SizedBox(height: MTSpace.lg),

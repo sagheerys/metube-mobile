@@ -573,12 +573,18 @@ void main() {
     await settle(tester);
     final l = l10n(tester);
     expect(find.text(l.aiSummaryLengthMedium), findsOneWidget);
-    await tester.enterText(find.byType(TextField), 'Name every command.');
+    await tester.enterText(find.byType(TextField).first, 'Name every command.');
+    await tester.enterText(find.byType(TextField).last, 'RAG, Claude Code');
     await tester.pump(const Duration(milliseconds: 700));
     await settle(tester);
     expect(
       await prefs.getString(SummaryWishes.extraKey),
       'Name every command.',
+    );
+    // The names to keep as written, on their own line of the page.
+    expect(
+      await prefs.getString(SummaryWishes.termsKey),
+      'RAG, Claude Code',
     );
     for (final locale in const [Locale('en'), Locale('ar')]) {
       await expectNoOverflow(

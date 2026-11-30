@@ -51,6 +51,16 @@ final class CardWishes {
   /// Names to keep as they are ("RAG, Transformer"), so a rare name a
   /// machine transcript misheard is spelled right.
   final String? terms;
+
+  /// The most of [terms] that is sent: a line of names, not instructions.
+  static const termsLimit = 200;
+
+  /// [terms] as it is sent: trimmed, cut at [termsLimit], null when empty.
+  String? get termsSent {
+    final t = terms?.trim() ?? '';
+    if (t.isEmpty) return null;
+    return t.length <= termsLimit ? t : t.substring(0, termsLimit).trim();
+  }
 }
 
 /// The instructions for a card, written once in English with the language
@@ -136,7 +146,7 @@ String cardContent(
     if (text.from > Duration.zero || text.to < clip.duration)
       'This part: ${packStamp(text.from)} to ${packStamp(text.to)}',
     '</clip>',
-    if (wishes.terms case final t? when t.trim().isNotEmpty)
+    if (wishes.termsSent case final t?)
       'Names to keep exactly as written: ${t.trim()}',
     if (wishes.extraSent case final e?) "The user's own instructions: $e",
     '<transcript>',

@@ -242,6 +242,7 @@ void _ai(MTLocalizations l, SuperSettingsState s, _Add add) {
     ('sum.model', l.translateFactModel),
     ('sum.length', l.aiSummaryLength),
     ('sum.extra', l.aiSummaryExtra),
+    ('sum.terms', l.aiSummaryTerms),
   ]) {
     add(provider, id, title, l.settingsWordsSummary, page: 'summary');
   }

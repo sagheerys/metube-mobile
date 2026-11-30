@@ -2132,6 +2132,24 @@ abstract class MTLocalizations {
   /// **'Summarize again from the current text'**
   String get aiSummaryStaleAction;
 
+  /// No description provided for @aiSummaryTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Names kept as written'**
+  String get aiSummaryTerms;
+
+  /// No description provided for @aiSummaryTermsExample.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. RAG, Transformer, Claude Code'**
+  String get aiSummaryTermsExample;
+
+  /// No description provided for @aiSummaryTermsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools, people and terms the summary spells exactly as you write them, even where a machine transcript misheard them.'**
+  String get aiSummaryTermsHint;
+
   /// No description provided for @aiSummaryTranscribeFirst.
   ///
   /// In en, this message translates to:
