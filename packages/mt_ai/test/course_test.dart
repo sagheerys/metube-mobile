@@ -2,9 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:mt_ai/mt_ai.dart';
-import 'package:mt_ai/src/course/course_markdown.dart';
-import 'package:mt_ai/src/course/course_models.dart';
-import 'package:mt_ai/src/course/course_writer.dart';
 import 'package:mt_transcripts/offline.dart' show Transcript;
 import 'package:test/test.dart';
 

@@ -10,7 +10,6 @@ import 'package:metube_desktop/data/ai/course_data.dart';
 import 'package:metube_desktop/data/ai/privacy_data.dart';
 import 'package:metube_desktop/di.dart';
 import 'package:metube_desktop/features/course/course_button.dart';
-import 'package:metube_desktop/features/course/course_index_view.dart';
 import 'package:metube_desktop/features/course/course_page.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';

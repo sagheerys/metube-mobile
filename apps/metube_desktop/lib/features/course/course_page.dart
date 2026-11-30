@@ -156,3 +156,26 @@ class _CoursePageState extends ConsumerState<CoursePage> {
 /// [tokens] in thousands, rounded up, for a cost line.
 String courseThousands(int tokens) =>
     westernDigits('${(tokens / 1000).ceil().clamp(1, 999)}');
+
+/// A course none of whose lessons has a summary yet: why the page is
+/// empty, and the batch that fills it.
+class CourseNone extends ConsumerWidget {
+  const CourseNone({super.key, required this.view, required this.source});
+
+  final CourseView view;
+  final CourseSource source;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.mtl;
+    final clips = view.unsummarised;
+    return MTEmptyFrame(
+      title: l.courseNoneTitle,
+      message: l.courseNoneBody,
+      actionLabel: clips.isEmpty ? null : l.courseSummariseAll,
+      onAction: clips.isEmpty
+          ? null
+          : () => summariseLessons(context, ref, source, view, clips),
+    );
+  }
+}
