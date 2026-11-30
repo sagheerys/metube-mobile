@@ -12,6 +12,7 @@ import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
 
 import 'support/fake_api.dart';
+import 'support/temp_dir.dart';
 
 /// Windows' folders inside a test folder, and a dialog that answers
 /// [picked].
@@ -86,7 +87,7 @@ void main() {
     folders = _Folders(root);
     store = MemoryKeyValueStore();
   });
-  tearDown(() => root.deleteSync(recursive: true));
+  tearDown(() => removeTempDir(root));
 
   group('**the guard**: nothing here deletes from the server', () {
     test('the engine is built with keepOnServer, and no code in lib can '

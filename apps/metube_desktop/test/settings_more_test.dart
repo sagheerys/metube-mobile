@@ -13,6 +13,7 @@ import 'package:metube_desktop/shell/sidebar.dart';
 import 'package:mt_core/mt_core.dart';
 
 import 'support/shell_harness.dart';
+import 'support/temp_dir.dart';
 
 /// Windows' file dialogs, answered by the test.
 class _Dialogs extends NoFolders {
@@ -67,7 +68,7 @@ void main() {
     copied.clear();
     asked.clear();
   });
-  tearDown(() => root.deleteSync(recursive: true));
+  tearDown(() => removeTempDir(root));
 
   Future<ShellHarness> open(
     WidgetTester tester, {

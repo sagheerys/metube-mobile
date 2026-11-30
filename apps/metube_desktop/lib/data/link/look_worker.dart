@@ -93,14 +93,17 @@ class LookWorker extends Notifier<Map<String, LookStatus>> {
         _sweptAt = now;
         await _sweep(files, now);
       }
-      if (!linkScopeReady(ref)) return;
-      if (!await files.inbox.exists()) return;
+      // Each wait may outlast the window (or a test's container): nothing
+      // is read from it once it is gone.
+      if (_gone || !linkScopeReady(ref)) return;
+      if (!await files.inbox.exists() || _gone) return;
       final allowed = ref.read(linkAllowsPrepareProvider);
       await for (final entry in files.inbox.list()) {
         if (_gone) return;
         if (entry is! File) continue;
         final request = await LookFiles.readRequest(entry);
         await deleteQuietly(entry);
+        if (_gone) return;
         // Off, a request is dropped unread: it is no one's to grant.
         if (!allowed || request == null) continue;
         if (now.difference(request.at) > PrepareLimits.requestLife) continue;

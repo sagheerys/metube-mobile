@@ -9,6 +9,7 @@ import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
 
 import 'support/fake_api.dart';
+import 'support/temp_dir.dart';
 
 void main() {
   late Directory root;
@@ -29,7 +30,7 @@ void main() {
     addTearDown(container.dispose);
     handover = container.read(clipHandoverProvider);
   });
-  tearDown(() => root.deleteSync(recursive: true));
+  tearDown(() => removeTempDir(root));
 
   LibraryItem clip({String? localPath, bool onServer = true}) => LibraryItem(
     canonicalUrl: 'https://youtu.be/aaaaaaaaaaa',

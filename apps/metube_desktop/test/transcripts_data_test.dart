@@ -8,6 +8,8 @@ import 'package:metube_desktop/di.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 
+import 'support/temp_dir.dart';
+
 void main() {
   late Directory dir;
   late TranscriptStore store;
@@ -16,7 +18,7 @@ void main() {
     dir = Directory.systemTemp.createTempSync('ember_transcripts_');
     store = TranscriptStore(dir);
   });
-  tearDown(() => dir.deleteSync(recursive: true));
+  tearDown(() => removeTempDir(dir));
 
   Transcript said(String language) => Transcript(
     canonicalUrl: 'https://youtu.be/aaaaaaaaaaa',

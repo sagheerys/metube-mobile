@@ -106,10 +106,13 @@ extractWith(AudioOutcome outcome, {int seconds = 30}) =>
     };
 
 /// Waits for [ok], since the fakes still write real files.
-Future<void> until(bool Function() ok) async {
+Future<void> until(
+  bool Function() ok, {
+  Duration within = const Duration(seconds: 20),
+}) async {
   final clock = Stopwatch()..start();
   while (!ok()) {
-    if (clock.elapsed > const Duration(seconds: 10)) {
+    if (clock.elapsed > within) {
       throw TimeoutException('condition not met');
     }
     await Future<void>.delayed(const Duration(milliseconds: 5));

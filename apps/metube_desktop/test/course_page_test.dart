@@ -22,6 +22,7 @@ import 'package:mt_transcripts/mt_transcripts.dart'
 import 'package:mt_ui/mt_ui.dart';
 
 import 'desktop_matrix.dart';
+import 'support/temp_dir.dart';
 
 const _source = (listId: 'basics', folder: null);
 const _why = 'https://www.youtube.com/watch?v=lesson00001';
@@ -197,7 +198,7 @@ void main() {
     script = _Script([]);
     folders = _Folders();
   });
-  tearDown(() => dir.deleteSync(recursive: true));
+  tearDown(() => removeTempDir(dir));
 
   Widget host(CourseView view, {bool provider = true}) {
     final e = AiTemplates.deepSeek.endpoint();

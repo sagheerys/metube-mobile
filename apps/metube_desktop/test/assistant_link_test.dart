@@ -26,6 +26,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 
 import 'desktop_matrix.dart';
 import 'support/shell_harness.dart';
+import 'support/temp_dir.dart';
 
 const _kids = 'https://www.youtube.com/watch?v=kids1';
 const _talk = 'https://www.youtube.com/watch?v=talk1';
@@ -179,7 +180,7 @@ void main() {
   group('the snapshot writer', () {
     late Directory data;
     setUp(() => data = Directory.systemTemp.createTempSync('ember_link_'));
-    tearDown(() => data.deleteSync(recursive: true));
+    tearDown(() => removeTempDir(data));
 
     ProviderContainer container(
       LinkSettings settings, {

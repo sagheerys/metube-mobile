@@ -30,6 +30,7 @@ import 'package:mt_ui/mt_ui.dart';
 
 import 'desktop_matrix.dart';
 import 'support/shell_harness.dart';
+import 'support/temp_dir.dart';
 
 /// The summary of what a clip showed on its screen: alone for a clip with
 /// no speech written down, or with what it said.
@@ -144,7 +145,7 @@ void main() {
     screens = ScreenTextStore(Directory('${dir.path}${sep}s'));
     secrets = MemorySecretStore();
   });
-  tearDown(() => dir.deleteSync(recursive: true));
+  tearDown(() => removeTempDir(dir));
 
   ShellHarness harness(_Replies transport, {Transcript? said}) => ShellHarness(
     library: _library,

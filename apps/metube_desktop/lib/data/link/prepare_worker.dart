@@ -155,14 +155,17 @@ class PrepareWorker extends Notifier<Map<String, PrepareStatus>> {
         _aliveAt = now;
         await files.markAlive(now);
       }
-      if (!linkScopeReady(ref)) return;
-      if (!await files.inbox.exists()) return;
+      // Each wait may outlast the window (or a test's container): nothing
+      // is read from it once it is gone.
+      if (_gone || !linkScopeReady(ref)) return;
+      if (!await files.inbox.exists() || _gone) return;
       await for (final entry in files.inbox.list()) {
         if (_gone) return;
         if (entry is! File) continue;
         final clip = PrepareFiles.clipOfRequest(entry.uri.pathSegments.last);
         final asked = clip == null ? null : await readRequest(entry);
         await deleteQuietly(entry);
+        if (_gone) return;
         // Off, a request is dropped unread: it is no one's to grant.
         if (!allowed || clip == null || asked == null) continue;
         if (now.difference(asked.at) > PrepareLimits.requestLife) continue;

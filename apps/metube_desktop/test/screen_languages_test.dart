@@ -12,6 +12,8 @@ import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 
+import 'support/temp_dir.dart';
+
 const _url = 'https://youtu.be/PwV9C0mD2Qo';
 
 /// What the Arabic reader makes of an English screen: letters, no words.
@@ -43,7 +45,7 @@ void main() {
     calls = [];
     progress = [];
   });
-  tearDown(() => dir.deleteSync(recursive: true));
+  tearDown(() => removeTempDir(dir));
 
   /// What the readers return for [p]; with [arabic], the screen carries an
   /// Arabic line in every frame.

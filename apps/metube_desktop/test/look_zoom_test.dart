@@ -5,6 +5,8 @@ import 'package:image/image.dart' as img;
 import 'package:metube_desktop/data/link/look_zoom.dart';
 import 'package:mt_ai/mt_ai.dart';
 
+import 'support/temp_dir.dart';
+
 /// A zoomed part is cut from the frame the engine took, at the clip's own
 /// resolution: the point is to read what a sheet's small frames blur.
 void main() {
@@ -13,7 +15,7 @@ void main() {
     dir = Directory.systemTemp.createTempSync('ember_zoom_');
     raw = Directory('${dir.path}/raw')..createSync();
   });
-  tearDown(() => dir.deleteSync(recursive: true));
+  tearDown(() => removeTempDir(dir));
 
   /// A frame dark everywhere but its bottom right quarter, which is cream.
   void frame(int width, int height, {int ms = 30000}) {

@@ -13,13 +13,14 @@ import 'package:mt_core/mt_core.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 
 import 'support/shell_harness.dart';
+import 'support/temp_dir.dart';
 
 /// No summary is kept for a clip that is gone: a card left behind would be
 /// shown to a linked assistant, and counted as made.
 void main() {
   late Directory dir;
   setUp(() => dir = Directory.systemTemp.createTempSync('ember_drop_card'));
-  tearDown(() => dir.deleteSync(recursive: true));
+  tearDown(() => removeTempDir(dir));
 
   testWidgets('**the guard**: deleting a clip deletes its summary', (
     tester,

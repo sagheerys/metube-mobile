@@ -15,6 +15,7 @@ import 'package:mt_media/library.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import 'support/shell_harness.dart';
+import 'support/temp_dir.dart';
 
 class _Folders extends NoFolders {
   _Folders(this.downloadsPath);
@@ -33,7 +34,7 @@ class _Folders extends NoFolders {
 void main() {
   late Directory root;
   setUp(() => root = Directory.systemTemp.createTempSync('ember_keys_'));
-  tearDown(() => root.deleteSync(recursive: true));
+  tearDown(() => removeTempDir(root));
 
   LibraryItem clip(String title, String id) => LibraryItem(
     canonicalUrl: 'https://youtu.be/$id',

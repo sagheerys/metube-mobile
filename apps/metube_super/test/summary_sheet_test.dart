@@ -248,6 +248,18 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Until [transport] has sent [n] requests, within a bound: under load
+  /// a request may leave after the spinner [settle] waits on has gone.
+  Future<void> sentAll(WidgetTester tester, _Replies transport, int n) async {
+    for (var i = 0; i < 200 && transport.sent.length < n; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await settle(tester);
+  }
+
   Future<void> tap(WidgetTester tester, Finder f) async {
     await tester.ensureVisible(f);
     await tester.pumpAndSettle();
@@ -593,6 +605,7 @@ void main() {
     await tap(tester, find.text(l.aiSummaryLengthAt(l.aiSummaryLengthMedium)));
     expect(find.text(l.aiSummaryLengthNote), findsOneWidget);
     await tap(tester, find.text(l.aiSummaryLengthShort));
+    await sentAll(tester, transport, 2);
     expect(transport.sent, hasLength(2));
     expect(asked(transport, 1).$1, contains('at most 2 sentences'));
     expect(await prefs.getString(SummaryWishes.lengthKey), 'short');

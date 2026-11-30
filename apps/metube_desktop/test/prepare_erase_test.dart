@@ -14,6 +14,7 @@ import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
 
 import 'speech_test.dart' show until;
+import 'support/temp_dir.dart';
 
 const _kids = 'https://www.youtube.com/watch?v=kids0001';
 const _talk = 'https://www.youtube.com/watch?v=talk0001';
@@ -29,7 +30,7 @@ void main() {
     data = Directory('${dir.path}/data')..createSync();
     files = PrepareFiles(data);
   });
-  tearDown(() => dir.deleteSync(recursive: true));
+  tearDown(() => removeTempDir(dir));
 
   ProviderContainer make() {
     final library = [

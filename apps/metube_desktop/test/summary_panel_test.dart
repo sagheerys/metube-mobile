@@ -25,6 +25,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import 'support/shell_harness.dart';
+import 'support/temp_dir.dart';
 
 const _url = 'https://www.youtube.com/watch?v=backups0000';
 const _other = 'https://www.youtube.com/watch?v=songs000000';
@@ -148,7 +149,7 @@ void main() {
     store = ArtifactStore(Directory('${dir.path}${Platform.pathSeparator}r'));
     secrets = MemorySecretStore();
   });
-  tearDown(() => dir.deleteSync(recursive: true));
+  tearDown(() => removeTempDir(dir));
 
   ShellHarness harness(_Replies transport) => ShellHarness(
     library: _library,
@@ -551,7 +552,8 @@ void main() {
     await settle(tester);
     final l = MTLocalizations.of(tester.element(find.byType(EmberSidebar)));
     expect(find.text(l.aiSummaryLengthMedium), findsOneWidget);
-    await tester.enterText(find.byType(TextField), 'Name every command.');
+    // The instructions, the first of the page's two fields.
+    await tester.enterText(find.byType(TextField).first, 'Name every command.');
     await tester.pump(const Duration(milliseconds: 700));
     await settle(tester);
     expect(

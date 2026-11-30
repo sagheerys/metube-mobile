@@ -307,6 +307,19 @@ void main() {
       await until(() => !files.folderOf(id).existsSync());
     });
 
+    test('**the guard**: a worker closed while it looks at its inbox reads '
+        'nothing from the closed window', () async {
+      // Closed at a different moment of its first look each time: one of
+      // them lands in a wait, as a window closing or a test ending does.
+      for (var i = 0; i < 30; i++) {
+        final c = make(allowed);
+        await c.read(linkEntriesProvider.future);
+        await Future<void>.delayed(Duration(milliseconds: i % 6));
+        c.dispose();
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+
     test('a clip left half done by a closed app says so', () async {
       final id = clipIdFor(_kids);
       await files.writeStatus(

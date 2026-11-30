@@ -11,6 +11,7 @@ import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
 
 import 'support/shell_harness.dart';
+import 'support/temp_dir.dart';
 
 LibraryItem _clip({bool onServer = true, String? localPath, int? size = 3}) =>
     LibraryItem(
@@ -155,7 +156,7 @@ void main() {
   group('in the library', () {
     late Directory root;
     setUp(() => root = Directory.systemTemp.createTempSync('ember_copy_'));
-    tearDown(() => root.deleteSync(recursive: true));
+    tearDown(() => removeTempDir(root));
 
     final notices = _Notices();
     setUp(notices.shown.clear);

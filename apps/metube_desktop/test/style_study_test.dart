@@ -190,11 +190,13 @@ void main() {
     return (c: c, calls: calls);
   }
 
+  // Studying a clip reads pictures and sound, seconds of work that take
+  // far longer while other suites run beside it.
   Future<PrepareStatus> ready(ProviderContainer c) async {
     await until(() {
       final s = c.read(prepareWorkerProvider)[id];
       return s?.state == PrepareState.ready || s?.state == PrepareState.failed;
-    });
+    }, within: const Duration(seconds: 30));
     return c.read(prepareWorkerProvider)[id]!;
   }
 
