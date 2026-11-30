@@ -2,12 +2,14 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mt_ai/mt_ai.dart' show importSummaries, summariesForBundle;
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart' show mtLocalizationsFor;
 import 'package:path_provider/path_provider.dart';
 
 import '../../di.dart';
+import '../ai/privacy_data.dart';
 import '../sync/phone_sync.dart';
 import 'text_sources_state.dart';
 
@@ -185,7 +187,11 @@ class TranscriptsService {
   /// Everything, as one file's text.
   Future<String> exportAll() async {
     final store = await _ref.read(transcriptStoreProvider.future);
-    return TranscriptBundle.encode(await store.readAll().toList());
+    // The summaries ride along, so a new phone gets them with the texts.
+    return TranscriptBundle.encode(
+      await store.readAll().toList(),
+      summaries: await summariesForBundle(_ref.read(aiArtifactStoreProvider)),
+    );
   }
 
   /// Writes every transcript in [raw] and returns how many; null when the
@@ -201,6 +207,11 @@ class TranscriptsService {
     for (final transcript in transcripts) {
       await save(transcript);
     }
+    // Summaries the file carried, each only where its clip has none here.
+    await importSummaries(
+      _ref.read(aiArtifactStoreProvider),
+      TranscriptBundle.summariesOf(raw),
+    );
     return transcripts.length;
   }
 

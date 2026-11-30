@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:metube_desktop/data/ai/privacy_data.dart';
 import 'package:metube_desktop/data/backup_data.dart';
 import 'package:metube_desktop/data/folders_data.dart';
 import 'package:metube_desktop/data/library_data.dart';
@@ -15,6 +16,7 @@ import 'package:metube_desktop/features/setup/setup_dialog.dart';
 import 'package:metube_desktop/features/setup/setup_sections.dart';
 import 'package:metube_desktop/shell/pill.dart';
 import 'package:metube_desktop/shell/sidebar.dart';
+import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
@@ -69,6 +71,9 @@ void main() {
             TranscriptStore(Directory('${root.path}/transcripts')),
           ),
           desktopFoldersProvider.overrideWithValue(_Downloads(root)),
+          aiArtifactStoreProvider.overrideWithValue(
+            ArtifactStore(Directory('${root.path}/results')),
+          ),
         ],
       );
     });
@@ -122,6 +127,45 @@ void main() {
           .read(backupsProvider)
           .importFile(TranscriptBundle.encode([t]));
       expect((again as MergedTranscripts).added, 0);
+    });
+
+    test('**the guard**: the file for the phone carries the summaries, and '
+        'one taken in restores those this computer lacks', () async {
+      final summaries = c.read(aiArtifactStoreProvider)!;
+      final card = Artifact(
+        id: ArtifactId(ClipCard.kind, _a, 'en'),
+        model: 'deepseek-chat',
+        createdAt: DateTime.utc(2026, 11, 30),
+        data: const ClipCard(
+          summary: 'Kept with the texts.',
+          basis: CardBasis(source: 'youtube', language: 'en'),
+        ).toJson(),
+      );
+      await summaries.write(card);
+      await c
+          .read(transcriptStoreProvider)!
+          .write(
+            Transcript(
+              canonicalUrl: _a,
+              language: 'en',
+              source: 'captions',
+              fetchedAt: DateTime.utc(2026, 10, 1),
+              segments: const [],
+            ),
+          );
+      final folder = await c
+          .read(backupsProvider)
+          .exportForPhone(at: DateTime(2026, 11, 30, 12));
+      final text = File('$folder\\transcripts_2026-11-30_120000.json')
+          .readAsStringSync();
+      expect(TranscriptBundle.summariesOf(text), hasLength(1));
+
+      await summaries.clear();
+      await c.read(backupsProvider).importFile(text);
+      expect(
+        (await summaries.read(card.id))!.data['summary'],
+        'Kept with the texts.',
+      );
     });
 
     test('anything else is refused', () async {

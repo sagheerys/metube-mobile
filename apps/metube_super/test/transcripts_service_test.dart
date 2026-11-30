@@ -6,8 +6,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_super/di.dart';
+import 'package:metube_super/features/ai/privacy_data.dart';
 import 'package:metube_super/features/settings/settings_state.dart';
 import 'package:metube_super/features/transcripts/transcripts_state.dart';
+import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 
@@ -47,9 +49,12 @@ void main() {
   Future<ProviderContainer> container({
     bool enabled = true,
     String localeCode = 'ar',
+    ArtifactStore? artifacts,
   }) async {
     final c = ProviderContainer(
       overrides: [
+        if (artifacts != null)
+          aiArtifactStoreProvider.overrideWithValue(artifacts),
         keyValueStoreProvider.overrideWithValue(MemoryKeyValueStore()),
         secretStoreProvider.overrideWithValue(MemorySecretStore()),
         prefsMutexProvider.overrideWithValue(PrefsMutex()),
@@ -206,6 +211,31 @@ void main() {
       watch,
     );
     expect(await service.importAll('{"app": "MTF", "prefs": {}}'), isNull);
+  });
+
+  test('**the guard**: the export carries the summaries, and an import on '
+      'a new phone restores them', () async {
+    final card = Artifact(
+      id: ArtifactId(ClipCard.kind, watch, 'en'),
+      model: 'deepseek-chat',
+      createdAt: DateTime.utc(2026, 11, 30),
+      data: const ClipCard(
+        summary: 'A walk past the elephants.',
+        basis: CardBasis(source: 'youtube', language: 'en'),
+      ).toJson(),
+    );
+    final old = ArtifactStore(Directory('${temp.path}/old_results'));
+    await old.write(card);
+    final c = await container(artifacts: old);
+    final service = c.read(transcriptsServiceProvider);
+    await service.fetchBeforeAdd(task(watch), server);
+    final exported = await service.exportAll();
+
+    final fresh = ArtifactStore(Directory('${temp.path}/new_results'));
+    final d = await container(artifacts: fresh);
+    expect(await d.read(transcriptsServiceProvider).importAll(exported), 2);
+    final back = await fresh.read(card.id);
+    expect(back!.data['summary'], 'A walk past the elephants.');
   });
 
   test('the history the screens read never holds a subtitles job', () async {

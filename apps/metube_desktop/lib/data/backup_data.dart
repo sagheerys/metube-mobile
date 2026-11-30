@@ -1,10 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mt_ai/mt_ai.dart' show importSummaries, summariesForBundle;
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 
 import '../di.dart';
+import 'ai/privacy_data.dart';
 import 'folders_data.dart';
 import 'library_data.dart';
 import 'lists_data.dart';
@@ -117,6 +119,11 @@ class EmberBackups {
       await keepTranscript(_ref, store, t);
       added++;
     }
+    // Summaries the file carried, each only where its clip has none here.
+    await importSummaries(
+      _ref.read(aiArtifactStoreProvider),
+      TranscriptBundle.summariesOf(contents),
+    );
     return MergedTranscripts(added);
   }
 
@@ -139,8 +146,14 @@ class EmberBackups {
     if (_ref.read(transcriptStoreProvider) case final store?) {
       final all = await store.readAll().toList();
       if (all.isNotEmpty) {
-        await File('${dir.path}\\transcripts_$stamp.json')
-            .writeAsString(TranscriptBundle.encode(all));
+        await File('${dir.path}\\transcripts_$stamp.json').writeAsString(
+          TranscriptBundle.encode(
+            all,
+            summaries: await summariesForBundle(
+              _ref.read(aiArtifactStoreProvider),
+            ),
+          ),
+        );
       }
     }
     return dir.path;

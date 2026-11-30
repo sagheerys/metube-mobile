@@ -51,4 +51,15 @@ void main() {
     });
     expect(TranscriptBundle.decode(raw), hasLength(1));
   });
+
+  test('summaries ride along when there are some, and only then', () {
+    final summary = {'kind': 'card', 'canonicalUrl': 'u', 'data': {}};
+    final withThem = TranscriptBundle.encode([clip('a')], summaries: [summary]);
+    expect(TranscriptBundle.summariesOf(withThem), [summary]);
+    expect(TranscriptBundle.decode(withThem), hasLength(1));
+    final without = TranscriptBundle.encode([clip('a')]);
+    expect(jsonDecode(without), isNot(contains('summaries')));
+    expect(TranscriptBundle.summariesOf(without), isEmpty);
+    expect(TranscriptBundle.summariesOf('not json'), isEmpty);
+  });
 }

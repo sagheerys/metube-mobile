@@ -12,11 +12,32 @@ abstract final class TranscriptBundle {
   static const kind = 'mtf-transcripts';
   static const version = 1;
 
-  static String encode(Iterable<Transcript> transcripts) => jsonEncode({
+  /// [summaries] ride along as they are, written by the app that keeps
+  /// them: this package does not read them. A file with none is the same
+  /// as before they could be added.
+  static String encode(
+    Iterable<Transcript> transcripts, {
+    List<Object?> summaries = const [],
+  }) => jsonEncode({
     'kind': kind,
     'version': version,
     'transcripts': [for (final t in transcripts) t.toJson()],
+    if (summaries.isNotEmpty) 'summaries': summaries,
   });
+
+  /// The summaries [raw] carries, as their own JSON, for the app that keeps
+  /// them to read; empty when it is not a transcripts file or holds none.
+  static List<Object?> summariesOf(String raw) {
+    final Object? json;
+    try {
+      json = jsonDecode(raw);
+    } on FormatException {
+      return const [];
+    }
+    if (json is! Map || json['kind'] != kind) return const [];
+    final list = json['summaries'];
+    return list is List ? list : const [];
+  }
 
   /// The transcripts in [raw], or null when it is not a transcripts file at
   /// all — a settings backup picked by mistake, say. Entries this code

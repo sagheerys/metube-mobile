@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mt_ai/mt_ai.dart' show summariesForBundle;
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../../data/ai/privacy_data.dart';
 import '../../data/folders_data.dart';
 import '../../data/subtitles_data.dart';
 import '../../data/text_sources_data.dart';
@@ -147,7 +149,11 @@ class TranscriptsPane extends ConsumerWidget {
     const name = 'transcripts.json';
     final saved = await folders.saveText(
       name: name,
-      text: TranscriptBundle.encode(all),
+      // The summaries ride along, so a new device gets them with the texts.
+      text: TranscriptBundle.encode(
+        all,
+        summaries: await summariesForBundle(ref.read(aiArtifactStoreProvider)),
+      ),
     );
     if (saved == null || !context.mounted) return;
     final l = context.mtl;
