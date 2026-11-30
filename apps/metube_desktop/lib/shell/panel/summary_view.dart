@@ -1,3 +1,5 @@
+import '../../features/ai/other_model.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -163,6 +165,17 @@ class SummaryView extends ConsumerWidget {
             icon: MTIcons.settings,
             onTap: () => context.go(EmberSettingsPane.provider.route),
           ),
+          // Asking the same model again would be refused the same way.
+          if (failure.kind == AiFailureKind.refused)
+            SummaryLink(
+              label: l.aiChooseOtherModel,
+              icon: MTIcons.swap,
+              onTap: () async {
+                if (await chooseOtherModel(context, ref, AiTask.summary)) {
+                  retry();
+                }
+              },
+            ),
           SummaryLink(label: l.retry, icon: MTIcons.refresh, onTap: retry),
           SummaryLink(
             label: l.aiCopyErrorDetails,

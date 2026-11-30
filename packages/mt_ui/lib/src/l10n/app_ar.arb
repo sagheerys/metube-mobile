@@ -229,6 +229,7 @@
   "aiCheckReachFailed": "تعذّر الوصول إلى {host}",
   "aiCheckStructured": "المخرج المقيّد يعمل",
   "aiCheckStructuredFailed": "لم يأتِ جواب بالشكل المطلوب",
+  "aiChooseOtherModel": "اختر نموذجاً آخر",
   "aiContextField": "توكن",
   "aiContextTitle": "سياق النموذج",
   "aiCopyAnswer": "انسخ رد النموذج",

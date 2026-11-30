@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_desktop/features/reading/ask_failed.dart';
 import 'package:mt_ai/mt_ai.dart';
@@ -15,7 +16,7 @@ const _expected = {
   AiFailureKind.modelUnavailable: AskFix.provider,
   AiFailureKind.inputTooLong: AskFix.retry,
   AiFailureKind.truncated: AskFix.retry,
-  AiFailureKind.refused: AskFix.retry,
+  AiFailureKind.refused: AskFix.model,
   AiFailureKind.malformed: AskFix.retry,
   AiFailureKind.notAProvider: AskFix.provider,
   AiFailureKind.unreachable: AskFix.retry,
@@ -46,20 +47,30 @@ void main() {
     );
   });
 
-  Widget host(AiFailure failure) => MTDesktopApp(
-    child: MaterialApp(
-      theme: mtDesktopTheme(MTVariant.superApp, Brightness.light),
-      localizationsDelegates: MTLocalizations.localizationsDelegates,
-      supportedLocales: MTLocalizations.supportedLocales,
-      home: Scaffold(
-        body: AskFailed(
-          question: 'How often?',
-          failure: failure,
-          onRetry: () {},
+  Widget host(AiFailure failure) => ProviderScope(
+    child: MTDesktopApp(
+      child: MaterialApp(
+        theme: mtDesktopTheme(MTVariant.superApp, Brightness.light),
+        localizationsDelegates: MTLocalizations.localizationsDelegates,
+        supportedLocales: MTLocalizations.supportedLocales,
+        home: Scaffold(
+          body: AskFailed(
+            question: 'How often?',
+            failure: failure,
+            onRetry: () {},
+          ),
         ),
       ),
     ),
   );
+
+  testWidgets('**the guard**: a model that refused offers another model, '
+      'not asking it again', (tester) async {
+    await tester.pumpWidget(host(AiFailure(AiFailureKind.refused)));
+    final l = MTLocalizations.of(tester.element(find.byType(AskFailed)));
+    expect(find.text(l.aiChooseOtherModel), findsOneWidget);
+    expect(find.text(l.aiUnfinishedRetry), findsNothing);
+  });
 
   for (final (name, failure, says, provider) in [
     (

@@ -509,6 +509,7 @@
   "@aiCheckReachFailed": {"placeholders": {"host": {"type": "String"}}},
   "aiCheckStructured": "Structured output works",
   "aiCheckStructuredFailed": "No answer in the required shape",
+  "aiChooseOtherModel": "Choose another model",
   "aiContextField": "Tokens",
   "aiContextTitle": "Model context",
   "aiCopyAnswer": "Copy the model's answer",

@@ -363,6 +363,43 @@ void main() {
     expect(inPanel(find.text(l.retry)), findsOneWidget);
   });
 
+  testWidgets('**the guard**: a model that refused offers another model', (
+    tester,
+  ) async {
+    final transport = _Replies([
+      AiHttpResponse(
+        status: 200,
+        contentType: 'application/json',
+        body: jsonEncode({
+          'id': 'chat-9',
+          'object': 'chat.completion',
+          'model': 'deepseek-flash',
+          'choices': [
+            {
+              'index': 0,
+              'message': {'role': 'assistant', 'content': ''},
+              'finish_reason': 'content_filter',
+            },
+          ],
+          'usage': {'prompt_tokens': 10, 'completion_tokens': 0},
+        }),
+      ),
+    ]);
+    final h = harness(transport);
+    await withProvider(h);
+    final l = await openClip(tester, h);
+    await tap(
+      tester,
+      find.descendant(
+        of: find.byType(ClipActionRow),
+        matching: byLabel(l.aiSummary),
+      ),
+    );
+    await tap(tester, inPanel(find.text(l.aiSummarize)));
+    expect(inPanel(find.text(l.aiFailRefused)), findsOneWidget);
+    expect(inPanel(find.text(l.aiChooseOtherModel)), findsOneWidget);
+  });
+
   testWidgets('the library marks a clip with a summary, and filters by it', (
     tester,
   ) async {

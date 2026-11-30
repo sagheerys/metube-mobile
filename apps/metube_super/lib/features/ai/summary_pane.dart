@@ -10,6 +10,7 @@ import 'package:mt_ui/mt_ui.dart';
 import '../library/library_providers.dart';
 import '../settings/settings_sections.dart';
 import 'ai_failure_text.dart';
+import 'other_model.dart';
 import 'card_data.dart';
 import 'privacy_data.dart';
 import 'summary_card.dart';
@@ -189,6 +190,17 @@ class SummaryPane extends ConsumerWidget {
         title: l.aiSummaryFailed,
         message: aiFailureTextFor(l, failure, local: local),
         actions: [
+          // Asking the same model again would be refused the same way.
+          if (failure.kind == AiFailureKind.refused)
+            SummaryLink(
+              label: l.aiChooseOtherModel,
+              icon: MTIcons.swap,
+              onTap: () async {
+                if (await chooseOtherModel(context, ref, AiTask.summary)) {
+                  retry();
+                }
+              },
+            ),
           SummaryLink(label: l.retry, icon: MTIcons.refresh, onTap: retry),
           SummaryLink(
             label: l.aiSummaryProviderPage,

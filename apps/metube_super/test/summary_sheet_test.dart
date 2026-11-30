@@ -395,6 +395,39 @@ void main() {
     expect(find.text(l.retry), findsOneWidget);
   });
 
+  testWidgets('**the guard**: a model that refused offers another model', (
+    tester,
+  ) async {
+    final c = container(
+      _Replies([
+        AiHttpResponse(
+          status: 200,
+          contentType: 'application/json',
+          body: jsonEncode({
+            'id': 'chat-9',
+            'object': 'chat.completion',
+            'model': 'deepseek-flash',
+            'choices': [
+              {
+                'index': 0,
+                'message': {'role': 'assistant', 'content': ''},
+                'finish_reason': 'content_filter',
+              },
+            ],
+            'usage': {'prompt_tokens': 10, 'completion_tokens': 0},
+          }),
+        ),
+      ]),
+    );
+    await withProvider();
+    await tester.pumpWidget(host(c, sheet((_) {})));
+    await settle(tester);
+    final l = l10n(tester);
+    await tap(tester, find.text(l.aiSummarize));
+    expect(find.text(l.aiFailRefused), findsOneWidget);
+    expect(find.text(l.aiChooseOtherModel), findsOneWidget);
+  });
+
   testWidgets('the library filters by "has a summary", shown once one has', (
     tester,
   ) async {
@@ -582,10 +615,7 @@ void main() {
       'Name every command.',
     );
     // The names to keep as written, on their own line of the page.
-    expect(
-      await prefs.getString(SummaryWishes.termsKey),
-      'RAG, Claude Code',
-    );
+    expect(await prefs.getString(SummaryWishes.termsKey), 'RAG, Claude Code');
     for (final locale in const [Locale('en'), Locale('ar')]) {
       await expectNoOverflow(
         tester,

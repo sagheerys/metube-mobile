@@ -374,6 +374,12 @@ abstract class MTLocalizations {
   /// **'No answer in the required shape'**
   String get aiCheckStructuredFailed;
 
+  /// No description provided for @aiChooseOtherModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another model'**
+  String get aiChooseOtherModel;
+
   /// No description provided for @aiContextField.
   ///
   /// In en, this message translates to:

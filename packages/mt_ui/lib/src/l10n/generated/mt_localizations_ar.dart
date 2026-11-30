@@ -187,6 +187,9 @@ class MTLocalizationsAr extends MTLocalizations {
   String get aiCheckStructuredFailed => 'لم يأتِ جواب بالشكل المطلوب';
 
   @override
+  String get aiChooseOtherModel => 'اختر نموذجاً آخر';
+
+  @override
   String get aiContextField => 'توكن';
 
   @override

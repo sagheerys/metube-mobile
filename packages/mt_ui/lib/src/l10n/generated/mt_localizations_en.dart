@@ -184,6 +184,9 @@ class MTLocalizationsEn extends MTLocalizations {
   String get aiCheckStructuredFailed => 'No answer in the required shape';
 
   @override
+  String get aiChooseOtherModel => 'Choose another model';
+
+  @override
   String get aiContextField => 'Tokens';
 
   @override
