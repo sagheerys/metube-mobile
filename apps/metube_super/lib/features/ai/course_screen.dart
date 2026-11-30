@@ -12,6 +12,7 @@ import 'ask_answer_view.dart' show askClock;
 import 'ask_parts.dart';
 import 'card_data.dart';
 import 'course_data.dart';
+import 'course_entry.dart';
 import 'course_cards_view.dart';
 import 'course_parts.dart';
 import 'course_share.dart';
@@ -38,6 +39,16 @@ class _CourseScreenState extends ConsumerState<CourseScreen> {
     final p = MTThemeX.of(context).palette;
     final text = Theme.of(context).textTheme;
     final view = ref.watch(courseViewProvider(widget.listId)).valueOrNull;
+    // Every guide is read once and kept while the page is open, with the
+    // writing of each: a tab is then shown at once, never "not written
+    // yet" for a moment while its file is read, and moving to another tab
+    // does not stop a guide being written.
+    if (view != null) {
+      for (final t in CourseTemplate.values) {
+        ref.watch(courseGuideProvider((view.key, t)));
+        ref.watch(courseWritingProvider((view.key, t)));
+      }
+    }
     return Scaffold(
       appBar: AppBar(
         title: Text(l.courseTitle),
@@ -69,7 +80,14 @@ class _CourseScreenState extends ConsumerState<CourseScreen> {
                     ]),
                     style: text.bodySmall?.copyWith(color: p.ink3),
                   ),
-                  const SizedBox(height: MTSpace.md),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      onPressed: () => unawaited(_hide(view)),
+                      child: Text(l.courseNotACourse),
+                    ),
+                  ),
+                  const SizedBox(height: MTSpace.xs),
                   if (view.summarised == 0)
                     MTEmptyState(
                       title: l.courseNoneTitle,
@@ -106,6 +124,13 @@ class _CourseScreenState extends ConsumerState<CourseScreen> {
             ),
     );
   }
+
+  /// Hides the entry for good (the user's word wins over the guess), then
+  /// goes back to the list.
+  Future<void> _hide(CourseView view) async {
+    await ref.read(courseShownChoiceProvider(view.key).notifier).set(false);
+    if (mounted) Navigator.of(context).pop();
+  }
 }
 
 /// One guide: its cost before the button, then its parts with their lesson
@@ -123,7 +148,8 @@ class _Guide extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final of = (view.key, template);
     final writing = ref.watch(courseWritingProvider(of));
-    final made = ref.watch(courseGuideProvider(of)).valueOrNull;
+    final asked = ref.watch(courseGuideProvider(of));
+    final made = asked.valueOrNull;
     final guide = made == null ? null : CourseGuide.fromJson(made.data);
     final talk = ref.read(courseWritingProvider(of).notifier);
     void write() => unawaited(talk.write(view));
@@ -140,6 +166,8 @@ class _Guide extends ConsumerWidget {
     if (writing.failure case final f?) {
       return courseFailed(context, ref, f, write);
     }
+    // Still being read: nothing yet, rather than "not written" for a moment.
+    if (!asked.hasValue) return const SizedBox.shrink();
     if (made == null || guide == null) {
       return CourseNotYet(view: view, template: template, onWrite: write);
     }

@@ -332,4 +332,15 @@ void main() {
       );
     });
   });
+
+  test('**the guard**: a list of lessons reads as a course; a list of '
+      'songs, or one with a single spoken clip, does not', () {
+    CourseClip video(bool spoken) => (audio: false, spoken: spoken);
+    const song = (audio: true, spoken: false);
+    expect(courseLikely([video(true), video(true), video(false)]), isTrue);
+    expect(courseLikely([song, song, song, song]), isFalse);
+    expect(courseLikely([video(true), video(false), video(false)]), isFalse);
+    // Spoken enough, but mostly sound: songs with a podcast or two.
+    expect(courseLikely([video(true), video(true), song, song, song]), isFalse);
+  });
 }

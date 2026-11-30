@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:metube_desktop/data/ai/card_data.dart';
 import 'package:metube_desktop/data/ai/course_data.dart';
 import 'package:metube_desktop/data/ai/privacy_data.dart';
+import 'package:metube_desktop/data/transcripts_data.dart';
 import 'package:metube_desktop/data/folders_data.dart';
 import 'package:metube_desktop/di.dart';
 import 'package:metube_desktop/features/course/course_export.dart';
@@ -16,7 +17,8 @@ import 'package:metube_desktop/features/course/course_page.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
-import 'package:mt_transcripts/mt_transcripts.dart' show Transcript;
+import 'package:mt_transcripts/mt_transcripts.dart'
+    show Transcript, TranscriptIndex;
 import 'package:mt_ui/mt_ui.dart';
 
 import 'desktop_matrix.dart';
@@ -412,50 +414,131 @@ void main() {
     expect(find.text('Summarise the lessons'), findsOneWidget);
   });
 
-  for (final (provider, cards, shown) in [
-    (false, <String>{}, false),
-    (false, {_why}, true),
-    (true, <String>{}, true),
-  ]) {
-    testWidgets('**the guard**: the entry is ${shown ? 'shown' : 'hidden'} '
-        'with ${provider ? 'a provider' : 'no provider'} and '
-        '${cards.isEmpty ? 'no summary' : 'a summary'}', (tester) async {
-      final settings = AiProviderSettings(
-        templateId: 'deepseek',
-        address: AiTemplates.deepSeek.address,
-        addedAt: DateTime(2026, 11, 30),
+  LibraryItem song(String id) => LibraryItem(
+    canonicalUrl: 'https://www.youtube.com/watch?v=$id',
+    title: 'Song $id',
+    onServer: true,
+    isAudio: true,
+  );
+  final lessons = [
+    _item(_why, 'Why a lab at home?'),
+    _item(_hardware, 'Choosing the hardware'),
+    _item(_vlan, 'Networking'),
+  ];
+  final songs = [song('song0000001'), song('song0000002'), song('song0000003')];
+
+  Future<void> entry(
+    WidgetTester tester, {
+    required List<LibraryItem> clips,
+    Set<String> cards = const {},
+    bool provider = true,
+    bool? choice,
+  }) async {
+    final settings = AiProviderSettings(
+      templateId: 'deepseek',
+      address: AiTemplates.deepSeek.address,
+      addedAt: DateTime(2026, 11, 30),
+    );
+    final kv = MemoryKeyValueStore();
+    if (choice != null) {
+      await kv.setBool(
+        'ember_course_shown_${courseKey(listId: 'basics')}',
+        choice,
       );
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            cardUrlsProvider.overrideWith((ref) async => cards),
-            cardProviderProvider.overrideWithValue(
-              provider ? CardProvider(settings, 'deepseek-flash') : null,
-            ),
-          ],
-          child: MTDesktopApp(
-            child: MaterialApp(
-              theme: mtDesktopTheme(MTVariant.superApp, Brightness.light),
-              localizationsDelegates: MTLocalizations.localizationsDelegates,
-              supportedLocales: MTLocalizations.supportedLocales,
-              home: const Scaffold(
-                body: CourseButton(
-                  source: _source,
-                  urls: [_why, _hardware],
-                  pill: true,
-                ),
+    }
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          keyValueStoreProvider.overrideWithValue(kv),
+          cardUrlsProvider.overrideWith((ref) async => cards),
+          transcriptIndexProvider.overrideWith(
+            (ref) async => TranscriptIndex(),
+          ),
+          cardProviderProvider.overrideWithValue(
+            provider ? CardProvider(settings, 'deepseek-flash') : null,
+          ),
+        ],
+        child: MTDesktopApp(
+          child: MaterialApp(
+            theme: mtDesktopTheme(MTVariant.superApp, Brightness.light),
+            localizationsDelegates: MTLocalizations.localizationsDelegates,
+            supportedLocales: MTLocalizations.supportedLocales,
+            home: Scaffold(
+              body: CourseButton(
+                source: (listId: 'basics', folder: null),
+                clips: clips,
+                pill: true,
               ),
             ),
           ),
         ),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Course summary'),
-        shown ? findsOneWidget : findsNothing,
-      );
-    });
+      ),
+    );
+    await tester.pumpAndSettle();
   }
+
+  testWidgets('**the guard**: a list of lessons with summaries shows the '
+      'entry', (tester) async {
+    await entry(tester, clips: lessons, cards: {_why, _hardware});
+    expect(find.text('Course summary'), findsOneWidget);
+  });
+
+  testWidgets('**the guard**: a list of songs never shows it, even with a '
+      'provider set up', (tester) async {
+    await entry(tester, clips: songs);
+    expect(find.text('Course summary'), findsNothing);
+  });
+
+  testWidgets('without a provider and with no summary, a list of lessons '
+      'has nothing to make it from', (tester) async {
+    await entry(tester, clips: lessons, provider: false);
+    expect(find.text('Course summary'), findsNothing);
+  });
+
+  testWidgets('**the guard**: what the user chose wins over the guess, both '
+      'ways', (tester) async {
+    await entry(tester, clips: songs, choice: true);
+    expect(find.text('Course summary'), findsOneWidget);
+  });
+
+  testWidgets('**the guard**: hidden by the user, a list of lessons shows '
+      'no entry', (tester) async {
+    await entry(
+      tester,
+      clips: lessons,
+      cards: {_why, _hardware},
+      choice: false,
+    );
+    expect(find.text('Course summary'), findsNothing);
+  });
+
+  testWidgets('**the guard**: moving to a written guide shows it at once, '
+      'never "not written yet" for a moment', (tester) async {
+    await tester.runAsync(
+      () => store.write(
+        Artifact(
+          id: ArtifactId(
+            CourseTemplate.faq.kind,
+            courseKey(listId: 'basics'),
+            'en',
+          ),
+          model: 'deepseek-flash',
+          createdAt: DateTime(2026, 11, 29),
+          data: const CourseGuide(
+            sections: [CourseSection(title: 'Why?', text: 'Privacy.')],
+            lessons: [_why, _hardware],
+          ).toJson(),
+        ),
+      ),
+    );
+    await tester.pumpWidget(host(_view()));
+    await settle(tester);
+    await tester.tap(find.text('FAQ'));
+    // One frame: what the user sees the instant the tab changes.
+    await tester.pump();
+    expect(find.text('The FAQ is not written yet'), findsNothing);
+    expect(find.text('Why?'), findsOneWidget);
+  });
 
   testWidgets('the page fits every window, text size and language', (
     tester,

@@ -1,3 +1,5 @@
+import '../ai/course_entry.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_core/mt_core.dart';
@@ -128,6 +130,11 @@ void showPlaylistActionsSheet(
                 ref.invalidate(playlistsProvider);
               },
             ),
+          // A list of songs hides it by itself; this is the word that wins.
+          CourseEntryTile(
+            listId: playlist.id,
+            onDone: () => Navigator.pop(sheetContext),
+          ),
           const Divider(),
           ListTile(
             leading: MTIcon(MTIcons.trash, color: p.err),

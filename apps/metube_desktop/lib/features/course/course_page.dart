@@ -7,6 +7,7 @@ import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../data/ai/course_data.dart';
+import '../../data/ai/course_entry.dart';
 import '../../router.dart';
 import '../../shell/context_menu.dart';
 import '../../shell/pill.dart';
@@ -53,6 +54,14 @@ class _CoursePageState extends ConsumerState<CoursePage> {
       );
     }
     if (view == null) return const Center(child: MTSpinner());
+    // Every guide is read once and kept while the page is open, with the
+    // writing of each: a tab is then shown at once, never "not written
+    // yet" for a moment while its file is read, and moving to another tab
+    // does not stop a guide being written.
+    for (final t in CourseTemplate.values) {
+      ref.watch(courseGuideProvider((view.key, t)));
+      ref.watch(courseWritingProvider((view.key, t)));
+    }
     final length = view.length;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(MTSpace.xl),
@@ -70,7 +79,19 @@ class _CoursePageState extends ConsumerState<CoursePage> {
               onTap: () => _back(source),
             ),
             const SizedBox(height: MTSpace.md),
-            Text(l.courseTitle, style: text.headlineSmall),
+            // A wrap, not a row: at a large text size the link goes under
+            // the title rather than past the window's edge.
+            Wrap(
+              spacing: MTSpace.md,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(l.courseTitle, style: text.headlineSmall),
+                MTLinkButton(
+                  label: l.courseNotACourse,
+                  onPressed: () => unawaited(_hide(source, view)),
+                ),
+              ],
+            ),
             const SizedBox(height: MTSpace.xxs),
             Text(
               mtMetaLine([
@@ -129,6 +150,13 @@ class _CoursePageState extends ConsumerState<CoursePage> {
         ),
       ),
     );
+  }
+
+  /// Hides the entry for good (the user's word wins over the guess), then
+  /// goes back to where it was.
+  Future<void> _hide(CourseSource source, CourseView view) async {
+    await ref.read(courseShownChoiceProvider(view.key).notifier).set(false);
+    if (mounted) _back(source);
   }
 
   /// Back to the list, or to the library with the folder open.

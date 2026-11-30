@@ -42,7 +42,8 @@ class CourseGuideView extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final of = (view.key, template);
     final writing = ref.watch(courseWritingProvider(of));
-    final made = ref.watch(courseGuideProvider(of)).valueOrNull;
+    final asked = ref.watch(courseGuideProvider(of));
+    final made = asked.valueOrNull;
     final guide = made == null ? null : CourseGuide.fromJson(made.data);
     final talk = ref.read(courseWritingProvider(of).notifier);
     void write() => unawaited(talk.write(view));
@@ -64,6 +65,8 @@ class CourseGuideView extends ConsumerWidget {
     if (writing.failure case final f?) {
       return AskFailed(question: '', failure: f, onRetry: write);
     }
+    // Still being read: nothing yet, rather than "not written" for a moment.
+    if (!asked.hasValue) return const SizedBox.shrink();
     if (made == null || guide == null) {
       return _NotYet(view: view, template: template, onWrite: write);
     }

@@ -3053,6 +3053,9 @@ class MTLocalizationsAr extends MTLocalizations {
   String get courseHideAnswer => 'أخفِ الجواب';
 
   @override
+  String get courseHideEntry => 'أخفِ ملخص الدورة';
+
+  @override
   String get courseIndex => 'الفهرس';
 
   @override
@@ -3109,6 +3112,9 @@ class MTLocalizationsAr extends MTLocalizations {
   String get courseNoneTitle => 'لا ملخصات لهذه الدروس بعد';
 
   @override
+  String get courseNotACourse => 'ليست دورة؟ أخفِ الزر';
+
+  @override
   String coursePrivateLeftOut(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3132,6 +3138,9 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get courseShowAnswer => 'أظهر الجواب';
+
+  @override
+  String get courseShowEntry => 'أظهر ملخص الدورة';
 
   @override
   String get courseStale => 'أُضيف درس أو لُخّص بعد كتابة هذا.';

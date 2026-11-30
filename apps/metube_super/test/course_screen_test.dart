@@ -7,15 +7,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_super/di.dart';
 import 'package:metube_super/features/ai/card_data.dart';
 import 'package:metube_super/features/ai/course_data.dart';
+import 'package:metube_super/features/ai/course_entry.dart';
 import 'package:metube_super/features/ai/course_pdf.dart';
 import 'package:metube_super/features/reading/reading_pdf.dart';
 import 'package:metube_super/features/ai/course_row.dart';
 import 'package:metube_super/features/ai/course_screen.dart';
 import 'package:metube_super/features/ai/privacy_data.dart';
+import 'package:metube_super/features/library/library_providers.dart';
+import 'package:metube_super/features/playlists/playlists_providers.dart';
+import 'package:metube_super/features/transcripts/transcripts_state.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
-import 'package:mt_transcripts/mt_transcripts.dart' show Transcript;
+import 'package:mt_media/mt_media.dart' show PlaylistItem;
+import 'package:mt_transcripts/mt_transcripts.dart'
+    show Transcript, TranscriptIndex;
 import 'package:mt_ui/mt_ui.dart';
 
 import 'device_matrix.dart';
@@ -363,44 +369,146 @@ void main() {
     expect(find.text('No summaries for these lessons yet'), findsOneWidget);
   });
 
-  for (final (provider, cards, shown) in [
-    (false, <String>{}, false),
-    (false, {_why}, true),
-    (true, <String>{}, true),
-  ]) {
-    testWidgets('**the guard**: the entry is ${shown ? 'shown' : 'hidden'} '
-        'with ${provider ? 'a provider' : 'no provider'} and '
-        '${cards.isEmpty ? 'no summary' : 'a summary'}', (tester) async {
-      final settings = AiProviderSettings(
-        templateId: 'deepseek',
-        address: AiTemplates.deepSeek.address,
-        addedAt: DateTime(2026, 11, 30),
+  LibraryItem song(String id) => LibraryItem(
+    canonicalUrl: 'https://www.youtube.com/watch?v=$id',
+    title: 'Song $id',
+    onServer: true,
+    isAudio: true,
+  );
+  final lessons = [
+    _item(_why, 'Why a lab at home?'),
+    _item(_hardware, 'Choosing the hardware'),
+    _item(_vlan, 'Networking'),
+  ];
+  final songs = [song('song0000001'), song('song0000002'), song('song0000003')];
+
+  Future<void> entry(
+    WidgetTester tester, {
+    required List<LibraryItem> clips,
+    Set<String> cards = const {},
+    bool provider = true,
+    bool? choice,
+  }) async {
+    final settings = AiProviderSettings(
+      templateId: 'deepseek',
+      address: AiTemplates.deepSeek.address,
+      addedAt: DateTime(2026, 11, 30),
+    );
+    final kv = MemoryKeyValueStore();
+    if (choice != null) {
+      await kv.setBool(
+        'ai_course_shown_${courseKey(listId: 'basics')}',
+        choice,
       );
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            cardUrlsProvider.overrideWith((ref) async => cards),
-            cardProviderProvider.overrideWithValue(
-              provider ? CardProvider(settings, 'deepseek-flash') : null,
+    }
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          keyValueStoreProvider.overrideWithValue(kv),
+          cardUrlsProvider.overrideWith((ref) async => cards),
+          transcriptIndexProvider.overrideWith(
+            (ref) async => TranscriptIndex(),
+          ),
+          libraryItemsProvider.overrideWith((ref) async => clips),
+          playlistViewProvider('basics').overrideWith(
+            (ref) async => PlaylistView(
+              items: [
+                for (final c in clips)
+                  PlaylistItem(canonicalUrl: c.canonicalUrl, title: c.title),
+              ],
+              missing: const {},
             ),
-          ],
-          child: MaterialApp(
-            theme: mtTheme(MTVariant.superApp, Brightness.light),
-            localizationsDelegates: MTLocalizations.localizationsDelegates,
-            supportedLocales: MTLocalizations.supportedLocales,
-            home: const Scaffold(
-              body: CourseRow(listId: 'basics', urls: [_why, _hardware]),
+          ),
+          cardProviderProvider.overrideWithValue(
+            provider ? CardProvider(settings, 'deepseek-flash') : null,
+          ),
+        ],
+        child: MaterialApp(
+          theme: mtTheme(MTVariant.superApp, Brightness.light),
+          localizationsDelegates: MTLocalizations.localizationsDelegates,
+          supportedLocales: MTLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Column(
+              children: [
+                CourseRow(
+                  listId: 'basics',
+                  urls: [for (final c in clips) c.canonicalUrl],
+                ),
+                const CourseEntryTile(listId: 'basics'),
+              ],
             ),
           ),
         ),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Course summary'),
-        shown ? findsOneWidget : findsNothing,
-      );
-    });
+      ),
+    );
+    await tester.pumpAndSettle();
   }
+
+  testWidgets('**the guard**: a list of lessons with summaries shows the '
+      'entry, and its actions offer to hide it', (tester) async {
+    await entry(tester, clips: lessons, cards: {_why, _hardware});
+    expect(find.text('Course summary'), findsOneWidget);
+    expect(find.text('Hide course summary'), findsOneWidget);
+  });
+
+  testWidgets('**the guard**: a list of songs never shows it, and its '
+      'actions offer to show it', (tester) async {
+    await entry(tester, clips: songs);
+    expect(find.text('Course summary'), findsNothing);
+    expect(find.text('Show course summary'), findsOneWidget);
+  });
+
+  testWidgets('**the guard**: what the user chose wins: songs shown', (
+    tester,
+  ) async {
+    await entry(tester, clips: songs, choice: true);
+    expect(find.text('Course summary'), findsOneWidget);
+  });
+
+  testWidgets('**the guard**: what the user chose wins: lessons hidden, and '
+      'a tap in the actions brings them back', (tester) async {
+    await entry(
+      tester,
+      clips: lessons,
+      cards: {_why, _hardware},
+      choice: false,
+    );
+    expect(find.text('Course summary'), findsNothing);
+    await tester.tap(find.text('Show course summary'));
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Course summary'), findsOneWidget);
+  });
+
+  testWidgets('**the guard**: moving to a written guide shows it at once, '
+      'never "not written yet" for a moment', (tester) async {
+    await tester.runAsync(
+      () => store.write(
+        Artifact(
+          id: ArtifactId(
+            CourseTemplate.faq.kind,
+            courseKey(listId: 'basics'),
+            'en',
+          ),
+          model: 'deepseek-flash',
+          createdAt: DateTime(2026, 11, 29),
+          data: const CourseGuide(
+            sections: [CourseSection(title: 'Why?', text: 'Privacy.')],
+            lessons: [_why, _hardware],
+          ).toJson(),
+        ),
+      ),
+    );
+    await tester.pumpWidget(host(_view()));
+    await settle(tester);
+    await tester.tap(find.text('FAQ'));
+    await tester.pump();
+    expect(find.text('The FAQ is not written yet'), findsNothing);
+    expect(find.text('Why?'), findsOneWidget);
+  });
 
   testWidgets('the page fits every window, text size and language', (
     tester,

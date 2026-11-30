@@ -4514,6 +4514,12 @@ abstract class MTLocalizations {
   /// **'Hide the answer'**
   String get courseHideAnswer;
 
+  /// No description provided for @courseHideEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide course summary'**
+  String get courseHideEntry;
+
   /// No description provided for @courseIndex.
   ///
   /// In en, this message translates to:
@@ -4574,6 +4580,12 @@ abstract class MTLocalizations {
   /// **'No summaries for these lessons yet'**
   String get courseNoneTitle;
 
+  /// No description provided for @courseNotACourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a course? Hide the button'**
+  String get courseNotACourse;
+
   /// No description provided for @coursePrivateLeftOut.
   ///
   /// In en, this message translates to:
@@ -4597,6 +4609,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Show the answer'**
   String get courseShowAnswer;
+
+  /// No description provided for @courseShowEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Show course summary'**
+  String get courseShowEntry;
 
   /// No description provided for @courseStale.
   ///

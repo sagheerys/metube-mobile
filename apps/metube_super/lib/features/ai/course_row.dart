@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import 'card_data.dart';
+import 'course_entry.dart';
 import 'course_screen.dart';
 
 /// "Course summary" on a list's page, under its play buttons, with how
-/// many lessons have a summary. Shown once there is something to make it
-/// from: a provider, or a lesson already summarised.
+/// many lessons have a summary. Shown when the list looks like a course
+/// rather than songs and there is something to make it from, or when the
+/// user said to show it.
 class CourseRow extends ConsumerWidget {
   const CourseRow({super.key, required this.listId, required this.urls});
 
@@ -18,12 +20,9 @@ class CourseRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!courseEntryShown(ref, listId)) return const SizedBox.shrink();
     final cards = ref.watch(cardUrlsProvider).valueOrNull ?? const {};
     final summarised = urls.where(cards.contains).length;
-    final shown =
-        urls.isNotEmpty &&
-        (ref.watch(cardProviderProvider) != null || summarised > 0);
-    if (!shown) return const SizedBox.shrink();
     final l = context.mtl;
     final p = MTThemeX.of(context).palette;
     return Padding(

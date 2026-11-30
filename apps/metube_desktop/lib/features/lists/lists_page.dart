@@ -1,3 +1,5 @@
+import '../../data/ai/course_entry.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
+import 'package:mt_ai/mt_ai.dart' show courseKey;
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../data/library_data.dart';
@@ -20,7 +23,7 @@ import 'list_card.dart';
 import 'list_dialogs.dart';
 import 'manage_tags_dialog.dart';
 
-enum _ListChoice { pin, rename, delete }
+enum _ListChoice { pin, rename, course, delete }
 
 /// The lists: the three that make themselves, the saved ones (pinned
 /// first, then the one played last), and the tags with their counts.
@@ -54,6 +57,16 @@ class ListsPage extends ConsumerWidget {
   ) async {
     final l = context.mtl;
     final actions = ref.read(listActionsProvider);
+    final key = courseKey(listId: list.id);
+    final view = await ref.read(playlistViewProvider(list.id).future);
+    final library = await ref.read(libraryItemsProvider.future);
+    final inList = {for (final p in view.items) p.canonicalUrl};
+    final clips = [
+      for (final i in library)
+        if (inList.contains(i.canonicalUrl)) i,
+    ];
+    final shown = await courseEntryShownNow(ref, key, clips);
+    if (!context.mounted) return;
     final choice = await showEmberMenu(context, at, [
       EmberMenuEntry(
         _ListChoice.pin,
@@ -61,6 +74,13 @@ class ListsPage extends ConsumerWidget {
         list.pinned ? l.unpinPlaylist : l.pinPlaylist,
       ),
       EmberMenuEntry(_ListChoice.rename, null, l.rename),
+      // A list of songs hides it by itself; this is the word that wins.
+      if (clips.isNotEmpty)
+        EmberMenuEntry(
+          _ListChoice.course,
+          MTIcons.summary,
+          shown ? l.courseHideEntry : l.courseShowEntry,
+        ),
       const EmberMenuEntry.divider(),
       EmberMenuEntry(_ListChoice.delete, MTIcons.trash, l.delete, danger: true),
     ]);
@@ -71,6 +91,8 @@ class ListsPage extends ConsumerWidget {
       case _ListChoice.rename:
         final name = await promptPlaylistName(context, initial: list.name);
         if (name != null) await actions.rename(list.id, name);
+      case _ListChoice.course:
+        await ref.read(courseShownChoiceProvider(key).notifier).set(!shown);
       case _ListChoice.delete:
         if (!await confirmDeletePlaylist(context, list.name)) return;
         await actions.delete(list.id);

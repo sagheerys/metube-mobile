@@ -108,9 +108,7 @@ class LibraryPage extends ConsumerWidget {
                           children: [
                             CourseButton(
                               source: (listId: null, folder: folder),
-                              urls: [
-                                for (final c in batchClips) c.canonicalUrl,
-                              ],
+                              clips: batchClips,
                             ),
                             BatchButton(where: where, clips: batchClips),
                           ],

@@ -2934,6 +2934,9 @@ class MTLocalizationsEn extends MTLocalizations {
   String get courseHideAnswer => 'Hide the answer';
 
   @override
+  String get courseHideEntry => 'Hide course summary';
+
+  @override
   String get courseIndex => 'Index';
 
   @override
@@ -2986,6 +2989,9 @@ class MTLocalizationsEn extends MTLocalizations {
   String get courseNoneTitle => 'No summaries for these lessons yet';
 
   @override
+  String get courseNotACourse => 'Not a course? Hide the button';
+
+  @override
   String coursePrivateLeftOut(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3006,6 +3012,9 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get courseShowAnswer => 'Show the answer';
+
+  @override
+  String get courseShowEntry => 'Show course summary';
 
   @override
   String get courseStale =>

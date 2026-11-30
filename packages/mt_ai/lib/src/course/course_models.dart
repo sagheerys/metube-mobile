@@ -68,6 +68,26 @@ String _firstSentence(String text) {
   return '${first.substring(0, cut > 0 ? cut : _coversChars)}…';
 }
 
+/// One clip as the course test sees it: sound alone or a video, and
+/// whether it has words to work from (a transcript or a summary).
+typedef CourseClip = ({bool audio, bool spoken});
+
+/// The fewest clips with words for a list to read as a course.
+const courseSpokenAtLeast = 2;
+
+/// Whether [clips] look like a course rather than, say, songs: at least
+/// [courseSpokenAtLeast] of them have words, and no more than half are
+/// sound alone. A list of music fails both, with nothing set by hand.
+bool courseLikely(Iterable<CourseClip> clips) {
+  var all = 0, audio = 0, spoken = 0;
+  for (final c in clips) {
+    all++;
+    if (c.audio) audio++;
+    if (c.spoken) spoken++;
+  }
+  return spoken >= courseSpokenAtLeast && audio * 2 <= all;
+}
+
 /// What a course is made from: a saved list or a folder of the library.
 /// Its key names the course's written guides in the store.
 String courseKey({String? listId, String? folder}) =>

@@ -253,7 +253,7 @@ class _Header extends ConsumerWidget {
                 BatchButton(where: where, clips: clips, pill: true),
               CourseButton(
                 source: (listId: list.id, folder: null),
-                urls: [for (final c in clips) c.canonicalUrl],
+                clips: clips,
                 pill: true,
               ),
               EmberPill(
