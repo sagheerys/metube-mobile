@@ -5021,6 +5021,10 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
+  String get desktopScreenStarted =>
+      'بدأت قراءة الشاشة، وحين تنتهي يظهر نصها بجانب النص تحت «الشاشة».';
+
+  @override
   String get desktopScreenSwitch => 'قراءة نص الشاشة';
 
   @override

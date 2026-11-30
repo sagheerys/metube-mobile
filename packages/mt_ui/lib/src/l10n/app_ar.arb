@@ -1460,6 +1460,7 @@
   "desktopScreenSaid": "الكلام",
   "desktopScreenShown": "الشاشة",
   "desktopScreenSourceLine": "نص الشاشة · قُرئ على هذا الكمبيوتر · {date}",
+  "desktopScreenStarted": "بدأت قراءة الشاشة، وحين تنتهي يظهر نصها بجانب النص تحت «الشاشة».",
   "desktopScreenSwitch": "قراءة نص الشاشة",
   "desktopScreenSwitchOff": "متوقفة. تفعيلها لا ينزّل شيئاً: القارئ جزء من Windows.",
   "desktopScreenSwitchOn": "تجري عند الطلب لكل مقطع، من نسخته على هذا الكمبيوتر أو من السيرفر مباشرة.",

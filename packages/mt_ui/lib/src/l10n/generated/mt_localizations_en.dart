@@ -4837,6 +4837,10 @@ class MTLocalizationsEn extends MTLocalizations {
   }
 
   @override
+  String get desktopScreenStarted =>
+      'Reading the screen. When done, its text shows beside the transcript under “Screen”.';
+
+  @override
   String get desktopScreenSwitch => 'Read on-screen text';
 
   @override

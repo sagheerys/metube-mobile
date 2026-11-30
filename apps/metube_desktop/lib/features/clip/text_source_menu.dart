@@ -2,15 +2,18 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mt_media/library.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../data/library_data.dart';
+import '../../data/screen/screen_data.dart';
 import '../../data/speech/speech_queue.dart';
 import '../../data/speech/speech_settings.dart';
 import '../../data/text_sources_data.dart';
 import '../../data/transcripts_data.dart';
+import '../../router.dart';
 import '../../shell/context_menu.dart';
 import '../settings/manage/manage_table.dart' show modelName, sourceName;
 import 'text_source_refetch.dart';
@@ -18,7 +21,8 @@ import 'text_source_refetch.dart';
 /// Above a clip's transcript: the language and source shown, in one
 /// button. Its menu switches between every language and source this
 /// computer keeps for the clip, adds a speech transcript beside the
-/// platform's, and fetches the platform's text again. The default is the
+/// platform's, reads what the clip shows on screen when that was never
+/// read, and fetches the platform's text again. The default is the
 /// platform's text; what is picked here is kept for the clip and synced.
 class TextSourceButton extends ConsumerWidget {
   const TextSourceButton({super.key, required this.shown});
@@ -63,6 +67,10 @@ class TextSourceButton extends ConsumerWidget {
         same.add(t);
       }
     }
+    // Read before, even with nothing found, or being read: not offered.
+    final screenAsked =
+        await ref.read(screenTextForProvider(url).future) != null ||
+        ref.read(screenReaderProvider).containsKey(url);
     final heard = byLanguage[shown.language]!.any((t) => t.isSpeech);
     final platform = byLanguage[shown.language]!.any((t) => !t.machineMade);
     if (!button.mounted) return;
@@ -87,6 +95,8 @@ class TextSourceButton extends ConsumerWidget {
       const EmberMenuEntry.divider(),
       if (speechOn && item != null && !heard && !queued)
         EmberMenuEntry<Object>(_add, MTIcons.mic, l.textSourceAddSpeech),
+      if (item != null && !screenAsked)
+        EmberMenuEntry<Object>(_screen, MTIcons.screenText, l.desktopScreenGo),
       if (item?.serverFilename != null)
         EmberMenuEntry<Object>(
           _refetch,
@@ -106,6 +116,14 @@ class TextSourceButton extends ConsumerWidget {
         if (host.mounted) {
           showMTNotice(host, message: l.textSourceAddSpeechQueued);
         }
+      // Off: its settings page, where turning it on is one switch.
+      case _screen when !app.read(screenOnProvider):
+        if (button.mounted) {
+          GoRouter.of(button).go(EmberSettingsPane.screen.route);
+        }
+      case _screen when item != null:
+        await app.read(screenReaderProvider.notifier).read(item);
+        if (host.mounted) showMTNotice(host, message: l.desktopScreenStarted);
       case _refetch when item != null:
         await refetchPlatformText(app, host, item, shown.language);
     }
@@ -124,4 +142,5 @@ class TextSourceButton extends ConsumerWidget {
 
   static const _add = 'add';
   static const _refetch = 'refetch';
+  static const _screen = 'screen';
 }

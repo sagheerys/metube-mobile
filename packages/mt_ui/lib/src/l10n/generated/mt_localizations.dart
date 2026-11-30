@@ -7430,6 +7430,12 @@ abstract class MTLocalizations {
   /// **'On-screen text · read on this computer · {date}'**
   String desktopScreenSourceLine(String date);
 
+  /// No description provided for @desktopScreenStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the screen. When done, its text shows beside the transcript under “Screen”.'**
+  String get desktopScreenStarted;
+
   /// No description provided for @desktopScreenSwitch.
   ///
   /// In en, this message translates to:

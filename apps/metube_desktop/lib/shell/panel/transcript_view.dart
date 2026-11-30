@@ -9,6 +9,7 @@ import '../../features/clip/text_source_menu.dart';
 import '../../features/clip/transcript_actions.dart';
 import '../../features/reading/reading_room.dart';
 import '../../data/screen/screen_data.dart';
+import '../../features/screen/screen_action.dart';
 import '../../features/screen/screen_switch.dart';
 import '../../features/speech/speech_empty.dart';
 import 'transcript_lines_view.dart';
@@ -46,6 +47,12 @@ class TranscriptView extends ConsumerWidget {
     );
     final screen = ref.watch(screenTextForProvider(url)).valueOrNull;
     final shown = screen == null || screen.isEmpty ? null : screen;
+    // Asked for from the source menu: the screen's tab shows how its
+    // reading goes, and what it found, beside what was said.
+    final screenJob = ref.watch(screenReaderProvider)[url];
+    final screenState = Center(
+      child: SingleChildScrollView(child: ScreenAction(canonicalUrl: url)),
+    );
     Widget lines(Transcript t) => TranscriptLines(
       key: ValueKey(url),
       segments: t.segments,
@@ -74,9 +81,15 @@ class TranscriptView extends ConsumerWidget {
     );
     return switch (transcript) {
       AsyncData(value: final t?) when !t.isEmpty =>
-        shown == null
-            ? lines(t)
-            : SaidOrShown(said: lines(t), shown: screenLines(shown)),
+        shown != null
+            ? SaidOrShown(said: lines(t), shown: screenLines(shown))
+            : screenJob != null || screen != null
+            ? SaidOrShown(
+                shownFirst: screenJob != null,
+                said: lines(t),
+                shown: screenState,
+              )
+            : lines(t),
       AsyncLoading() => const Center(child: MTSpinner()),
       // Only the screen so far: it shows first, and what was said keeps
       // its way to being written down beside it.

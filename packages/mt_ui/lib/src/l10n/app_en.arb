@@ -1907,6 +1907,7 @@
   "desktopScreenShown": "Screen",
   "desktopScreenSourceLine": "On-screen text · read on this computer · {date}",
   "@desktopScreenSourceLine": {"placeholders": {"date": {"type": "String"}}},
+  "desktopScreenStarted": "Reading the screen. When done, its text shows beside the transcript under “Screen”.",
   "desktopScreenSwitch": "Read on-screen text",
   "desktopScreenSwitchOff": "Off. Turning it on downloads nothing: the reader is part of Windows.",
   "desktopScreenSwitchOn": "Done when you ask, clip by clip, from its copy on this computer or straight from the server.",
