@@ -54,6 +54,7 @@ export 'src/link/style_measure.dart';
 export 'src/link/style_references.dart';
 export 'src/link/style_shared.dart';
 export 'src/link/summary_draft.dart';
+export 'src/link/translation_draft.dart';
 export 'src/queue/ai_batch.dart';
 export 'src/queue/ai_job.dart';
 export 'src/queue/ai_queue.dart';

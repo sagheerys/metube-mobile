@@ -202,12 +202,14 @@ class _ReadingRoomState extends ConsumerState<ReadingRoom> {
               for (final t in kept)
                 EmberPill(
                   // A machine translation says so where it is chosen.
-                  label: t.source == Transcript.translation
+                  label: Transcript.translated(t.source)
                       ? mtMetaLine([
                           mtSpokenLanguageName(
                             Transcript.baseLanguage(t.language),
                           ),
-                          context.mtl.translateMachine,
+                          t.source == Transcript.assistant
+                              ? context.mtl.transcriptsManageAssistant
+                              : context.mtl.translateMachine,
                         ])
                       : mtSpokenLanguageName(
                           Transcript.baseLanguage(t.language),

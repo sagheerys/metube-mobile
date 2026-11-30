@@ -208,7 +208,8 @@ String? summaryFrom(MTLocalizations l, CardBasis basis, String language) {
     CardBasis.fromAssistant => null,
     CardBasis.fromScreen => null,
     Transcript.speech => l.aiSummaryFromSpeech(language),
-    Transcript.translation => l.aiSummaryFromTranslation(language),
+    Transcript.translation ||
+    Transcript.assistant => l.aiSummaryFromTranslation(language),
     _ => l.aiSummaryFromCaptions(language),
   };
   if (basis.source == CardBasis.fromScreen) return l.aiSummaryFromScreen;

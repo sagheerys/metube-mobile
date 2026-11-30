@@ -33,8 +33,7 @@ final class TranscriptEntry {
 
   /// A model wrote it: what "delete every machine-made transcript" takes,
   /// and the platform's text it never touches.
-  bool get machineMade =>
-      source == Transcript.speech || source == Transcript.translation;
+  bool get machineMade => Transcript.modelWrote(source);
 
   /// The row it is counted under: every source a model did not write is
   /// the platform's, whatever older code named it.
@@ -126,6 +125,7 @@ final class TranscriptCensus {
     Transcript.captions,
     Transcript.speech,
     Transcript.translation,
+    Transcript.assistant,
   ];
 
   int get count => shown.length;
@@ -200,7 +200,7 @@ final class TranscriptCensus {
   /// A translation whose source text is no longer kept: it stays, marked,
   /// until the user deletes it too.
   bool orphan(TranscriptEntry e) =>
-      e.source == Transcript.translation &&
+      Transcript.translated(e.source) &&
       e.from != null &&
       !all.any((o) => o.canonicalUrl == e.canonicalUrl && o.language == e.from);
 
@@ -211,7 +211,7 @@ final class TranscriptCensus {
     final from = {for (final e in gone) (e.canonicalUrl, e.language)};
     return [
       for (final e in all)
-        if (e.source == Transcript.translation &&
+        if (Transcript.translated(e.source) &&
             !names.contains(e.name) &&
             from.contains((e.canonicalUrl, e.from)))
           e,

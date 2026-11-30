@@ -9,6 +9,7 @@ import '../../speech/speech_words.dart';
 String sourceName(MTLocalizations l, String group) => switch (group) {
   Transcript.speech => l.transcriptsManageSpeech,
   Transcript.translation => l.transcriptsManageTranslation,
+  Transcript.assistant => l.transcriptsManageAssistant,
   _ => l.transcriptsManagePlatform,
 };
 

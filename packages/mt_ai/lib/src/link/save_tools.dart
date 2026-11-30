@@ -3,9 +3,11 @@ import 'library_tools.dart';
 import 'save_requests.dart';
 import 'summary_draft.dart';
 import 'tool_answer.dart';
+import 'translation_draft.dart';
 
 /// The tools that let an assistant ask to save into the library: add a tag
-/// to clips, make a playlist of them, or save a summary it wrote. None
+/// to clips, make a playlist of them, or save a summary or a translation
+/// it wrote. None
 /// saves anything: each writes a request that waits for the user to accept
 /// it in Ember.
 ///
@@ -90,6 +92,94 @@ extension SaveTools on LibraryTools {
                 'it in MeTube Ember, so tell them it is waiting there, not '
                 'that it is done.',
     });
+  }
+
+  /// Asks to keep [lines], translated from the clip's transcript in
+  /// [from], as the clip's text in [language]. A long clip comes in parts,
+  /// as the transcript tool gives it: a part for a request still waiting
+  /// joins it, and a part sent again replaces itself.
+  Future<ToolAnswer> saveTranslation(
+    String clipId,
+    String language,
+    String from,
+    Object? lines, {
+    String? assistant,
+  }) async {
+    final snap = await library.snapshot();
+    if (!snap.save) return _savingOff;
+    final clip = snap.clip(clipId);
+    if (clip == null) return ToolAnswer.notInScope;
+    final to = language.trim(), source = from.trim();
+    if (!TranslationDraft.isLanguage(to) ||
+        !TranslationDraft.isLanguage(source)) {
+      return const ToolAnswer.error(
+        'Give language and from as language codes, such as "ar" and "en".',
+      );
+    }
+    if (to == source) {
+      return const ToolAnswer.error(
+        'A translation goes into another language than its transcript.',
+      );
+    }
+    if (!clip.transcripts.any((t) => t.language == source)) {
+      return ToolAnswer.error(
+        'The clip has no transcript in "$source". Translate from a language '
+        'metube_get_transcript gave, and name it in from.',
+      );
+    }
+    final problem = TranslationDraft.problem(
+      lines,
+      language: to,
+      duration: clip.duration,
+    );
+    if (problem != null) return ToolAnswer.error(problem);
+    final part = TranslationDraft.fromArgs(source, lines);
+    if (part == null) {
+      return const ToolAnswer.error('The lines could not be read.');
+    }
+    final requests = SaveRequests(library.dataDir);
+    final waiting = (await requests.list())
+        .where(
+          (r) =>
+              r.kind == SaveKind.translation &&
+              r.name == to &&
+              r.clips.single == clip.id &&
+              r.translation?.from == source,
+        )
+        .lastOrNull;
+    if (waiting == null && await requests.waiting() >= SaveLimits.maxWaiting) {
+      return _full;
+    }
+    final whole = waiting == null ? part : waiting.translation!.merge(part);
+    if (whole == null) {
+      return const ToolAnswer.error(
+        'A translation holds at most ${TranslationDraft.maxLines} lines.',
+      );
+    }
+    final now = clock();
+    final request = SaveRequest(
+      id: waiting?.id ?? SaveRequest.newId(now),
+      kind: SaveKind.translation,
+      name: to,
+      clips: [clip.id],
+      askedAt: waiting?.askedAt ?? now,
+      assistant: SaveRequest.assistantName(assistant),
+      translation: whole,
+    );
+    await requests.write(request);
+    return ToolAnswer.data(ToolAnswer.sourceLibrary, {
+      'request': request.id,
+      'state': 'waiting_for_user',
+      'clip': clip.id,
+      'language': to,
+      'lines_received': part.lines.length,
+      'lines_waiting': whole.lines.length,
+      'next':
+          'Nothing is saved yet. If the transcript goes on (it gave '
+          'continue_from_sec), translate the rest and send it the same way: '
+          'the parts of one clip and language join one request. Then tell '
+          'the user it waits in MeTube Ember, not that it is done.',
+    }, results: part.lines.length);
   }
 
   Future<ToolAnswer> _ask(

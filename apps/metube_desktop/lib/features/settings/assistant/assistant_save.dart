@@ -9,10 +9,12 @@ import '../../../data/link/link_settings.dart';
 import '../../../data/link/save_pending.dart';
 import '../../../data/link/save_requests_data.dart';
 import '../simple_panes.dart';
+import '../../stats/stats_page.dart' show westernDigits;
 import 'assistant_pane.dart' show LinkHeading, LinkRowLayout;
 import 'assistant_accept.dart';
 import 'assistant_save_dialog.dart';
 import 'assistant_summary_dialog.dart';
+import 'assistant_translation_dialog.dart';
 
 /// "Allow saving": the third switch of the page, after reading and
 /// preparing. On, a linked assistant may ask to add a tag or make a
@@ -106,6 +108,12 @@ class PendingSavesSection extends ConsumerWidget {
 /// The name is isolated: an Arabic name inside English quotes, or the
 /// other way round, would carry the quote marks to the wrong ends.
 String pendingTitle(MTLocalizations l, PendingSave s) {
+  if (s.isTranslation) {
+    return l.desktopAssistantPendingTranslation(
+      mtName(s.items.single.title),
+      mtSpokenLanguageName(s.request.name),
+    );
+  }
   if (s.isSummary) {
     return l.desktopAssistantPendingSummary(mtName(s.items.single.title));
   }
@@ -118,6 +126,15 @@ String pendingTitle(MTLocalizations l, PendingSave s) {
 }
 
 String pendingLine(MTLocalizations l, PendingSave s) {
+  if (s.translation case final t?) {
+    return mtMetaLine([
+      l.desktopAssistantPendingTranslationLines(
+        westernDigits('${t.lines}'),
+        mtSpokenLanguageName(t.transcript.from ?? ''),
+      ),
+      if (t.existing != null) l.desktopAssistantPendingTranslationReplaces,
+    ]);
+  }
   if (s.isSummary) {
     return s.busy
         ? l.desktopAssistantPendingSummaryBusy
@@ -153,6 +170,13 @@ class _PendingRow extends ConsumerWidget {
 
   final PendingSave save;
 
+  /// The request's own dialog: what it would keep, before anything is.
+  Future<void> _open(BuildContext context) => save.isTranslation
+      ? showTranslationRequestDialog(context, save)
+      : save.isSummary
+      ? showSummaryRequestDialog(context, save)
+      : showSaveRequestDialog(context, save);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.mtl;
@@ -160,11 +184,7 @@ class _PendingRow extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     return InkWell(
       borderRadius: BorderRadius.circular(MTCorners.desktop.card),
-      onTap: () => unawaited(
-        save.isSummary
-            ? showSummaryRequestDialog(context, save)
-            : showSaveRequestDialog(context, save),
-      ),
+      onTap: () => unawaited(_open(context)),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: MTSpace.xs),
         child: LinkRowLayout(
@@ -181,7 +201,7 @@ class _PendingRow extends ConsumerWidget {
                     ? null
                     : () => unawaited(
                         save.replaces
-                            ? showSummaryRequestDialog(context, save)
+                            ? _open(context)
                             : acceptSave(context, ref, save),
                       ),
               ),
@@ -202,7 +222,9 @@ class _PendingRow extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.all(MTSpace.xs),
                 child: MTIcon(
-                  save.isSummary
+                  save.isTranslation
+                      ? MTIcons.translate
+                      : save.isSummary
                       ? MTIcons.summary
                       : save.isTag
                       ? MTIcons.tags

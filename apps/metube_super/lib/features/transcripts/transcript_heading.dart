@@ -168,10 +168,12 @@ class TranscriptHeading extends StatelessWidget {
                         value: t,
                         // A machine translation says so where it is chosen.
                         label: Text(
-                          t.source == Transcript.translation
+                          Transcript.translated(t.source)
                               ? mtMetaLine([
                                   mtSpokenLanguageName(t.language),
-                                  l10n.translateMachine,
+                                  t.source == Transcript.assistant
+                                      ? l10n.transcriptsManageAssistant
+                                      : l10n.translateMachine,
                                 ])
                               : mtLanguageName(t.language),
                           maxLines: 1,

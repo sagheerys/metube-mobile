@@ -8,7 +8,7 @@ import '../card/card_prompt.dart' show translationLanguages;
 Transcript? translationSource(List<Transcript> kept) {
   final open = [
     for (final t in kept)
-      if (t.source != Transcript.translation && !t.isEmpty) t,
+      if (!Transcript.translated(t.source) && !t.isEmpty) t,
   ];
   for (final t in open) {
     if (!t.machineMade) return t;

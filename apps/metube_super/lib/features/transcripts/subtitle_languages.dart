@@ -61,6 +61,10 @@ class SubtitleLanguages extends ConsumerWidget {
                   l.translateMachineTrack,
                   style: text.bodySmall,
                 ),
+                Transcript.assistant => Text(
+                  l.transcriptsManageAssistant,
+                  style: text.bodySmall,
+                ),
                 _ when t.machineMade => Text(
                   l.translateFromSpeech,
                   style: text.bodySmall,

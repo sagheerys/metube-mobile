@@ -123,7 +123,7 @@ class EmberCaptionButtons extends ConsumerWidget {
     if (!button.mounted) return;
     final machine = {
       for (final t in kept)
-        if (t.source == Transcript.translation) t.language,
+        if (Transcript.translated(t.source)) t.language,
     };
     final box = button.findRenderObject()! as RenderBox;
     final at = box.localToGlobal(box.size.bottomCenter(Offset.zero));

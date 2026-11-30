@@ -132,7 +132,7 @@ Future<PreparePart> runStyle(
 Transcript? _spokenOf(List<Transcript> kept) {
   final own = [
     for (final t in kept)
-      if (t.source != Transcript.translation) t,
+      if (!Transcript.translated(t.source)) t,
   ];
   for (final t in own) {
     if (t.segments.any((s) => s.words?.isNotEmpty ?? false)) return t;

@@ -17,6 +17,7 @@ import 'transcripts_state.dart';
 String sourceName(MTLocalizations l, String source) => switch (source) {
   Transcript.speech => l.transcriptsManageSpeech,
   Transcript.translation => l.transcriptsManageTranslation,
+  Transcript.assistant => l.transcriptsManageAssistant,
   _ => l.transcriptsManagePlatform,
 };
 

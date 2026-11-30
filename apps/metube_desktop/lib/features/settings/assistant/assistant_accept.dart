@@ -28,6 +28,16 @@ Future<void> acceptSave(
       .accept(save.id, only: only, replace: replace);
   if (!context.mounted) return;
   final name = mtName(save.request.name);
+  if (save.isTranslation && outcome is SaveDone) {
+    showMTNotice(
+      context,
+      kind: MTNoticeKind.done,
+      message: l.desktopAssistantSavedTranslation(
+        mtName(save.items.single.title),
+      ),
+    );
+    return;
+  }
   if (save.isSummary && outcome is SaveDone) {
     final title = mtName(save.items.single.title);
     final replaced = outcome.replaced;

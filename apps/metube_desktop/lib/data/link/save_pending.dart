@@ -1,6 +1,7 @@
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
+import 'package:mt_transcripts/mt_transcripts.dart' show Transcript;
 
 /// What a summary request would save, checked as the app checks a card a
 /// model wrote, and the card it would stand in for.
@@ -18,6 +19,28 @@ class SummaryCheck {
   final Artifact? existing;
 }
 
+/// What a translation request would keep: the clip's text from the
+/// assistant in that language, its lines on the times of the lines they
+/// translate, and the one it would change.
+class TranslationCheck {
+  const TranslationCheck({
+    required this.transcript,
+    required this.lines,
+    this.existing,
+  });
+
+  /// As it would be kept: the request's lines, and the lines of
+  /// [existing] it does not cover.
+  final Transcript transcript;
+
+  /// The lines the request brings.
+  final int lines;
+
+  /// An earlier translation by an assistant in the same language, part or
+  /// all of which accepting replaces.
+  final Transcript? existing;
+}
+
 /// A save request as the link page shows it: the clips it names that are
 /// still in the link scope, in the assistant's order, and what accepting
 /// it would change.
@@ -29,6 +52,7 @@ class PendingSave {
     this.playlist,
     this.tagExists = false,
     this.summary,
+    this.translation,
     this.busy = false,
   });
 
@@ -49,6 +73,9 @@ class PendingSave {
   /// For a summary request, what it would save.
   final SummaryCheck? summary;
 
+  /// For a translation request, what it would keep.
+  final TranslationCheck? translation;
+
   /// For a summary request: the app is summarising the clip itself right
   /// now, and the request waits until that is done.
   final bool busy;
@@ -56,10 +83,12 @@ class PendingSave {
   String get id => request.id;
   bool get isTag => request.kind == SaveKind.tag;
   bool get isSummary => request.kind == SaveKind.summary;
+  bool get isTranslation => request.kind == SaveKind.translation;
 
   /// Accepting it would replace something: looked at one by one, never by
   /// "accept all".
-  bool get replaces => summary?.existing != null;
+  bool get replaces =>
+      summary?.existing != null || translation?.existing != null;
 
   /// What accepting it would add.
   List<LibraryItem> get adds => [
@@ -72,14 +101,16 @@ class PendingSave {
 /// library, since the request was written is left out; a request with no
 /// clip left is not shown at all, and the caller removes its file. So is a
 /// summary request with no entry in [summaries]: one that did not pass the
-/// checks, or would replace a summary the user edited. [busy] holds the
-/// clips being summarised in the app.
+/// checks, or would replace a summary the user edited; and a translation
+/// request with none in [translations]. [busy] holds the clips being
+/// summarised in the app.
 List<PendingSave> resolveSaves(
   List<SaveRequest> requests, {
   required List<LibraryItem> items,
   required List<SavedPlaylist> playlists,
   required Set<String> inScope,
   Map<String, SummaryCheck> summaries = const {},
+  Map<String, TranslationCheck> translations = const {},
   Set<String> busy = const {},
 }) {
   final byId = {
@@ -102,6 +133,13 @@ List<PendingSave> resolveSaves(
           busy: busy.contains(clips.single.canonicalUrl),
         ),
       );
+      continue;
+    }
+    if (r.kind == SaveKind.translation) {
+      final check = translations[r.id];
+      if (check != null) {
+        shown.add(PendingSave(request: r, items: clips, translation: check));
+      }
       continue;
     }
     if (r.kind == SaveKind.tag) {

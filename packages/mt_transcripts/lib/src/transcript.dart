@@ -114,6 +114,11 @@ class Transcript {
   /// [source] of a translation a model wrote from another transcript.
   static const translation = 'translation';
 
+  /// [source] of a translation a linked assistant wrote and the user
+  /// accepted in the app. Kept beside the provider's [translation] of the
+  /// same language rather than over it: two writers, two files.
+  static const assistant = 'assistant';
+
   /// Whether a model wrote it rather than the platform or a person: what
   /// "erase everything AI made" removes, and the platform's text it never
   /// touches.
@@ -122,12 +127,18 @@ class Transcript {
   /// Whether text from [source] was written by a model. Every other source
   /// is the platform's, whatever older code named it.
   static bool modelWrote(String source) =>
-      source == speech || source == translation;
+      source == speech || translated(source);
+
+  /// Whether text from [source] is a translation of another transcript,
+  /// whoever wrote it.
+  static bool translated(String source) =>
+      source == translation || source == assistant;
 
   /// The sources one language of a clip can hold at once, in the order a
   /// reader is offered them when nothing was chosen: the platform's text
-  /// first, then what a model heard, then what a model translated.
-  static const sources = [captions, speech, translation];
+  /// first, then what a model heard, then what a model translated, and
+  /// last what an assistant translated.
+  static const sources = [captions, speech, translation, assistant];
 
   /// Whether [a] and [b] name the same source: the platform's text under
   /// any of its names is one source.

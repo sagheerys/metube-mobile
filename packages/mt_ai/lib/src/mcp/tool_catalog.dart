@@ -24,6 +24,7 @@ abstract final class Tools {
   static const tagClips = 'metube_tag_clips';
   static const makePlaylist = 'metube_make_playlist';
   static const saveSummary = 'metube_save_summary';
+  static const saveTranslation = 'metube_save_translation';
 }
 
 /// Sent once when an assistant connects. Fixed text, like the tool list.

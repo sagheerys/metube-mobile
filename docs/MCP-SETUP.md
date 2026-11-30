@@ -18,8 +18,8 @@ to play a clip you asked for.
   moment and it opens that clip in Ember at that second; your assistant may
   ask you before the first time. It cannot delete, download or change
   anything, and it never contacts your server. With **Allow saving** on, it
-  can *ask* to add a tag or make a playlist; nothing is saved until you
-  accept (see below).
+  can *ask* to add a tag, make a playlist, or keep a summary or a
+  translation it wrote; nothing is saved until you accept (see below).
 - **Why it opens the clip itself.** Most assistants show `metube://` links
   as plain text that cannot be clicked, in chat and in the pages they make.
   Copying a link into the Run box (Windows key + R) works too.
@@ -72,10 +72,28 @@ assistant then asks; it never saves anything itself:
   end; a clip already in it is not added twice.
 - At most 50 clips in a request and 20 requests waiting at once, and the
   app's own tag rules apply (24 characters, 50 tags in the library).
-- Turning the switch off drops what was waiting. The assistant sees the two
+- Turning the switch off drops what was waiting. The assistant sees the
   saving tools only while the switch is on (after it restarts).
 - An accepted tag or playlist is yours like any other; nothing marks it as
   the assistant's.
+
+## Summaries and translations from the assistant
+
+With **Allow saving** on, you can also say "summarize this clip and save
+it" or "translate this clip into Arabic and save it":
+
+- A summary is written in the language Ember shows summaries in, and is
+  marked as the assistant's where it shows. If the clip has a summary
+  already, the request says so and you choose **Keep the current one** or
+  **Replace**; Undo brings the old one back. A summary you edited by hand is
+  never replaced.
+- A translation is kept beside the clip's other texts as **Assistant's
+  translation**: the platform's text and a translation made in the app stay
+  as they are. Each line takes the times of the line it translates. A long
+  clip arrives in parts that join one request; a later request replaces
+  only the lines it covers.
+- Both wait under **Requests waiting for your approval**; click a row to
+  read the summary, or the first lines of the translation, before saving.
 
 ## Setting it up
 

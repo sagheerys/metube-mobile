@@ -1886,6 +1886,15 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
+  String assistantTranslationSourceLine(
+    String assistant,
+    String language,
+    String date,
+  ) {
+    return 'ترجمة كتبها $assistant من $language · $date';
+  }
+
+  @override
   String audioChannels(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3621,6 +3630,23 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
+  String desktopAssistantPendingTranslation(String title, String language) {
+    return 'ترجمة «$title» إلى $language';
+  }
+
+  @override
+  String desktopAssistantPendingTranslationLines(
+    String count,
+    String language,
+  ) {
+    return 'الأسطر: $count · من $language';
+  }
+
+  @override
+  String get desktopAssistantPendingTranslationReplaces =>
+      'له ترجمة من مساعد، وتحلّ هذه محل ما تغطيه منها';
+
+  @override
   String get desktopAssistantPick => 'اختر مجلدات ووسوماً';
 
   @override
@@ -3853,6 +3879,23 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopAssistantSaveTagTitle => 'المساعد يريد إضافة وسم';
 
   @override
+  String desktopAssistantSaveTranslationMore(String count) {
+    return 'أسطر لم تُعرض هنا: $count';
+  }
+
+  @override
+  String get desktopAssistantSaveTranslationNote =>
+      'تُحفظ بجانب نصوص المقطع الأخرى باسم «ترجمة المساعد»، ويبقى نص المنصة وترجمة المزوّد كما هما.';
+
+  @override
+  String get desktopAssistantSaveTranslationTitle => 'المساعد يريد حفظ ترجمة';
+
+  @override
+  String desktopAssistantSaveTranslationWarn(String date) {
+    return 'لهذا المقطع ترجمة من مساعد بهذه اللغة من $date. تحلّ أسطر هذه محل ما يقابلها منها، ويبقى الباقي.';
+  }
+
+  @override
   String desktopAssistantSavedAdded(String name, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3898,6 +3941,11 @@ class MTLocalizationsAr extends MTLocalizations {
       one: 'أُضيف وسم «$name» إلى مقطع واحد',
     );
     return '$_temp0';
+  }
+
+  @override
+  String desktopAssistantSavedTranslation(String title) {
+    return 'حُفظت ترجمة «$title»';
   }
 
   @override
@@ -8050,6 +8098,9 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get transcriptsManageAll => 'الكل';
+
+  @override
+  String get transcriptsManageAssistant => 'ترجمة المساعد';
 
   @override
   String transcriptsManageCards(int count) {

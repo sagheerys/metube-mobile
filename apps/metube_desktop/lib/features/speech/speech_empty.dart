@@ -160,6 +160,13 @@ String? speechSourceLine(BuildContext context, Transcript t) {
       l.transcriptApproxTiming,
     ]);
   }
+  if (t.source == Transcript.assistant) {
+    return l.assistantTranslationSourceLine(
+      mtLtrRun(t.model ?? ''),
+      mtSpokenLanguageName(t.from ?? ''),
+      westernDigits(day),
+    );
+  }
   if (t.source == Transcript.translation) {
     return l.translateSourceLine(
       mtSpokenLanguageName(t.from ?? ''),

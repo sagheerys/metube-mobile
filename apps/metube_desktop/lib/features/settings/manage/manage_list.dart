@@ -129,7 +129,7 @@ class _Text extends StatelessWidget {
         : dates.formatShortDate(local);
     final meta = mtMetaLine([
       mtSpokenLanguageName(entry.language),
-      if (entry.source == Transcript.translation && entry.model != null)
+      if (Transcript.translated(entry.source) && entry.model != null)
         mtLtrRun(entry.model!),
       westernDigits(day),
     ]);

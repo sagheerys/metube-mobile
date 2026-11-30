@@ -1846,6 +1846,15 @@ class MTLocalizationsEn extends MTLocalizations {
   }
 
   @override
+  String assistantTranslationSourceLine(
+    String assistant,
+    String language,
+    String date,
+  ) {
+    return 'Translated by $assistant from $language · $date';
+  }
+
+  @override
   String audioChannels(int count) {
     return '$count channels';
   }
@@ -3474,6 +3483,23 @@ class MTLocalizationsEn extends MTLocalizations {
   }
 
   @override
+  String desktopAssistantPendingTranslation(String title, String language) {
+    return 'Translation of “$title” into $language';
+  }
+
+  @override
+  String desktopAssistantPendingTranslationLines(
+    String count,
+    String language,
+  ) {
+    return 'Lines: $count · from $language';
+  }
+
+  @override
+  String get desktopAssistantPendingTranslationReplaces =>
+      'Has a translation by an assistant · the lines this one covers replace its own';
+
+  @override
   String get desktopAssistantPick => 'Choose folders and tags';
 
   @override
@@ -3686,6 +3712,24 @@ class MTLocalizationsEn extends MTLocalizations {
   String get desktopAssistantSaveTagTitle => 'The assistant wants to add a tag';
 
   @override
+  String desktopAssistantSaveTranslationMore(String count) {
+    return 'Lines not shown here: $count';
+  }
+
+  @override
+  String get desktopAssistantSaveTranslationNote =>
+      'It is kept beside the clip’s other texts as the assistant’s translation. The platform’s text and the provider’s translation stay as they are.';
+
+  @override
+  String get desktopAssistantSaveTranslationTitle =>
+      'The assistant wants to save a translation';
+
+  @override
+  String desktopAssistantSaveTranslationWarn(String date) {
+    return 'This clip has a translation by an assistant in this language from $date. The lines this one covers replace those of that one, and the rest stays.';
+  }
+
+  @override
   String desktopAssistantSavedAdded(String name, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3722,6 +3766,11 @@ class MTLocalizationsEn extends MTLocalizations {
       one: 'Tag “$name” added to 1 clip',
     );
     return '$_temp0';
+  }
+
+  @override
+  String desktopAssistantSavedTranslation(String title) {
+    return 'Translation of “$title” saved';
   }
 
   @override
@@ -7806,6 +7855,9 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get transcriptsManageAll => 'All';
+
+  @override
+  String get transcriptsManageAssistant => 'Assistant’s translation';
 
   @override
   String transcriptsManageCards(int count) {

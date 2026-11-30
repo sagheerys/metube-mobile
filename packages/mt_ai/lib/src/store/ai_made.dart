@@ -55,7 +55,7 @@ final class AiMade {
     if (transcripts case final t?) {
       await for (final x in t.readAll()) {
         if (x.source == Transcript.speech) heard++;
-        if (x.source == Transcript.translation) translated++;
+        if (Transcript.translated(x.source)) translated++;
       }
     }
     return AiMadeCount(
@@ -77,7 +77,7 @@ final class AiMade {
     await transcripts?.removeWhere((t) {
       if (!t.machineMade || !upTo(t.fetchedAt)) return false;
       if (t.source == Transcript.speech) heard++;
-      if (t.source == Transcript.translation) translated++;
+      if (Transcript.translated(t.source)) translated++;
       return true;
     });
     return AiMadeCount(

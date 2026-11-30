@@ -2960,6 +2960,16 @@ abstract class MTLocalizations {
   /// **'{thousands} thousand tokens'**
   String askTokensValue(String thousands);
 
+  /// No description provided for @assistantTranslationSourceLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Translated by {assistant} from {language} · {date}'**
+  String assistantTranslationSourceLine(
+    String assistant,
+    String language,
+    String date,
+  );
+
   /// No description provided for @audioChannels.
   ///
   /// In en, this message translates to:
@@ -5276,6 +5286,24 @@ abstract class MTLocalizations {
   /// **'Tag “{name}”'**
   String desktopAssistantPendingTag(String name);
 
+  /// No description provided for @desktopAssistantPendingTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation of “{title}” into {language}'**
+  String desktopAssistantPendingTranslation(String title, String language);
+
+  /// No description provided for @desktopAssistantPendingTranslationLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines: {count} · from {language}'**
+  String desktopAssistantPendingTranslationLines(String count, String language);
+
+  /// No description provided for @desktopAssistantPendingTranslationReplaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Has a translation by an assistant · the lines this one covers replace its own'**
+  String get desktopAssistantPendingTranslationReplaces;
+
   /// No description provided for @desktopAssistantPick.
   ///
   /// In en, this message translates to:
@@ -5552,6 +5580,30 @@ abstract class MTLocalizations {
   /// **'The assistant wants to add a tag'**
   String get desktopAssistantSaveTagTitle;
 
+  /// No description provided for @desktopAssistantSaveTranslationMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines not shown here: {count}'**
+  String desktopAssistantSaveTranslationMore(String count);
+
+  /// No description provided for @desktopAssistantSaveTranslationNote.
+  ///
+  /// In en, this message translates to:
+  /// **'It is kept beside the clip’s other texts as the assistant’s translation. The platform’s text and the provider’s translation stay as they are.'**
+  String get desktopAssistantSaveTranslationNote;
+
+  /// No description provided for @desktopAssistantSaveTranslationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant wants to save a translation'**
+  String get desktopAssistantSaveTranslationTitle;
+
+  /// No description provided for @desktopAssistantSaveTranslationWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'This clip has a translation by an assistant in this language from {date}. The lines this one covers replace those of that one, and the rest stays.'**
+  String desktopAssistantSaveTranslationWarn(String date);
+
   /// No description provided for @desktopAssistantSavedAdded.
   ///
   /// In en, this message translates to:
@@ -5575,6 +5627,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Tag “{name}” added to 1 clip} other{Tag “{name}” added to {count} clips}}'**
   String desktopAssistantSavedTag(String name, int count);
+
+  /// No description provided for @desktopAssistantSavedTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation of “{title}” saved'**
+  String desktopAssistantSavedTranslation(String title);
 
   /// No description provided for @desktopAssistantScope.
   ///
@@ -12305,6 +12363,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'All'**
   String get transcriptsManageAll;
+
+  /// No description provided for @transcriptsManageAssistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant’s translation'**
+  String get transcriptsManageAssistant;
 
   /// No description provided for @transcriptsManageCards.
   ///

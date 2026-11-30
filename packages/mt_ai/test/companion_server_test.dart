@@ -231,6 +231,7 @@ void main() {
           Tools.tagClips,
           Tools.makePlaylist,
           Tools.saveSummary,
+          Tools.saveTranslation,
         }.contains(t['name']);
         final notes = t['annotations'] as Map;
         expect(notes['idempotentHint'], !saving, reason: '${t['name']}');
@@ -300,7 +301,7 @@ void main() {
     await w.close();
   });
 
-  test('the catalog is fixed: fifteen tools, prefixed, closed schemas', () {
+  test('the catalog is fixed: sixteen tools, prefixed, closed schemas', () {
     expect(catalog.map((t) => t.name), [
       Tools.overview,
       Tools.findClips,
@@ -317,12 +318,14 @@ void main() {
       Tools.tagClips,
       Tools.makePlaylist,
       Tools.saveSummary,
+      Tools.saveTranslation,
     ]);
-    // Only the last three ask to save, and only they say so.
+    // Only the last four ask to save, and only they say so.
     expect(catalog.where((t) => t.saving).map((t) => t.name), [
       Tools.tagClips,
       Tools.makePlaylist,
       Tools.saveSummary,
+      Tools.saveTranslation,
     ]);
     for (final t in catalog) {
       expect(t.name, startsWith('metube_'));

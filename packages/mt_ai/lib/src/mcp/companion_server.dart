@@ -211,6 +211,13 @@ Future<ToolAnswer> _answer(
         mentions: a['mentions'],
         assistant: assistant,
       ),
+      Tools.saveTranslation => await tools.saveTranslation(
+        text('clip') ?? '',
+        text('language') ?? '',
+        text('from') ?? '',
+        a['lines'],
+        assistant: assistant,
+      ),
       _ => const ToolAnswer.error('Unknown tool.'),
     };
   } on LinkUnavailable catch (e) {

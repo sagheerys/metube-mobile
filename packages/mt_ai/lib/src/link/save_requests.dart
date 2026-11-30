@@ -3,36 +3,21 @@ import 'dart:io';
 import 'dart:math';
 
 import 'library_snapshot.dart';
+import 'save_limits.dart';
 import 'summary_draft.dart';
+import 'translation_draft.dart';
+
+export 'save_limits.dart';
 
 /// What a linked assistant may ask to save. A tag or a playlist only adds;
 /// a summary may stand in for one the clip has, and only once the user
-/// says so.
-enum SaveKind { tag, playlist, summary }
-
-abstract final class SaveLimits {
-  /// Clips in one request: enough for a real list, few enough to review.
-  static const maxClips = 50;
-
-  /// Requests waiting together; past it the assistant is told to wait for
-  /// the user rather than pile more up.
-  static const maxWaiting = 20;
-
-  /// The app's own limit on a tag's name. The companion cannot import the
-  /// library that holds it, so a test in Ember checks the two agree.
-  static const maxTagLength = 24;
-
-  static const maxPlaylistName = 80;
-  static const maxAssistantName = 40;
-
-  /// Far above any request written here, a summary at its longest
-  /// included; past it the file is not one.
-  static const maxFileBytes = 64 * 1024;
-}
+/// says so; a translation takes its own place beside the provider's.
+enum SaveKind { tag, playlist, summary, translation }
 
 /// One request: add [name] as a tag to [clips], make a playlist of them (or
-/// add them to the playlist of that name), or save [summary] as the card
-/// of the one clip in [clips], written in the language [name]. Written by
+/// add them to the playlist of that name), save [summary] as the card of
+/// the one clip in [clips], written in the language [name], or keep
+/// [translation] as that clip's text in the language [name]. Written by
 /// the companion, shown and applied by Ember only after the user accepts
 /// it.
 class SaveRequest {
@@ -44,6 +29,7 @@ class SaveRequest {
     required this.askedAt,
     this.assistant,
     this.summary,
+    this.translation,
   }) : clips = List.unmodifiable(clips);
 
   final String id;
@@ -58,6 +44,13 @@ class SaveRequest {
   /// The summary of a request of kind [SaveKind.summary]; null otherwise.
   final SummaryDraft? summary;
 
+  /// The translation of a request of kind [SaveKind.translation].
+  final TranslationDraft? translation;
+
+  /// Of one clip, in a language: a summary or a translation.
+  bool get ofOneClip =>
+      kind == SaveKind.summary || kind == SaveKind.translation;
+
   static final _id = RegExp(r'^r_[0-9a-f]{16}$');
   static final _language = RegExp(r'^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$');
   static final _control = RegExp(r'[\u0000-\u001f\u007f-\u009f  ]');
@@ -67,7 +60,7 @@ class SaveRequest {
   /// [raw] as a name of this [kind]: trimmed, spaces folded, and null when
   /// empty, too long or holding control characters.
   static String? cleanName(SaveKind kind, String raw) {
-    if (kind == SaveKind.summary) {
+    if (kind == SaveKind.summary || kind == SaveKind.translation) {
       return _language.hasMatch(raw) ? raw : null;
     }
     final name = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
@@ -96,6 +89,7 @@ class SaveRequest {
     'at': askedAt.toUtc().toIso8601String(),
     'assistant': ?assistant,
     if (summary case final s?) 'summary': s.toJson(),
+    if (translation case final t?) 'translation': t.toJson(),
   };
 
   /// Null for anything this version would not have written: any program on
@@ -130,6 +124,16 @@ class SaveRequest {
     if (kind == SaveKind.summary && (clips.length != 1 || summary == null)) {
       return null;
     }
+    // A translation too, and never into the language it came from.
+    final translation = kind == SaveKind.translation
+        ? TranslationDraft.fromJson(raw['translation'])
+        : null;
+    if (kind == SaveKind.translation &&
+        (clips.length != 1 ||
+            translation == null ||
+            translation.from == name)) {
+      return null;
+    }
     final who = raw['assistant'];
     return SaveRequest(
       id: id,
@@ -139,6 +143,7 @@ class SaveRequest {
       askedAt: at,
       assistant: who is String && who.isNotEmpty ? _assistantName(who) : null,
       summary: summary,
+      translation: translation,
     );
   }
 
@@ -235,9 +240,15 @@ class SaveRequests {
     final name = f.uri.pathSegments.last;
     if (!name.endsWith('.json')) return null;
     try {
-      if (await f.length() > SaveLimits.maxFileBytes) return null;
+      final size = await f.length();
+      if (size > SaveLimits.maxTranslationBytes) return null;
       final r = SaveRequest.fromJson(jsonDecode(await f.readAsString()));
-      return r != null && '${r.id}.json' == name ? r : null;
+      if (r == null || '${r.id}.json' != name) return null;
+      // Only a translation is ever that large.
+      if (r.kind != SaveKind.translation && size > SaveLimits.maxFileBytes) {
+        return null;
+      }
+      return r;
     } on FileSystemException {
       return null;
     } on FormatException {

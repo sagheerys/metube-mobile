@@ -121,7 +121,7 @@ class _Text extends StatelessWidget {
     final dates = MaterialLocalizations.of(context);
     final meta = mtMetaLine([
       mtSpokenLanguageName(entry.language),
-      if (entry.source == Transcript.translation && entry.model != null)
+      if (Transcript.translated(entry.source) && entry.model != null)
         mtLtrRun(entry.model!),
       mtWesternDigits(
         local.year == DateTime.now().year

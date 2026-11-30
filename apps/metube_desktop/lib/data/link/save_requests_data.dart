@@ -15,6 +15,7 @@ import 'link_settings.dart';
 import 'link_snapshot.dart';
 import 'save_pending.dart';
 import 'save_summary_data.dart';
+import 'save_translation_data.dart';
 
 /// The folder the companion writes save requests into.
 final saveRequestsProvider = Provider<SaveRequests?>((ref) {
@@ -126,9 +127,14 @@ class PendingSaves extends Notifier<List<PendingSave>> {
     }
   }
 
+  /// A translation keeps its id as its parts arrive, so its lines count.
   static bool _same(List<SaveRequest> a, List<SaveRequest> b) =>
       a.length == b.length &&
-      [for (var i = 0; i < a.length; i++) a[i].id == b[i].id].every((x) => x);
+      [
+        for (var i = 0; i < a.length; i++)
+          a[i].id == b[i].id &&
+              a[i].translation?.lines.length == b[i].translation?.lines.length,
+      ].every((x) => x);
 
   Future<void> _show() async {
     final look = ++_looks;
@@ -139,11 +145,16 @@ class PendingSaves extends Notifier<List<PendingSave>> {
     final read = _read;
     final byId = {for (final i in items) clipIdFor(i.canonicalUrl): i};
     final summaries = <String, SummaryCheck>{};
+    final translations = <String, TranslationCheck>{};
     for (final r in read) {
-      if (r.kind != SaveKind.summary) continue;
+      if (!r.ofOneClip) continue;
       final item = byId[r.clips.single];
       if (item == null || !scope.contains(r.clips.single)) continue;
-      if (await checkSummary(ref, r, item) case final check?) {
+      if (r.kind == SaveKind.translation) {
+        if (await checkTranslation(ref, r, item) case final check?) {
+          translations[r.id] = check;
+        }
+      } else if (await checkSummary(ref, r, item) case final check?) {
         summaries[r.id] = check;
       }
     }
@@ -154,6 +165,7 @@ class PendingSaves extends Notifier<List<PendingSave>> {
       playlists: lists,
       inScope: scope,
       summaries: summaries,
+      translations: translations,
       busy: {
         for (final e in ref.read(cardJobsProvider).entries)
           if (e.value.busy) e.key,
@@ -183,6 +195,13 @@ class PendingSaves extends Notifier<List<PendingSave>> {
     final files = ref.read(saveRequestsProvider);
     final p = state.where((s) => s.id == id).firstOrNull;
     if (files == null || p == null || !_allowed) return const SaveGone();
+    if (p.isTranslation) {
+      final outcome = await saveTranslation(ref, p);
+      await files.remove(id);
+      _drop(id);
+      if (outcome is SaveDone) _logAccepted(p, 1);
+      return outcome;
+    }
     if (p.isSummary) {
       final outcome = await saveSummary(ref, p, replace: replace);
       switch (outcome) {
