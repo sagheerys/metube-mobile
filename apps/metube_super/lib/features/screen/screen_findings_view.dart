@@ -100,7 +100,12 @@ class _Finding extends StatelessWidget {
     final p = MTThemeX.of(context).palette;
     final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsetsDirectional.only(start: MTSpace.md),
+      // A row without buttons keeps the height of one with them.
+      padding: EdgeInsetsDirectional.only(
+        start: MTSpace.md,
+        top: code ? 0 : MTSpace.sm,
+        bottom: code ? 0 : MTSpace.sm,
+      ),
       child: Row(
         children: [
           Expanded(
@@ -112,8 +117,11 @@ class _Finding extends StatelessWidget {
               maxLines: code ? 1 : 3,
               overflow: TextOverflow.ellipsis,
               style: code
-                  ? text.bodySmall?.copyWith(fontFamily: 'monospace')
-                  : text.bodyMedium,
+                  ? text.bodySmall?.copyWith(
+                      fontFamily: 'monospace',
+                      color: p.ink,
+                    )
+                  : text.bodyMedium?.copyWith(color: p.ink),
             ),
           ),
           const SizedBox(width: MTSpace.xs),
