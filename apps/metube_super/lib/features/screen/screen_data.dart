@@ -1,0 +1,182 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mt_ai/mt_ai.dart';
+import 'package:mt_core/mt_core.dart';
+import 'package:mt_media/library.dart';
+import 'package:mt_transcripts/mt_transcripts.dart';
+
+import '../../di.dart';
+import 'screen_port.dart';
+
+export 'screen_port.dart' show ScreenFailure;
+
+/// Where screen text is kept, under the app's `ai/` folder; overridden in
+/// main. Null (tests) keeps none.
+final screenStoreProvider = Provider<ScreenTextStore?>((ref) => null);
+
+/// The phone's frame taker and reader; overridden in tests.
+final screenReaderPortProvider = Provider<ScreenReaderPort>(
+  (ref) => ChannelScreenReader(),
+);
+
+/// What was read off a clip's screen, or null when it never was.
+final screenTextForProvider = FutureProvider.family<ScreenText?, String>(
+  (ref, canonicalUrl) async =>
+      ref.watch(screenStoreProvider)?.read(canonicalUrl),
+);
+
+/// What a clip's screen holds worth keeping: its links, commands, skills
+/// and prompts.
+final screenFindingsProvider = FutureProvider.family<ScreenFindings?, String>((
+  ref,
+  canonicalUrl,
+) async {
+  final read = await ref.watch(screenTextForProvider(canonicalUrl).future);
+  return read == null ? null : ScreenFindings.of(read);
+});
+
+/// "Read on-screen text" on this phone: off until the user turns it on.
+final screenOnProvider = AsyncNotifierProvider<ScreenOn, bool>(ScreenOn.new);
+
+class ScreenOn extends AsyncNotifier<bool> {
+  static const key = 'ai_screen_on';
+
+  @override
+  Future<bool> build() async =>
+      await ref.read(keyValueStoreProvider).getBool(key) ?? false;
+
+  Future<void> set(bool on) async {
+    await ref.read(keyValueStoreProvider).setBool(key, on);
+    state = AsyncData(on);
+  }
+}
+
+/// A clip's reading as it stands: under way with its share, or failed.
+class ScreenJob {
+  const ScreenJob({this.done = 0, this.total = 0, this.failure});
+
+  final int done;
+  final int total;
+  final ScreenFailure? failure;
+
+  bool get failed => failure != null;
+  int get percent => total <= 0 ? 0 : done * 100 ~/ total;
+}
+
+final screenJobsProvider = NotifierProvider<ScreenJobs, Map<String, ScreenJob>>(
+  ScreenJobs.new,
+);
+
+/// Reads clips' screens on this phone, one at a time, on request. Nothing
+/// leaves the phone, so "stop all AI" does not hold it, as on the computer.
+class ScreenJobs extends Notifier<Map<String, ScreenJob>> {
+  final _waiting = <LibraryItem>[];
+  bool _busy = false;
+  String? _current;
+
+  @override
+  Map<String, ScreenJob> build() => const {};
+
+  Future<void> read(LibraryItem item) async {
+    final url = item.canonicalUrl;
+    if (state[url] case final job? when !job.failed) return;
+    _waiting.add(item);
+    _set(url, const ScreenJob());
+    if (_busy) return;
+    _busy = true;
+    try {
+      while (_waiting.isNotEmpty) {
+        await _run(_waiting.removeAt(0));
+      }
+    } finally {
+      _busy = false;
+    }
+  }
+
+  /// Stops the clip under way, takes a waiting one off, or clears a
+  /// failure from view.
+  Future<void> cancel(String canonicalUrl) async {
+    _waiting.removeWhere((i) => i.canonicalUrl == canonicalUrl);
+    if (_current == canonicalUrl) {
+      await ref.read(screenReaderPortProvider).cancel();
+    } else {
+      _clear(canonicalUrl);
+    }
+  }
+
+  Future<void> _run(LibraryItem item) async {
+    final url = item.canonicalUrl;
+    final store = ref.read(screenStoreProvider);
+    if (store == null) return _fail(url, ScreenFailure.reader);
+    final source = _sourceOf(item);
+    if (source == null) return _fail(url, ScreenFailure.noSource);
+    _current = url;
+    try {
+      final length = item.duration ?? Duration.zero;
+      final read = await ref
+          .read(screenReaderPortProvider)
+          .read(
+            path: source.path,
+            url: source.url,
+            headers: source.headers,
+            step: ScreenSampling.step(length),
+            most: ScreenSampling.most,
+            onProgress: (done, total) =>
+                _set(url, ScreenJob(done: done, total: total)),
+          );
+      if (read.cancelled) return _clear(url);
+      if (read.failure case final why?) return _fail(url, why);
+      await store.write(
+        ScreenText(
+          canonicalUrl: url,
+          readAt: DateTime.now().toUtc(),
+          lines: collectScreenLines(read.frames),
+        ),
+      );
+      ref.invalidate(screenTextForProvider(url));
+      _clear(url);
+      unawaited(
+        ref
+            .read(loggerProvider)
+            .log('screen read: ${read.frames.length} frames', tag: 'screen'),
+      );
+    } finally {
+      _current = null;
+    }
+  }
+
+  /// The copy on this phone first, else the server's file with its sign-in.
+  ({String? path, String? url, Map<String, String> headers})? _sourceOf(
+    LibraryItem item,
+  ) {
+    if (item.localPath case final path?) {
+      return (path: path, url: null, headers: const {});
+    }
+    final name = item.serverFilename;
+    final api = ref.read(apiClientProvider);
+    if (name == null || api == null) return null;
+    try {
+      return (
+        path: null,
+        url: ref.read(playbackResolverProvider).endpoint.buildUrl(name),
+        headers: api.streamingHeaders,
+      );
+    } on UnsafeFilenameException {
+      return null;
+    }
+  }
+
+  void _fail(String url, ScreenFailure why) {
+    _set(url, ScreenJob(failure: why));
+    unawaited(
+      ref
+          .read(loggerProvider)
+          .log('screen not read: ${why.name}', tag: 'screen'),
+    );
+  }
+
+  void _set(String url, ScreenJob job) => state = {...state, url: job};
+
+  void _clear(String url) => state = {...state}..remove(url);
+}

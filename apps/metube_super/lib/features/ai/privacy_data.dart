@@ -7,6 +7,7 @@ import 'package:mt_core/mt_core.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 
 import '../../di.dart';
+import '../screen/screen_data.dart';
 import '../sync/phone_sync.dart';
 import '../transcripts/transcripts_state.dart';
 import 'card_data.dart';
@@ -63,6 +64,7 @@ Future<AiMade> _made(Ref ref) async => AiMade(
   transcripts: await ref.read(transcriptStoreProvider.future),
   badReplies: ref.read(aiBadRepliesProvider),
   autoTags: ref.read(autoTagStoreProvider),
+  screen: ref.read(screenStoreProvider),
 );
 
 /// How much AI made on this phone, for the line before erasing it.
@@ -135,6 +137,9 @@ Future<List<Override>> aiPrivacyOverrides(
 ) async => [
   aiArtifactStoreProvider.overrideWithValue(
     ArtifactStore(Directory('${support.path}/ai/results')),
+  ),
+  screenStoreProvider.overrideWithValue(
+    ScreenTextStore(Directory('${support.path}/ai/screen')),
   ),
   // Under ai/, which Android's cloud backup leaves out.
   aiBadRepliesProvider.overrideWithValue(
