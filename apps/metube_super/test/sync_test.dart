@@ -9,7 +9,6 @@ import 'package:metube_super/features/ai/privacy_data.dart';
 import 'package:metube_super/features/playlists/playlists_providers.dart';
 import 'package:metube_super/features/settings/settings_state.dart';
 import 'package:metube_super/features/sync/phone_sync.dart';
-import 'package:metube_super/features/sync/phone_sync_settings.dart';
 import 'package:metube_super/features/sync/sync_screen.dart';
 import 'package:metube_super/features/sync/sync_tree.dart';
 import 'package:metube_super/features/transcripts/transcripts_state.dart';

@@ -1,3 +1,4 @@
+import 'clip_text_frame.dart';
 import 'clip_text_tabs.dart';
 
 import 'package:flutter/material.dart';
@@ -29,6 +30,7 @@ class TranscriptSheet extends StatefulWidget {
     this.summary,
     this.summaryFirst = false,
     this.ask,
+    this.screen = false,
     this.translate,
   });
 
@@ -60,6 +62,9 @@ class TranscriptSheet extends StatefulWidget {
 
   /// "Ask", questions about the clip, as a tab; null hides it.
   final Widget Function(ScrollController scroll)? ask;
+
+  /// "On screen" as a tab, once the clip's screen was read on the phone.
+  final bool screen;
 
   /// "+ Translate" and the translation under way, for the languages' row;
   /// a translation made is given back to [added]. Null shows neither.
@@ -171,37 +176,15 @@ class _TranscriptSheetState extends State<TranscriptSheet> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (widget.onClose == null) {
-      return DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.75,
-        minChildSize: 0.4,
-        maxChildSize: 0.95,
-        builder: (context, scroll) => Padding(
-          padding: EdgeInsets.fromLTRB(
-            MTSpace.xl,
-            MTSpace.lg,
-            MTSpace.xl,
-            mtSheetBottomPad(context),
-          ),
-          child: _body(scroll),
-        ),
-      );
-    }
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        MTSpace.lg,
-        MTSpace.md,
-        MTSpace.lg,
-        MTSpace.md,
-      ),
-      child: _body(_panelScroll),
-    );
-  }
+  Widget build(BuildContext context) => clipTextFrame(
+    inSheet: widget.onClose == null,
+    panelScroll: _panelScroll,
+    body: _body,
+  );
 
   Widget _body(ScrollController scroll) {
     final (summary, ask) = (widget.summary, widget.ask);
+    if (summary == null && ask == null && !widget.screen) return _text(scroll);
     return ClipTextSwitch(
       url: _shown!.canonicalUrl,
       tab: _tab,
@@ -210,7 +193,7 @@ class _TranscriptSheetState extends State<TranscriptSheet> {
       text: () => _text(scroll),
       summaryView: summary == null ? null : () => summary(scroll),
       askView: ask == null ? null : () => ask(scroll),
-      onMoment: widget.onMoment,
+      onMoment: widget.screen ? widget.onMoment : null,
       scroll: scroll,
     );
   }

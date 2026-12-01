@@ -45,6 +45,7 @@ void showTranscriptSheet(
       onMoment: moment,
       summary: summaryTab(summaryClipOfItem(item), moment),
       ask: askTab(item.canonicalUrl, item.title, moment),
+      screen: true,
       summaryFirst: summaryFirst,
       onRead: (transcript) => openReading(
         context,
@@ -153,6 +154,7 @@ void _openFollowing(
       onMoment: seek,
       summary: summaryTab(summaryClipOf(playing), seek),
       ask: askTab(playing.canonicalUrl, playing.title, seek),
+      screen: true,
       summaryFirst: summaryFirst,
       onRead: (shown) => openReading(
         context,

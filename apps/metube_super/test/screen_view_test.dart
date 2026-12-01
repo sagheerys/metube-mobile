@@ -7,6 +7,7 @@ import 'package:metube_super/features/screen/screen_data.dart';
 import 'package:metube_super/features/screen/screen_entry.dart';
 import 'package:metube_super/features/screen/screen_settings.dart';
 import 'package:metube_super/features/screen/screen_view.dart';
+import 'package:metube_super/features/transcripts/transcript_sheet.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
@@ -189,6 +190,50 @@ void main() {
       await tester.pumpWidget(menu(read: _read, on: false));
       await tester.pumpAndSettle();
       expect(find.text(l10n(tester).screenFound), findsOneWidget);
+    });
+  });
+
+  group('the transcript sheet', () {
+    final spoken = Transcript(
+      canonicalUrl: _reel,
+      language: 'en',
+      source: Transcript.captions,
+      fetchedAt: DateTime(2026, 12, 1),
+      segments: const [
+        TranscriptSegment(
+          start: Duration.zero,
+          end: Duration(seconds: 2),
+          text: 'what was said',
+        ),
+      ],
+    );
+    Widget sheet({required bool screen}) => host(
+      TranscriptSheet(
+        title: 'Reel',
+        query: '',
+        transcripts: [spoken],
+        onMoment: (_) {},
+        onClose: () {},
+        screen: screen,
+      ),
+      read: _read,
+    );
+
+    testWidgets('**the guard**: a read screen is a tab beside the '
+        'transcript, and opens what was found', (tester) async {
+      await tester.pumpWidget(sheet(screen: true));
+      await tester.pumpAndSettle();
+      final l = l10n(tester);
+      await tester.tap(find.text(l.screenTab));
+      await tester.pumpAndSettle();
+      expect(find.text(l.screenCopyPrompt), findsOneWidget);
+      expect(find.text('github.com/anthropics/skills'), findsWidgets);
+    });
+
+    testWidgets('where the sheet does not ask for it, no tab', (tester) async {
+      await tester.pumpWidget(sheet(screen: false));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n(tester).screenTab), findsNothing);
     });
   });
 

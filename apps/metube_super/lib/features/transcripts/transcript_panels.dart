@@ -59,6 +59,8 @@ MTVideoPanel? Function(PlaylistItem item) transcriptPanels(
               onClose: close,
               summary: withSummary ? summary : null,
               ask: withSummary ? ask : null,
+              // With chapters, the panel's own row carries the screen.
+              screen: withSummary,
               onRead: (shown) => openReading(
                 context,
                 title: item.title,

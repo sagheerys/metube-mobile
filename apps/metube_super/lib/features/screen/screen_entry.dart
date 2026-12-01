@@ -6,6 +6,7 @@ import 'package:mt_media/library.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../library/library_providers.dart';
+import '../transcripts/clip_text_frame.dart';
 import '../transcripts/transcript_moment.dart';
 import 'screen_data.dart';
 import 'screen_view.dart';
@@ -109,39 +110,29 @@ void showScreenSheet(BuildContext host, LibraryItem item) {
     showMTSheet<void>(
       context: host,
       isScrollControlled: true,
-      builder: (sheet) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.75,
-        maxChildSize: 0.95,
-        builder: (context, scroll) => Padding(
-          padding: EdgeInsets.fromLTRB(
-            MTSpace.xl,
-            MTSpace.lg,
-            MTSpace.xl,
-            mtSheetBottomPad(context),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                item.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleMedium,
+      builder: (sheet) => clipTextFrame(
+        inSheet: true,
+        body: (scroll) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              item.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(sheet).textTheme.titleMedium,
+            ),
+            const SizedBox(height: MTSpace.sm),
+            Expanded(
+              child: ScreenView(
+                url: item.canonicalUrl,
+                scroll: scroll,
+                onMoment: (start) {
+                  Navigator.pop(sheet);
+                  unawaited(playFromMoment(host, app.read, item, start));
+                },
               ),
-              const SizedBox(height: MTSpace.sm),
-              Expanded(
-                child: ScreenView(
-                  url: item.canonicalUrl,
-                  scroll: scroll,
-                  onMoment: (start) {
-                    Navigator.pop(sheet);
-                    unawaited(playFromMoment(host, app.read, item, start));
-                  },
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     ),
