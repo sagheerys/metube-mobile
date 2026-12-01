@@ -10912,6 +10912,12 @@ abstract class MTLocalizations {
   /// **'Prompts'**
   String get screenPrompts;
 
+  /// No description provided for @screenReadAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the screen again'**
+  String get screenReadAgain;
+
   /// No description provided for @screenSettingsGroup.
   ///
   /// In en, this message translates to:

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -63,6 +65,9 @@ void main() {
     return ProviderScope(
       overrides: [
         keyValueStoreProvider.overrideWithValue(prefs),
+        loggerProvider.overrideWithValue(
+          MTLogger(filePath: '${Directory.systemTemp.path}/screen_view.log'),
+        ),
         screenTextForProvider.overrideWith((ref, url) async => read),
         screenJobsProvider.overrideWith(() => _Jobs(jobs)),
         libraryItemsProvider.overrideWith(
@@ -100,11 +105,31 @@ void main() {
     expect(find.text(mtMetaLine([l.screenCommands, '1'])), findsOneWidget);
     expect(find.text(l.screenCopyPrompt), findsOneWidget);
     expect(find.text(mtMetaLine([l.screenSkills, '2'])), findsOneWidget);
-    // The link both found and among every line written.
-    expect(find.text('github.com/anthropics/skills'), findsNWidgets(2));
+    expect(find.text('github.com/anthropics/skills'), findsOneWidget);
+    // The same link again among every line written, further down.
     await tester.scrollUntilVisible(find.text(l.screenAll), 200);
-    await tester.tap(find.text('Comment SKILL and I will send it').last);
-    expect(played, [Duration.zero]);
+    // The line, a tap target of its own, not the link found above it.
+    final line = find.widgetWithText(InkWell, 'github.com/anthropics/skills');
+    await tester.scrollUntilVisible(line, 200);
+    await tester.tap(line);
+    expect(played, [const Duration(seconds: 4)]);
+  });
+
+  testWidgets('**the guard**: a reading that came out poor can be read '
+      'again from the foot of the tab', (tester) async {
+    await tester.pumpWidget(
+      host(
+        ScreenView(url: _reel, onMoment: (_) {}),
+        read: _read,
+      ),
+    );
+    await tester.pumpAndSettle();
+    final again = find.text(l10n(tester).screenReadAgain);
+    await tester.scrollUntilVisible(again, 200);
+    await tester.tap(again);
+    await tester.pumpAndSettle();
+    // Asked again: here, with no store, it ends in a named failure.
+    expect(find.text(l10n(tester).retry), findsOneWidget);
   });
 
   testWidgets('a reading under way shows its share and a stop', (tester) async {

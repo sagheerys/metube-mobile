@@ -60,6 +60,33 @@ void main() {
     );
   });
 
+  test('**the guard**: a frame of short captions is no prompt, however '
+      'many there are (as read off a real reel)', () {
+    final reel = _screen([
+      for (final t in [
+        'THE LETTER TEST',
+        'Nebraska',
+        'Boston',
+        'one you lnow',
+        'rs could only pass behoen people',
+        'ach oth',
+        'Rendered frame by frame, in code',
+        'frame in',
+      ])
+        (22, t),
+      for (final t in [
+        'Images you like',
+        'Videos you like',
+        'YOUR BRAND',
+        'Your colors',
+        'and your logo',
+        'Add your brand colors',
+      ])
+        (28, t),
+    ]);
+    expect(ScreenFindings.of(reel).prompts, isEmpty);
+  });
+
   test('a screen with nothing worth keeping finds nothing', () {
     expect(
       ScreenFindings.of(_screen([(0, 'Hello'), (3, 'مرحبا')])).isEmpty,

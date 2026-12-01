@@ -22,18 +22,25 @@ enum ScreenFailure {
 
 /// What the phone's reader gave: the frames read, or why there are none.
 final class ScreenRead {
-  const ScreenRead.frames(this.frames) : failure = null, cancelled = false;
-  const ScreenRead.failed(ScreenFailure this.failure)
+  const ScreenRead.frames(this.frames)
+    : failure = null,
+      cancelled = false,
+      detail = null;
+  const ScreenRead.failed(ScreenFailure this.failure, {this.detail})
     : frames = const [],
       cancelled = false;
   const ScreenRead.cancelled()
     : frames = const [],
       failure = null,
-      cancelled = true;
+      cancelled = true,
+      detail = null;
 
   final List<ScreenFrame> frames;
   final ScreenFailure? failure;
   final bool cancelled;
+
+  /// What the phone said went wrong, for the log rather than the screen.
+  final String? detail;
 }
 
 /// Takes a clip's frames and reads the Latin text in each, on the phone.
@@ -110,17 +117,18 @@ final class ChannelScreenReader implements ScreenReaderPort {
 /// shape is a failure of the reader, never a crash.
 ScreenRead screenReadFrom(Object? raw) {
   if (raw is! Map) return const ScreenRead.failed(ScreenFailure.reader);
+  final detail = raw['detail'] is String ? raw['detail'] as String : null;
   switch (raw['error']) {
     case 'cancelled':
       return const ScreenRead.cancelled();
     case 'source':
-      return const ScreenRead.failed(ScreenFailure.noSource);
+      return ScreenRead.failed(ScreenFailure.noSource, detail: detail);
     case 'frames':
-      return const ScreenRead.failed(ScreenFailure.frames);
+      return ScreenRead.failed(ScreenFailure.frames, detail: detail);
     case 'missing':
-      return const ScreenRead.failed(ScreenFailure.missing);
+      return ScreenRead.failed(ScreenFailure.missing, detail: detail);
     case final Object _:
-      return const ScreenRead.failed(ScreenFailure.reader);
+      return ScreenRead.failed(ScreenFailure.reader, detail: detail);
   }
   final list = raw['frames'];
   if (list is! List) return const ScreenRead.failed(ScreenFailure.reader);

@@ -42,7 +42,7 @@ class ScreenView extends ConsumerWidget {
             title: l.desktopScreenNoneTitle,
             message: l.screenNoneLatin,
           ),
-          _Source(read: read),
+          _Source(url: url, read: read),
         ],
       );
     }
@@ -54,6 +54,13 @@ class ScreenView extends ConsumerWidget {
           ScreenHeading(l.screenFound, icon: MTIcons.screenText),
           ScreenFindingGroup(l.screenLinks, found.links, link: true),
           ScreenFindingGroup(l.screenCommands, found.commands),
+          if (found.prompts.isNotEmpty)
+            ScreenHeading(
+              mtMetaLine([
+                l.screenPrompts,
+                mtWesternDigits('${found.prompts.length}'),
+              ]),
+            ),
           for (final p in found.prompts) ScreenPrompt(prompt: p),
           ScreenFindingGroup(l.screenSkills, found.skills, code: false),
           const SizedBox(height: MTSpace.md),
@@ -62,7 +69,7 @@ class ScreenView extends ConsumerWidget {
         ],
         for (final line in read.lines)
           _Line(line: line, onTap: () => onMoment(line.at)),
-        _Source(read: read),
+        _Source(url: url, read: read),
       ],
     );
   }
@@ -168,14 +175,16 @@ class _Line extends StatelessWidget {
   }
 }
 
-/// Where and when the screen was read, and that it is what was written.
-class _Source extends StatelessWidget {
-  const _Source({required this.read});
+/// Where and when the screen was read, that it is what was written, and
+/// a way to read it again when the reading came out poor.
+class _Source extends ConsumerWidget {
+  const _Source({required this.url, required this.read});
 
+  final String url;
   final ScreenText read;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.mtl;
     final p = MTThemeX.of(context).palette;
     final day = mtWesternDigits(
@@ -184,9 +193,20 @@ class _Source extends StatelessWidget {
     );
     return Padding(
       padding: const EdgeInsets.only(top: MTSpace.md),
-      child: Text(
-        '${l.screenSourcePhone(day)}\n${l.screenNotSaid}',
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: p.ink3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${l.screenSourcePhone(day)}\n${l.screenNotSaid}',
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: p.ink3),
+          ),
+          TextButton.icon(
+            onPressed: () => unawaited(readScreenOf(ref, url)),
+            icon: const MTIcon(MTIcons.refresh, size: 18),
+            label: Text(l.screenReadAgain),
+          ),
+        ],
       ),
     );
   }

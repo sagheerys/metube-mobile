@@ -7188,6 +7188,9 @@ class MTLocalizationsAr extends MTLocalizations {
   String get screenPrompts => 'برومبتات';
 
   @override
+  String get screenReadAgain => 'اقرأ الشاشة من جديد';
+
+  @override
   String get screenSettingsGroup => 'نص الشاشة';
 
   @override

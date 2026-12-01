@@ -6,6 +6,7 @@ import android.media.MediaMetadataRetriever
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import com.google.android.gms.common.moduleinstall.ModuleInstall
 import com.google.android.gms.common.moduleinstall.ModuleInstallRequest
 import com.google.android.gms.tasks.Tasks
@@ -43,6 +44,8 @@ object ScreenRead {
      *  average out of 255, are the same picture. */
     private const val SAME_FRAME = 6.0
 
+    private const val TAG = "ScreenRead"
+
     @Volatile
     private var cancelled = false
 
@@ -73,7 +76,9 @@ object ScreenRead {
                                 }
                             }
                         } catch (e: Throwable) {
-                            mapOf("error" to "source", "detail" to describe(e))
+                            // Not the clip: something in the reading itself.
+                            Log.w(TAG, "screen read failed", e)
+                            mapOf("error" to "reader", "detail" to describe(e))
                         }
                         main.post { result.success(answer) }
                     }.start()
@@ -106,10 +111,15 @@ object ScreenRead {
         }
         val retriever = MediaMetadataRetriever()
         try {
-            when {
-                path != null -> retriever.setDataSource(path)
-                url != null -> retriever.setDataSource(url, headers)
-                else -> return mapOf("error" to "source")
+            try {
+                when {
+                    path != null -> retriever.setDataSource(path)
+                    url != null -> retriever.setDataSource(url, headers)
+                    else -> return mapOf("error" to "source")
+                }
+            } catch (e: Throwable) {
+                Log.w(TAG, "clip not opened", e)
+                return mapOf("error" to "source", "detail" to describe(e))
             }
             val length = retriever
                 .extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
@@ -199,10 +209,15 @@ object ScreenRead {
         false
     }
 
-    /** The frame nearest a key frame at [ms], at most [READ_EDGE] long. */
+    /**
+     * The frame at [ms] itself, at most [READ_EDGE] long. Not the nearest key
+     * frame: a reel's key frames are seconds apart, so most times gave the
+     * same picture and the captions between were never read (measured on a
+     * real reel, 2026-12-01: two frames read out of twenty-six).
+     */
     private fun frameAt(r: MediaMetadataRetriever, ms: Long): Bitmap? {
         val us = ms * 1000
-        val option = MediaMetadataRetriever.OPTION_CLOSEST_SYNC
+        val option = MediaMetadataRetriever.OPTION_CLOSEST
         return try {
             if (Build.VERSION.SDK_INT >= 27) {
                 r.getScaledFrameAtTime(us, option, READ_EDGE, READ_EDGE)

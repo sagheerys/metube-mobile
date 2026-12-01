@@ -6973,6 +6973,9 @@ class MTLocalizationsEn extends MTLocalizations {
   String get screenPrompts => 'Prompts';
 
   @override
+  String get screenReadAgain => 'Read the screen again';
+
+  @override
   String get screenSettingsGroup => 'On-screen text';
 
   @override

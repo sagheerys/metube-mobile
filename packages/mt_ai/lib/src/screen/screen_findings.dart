@@ -21,7 +21,12 @@ class ScreenFindings {
 
   /// Lines read together from one frame are joined into a passage; one of
   /// at least this many words is offered as a prompt.
-  static const promptWords = 12;
+  static const promptWords = 18;
+
+  /// A line of a prompt is a sentence, at least this many words: short
+  /// captions side by side ("Your colors", "YOUR BRAND") make no prompt
+  /// however many there are.
+  static const sentenceWords = 5;
 
   final List<ScreenFinding> links;
   final List<ScreenFinding> commands;
@@ -62,19 +67,29 @@ class ScreenFindings {
     );
   }
 
-  /// Lines first seen in the same frame, joined in order; the long ones.
+  /// The lines of one frame that are sentences, joined in order, when
+  /// there are at least two and enough words. Measured on a real reel
+  /// (2026-12-01): a frame of a dozen short captions read as a prompt
+  /// before sentences were asked for.
   static List<ScreenFinding> _passages(List<ScreenLine> lines) {
     final out = <ScreenFinding>[];
     var i = 0;
     while (i < lines.length) {
       final at = lines[i].at;
-      final words = <String>[];
+      final sentences = <String>[];
       while (i < lines.length && lines[i].at == at) {
-        words.addAll(lines[i].text.trim().split(RegExp(r'\s+')));
+        final text = lines[i].text.trim();
+        final latin = text
+            .split(RegExp(r'\s+'))
+            .where((w) => _word.hasMatch(w))
+            .length;
+        if (latin >= sentenceWords) sentences.add(text);
         i++;
       }
-      final latin = words.where((w) => _word.hasMatch(w)).length;
-      if (latin >= promptWords) out.add((at: at, text: words.join(' ')));
+      final words = sentences.join(' ').split(' ');
+      if (sentences.length >= 2 && words.length >= promptWords) {
+        out.add((at: at, text: sentences.join(' ')));
+      }
     }
     return out;
   }

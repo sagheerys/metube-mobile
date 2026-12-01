@@ -2615,6 +2615,7 @@
   "screenPhoneSwitch": "Read on-screen text on this phone",
   "screenPreparing": "Getting the reader ready…",
   "screenPrompts": "Prompts",
+  "screenReadAgain": "Read the screen again",
   "screenSettingsGroup": "On-screen text",
   "screenSkills": "Skills",
   "screenSourcePhone": "Read on this phone · {date} · Latin script only",

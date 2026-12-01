@@ -118,6 +118,7 @@ class ScreenJobs extends Notifier<Map<String, ScreenJob>> {
     _current = url;
     try {
       final length = item.duration ?? Duration.zero;
+      final clock = Stopwatch()..start();
       final read = await ref
           .read(screenReaderPortProvider)
           .read(
@@ -130,7 +131,7 @@ class ScreenJobs extends Notifier<Map<String, ScreenJob>> {
                 _set(url, ScreenJob(done: done, total: total)),
           );
       if (read.cancelled) return _clear(url);
-      if (read.failure case final why?) return _fail(url, why);
+      if (read.failure case final why?) return _fail(url, why, read.detail);
       await store.write(
         ScreenText(
           canonicalUrl: url,
@@ -143,7 +144,11 @@ class ScreenJobs extends Notifier<Map<String, ScreenJob>> {
       unawaited(
         ref
             .read(loggerProvider)
-            .log('screen read: ${read.frames.length} frames', tag: 'screen'),
+            .log(
+              'screen read: ${read.frames.length} frames in '
+              '${clock.elapsed.inSeconds} s',
+              tag: 'screen',
+            ),
       );
     } finally {
       _current = null;
@@ -171,12 +176,13 @@ class ScreenJobs extends Notifier<Map<String, ScreenJob>> {
     }
   }
 
-  void _fail(String url, ScreenFailure why) {
+  void _fail(String url, ScreenFailure why, [String? detail]) {
     _set(url, ScreenJob(failure: why));
+    final said = detail == null ? '' : ' ($detail)';
     unawaited(
       ref
           .read(loggerProvider)
-          .log('screen not read: ${why.name}', tag: 'screen'),
+          .log('screen not read: ${why.name}$said', tag: 'screen'),
     );
   }
 

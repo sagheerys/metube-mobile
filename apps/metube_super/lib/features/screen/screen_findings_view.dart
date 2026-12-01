@@ -176,7 +176,6 @@ class ScreenPrompt extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ScreenHeading(l.screenPrompts),
         DecoratedBox(
           decoration: BoxDecoration(
             color: p.bg,
