@@ -7191,6 +7191,9 @@ class MTLocalizationsAr extends MTLocalizations {
   String get screenReadAgain => 'اقرأ الشاشة من جديد';
 
   @override
+  String get screenRepos => 'مستودعات';
+
+  @override
   String get screenSettingsGroup => 'نص الشاشة';
 
   @override

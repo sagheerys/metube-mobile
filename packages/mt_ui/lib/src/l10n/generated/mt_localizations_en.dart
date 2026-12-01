@@ -6976,6 +6976,9 @@ class MTLocalizationsEn extends MTLocalizations {
   String get screenReadAgain => 'Read the screen again';
 
   @override
+  String get screenRepos => 'Repositories';
+
+  @override
   String get screenSettingsGroup => 'On-screen text';
 
   @override

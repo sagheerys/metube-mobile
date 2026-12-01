@@ -10918,6 +10918,12 @@ abstract class MTLocalizations {
   /// **'Read the screen again'**
   String get screenReadAgain;
 
+  /// No description provided for @screenRepos.
+  ///
+  /// In en, this message translates to:
+  /// **'Repositories'**
+  String get screenRepos;
+
   /// No description provided for @screenSettingsGroup.
   ///
   /// In en, this message translates to:

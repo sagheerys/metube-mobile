@@ -110,6 +110,9 @@ void showScreenSheet(BuildContext host, LibraryItem item) {
     showMTSheet<void>(
       context: host,
       isScrollControlled: true,
+      // Over the whole app, as every sheet is: on the library's own
+      // navigator, its "Add a link" button floated over the lines.
+      useRootNavigator: true,
       builder: (sheet) => clipTextFrame(
         inSheet: true,
         body: (scroll) => Column(

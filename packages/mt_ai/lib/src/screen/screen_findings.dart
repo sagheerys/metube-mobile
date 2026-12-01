@@ -4,7 +4,8 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 typedef ScreenFinding = ({Duration at, String text});
 
 /// What a clip's screen holds that a viewer would want to keep: the links
-/// it writes, the commands to type, the mentions of skills, and the long
+/// it writes, the repositories it names, the commands to type, the
+/// mentions of skills, and the long
 /// passages that are likely prompts. Reels that show one often ask for a
 /// comment to send it; this reads it off the screen instead.
 ///
@@ -14,6 +15,7 @@ typedef ScreenFinding = ({Duration at, String text});
 class ScreenFindings {
   const ScreenFindings({
     this.links = const [],
+    this.repos = const [],
     this.commands = const [],
     this.skills = const [],
     this.prompts = const [],
@@ -29,15 +31,24 @@ class ScreenFindings {
   static const sentenceWords = 5;
 
   final List<ScreenFinding> links;
+
+  /// `owner/repo` as a code host shows it, kept as read: no address is
+  /// built from it, since the host is not written.
+  final List<ScreenFinding> repos;
   final List<ScreenFinding> commands;
   final List<ScreenFinding> skills;
   final List<ScreenFinding> prompts;
 
   bool get isEmpty =>
-      links.isEmpty && commands.isEmpty && skills.isEmpty && prompts.isEmpty;
+      links.isEmpty &&
+      repos.isEmpty &&
+      commands.isEmpty &&
+      skills.isEmpty &&
+      prompts.isEmpty;
 
   static ScreenFindings of(ScreenText screen) {
     final links = <ScreenFinding>[];
+    final repos = <ScreenFinding>[];
     final commands = <ScreenFinding>[];
     final skills = <ScreenFinding>[];
     final seen = <String>{};
@@ -53,6 +64,9 @@ class ScreenFindings {
         if (m.start > 0 && text[m.start - 1] == '@') continue;
         add(links, line.at, _trimmed(m.group(0)!));
       }
+      if (_repo.firstMatch(text) case final m?) {
+        add(repos, line.at, '${m.group(1)}/${m.group(2)}');
+      }
       if (_command.hasMatch(text)) add(commands, line.at, text);
       // A skill named only inside an address is that link, listed above.
       if (_skill.hasMatch(text.replaceAll(_link, ' '))) {
@@ -61,6 +75,7 @@ class ScreenFindings {
     }
     return ScreenFindings(
       links: links,
+      repos: repos,
       commands: commands,
       skills: skills,
       prompts: _passages(screen.lines),
@@ -112,8 +127,16 @@ final _link = RegExp(
 /// terminal, or an assistant's slash command.
 final _command = RegExp(
   r'^(?:\$\s*)?(?:npx|npm|pnpm|yarn|pip3?|uvx?|git|claude|curl|wget|brew|'
-  r'docker|winget|bunx?)\s+\S|^/[a-z][a-z0-9-]{2,}\b',
-  caseSensitive: false,
+  r'docker|winget|bunx?)\s+[^A-Z\s]\S*|^/[a-z][a-z0-9-]{2,}\b',
+);
+
+/// A line that is only `owner / repo`, as a code host's card shows it,
+/// after any mark the reader made of the host's icon ("9 lemomo-ai /
+/// lemo-opuscar", read off a real reel). Both parts at least three
+/// characters, so "and/or" and "TCP/IP" are not taken.
+final _repo = RegExp(
+  r'^[^A-Za-z0-9]*(?:[0-9]\s+)?([A-Za-z0-9][A-Za-z0-9._-]{2,38})\s*/\s*'
+  r'([A-Za-z0-9][A-Za-z0-9._-]{2,99})$',
 );
 
 /// A line about an assistant's skill: its name, its file, or where it is

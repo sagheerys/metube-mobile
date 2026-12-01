@@ -87,6 +87,26 @@ void main() {
     expect(ScreenFindings.of(reel).prompts, isEmpty);
   });
 
+  test('**the guard**: a repository as the card of a code host shows it is '
+      'found, past the mark its icon left; a name in a caption is no '
+      'command (as read off a real reel)', () {
+    final found = ScreenFindings.of(
+      _screen([
+        (1, 'animated explainer'),
+        (3, 'Claude Code'),
+        (3, 'with Claude Code'),
+        (6, '9 lemomo-ai / lemo-opuscar'),
+        (6, 'install this skill'),
+        (8, 'Works for TCP/IP and and/or'),
+        (9, 'and/or'),
+      ]),
+    );
+    expect(found.repos.map((r) => r.text), ['lemomo-ai/lemo-opuscar']);
+    expect(found.repos.single.at, const Duration(seconds: 6));
+    expect(found.commands, isEmpty);
+    expect(found.skills.map((s) => s.text), ['install this skill']);
+  });
+
   test('a screen with nothing worth keeping finds nothing', () {
     expect(
       ScreenFindings.of(_screen([(0, 'Hello'), (3, 'مرحبا')])).isEmpty,

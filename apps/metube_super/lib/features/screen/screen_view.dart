@@ -53,6 +53,7 @@ class ScreenView extends ConsumerWidget {
         if (!found.isEmpty) ...[
           ScreenHeading(l.screenFound, icon: MTIcons.screenText),
           ScreenFindingGroup(l.screenLinks, found.links, link: true),
+          ScreenFindingGroup(l.screenRepos, found.repos),
           ScreenFindingGroup(l.screenCommands, found.commands),
           if (found.prompts.isNotEmpty)
             ScreenHeading(

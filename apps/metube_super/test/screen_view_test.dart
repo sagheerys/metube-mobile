@@ -262,6 +262,46 @@ void main() {
     });
   });
 
+  testWidgets('**the guard**: the screen sheet opens over the whole app, '
+      'not under the floating button of a page', (tester) async {
+    final root = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          keyValueStoreProvider.overrideWithValue(MemoryKeyValueStore()),
+          screenTextForProvider.overrideWith((ref, url) async => _read),
+          screenJobsProvider.overrideWith(() => _Jobs(const {})),
+        ],
+        child: MaterialApp(
+          navigatorKey: root,
+          localizationsDelegates: MTLocalizations.localizationsDelegates,
+          supportedLocales: MTLocalizations.supportedLocales,
+          theme: mtTheme(MTVariant.superApp, Brightness.light),
+          // A tab's own navigator, as the library has.
+          home: Navigator(
+            onGenerateRoute: (_) => MaterialPageRoute<void>(
+              builder: (page) => Scaffold(
+                body: TextButton(
+                  onPressed: () => showScreenSheet(
+                    page,
+                    const LibraryItem(canonicalUrl: _reel, title: 'Reel'),
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(
+      Navigator.of(tester.element(find.byType(ScreenView))),
+      root.currentState,
+    );
+  });
+
   testWidgets('the switch turns reading on, and is off at first', (
     tester,
   ) async {
