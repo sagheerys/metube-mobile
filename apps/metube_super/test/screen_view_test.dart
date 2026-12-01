@@ -4,12 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_super/di.dart';
+import 'package:metube_super/features/ai/hear_data.dart';
 import 'package:metube_super/features/library/library_providers.dart';
 import 'package:metube_super/features/screen/screen_data.dart';
 import 'package:metube_super/features/screen/screen_entry.dart';
 import 'package:metube_super/features/screen/screen_settings.dart';
 import 'package:metube_super/features/screen/screen_view.dart';
 import 'package:metube_super/features/transcripts/transcript_sheet.dart';
+import 'package:mt_ai/mt_ai.dart' show AiKey, AiSecret;
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
@@ -48,6 +50,22 @@ class _Jobs extends ScreenJobs {
   Map<String, ScreenJob> build() => jobs;
 }
 
+/// The Gemini key "Hear and translate" uses, as the test sets it.
+class _Key extends HearKeyController {
+  _Key(this.key);
+  final HearKey? key;
+  @override
+  Future<HearKey?> build() async => key;
+}
+
+final _gemini = HearKey(
+  AiKey(
+    'generativelanguage.googleapis.com',
+    AiSecret('AIzaTest0000aaaa1111bbbb2222'),
+  ),
+  'gemini-3.8-flash',
+);
+
 /// What a reel's screen holds, on the phone: the links, commands, prompt
 /// and skills it shows, and every line; the reading under way, why it
 /// failed; and where reading is offered.
@@ -57,6 +75,7 @@ void main() {
     ScreenText? read,
     Map<String, ScreenJob> jobs = const {},
     bool on = true,
+    HearKey? hearKey,
     Locale? locale = const Locale('en'),
     Brightness brightness = Brightness.light,
   }) {
@@ -70,6 +89,7 @@ void main() {
         ),
         screenTextForProvider.overrideWith((ref, url) async => read),
         screenJobsProvider.overrideWith(() => _Jobs(jobs)),
+        hearKeyProvider.overrideWith(() => _Key(hearKey)),
         libraryItemsProvider.overrideWith(
           (ref) async => const [
             LibraryItem(canonicalUrl: _reel, title: 'A skill for Claude'),
@@ -309,11 +329,60 @@ void main() {
       host(const SingleChildScrollView(child: ScreenSettings()), on: false),
     );
     await tester.pumpAndSettle();
-    final tile = find.byType(SwitchListTile);
+    final tile = find.byType(SwitchListTile).first;
     expect(tester.widget<SwitchListTile>(tile).value, isFalse);
     await tester.tap(tile);
     await tester.pumpAndSettle();
     expect(tester.widget<SwitchListTile>(tile).value, isTrue);
+  });
+
+  testWidgets('**the guard**: sending to Gemini cannot be turned on '
+      'without its key, and says so', (tester) async {
+    await tester.pumpWidget(
+      host(const SingleChildScrollView(child: ScreenSettings()), on: false),
+    );
+    await tester.pumpAndSettle();
+    final send = find.byType(SwitchListTile).last;
+    expect(tester.widget<SwitchListTile>(send).onChanged, isNull);
+    expect(find.textContaining(l10n(tester).screenSendNoKey), findsOneWidget);
+  });
+
+  testWidgets('with the key, sending to Gemini turns on', (tester) async {
+    await tester.pumpWidget(
+      host(
+        const SingleChildScrollView(child: ScreenSettings()),
+        on: false,
+        hearKey: _gemini,
+      ),
+    );
+    await tester.pumpAndSettle();
+    final send = find.byType(SwitchListTile).last;
+    expect(tester.widget<SwitchListTile>(send).value, isFalse);
+    expect(find.textContaining(l10n(tester).screenSendNoKey), findsNothing);
+    await tester.tap(send);
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(send).value, isTrue);
+  });
+
+  testWidgets('**the guard**: a screen Gemini read says so at its foot, '
+      'not that the phone read it', (tester) async {
+    await tester.pumpWidget(
+      host(
+        ScreenView(url: _reel, onMoment: (_) {}),
+        read: ScreenText(
+          canonicalUrl: _reel,
+          readAt: DateTime(2026, 12, 1),
+          lines: _read.lines,
+          by: 'Gemini',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final foot = find.textContaining(l10n(tester).screenNotSaid);
+    await tester.scrollUntilVisible(foot, 200);
+    final said = tester.widget<Text>(foot).data!;
+    expect(said, contains('Gemini'));
+    expect(said, isNot(contains(l10n(tester).screenSourcePhone('Dec 1'))));
   });
 
   testWidgets('fits every phone and tablet, text size, language and theme', (

@@ -10,6 +10,7 @@ import '../../features/clip/transcript_actions.dart';
 import '../../features/reading/reading_room.dart';
 import '../../data/screen/screen_data.dart';
 import '../../features/screen/screen_action.dart';
+import '../../features/screen/screen_findings_block.dart';
 import '../../features/screen/screen_switch.dart';
 import '../../features/speech/speech_empty.dart';
 import 'transcript_lines_view.dart';
@@ -68,7 +69,14 @@ class TranscriptView extends ConsumerWidget {
       player: player,
       findHook: ref.read(panelFindProvider),
       source: screenSourceLine(context, s),
-      sourceAction: ScreenDeleteLink(canonicalUrl: url),
+      lead: ScreenFindingsBlock(screen: s),
+      sourceAction: Wrap(
+        spacing: MTSpace.md,
+        children: [
+          ScreenReadAgainLink(canonicalUrl: url),
+          ScreenDeleteLink(canonicalUrl: url),
+        ],
+      ),
     );
     Widget speechEmpty({bool screenOffer = true}) => Center(
       child: SingleChildScrollView(

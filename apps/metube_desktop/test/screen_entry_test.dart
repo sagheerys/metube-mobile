@@ -64,6 +64,7 @@ void main() {
     Locale? locale = const Locale('en'),
     double width = 480,
     bool fromMemory = false,
+    ScreenText? screen,
   }) => ProviderScope(
     overrides: [
       keyValueStoreProvider.overrideWithValue(MemoryKeyValueStore()),
@@ -74,7 +75,7 @@ void main() {
       // No disk under the matrix, whose every frame must settle.
       if (fromMemory) ...[
         transcriptForProvider.overrideWith((ref, key) async => _spoken),
-        screenTextForProvider.overrideWith((ref, url) async => null),
+        screenTextForProvider.overrideWith((ref, url) async => screen),
       ],
       screenReaderProvider.overrideWith(
         () => _AskedReader(asked, jobs ?? const {}),
@@ -161,6 +162,77 @@ void main() {
       await settle(tester);
       expect(find.text(l10n(tester).desktopScreenGo), findsOneWidget);
       expect(asked, isEmpty);
+    });
+  });
+
+  /// A reel that shows its skill: the repository, the command, and a
+  /// caption that names it.
+  final skillReel = ScreenText(
+    canonicalUrl: _url,
+    readAt: DateTime(2026, 12, 1),
+    lines: const [
+      ScreenLine(Duration(seconds: 3), 'Claude Code'),
+      ScreenLine(Duration(seconds: 6), '9 lemomo-ai / lemo-opuscar'),
+      ScreenLine(Duration(seconds: 6), 'install this skill'),
+      ScreenLine(
+        Duration(seconds: 11),
+        'npx skills add lemomo-ai/lemo-opuscar',
+      ),
+    ],
+  );
+
+  group('what the screen holds, in the side panel', () {
+    const item = PlaylistItem(canonicalUrl: _url, title: 'Slides talk');
+
+    testWidgets('**the guard**: the screen tab shows the repository, the '
+        'command and the skill above every line, and offers to read it '
+        'again', (tester) async {
+      await tester.pumpWidget(
+        host(
+          TranscriptView(item: item, player: FakePlayer()),
+          fromMemory: true,
+          screen: skillReel,
+        ),
+      );
+      await settle(tester);
+      final l = l10n(tester);
+      await tester.tap(find.text(l.desktopScreenShown));
+      await settle(tester);
+      expect(find.text(l.screenFound), findsOneWidget);
+      expect(find.text('lemomo-ai/lemo-opuscar'), findsOneWidget);
+      // A command, a skill (it names one), and a line written.
+      expect(
+        find.text('npx skills add lemomo-ai/lemo-opuscar'),
+        findsNWidgets(3),
+      );
+      expect(find.text(mtMetaLine([l.screenSkills, '2'])), findsOneWidget);
+      await tester.scrollUntilVisible(find.text(l.screenReadAgain), 200);
+      await tester.tap(find.text(l.screenReadAgain));
+      await settle(tester);
+      expect(asked, [_url]);
+    });
+
+    testWidgets('fits a narrow panel at every window, text size and '
+        'language', (tester) async {
+      await expectNoOverflow(
+        tester,
+        () => host(
+          TranscriptView(item: item, player: FakePlayer()),
+          fromMemory: true,
+          screen: skillReel,
+          locale: null,
+          width: 320,
+        ),
+        then: (tester) async {
+          final tab = find.byWidgetPredicate(
+            (w) => w is Text && (w.data == 'Screen' || w.data == 'الشاشة'),
+          );
+          if (tab.evaluate().isNotEmpty) {
+            await tester.tap(tab.first);
+            await tester.pumpAndSettle();
+          }
+        },
+      );
     });
   });
 

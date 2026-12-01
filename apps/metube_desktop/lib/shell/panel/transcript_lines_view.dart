@@ -18,6 +18,7 @@ class TranscriptLines extends StatefulWidget {
     this.source,
     this.sourceAction,
     this.header,
+    this.lead,
   });
 
   final List<TranscriptSegment> segments;
@@ -32,6 +33,10 @@ class TranscriptLines extends StatefulWidget {
 
   /// Above the lines: which language and source they are.
   final Widget? header;
+
+  /// Above the lines and scrolling with them: what the screen holds, which
+  /// may be long, never pushes the lines out of a short panel.
+  final Widget? lead;
 
   @override
   State<TranscriptLines> createState() => TranscriptLinesState();
@@ -184,6 +189,7 @@ class TranscriptLinesState extends State<TranscriptLines> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    ?widget.lead,
                     for (final (i, line) in widget.segments.indexed)
                       TranscriptLine(
                         key: chosen?.line == i

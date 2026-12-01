@@ -7185,6 +7185,13 @@ class MTLocalizationsAr extends MTLocalizations {
   String get screenPreparing => 'يجهّز القارئ…';
 
   @override
+  String get screenPrivateBody =>
+      'لا تُرسل صور هذا المقطع إلى أي مزوّد. يمكنك قراءته على الجوال.';
+
+  @override
+  String get screenPrivateTitle => 'مقطع من مجلد خاص';
+
+  @override
   String get screenPrompts => 'برومبتات';
 
   @override
@@ -7194,10 +7201,45 @@ class MTLocalizationsAr extends MTLocalizations {
   String get screenRepos => 'مستودعات';
 
   @override
+  String screenSendBody(String count, String tokens) {
+    return 'ستُرسل $count صورة من هذا المقطع إلى Gemini ليقرأ ما كُتب فيها، بنحو $tokens آلاف توكن. ويُطلب من Gemini ألا يحفظ شيئاً بعد الرد.';
+  }
+
+  @override
+  String get screenSendGo => 'أرسل';
+
+  @override
+  String get screenSendHint =>
+      'يقرأ العربية أيضاً ويفهم ما في الصورة، لكن صور المقطع تُرسل إلى Gemini. يُسأل قبل كل مقطع، ولا يُرسل مقطع من مجلد خاص.';
+
+  @override
+  String screenSendMore(String count) {
+    return '+ $count';
+  }
+
+  @override
+  String get screenSendNoKey =>
+      'يحتاج مفتاح Gemini، وهو مفتاح «اسمع وترجم» نفسه في صفحة المزوّد.';
+
+  @override
+  String get screenSendSwitch => 'أرسل لقطات المقطع إلى المزوّد ليقرأها';
+
+  @override
+  String get screenSendTitle => 'إرسال صور المقطع إلى Gemini؟';
+
+  @override
+  String get screenSending => 'يقرأ Gemini الشاشة…';
+
+  @override
   String get screenSettingsGroup => 'نص الشاشة';
 
   @override
   String get screenSkills => 'مهارات';
+
+  @override
+  String screenSourceBy(String name, String date) {
+    return 'قرأه $name · $date';
+  }
 
   @override
   String screenSourcePhone(String date) {
@@ -7206,6 +7248,21 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get screenTab => 'الشاشة';
+
+  @override
+  String get screenWhere => 'أين تُقرأ الشاشة؟';
+
+  @override
+  String get screenWhereGemini => 'عند Gemini';
+
+  @override
+  String get screenWhereGeminiHint => 'يقرأ العربية أيضاً · تُرسل صور المقطع';
+
+  @override
+  String get screenWherePhone => 'على هذا الجوال';
+
+  @override
+  String get screenWherePhoneHint => 'الحروف اللاتينية وحدها · لا تغادر صورة';
 
   @override
   String get searchLogs => 'بحث في السجلّات…';

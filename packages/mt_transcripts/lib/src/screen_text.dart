@@ -32,6 +32,7 @@ class ScreenText {
     required this.canonicalUrl,
     required this.readAt,
     required this.lines,
+    this.by,
   });
 
   /// The format written by this code. A reader meeting a higher number
@@ -44,6 +45,11 @@ class ScreenText {
   /// In time order, each line once for as long as it stays on screen.
   final List<ScreenLine> lines;
 
+  /// The provider that read the frames, such as `Gemini`, when one did;
+  /// null when the device read them itself. Optional in the file, so an
+  /// older app reads the rest unchanged.
+  final String? by;
+
   bool get isEmpty => lines.isEmpty;
 
   Map<String, Object> toJson() => {
@@ -51,6 +57,7 @@ class ScreenText {
     'url': canonicalUrl,
     'readAt': readAt.toUtc().toIso8601String(),
     'lines': [for (final l in lines) l.toJson()],
+    'by': ?by,
   };
 
   /// Null for anything that is not screen text this code can read.
@@ -65,6 +72,10 @@ class ScreenText {
       canonicalUrl: url,
       readAt: at,
       lines: [for (final l in list) ?ScreenLine.fromJson(l)],
+      by: switch (raw['by']) {
+        final String b when b.isNotEmpty && b.length <= 40 => b,
+        _ => null,
+      },
     );
   }
 }

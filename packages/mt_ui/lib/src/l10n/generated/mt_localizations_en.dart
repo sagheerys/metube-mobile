@@ -6970,6 +6970,13 @@ class MTLocalizationsEn extends MTLocalizations {
   String get screenPreparing => 'Getting the reader ready…';
 
   @override
+  String get screenPrivateBody =>
+      'Its pictures are not sent to any provider. You can read it on this phone.';
+
+  @override
+  String get screenPrivateTitle => 'A clip from a private folder';
+
+  @override
   String get screenPrompts => 'Prompts';
 
   @override
@@ -6979,10 +6986,46 @@ class MTLocalizationsEn extends MTLocalizations {
   String get screenRepos => 'Repositories';
 
   @override
+  String screenSendBody(String count, String tokens) {
+    return 'Sends $count pictures from this clip to Gemini to read what is written in them. About $tokens thousand tokens. Gemini is asked to keep nothing after it answers.';
+  }
+
+  @override
+  String get screenSendGo => 'Send';
+
+  @override
+  String get screenSendHint =>
+      'It reads Arabic too and understands the picture, but the clip’s pictures are sent to Gemini. You are asked before each clip, and a clip from a private folder is never sent.';
+
+  @override
+  String screenSendMore(String count) {
+    return '+ $count';
+  }
+
+  @override
+  String get screenSendNoKey =>
+      'Needs a Gemini key: the one “Hear and translate” uses, on the provider page.';
+
+  @override
+  String get screenSendSwitch =>
+      'Send the clip’s frames to the provider to read';
+
+  @override
+  String get screenSendTitle => 'Send the clip’s pictures to Gemini?';
+
+  @override
+  String get screenSending => 'Gemini is reading the screen…';
+
+  @override
   String get screenSettingsGroup => 'On-screen text';
 
   @override
   String get screenSkills => 'Skills';
+
+  @override
+  String screenSourceBy(String name, String date) {
+    return 'Read by $name · $date';
+  }
 
   @override
   String screenSourcePhone(String date) {
@@ -6991,6 +7034,23 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get screenTab => 'On screen';
+
+  @override
+  String get screenWhere => 'Where should the screen be read?';
+
+  @override
+  String get screenWhereGemini => 'By Gemini';
+
+  @override
+  String get screenWhereGeminiHint =>
+      'Reads Arabic too · the clip’s pictures are sent';
+
+  @override
+  String get screenWherePhone => 'On this phone';
+
+  @override
+  String get screenWherePhoneHint =>
+      'Latin script only · no picture leaves the phone';
 
   @override
   String get searchLogs => 'Search logs…';

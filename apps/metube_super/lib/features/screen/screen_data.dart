@@ -8,6 +8,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 
 import '../../di.dart';
 import 'screen_port.dart';
+import 'screen_send.dart' show screenSeeingMakerProvider;
 
 export 'screen_port.dart' show ScreenFailure;
 
@@ -65,17 +66,29 @@ class ScreenOn extends AsyncNotifier<bool> {
 
 /// A clip's reading as it stands: under way with its share, or failed.
 class ScreenJob {
-  const ScreenJob({this.done = 0, this.total = 0, this.failure});
+  const ScreenJob({
+    this.done = 0,
+    this.total = 0,
+    this.failure,
+    this.sending = false,
+    this.sendFailure,
+  });
 
   final int done;
   final int total;
   final ScreenFailure? failure;
 
-  bool get failed => failure != null;
+  /// The frames are with Gemini, which is reading them.
+  final bool sending;
+
+  /// Why Gemini did not read them: refused, out of quota, unreachable.
+  final AiFailure? sendFailure;
+
+  bool get failed => failure != null || sendFailure != null;
 
   /// Before the first frame: the reader itself is still being fetched by
   /// Google Play services on its first use.
-  bool get preparing => !failed && total == 0;
+  bool get preparing => !failed && !sending && total == 0;
   int get percent => total <= 0 ? 0 : done * 100 ~/ total;
 }
 
@@ -106,6 +119,70 @@ class ScreenJobs extends Notifier<Map<String, ScreenJob>> {
       }
     } finally {
       _busy = false;
+    }
+  }
+
+  /// Reads [item]'s screen by sending its frames to Gemini. The frames are
+  /// taken on the phone first, then [confirm] is asked with them, how many
+  /// and which, and nothing leaves before it says yes. Refused before any
+  /// frame is taken for a private clip, "local only" or all AI stopped.
+  Future<void> see(
+    LibraryItem item,
+    Future<bool> Function(List<SeenFrame> frames) confirm,
+  ) async {
+    final url = item.canonicalUrl;
+    if (state[url] case final job? when !job.failed) return;
+    final store = ref.read(screenStoreProvider);
+    final seeing = await ref.read(screenSeeingMakerProvider)();
+    if (store == null || seeing == null) {
+      return _fail(url, ScreenFailure.reader);
+    }
+    final clip = AiClipRef(
+      canonicalUrl: url,
+      folder: item.topFolder,
+      tags: item.tags,
+    );
+    final source = _sourceOf(item);
+    if (source == null) return _fail(url, ScreenFailure.noSource);
+    _current = url;
+    try {
+      await seeing.admit(clip);
+      _set(url, const ScreenJob());
+      final taken = await ref
+          .read(screenReaderPortProvider)
+          .pictures(
+            path: source.path,
+            url: source.url,
+            headers: source.headers,
+            step: ScreenSampling.step(item.duration ?? Duration.zero),
+            most: ScreenSeeing.maxFrames,
+            onProgress: (done, total) =>
+                _set(url, ScreenJob(done: done, total: total)),
+          );
+      if (taken.cancelled) return _clear(url);
+      if (taken.failure case final why?) return _fail(url, why, taken.detail);
+      if (!await confirm(taken.pictures)) return _clear(url);
+      _set(url, const ScreenJob(sending: true));
+      final lines = await seeing.see(clip: clip, frames: taken.pictures);
+      await store.write(
+        ScreenText(
+          canonicalUrl: url,
+          readAt: DateTime.now().toUtc(),
+          lines: lines,
+          by: 'Gemini',
+        ),
+      );
+      ref.invalidate(screenTextForProvider(url));
+      _clear(url);
+    } on AiFailure catch (f) {
+      _set(url, ScreenJob(sendFailure: f));
+      unawaited(
+        ref
+            .read(loggerProvider)
+            .log('screen not sent: ${f.kind.name}', tag: 'screen'),
+      );
+    } finally {
+      _current = null;
     }
   }
 

@@ -38,6 +38,7 @@ export 'src/hear/clip_hearing.dart';
 export 'src/hear/hear_models.dart';
 export 'src/hear/hear_request.dart';
 export 'src/hear/heard_clip.dart';
+export 'src/hear/screen_seeing.dart';
 export 'src/link/assistant_setup.dart';
 export 'src/link/library_snapshot.dart';
 export 'src/link/frame_pick.dart';

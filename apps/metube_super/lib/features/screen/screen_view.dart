@@ -7,9 +7,11 @@ import 'package:mt_media/mt_media.dart' show mtFormatDuration;
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../ai/ai_failure_text.dart';
 import 'screen_data.dart';
 import 'screen_findings_view.dart';
 import 'screen_entry.dart' show readScreenOf;
+import 'screen_send_flow.dart' show startScreenFor;
 
 /// What a clip's screen holds, read on this phone: its reading under way,
 /// why it failed, or what it found, the links, commands, prompts and skills
@@ -89,6 +91,14 @@ class _Job extends ConsumerWidget {
     final l = context.mtl;
     final p = MTThemeX.of(context).palette;
     final jobs = ref.read(screenJobsProvider.notifier);
+    if (job.sendFailure case final f?) {
+      return MTEmptyState(
+        title: l.desktopScreenFailedTitle,
+        message: aiFailureText(l, f),
+        actionLabel: l.retry,
+        onAction: () => unawaited(startScreenFor(context, url)),
+      );
+    }
     if (job.failure case final why?) {
       return MTEmptyState(
         title: l.desktopScreenFailedTitle,
@@ -97,7 +107,9 @@ class _Job extends ConsumerWidget {
         onAction: () => unawaited(readScreenOf(ref, url)),
       );
     }
-    final label = job.preparing
+    final label = job.sending
+        ? l.screenSending
+        : job.preparing
         ? l.screenPreparing
         : l.desktopScreenBusyPercent(job.percent);
     return Center(
@@ -111,15 +123,17 @@ class _Job extends ConsumerWidget {
           SizedBox(
             width: 220,
             child: LinearProgressIndicator(
-              value: job.preparing ? null : job.percent / 100,
+              value: job.preparing || job.sending ? null : job.percent / 100,
               color: p.accent,
               backgroundColor: p.line,
             ),
           ),
-          TextButton(
-            onPressed: () => unawaited(jobs.cancel(url)),
-            child: Text(l.cancel),
-          ),
+          // With Gemini, the request is out: there is no stop to offer.
+          if (!job.sending)
+            TextButton(
+              onPressed: () => unawaited(jobs.cancel(url)),
+              child: Text(l.cancel),
+            ),
         ],
       ),
     );
@@ -198,12 +212,12 @@ class _Source extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${l.screenSourcePhone(day)}\n${l.screenNotSaid}',
+            '${read.by == null ? l.screenSourcePhone(day) : l.screenSourceBy(read.by!, day)}\n${l.screenNotSaid}',
             style: Theme.of(context).textTheme.labelSmall
                 ?.copyWith(color: p.ink3),
           ),
           TextButton.icon(
-            onPressed: () => unawaited(readScreenOf(ref, url)),
+            onPressed: () => unawaited(startScreenFor(context, url)),
             icon: const MTIcon(MTIcons.refresh, size: 18),
             label: Text(l.screenReadAgain),
           ),

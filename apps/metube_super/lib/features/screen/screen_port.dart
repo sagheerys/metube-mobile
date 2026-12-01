@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
-import 'package:mt_ai/mt_ai.dart' show OcrLine, OcrWord, ScreenFrame;
+import 'package:mt_ai/mt_ai.dart' show OcrLine, OcrWord, ScreenFrame, SeenFrame;
 
 /// Why a clip's screen was not read.
 enum ScreenFailure {
@@ -25,17 +25,28 @@ final class ScreenRead {
   const ScreenRead.frames(this.frames)
     : failure = null,
       cancelled = false,
+      detail = null,
+      pictures = const [];
+
+  /// The frames themselves, for a provider to read.
+  const ScreenRead.pictures(this.pictures)
+    : frames = const [],
+      failure = null,
+      cancelled = false,
       detail = null;
   const ScreenRead.failed(ScreenFailure this.failure, {this.detail})
     : frames = const [],
+      pictures = const [],
       cancelled = false;
   const ScreenRead.cancelled()
     : frames = const [],
+      pictures = const [],
       failure = null,
       cancelled = true,
       detail = null;
 
   final List<ScreenFrame> frames;
+  final List<SeenFrame> pictures;
   final ScreenFailure? failure;
   final bool cancelled;
 
@@ -49,6 +60,17 @@ abstract interface class ScreenReaderPort {
   /// [headers], one frame every [step], at most [most] frames. [onProgress]
   /// hears (0, 0) while the reader itself is fetched on first use.
   Future<ScreenRead> read({
+    String? path,
+    String? url,
+    Map<String, String> headers = const {},
+    required Duration step,
+    required int most,
+    void Function(int done, int total)? onProgress,
+  });
+
+  /// The clip's frames that differ from the last kept, as small JPEG
+  /// pictures, at most [most]; nothing is read here.
+  Future<ScreenRead> pictures({
     String? path,
     String? url,
     Map<String, String> headers = const {},
@@ -95,6 +117,40 @@ final class ChannelScreenReader implements ScreenReaderPort {
       return const ScreenRead.failed(ScreenFailure.reader);
     } on MissingPluginException {
       return const ScreenRead.failed(ScreenFailure.reader);
+    } finally {
+      _channel.setMethodCallHandler(null);
+    }
+  }
+
+  @override
+  Future<ScreenRead> pictures({
+    String? path,
+    String? url,
+    Map<String, String> headers = const {},
+    required Duration step,
+    required int most,
+    void Function(int done, int total)? onProgress,
+  }) async {
+    _channel.setMethodCallHandler((call) async {
+      if (call.method != 'progress') return;
+      final args = call.arguments;
+      if (args is Map && args['done'] is int && args['total'] is int) {
+        onProgress?.call(args['done'] as int, args['total'] as int);
+      }
+    });
+    try {
+      final raw = await _channel.invokeMethod<Object?>('frames', {
+        'path': path,
+        'url': url,
+        'headers': headers,
+        'stepMs': step.inMilliseconds,
+        'most': most,
+      });
+      return screenPicturesFrom(raw);
+    } on PlatformException {
+      return const ScreenRead.failed(ScreenFailure.frames);
+    } on MissingPluginException {
+      return const ScreenRead.failed(ScreenFailure.frames);
     } finally {
       _channel.setMethodCallHandler(null);
     }
@@ -156,3 +212,19 @@ List<OcrWord> _words(List raw) => [
     })
       OcrWord(t, x, y, ww, h),
 ];
+
+/// The frames the phone took, as pictures with their moments; a failure
+/// or a stop as [screenReadFrom] says them.
+ScreenRead screenPicturesFrom(Object? raw) {
+  if (raw is! Map || raw['error'] != null) return screenReadFrom(raw);
+  final list = raw['frames'];
+  if (list is! List) return const ScreenRead.failed(ScreenFailure.frames);
+  final pictures = <SeenFrame>[
+    for (final f in list)
+      if (f case {'ms': final int ms, 'jpeg': final List<int> jpeg})
+        (at: Duration(milliseconds: ms), jpeg: jpeg),
+  ];
+  return pictures.isEmpty
+      ? const ScreenRead.failed(ScreenFailure.frames)
+      : ScreenRead.pictures(pictures);
+}

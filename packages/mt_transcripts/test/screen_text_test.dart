@@ -64,4 +64,22 @@ void main() {
   test('it never lands in the transcripts folder or reads as a transcript', () {
     expect(Transcript.fromJson(text.toJson()), isNull);
   });
+
+  test('**the guard**: who read the screen is kept when a provider did, '
+      'and a file without it reads as read here', () {
+    final seen = ScreenText(
+      canonicalUrl: 'https://www.instagram.com/reel/a',
+      readAt: DateTime.utc(2026, 12, 1),
+      lines: const [ScreenLine(Duration(seconds: 1), 'x')],
+      by: 'Gemini',
+    );
+    expect(ScreenText.fromJson(seen.toJson())!.by, 'Gemini');
+    final here = ScreenText(
+      canonicalUrl: 'https://www.instagram.com/reel/a',
+      readAt: DateTime.utc(2026, 12, 1),
+      lines: const [],
+    );
+    expect(here.toJson().containsKey('by'), isFalse);
+    expect(ScreenText.fromJson(here.toJson())!.by, isNull);
+  });
 }

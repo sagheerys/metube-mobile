@@ -10906,6 +10906,18 @@ abstract class MTLocalizations {
   /// **'Getting the reader ready…'**
   String get screenPreparing;
 
+  /// No description provided for @screenPrivateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its pictures are not sent to any provider. You can read it on this phone.'**
+  String get screenPrivateBody;
+
+  /// No description provided for @screenPrivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A clip from a private folder'**
+  String get screenPrivateTitle;
+
   /// No description provided for @screenPrompts.
   ///
   /// In en, this message translates to:
@@ -10924,6 +10936,54 @@ abstract class MTLocalizations {
   /// **'Repositories'**
   String get screenRepos;
 
+  /// No description provided for @screenSendBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends {count} pictures from this clip to Gemini to read what is written in them. About {tokens} thousand tokens. Gemini is asked to keep nothing after it answers.'**
+  String screenSendBody(String count, String tokens);
+
+  /// No description provided for @screenSendGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get screenSendGo;
+
+  /// No description provided for @screenSendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It reads Arabic too and understands the picture, but the clip’s pictures are sent to Gemini. You are asked before each clip, and a clip from a private folder is never sent.'**
+  String get screenSendHint;
+
+  /// No description provided for @screenSendMore.
+  ///
+  /// In en, this message translates to:
+  /// **'+ {count}'**
+  String screenSendMore(String count);
+
+  /// No description provided for @screenSendNoKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a Gemini key: the one “Hear and translate” uses, on the provider page.'**
+  String get screenSendNoKey;
+
+  /// No description provided for @screenSendSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the clip’s frames to the provider to read'**
+  String get screenSendSwitch;
+
+  /// No description provided for @screenSendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the clip’s pictures to Gemini?'**
+  String get screenSendTitle;
+
+  /// No description provided for @screenSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini is reading the screen…'**
+  String get screenSending;
+
   /// No description provided for @screenSettingsGroup.
   ///
   /// In en, this message translates to:
@@ -10936,6 +10996,12 @@ abstract class MTLocalizations {
   /// **'Skills'**
   String get screenSkills;
 
+  /// No description provided for @screenSourceBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Read by {name} · {date}'**
+  String screenSourceBy(String name, String date);
+
   /// No description provided for @screenSourcePhone.
   ///
   /// In en, this message translates to:
@@ -10947,6 +11013,36 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'On screen'**
   String get screenTab;
+
+  /// No description provided for @screenWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Where should the screen be read?'**
+  String get screenWhere;
+
+  /// No description provided for @screenWhereGemini.
+  ///
+  /// In en, this message translates to:
+  /// **'By Gemini'**
+  String get screenWhereGemini;
+
+  /// No description provided for @screenWhereGeminiHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reads Arabic too · the clip’s pictures are sent'**
+  String get screenWhereGeminiHint;
+
+  /// No description provided for @screenWherePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'On this phone'**
+  String get screenWherePhone;
+
+  /// No description provided for @screenWherePhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Latin script only · no picture leaves the phone'**
+  String get screenWherePhoneHint;
 
   /// No description provided for @searchLogs.
   ///

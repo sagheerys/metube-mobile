@@ -9,6 +9,8 @@ import '../library/library_providers.dart';
 import '../transcripts/clip_text_frame.dart';
 import '../transcripts/transcript_moment.dart';
 import 'screen_data.dart';
+import 'screen_send.dart' show screenSendReady;
+import 'screen_send_flow.dart';
 import 'screen_view.dart';
 
 /// Reads a provider, from a widget's ref or the app's container alike.
@@ -31,9 +33,11 @@ bool screenShown(WidgetRef ref, String url) =>
     ref.watch(screenJobsProvider).containsKey(url) ||
     ref.watch(screenTextForProvider(url)).valueOrNull != null;
 
-/// Whether reading [url]'s screen is offered: turned on, and never read.
+/// Whether reading [url]'s screen is offered: on this phone or by Gemini,
+/// either allowed, and never read.
 bool screenOffered(WidgetRef ref, String url) =>
-    (ref.watch(screenOnProvider).valueOrNull ?? false) &&
+    ((ref.watch(screenOnProvider).valueOrNull ?? false) ||
+        screenSendReady(ref)) &&
     !screenShown(ref, url);
 
 /// The clip menu's row: "Read what is written on screen" the first time,
@@ -64,11 +68,13 @@ class ScreenMenuTile extends ConsumerWidget {
             ? style
             : style?.copyWith(color: p.accentInk, fontWeight: FontWeight.w700),
       ),
-      onTap: () {
+      onTap: () async {
         final app = ProviderScope.containerOf(context, listen: false);
         Navigator.pop(context);
-        if (!shown) unawaited(readScreenWith(app.read, url));
-        showScreenSheet(host, item);
+        if (!shown) await startScreen(host, app, item);
+        // Not when the choice of where to read was put away unanswered.
+        final started = app.read(screenJobsProvider).containsKey(url);
+        if ((shown || started) && host.mounted) showScreenSheet(host, item);
       },
     );
   }
@@ -93,9 +99,10 @@ class ScreenSourceRow extends ConsumerWidget {
             ?.copyWith(color: p.accentInk, fontWeight: FontWeight.w700),
       ),
       onTap: () {
-        final app = ProviderScope.containerOf(context, listen: false);
+        // The app's root outlives this sheet and opens what comes next.
+        final host = Navigator.of(context, rootNavigator: true).context;
         Navigator.pop(context);
-        unawaited(readScreenWith(app.read, url));
+        unawaited(startScreenFor(host, url));
       },
     );
   }

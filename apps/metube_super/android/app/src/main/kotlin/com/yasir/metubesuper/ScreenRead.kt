@@ -46,8 +46,9 @@ object ScreenRead {
 
     private const val TAG = "ScreenRead"
 
+    /** Set by "cancel"; read by [ScreenFrames] too. */
     @Volatile
-    private var cancelled = false
+    internal var cancelled = false
 
     /** How long the first use waits for Play services to download the
      *  reader before saying it could not. */
@@ -79,6 +80,33 @@ object ScreenRead {
                             // Not the clip: something in the reading itself.
                             Log.w(TAG, "screen read failed", e)
                             mapOf("error" to "reader", "detail" to describe(e))
+                        }
+                        main.post { result.success(answer) }
+                    }.start()
+                }
+                // The frames themselves, as small pictures, for a provider
+                // that reads them (see ScreenFrames).
+                "frames" -> {
+                    val path = call.argument<String>("path")
+                    val url = call.argument<String>("url")
+                    val headers = call.argument<Map<String, String>>("headers")
+                        ?: emptyMap()
+                    val stepMs = (call.argument<Number>("stepMs") ?: 1500).toLong()
+                    val most = call.argument<Int>("most") ?: 60
+                    cancelled = false
+                    Thread {
+                        val answer = try {
+                            ScreenFrames.take(path, url, headers, stepMs, most) { done, total ->
+                                main.post {
+                                    channel.invokeMethod(
+                                        "progress",
+                                        mapOf("done" to done, "total" to total),
+                                    )
+                                }
+                            }
+                        } catch (e: Throwable) {
+                            Log.w(TAG, "frames not taken", e)
+                            mapOf("error" to "frames", "detail" to describe(e))
                         }
                         main.post { result.success(answer) }
                     }.start()
@@ -215,7 +243,7 @@ object ScreenRead {
      * same picture and the captions between were never read (measured on a
      * real reel, 2026-12-01: two frames read out of twenty-six).
      */
-    private fun frameAt(r: MediaMetadataRetriever, ms: Long): Bitmap? {
+    internal fun frameAt(r: MediaMetadataRetriever, ms: Long): Bitmap? {
         val us = ms * 1000
         val option = MediaMetadataRetriever.OPTION_CLOSEST
         return try {
@@ -244,7 +272,7 @@ object ScreenRead {
     }
 
     /** A 32 by 32 grey copy, to tell a new picture from the same one. */
-    private fun smallGrey(b: Bitmap): IntArray {
+    internal fun smallGrey(b: Bitmap): IntArray {
         val small = Bitmap.createScaledBitmap(b, 32, 32, true)
         val px = IntArray(32 * 32)
         small.getPixels(px, 0, 32, 0, 0, 32, 32)
@@ -255,12 +283,12 @@ object ScreenRead {
         }
     }
 
-    private fun differs(a: IntArray, b: IntArray): Boolean {
+    internal fun differs(a: IntArray, b: IntArray): Boolean {
         var sum = 0L
         for (i in a.indices) sum += abs(a[i] - b[i])
         return sum.toDouble() / a.size >= SAME_FRAME
     }
 
-    private fun describe(e: Throwable) =
+    internal fun describe(e: Throwable) =
         e.javaClass.simpleName + (e.message?.let { ": $it" } ?: "")
 }
