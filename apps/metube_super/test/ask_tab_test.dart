@@ -17,6 +17,8 @@ import 'package:metube_super/features/ai/questions_screen.dart';
 import 'package:metube_super/features/ai/summary_tab.dart';
 import 'package:metube_super/features/library/library_providers.dart';
 import 'package:metube_super/features/library/library_screen.dart';
+import 'package:metube_super/features/screen/screen_data.dart'
+    show screenStoreProvider;
 import 'package:metube_super/features/settings/settings_state.dart';
 import 'package:metube_super/features/transcripts/transcript_openers.dart';
 import 'package:metube_super/features/transcripts/transcript_sheet.dart';
@@ -267,6 +269,43 @@ void main() {
     );
     await tester.tap(find.text('2:00'));
     expect(played, [const Duration(minutes: 2)]);
+  });
+
+  testWidgets('**the guard**: a question about a clip whose screen this '
+      'phone read is asked with what was shown too', (tester) async {
+    await withProvider();
+    final screens = ScreenTextStore(
+      Directory('${dir.path}${Platform.pathSeparator}screen'),
+    );
+    await tester.runAsync(
+      () => screens.write(
+        ScreenText(
+          canonicalUrl: _url,
+          readAt: DateTime(2026, 12, 1),
+          lines: const [
+            ScreenLine(Duration(seconds: 6), 'restic snapshots --repo b2:lab'),
+          ],
+        ),
+      ),
+    );
+    final transport = _Replies([_answer()]);
+    await tester.pumpWidget(
+      host(
+        container(
+          transport,
+          more: [screenStoreProvider.overrideWithValue(screens)],
+        ),
+        sheet((_) {}),
+      ),
+    );
+    await settle(tester);
+    await tester.tap(find.text('Ask'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField), 'Which command lists them?');
+    await tester.testTextInput.receiveAction(TextInputAction.send);
+    await settle(tester);
+    expect(transport.sent, hasLength(1));
+    expect(transport.sent.single.body, contains('restic snapshots'));
   });
 
   testWidgets('**the guard**: the sheet the library opens has the "Ask" '

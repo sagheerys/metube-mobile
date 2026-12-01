@@ -5,6 +5,7 @@ import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 
 import 'ai_ends.dart';
+import '../screen/screen_data.dart' show summaryScreenForProvider;
 import 'card_data.dart';
 import 'privacy_data.dart';
 import 'results_sync.dart';
@@ -81,9 +82,11 @@ class CardJobs extends Notifier<Map<String, CardJob>> {
         );
       }
       final language = ref.read(cardLanguageProvider);
+      final screen = await ref.read(summaryScreenForProvider(url).future);
       await maker.make(
         clip: clip,
         transcript: transcript,
+        screen: screen,
         language: language,
         wishes: await ref.read(summaryWishesProvider.future),
         cancel: cancel,

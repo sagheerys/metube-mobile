@@ -26,6 +26,17 @@ final screenTextForProvider = FutureProvider.family<ScreenText?, String>(
       ref.watch(screenStoreProvider)?.read(canonicalUrl),
 );
 
+/// The screen text a clip's summary and questions go with: what this
+/// phone read, when anything was read. As on the computer, a summary is
+/// made from what was said and what was shown together.
+final summaryScreenForProvider = FutureProvider.family<ScreenText?, String>((
+  ref,
+  canonicalUrl,
+) async {
+  final read = await ref.watch(screenTextForProvider(canonicalUrl).future);
+  return read == null || read.isEmpty ? null : read;
+});
+
 /// What a clip's screen holds worth keeping: its links, commands, skills
 /// and prompts.
 final screenFindingsProvider = FutureProvider.family<ScreenFindings?, String>((

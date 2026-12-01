@@ -8,6 +8,7 @@ import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../library/library_providers.dart';
+import '../screen/screen_data.dart' show summaryScreenForProvider;
 import '../settings/settings_sections.dart';
 import 'ai_failure_text.dart';
 import 'other_model.dart';
@@ -113,7 +114,12 @@ class SummaryPane extends ConsumerWidget {
           card: card,
           onMoment: onMoment,
           controller: controller,
-          stale: cardIsStale(artifact, card, transcript),
+          stale: cardIsStale(
+            artifact,
+            card,
+            transcript,
+            screen: ref.watch(summaryScreenForProvider(_url)).valueOrNull,
+          ),
           onRegenerate: () => unawaited(make(overEdit: artifact.edited)),
           onEdit: () => unawaited(editSummary(context, ref, artifact, card)),
           onDelete: () => unawaited(deleteSummary(context, ref, _url)),

@@ -16,6 +16,8 @@ import 'package:metube_super/features/ai/summary_tab.dart';
 import 'package:metube_super/features/library/library_providers.dart';
 import 'package:metube_super/features/library/widgets/item_actions_sheet.dart';
 import 'package:metube_super/features/library/widgets/library_chips.dart';
+import 'package:metube_super/features/screen/screen_data.dart'
+    show summaryScreenForProvider;
 import 'package:metube_super/features/settings/settings_state.dart';
 import 'package:metube_super/features/transcripts/transcript_sheet.dart';
 import 'package:metube_super/features/transcripts/transcripts_state.dart';
@@ -558,6 +560,33 @@ void main() {
       messages.last['content'] as String,
     );
   }
+
+  testWidgets('**the guard**: a clip whose screen this phone read is '
+      'summarised from what was shown too', (tester) async {
+    final transport = _Replies([_chat(_answer())]);
+    final c = container(
+      transport,
+      more: [
+        summaryScreenForProvider.overrideWith(
+          (ref, url) async => ScreenText(
+            canonicalUrl: url,
+            readAt: DateTime(2026, 12, 1),
+            lines: const [
+              ScreenLine(
+                Duration(seconds: 6),
+                'restic snapshots --repo b2:lab',
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    await withProvider();
+    await tester.pumpWidget(host(c, sheet((_) {})));
+    await settle(tester);
+    await tap(tester, find.text(l10n(tester).aiSummarize));
+    expect(asked(transport, 0).$2, contains('restic snapshots --repo b2:lab'));
+  });
 
   testWidgets('**the guard**: a summary is asked at the chosen length with '
       'the user\'s instructions, says its length, and shows the '

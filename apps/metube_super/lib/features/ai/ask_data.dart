@@ -4,6 +4,7 @@ import 'package:mt_core/mt_core.dart' show PrivateList;
 
 import '../../di.dart';
 import '../library/library_providers.dart';
+import '../screen/screen_data.dart' show screenStoreProvider;
 import '../transcripts/transcripts_state.dart';
 import 'card_data.dart';
 import 'privacy_data.dart';
@@ -87,7 +88,8 @@ Future<AskEngine?> askEngineFor(Ref ref, {String? clip}) async {
           tags: i.tags,
         ),
     },
-    screenOf: (_) async => null,
+    // What this phone read on a clip's screen, as the computer does.
+    screenOf: (url) async => await ref.read(screenStoreProvider)?.read(url),
     private: ref.read(aiPrivateProvider).valueOrNull ?? PrivateList.empty,
     onlyClip: clip,
   );

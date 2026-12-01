@@ -6,6 +6,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart' show mtLocalizationsFor;
 
 import '../../di.dart';
+import '../screen/screen_data.dart' show summaryScreenForProvider;
 import '../transcripts/transcript_language.dart';
 import '../transcripts/transcripts_state.dart';
 import 'privacy_data.dart';
@@ -134,10 +135,12 @@ final cardEstimateProvider = FutureProvider.autoDispose
       ref.watch(cardProviderProvider);
       final transcript = ref.watch(cardTextProvider(url));
       if (transcript == null || transcript.isEmpty) return null;
+      final screen = await ref.watch(summaryScreenForProvider(url).future);
       final wishes = await ref.watch(summaryWishesProvider.future);
       final maker = await cardMakerFor(ref);
       return maker?.estimate(
         transcript,
+        screen: screen,
         language: ref.read(cardLanguageProvider),
         wishes: wishes,
       );
@@ -192,8 +195,19 @@ Future<void> _write(
     ..invalidate(aiMadeProvider);
 }
 
-/// Whether [artifact] was made from a text other than [transcript]: the
-/// text was replaced or its source switched since. The phone reads no
-/// screens, so a card the computer made with one is not called stale.
-bool cardIsStale(Artifact artifact, ClipCard card, Transcript? transcript) =>
-    cardTextChanged(artifact, card, transcript: transcript, screenKnown: false);
+/// Whether [artifact] was made from a text other than [transcript] or
+/// [screen]: replaced, or its source switched since. A card made with
+/// screen text this phone has not read (the computer's) is not called
+/// stale for it.
+bool cardIsStale(
+  Artifact artifact,
+  ClipCard card,
+  Transcript? transcript, {
+  ScreenText? screen,
+}) => cardTextChanged(
+  artifact,
+  card,
+  transcript: transcript,
+  screen: screen,
+  screenKnown: screen != null,
+);
