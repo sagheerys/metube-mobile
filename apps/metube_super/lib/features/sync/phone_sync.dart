@@ -35,6 +35,9 @@ class PhoneSync {
   Future<void>? _running;
   Timer? _soon;
 
+  /// A failed run is tried again by itself, not left for the next change.
+  final retry = SyncRetry();
+
   SyncLocal get _local => SyncLocal(
     store: _ref.read(keyValueStoreProvider),
     mutex: _ref.read(prefsMutexProvider),
@@ -43,7 +46,10 @@ class PhoneSync {
   SyncFolder? _folder(PhoneSyncSettings s) =>
       s.on ? SyncFolder(_ref.read(syncStorageProvider)(s.tree!)) : null;
 
-  void dispose() => _soon?.cancel();
+  void dispose() {
+    _soon?.cancel();
+    retry.dispose();
+  }
 
   /// Whether a run waits on [nudge]'s pause.
   @visibleForTesting
@@ -110,12 +116,14 @@ class PhoneSync {
       _report(
         PhoneSyncReport(at: now, devices: others, cameBack: outcome.cameBack),
       );
+      retry.succeeded();
     } on Object catch (e) {
       // A folder moved or its permission taken back: said on the settings
       // line, never a crash.
       if (e is! PlatformException && e is! SyncStorageException) rethrow;
       unawaited(_ref.read(loggerProvider).log('sync failed: $e', tag: 'sync'));
       _report(PhoneSyncReport(at: now, failed: true));
+      retry.failed(() => unawaited(run()));
     }
   }
 

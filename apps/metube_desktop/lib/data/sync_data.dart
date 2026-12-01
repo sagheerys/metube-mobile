@@ -89,7 +89,11 @@ class SyncReport {
 
 final syncReportProvider = StateProvider<SyncReport?>((ref) => null);
 
-final emberSyncProvider = Provider((ref) => EmberSync(ref));
+final emberSyncProvider = Provider((ref) {
+  final sync = EmberSync(ref);
+  ref.onDispose(sync.dispose);
+  return sync;
+});
 
 /// **One run of the sync**: read the other devices' files, merge them into
 /// this computer, write its own file, and trade transcripts.
@@ -102,6 +106,11 @@ class EmberSync {
   /// changed nothing writes nothing.
   String? _written;
   Future<void>? _running;
+
+  /// A failed run is tried again by itself, not left for the next change.
+  final retry = SyncRetry();
+
+  void dispose() => retry.dispose();
 
   SyncLocal get _local => SyncLocal(
     store: _ref.read(keyValueStoreProvider),
@@ -173,9 +182,11 @@ class EmberSync {
         now.millisecondsSinceEpoch,
       );
       _report(SyncReport(at: now, devices: others, cameBack: outcome.cameBack));
+      retry.succeeded();
     } on FileSystemException catch (e) {
       unawaited(_ref.read(loggerProvider).log('sync failed: $e', tag: 'sync'));
       _report(SyncReport(at: now, failed: true));
+      retry.failed(() => unawaited(run()));
     }
   }
 

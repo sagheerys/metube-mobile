@@ -9,6 +9,7 @@ import 'package:metube_super/features/ai/privacy_data.dart';
 import 'package:metube_super/features/playlists/playlists_providers.dart';
 import 'package:metube_super/features/settings/settings_state.dart';
 import 'package:metube_super/features/sync/phone_sync.dart';
+import 'package:metube_super/features/sync/phone_sync_settings.dart';
 import 'package:metube_super/features/sync/sync_screen.dart';
 import 'package:metube_super/features/sync/sync_tree.dart';
 import 'package:metube_super/features/transcripts/transcripts_state.dart';
@@ -30,6 +31,21 @@ class _Picker extends SyncTreePicker {
 
   @override
   Future<String?> pick() async => _tree;
+}
+
+/// The granted folder out of reach, as when its permission is taken back.
+class _OutOfReach implements SyncStorage {
+  static const _no = SyncStorageException('out of reach');
+  @override
+  Future<List<String>> folders(List<String> dir) => throw _no;
+  @override
+  Future<List<String>> files(List<String> dir) => throw _no;
+  @override
+  Future<String?> read(List<String> path) => throw _no;
+  @override
+  Future<void> write(List<String> path, String text) => throw _no;
+  @override
+  Future<void> remove(List<String> path) => throw _no;
 }
 
 Transcript _said(String id) => Transcript(
@@ -67,6 +83,8 @@ void main() {
     }
   });
 
+  var reachable = true;
+
   ProviderContainer make() {
     final c = ProviderContainer(
       overrides: [
@@ -80,7 +98,8 @@ void main() {
         syncTreePickerProvider.overrideWithValue(const _Picker()),
         // The granted folder, here a plain one on disk.
         syncStorageProvider.overrideWithValue(
-          (tree) => IoSyncStorage('${root.path}/Sync'),
+          (tree) =>
+              reachable ? IoSyncStorage('${root.path}/Sync') : _OutOfReach(),
         ),
         transcriptsRootProvider.overrideWith(
           (ref) async => Directory('${root.path}/transcripts'),
@@ -241,6 +260,24 @@ void main() {
     await store.setInt(PhoneSyncSettingsNotifier.lastKey, 1);
     await c.read(phoneSyncSettingsProvider.notifier).choose();
     expect(await store.getInt(PhoneSyncSettingsNotifier.lastKey), isNull);
+  });
+
+  test('**the guard**: a failed run is tried again by itself, and one '
+      'that goes through stops the tries', () async {
+    final c = make();
+    await c.read(phoneSyncSettingsProvider.notifier).choose();
+    final sync = c.read(phoneSyncProvider);
+    reachable = false;
+    try {
+      await sync.run();
+    } finally {
+      reachable = true;
+    }
+    expect(c.read(phoneSyncReportProvider)!.failed, isTrue);
+    expect(sync.retry.waiting, isTrue);
+    await sync.run();
+    expect(c.read(phoneSyncReportProvider)!.failed, isFalse);
+    expect(sync.retry.waiting, isFalse);
   });
 
   test('**the guard**: a file a day old is written again though nothing '

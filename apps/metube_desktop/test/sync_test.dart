@@ -269,6 +269,24 @@ void main() {
       expect(state(), before);
     });
 
+    test('**the guard**: a failed run is tried again by itself, and one '
+        'that goes through stops the tries', () async {
+      // The folder blocked: a file where the sync folder should be.
+      final shared = Directory('${root.path}/Sync/MeTube Sync');
+      if (shared.existsSync()) shared.deleteSync(recursive: true);
+      shared.parent.createSync(recursive: true);
+      File(shared.path).writeAsStringSync('in the way');
+      final sync = c.read(emberSyncProvider);
+      await sync.run();
+      expect(c.read(syncReportProvider)!.failed, isTrue);
+      expect(sync.retry.waiting, isTrue);
+
+      File(shared.path).deleteSync();
+      await sync.run();
+      expect(c.read(syncReportProvider)!.failed, isFalse);
+      expect(sync.retry.waiting, isFalse);
+    });
+
     test('turned off, nothing is read or written', () async {
       await _phoneWrote(folder);
       await c.read(syncSettingsProvider.notifier).turnOff();

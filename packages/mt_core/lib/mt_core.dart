@@ -66,6 +66,7 @@ export 'src/storage/url_keyed_index.dart';
 export 'src/sync/sync_folder.dart';
 export 'src/sync/sync_local.dart';
 export 'src/sync/sync_merge.dart';
+export 'src/sync/sync_retry.dart';
 export 'src/sync/stamped_json.dart';
 export 'src/sync/sync_snapshot.dart';
 export 'src/update/apk_downloader.dart';
