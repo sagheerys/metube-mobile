@@ -9,6 +9,7 @@ import 'package:mt_core/mt_core.dart';
 import 'package:mt_ui/mt_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../screen/screen_settings.dart';
 import '../settings/auto_backup.dart';
 import '../shared/error_report.dart';
 import 'transcripts_state.dart';
@@ -114,6 +115,7 @@ class TranscriptsSection extends ConsumerWidget {
           ),
           const SubtitleSettings(),
         ],
+        const ScreenSettings(),
       ],
     );
   }

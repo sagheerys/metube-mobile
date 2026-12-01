@@ -7135,6 +7135,73 @@ class MTLocalizationsAr extends MTLocalizations {
   String get savedOnDevice => 'محفوظ في الجهاز';
 
   @override
+  String get screenAll => 'كل ما كُتب';
+
+  @override
+  String get screenCommands => 'أوامر';
+
+  @override
+  String get screenCopyPrompt => 'انسخ البرومبت';
+
+  @override
+  String get screenFailedMissing =>
+      'لا تتوفر على هذا الجوال خدمات Google Play التي يأتي منها القارئ.';
+
+  @override
+  String get screenFailedNoSource =>
+      'المقطع ليس على هذا الجوال، والسيرفر لا يردّ.';
+
+  @override
+  String get screenFailedReader => 'لم يعمل قارئ النصوص على الجوال.';
+
+  @override
+  String get screenFound => 'ما في الشاشة';
+
+  @override
+  String get screenLinks => 'روابط';
+
+  @override
+  String get screenNoneLatin =>
+      'لم يُقرأ نص بالحروف اللاتينية في لقطات هذا المقطع.';
+
+  @override
+  String get screenNotSaid => 'هذا ما كُتب في المقطع، لا ما قيل فيه.';
+
+  @override
+  String get screenOpenLink => 'افتح الرابط';
+
+  @override
+  String get screenPhoneHint =>
+      'يقرأ الروابط والأوامر والبرومبتات المكتوبة بالحروف اللاتينية. القراءة على الجوال نفسه، ولا تغادر صورة. لا يقرأ العربية.';
+
+  @override
+  String get screenPhoneNote =>
+      'ما يُقرأ يظهر في لسان «الشاشة» للمقطع، وفي قائمته.';
+
+  @override
+  String get screenPhoneSwitch => 'اقرأ ما كُتب على الشاشة على هذا الجوال';
+
+  @override
+  String get screenPreparing => 'يجهّز القارئ…';
+
+  @override
+  String get screenPrompts => 'برومبتات';
+
+  @override
+  String get screenSettingsGroup => 'نص الشاشة';
+
+  @override
+  String get screenSkills => 'مهارات';
+
+  @override
+  String screenSourcePhone(String date) {
+    return 'قُرئ على هذا الجوال · $date · الحروف اللاتينية وحدها';
+  }
+
+  @override
+  String get screenTab => 'الشاشة';
+
+  @override
   String get searchLogs => 'بحث في السجلّات…';
 
   @override

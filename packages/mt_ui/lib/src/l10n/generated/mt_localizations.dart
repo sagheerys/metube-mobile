@@ -10816,6 +10816,126 @@ abstract class MTLocalizations {
   /// **'Saved on device'**
   String get savedOnDevice;
 
+  /// No description provided for @screenAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything written'**
+  String get screenAll;
+
+  /// No description provided for @screenCommands.
+  ///
+  /// In en, this message translates to:
+  /// **'Commands'**
+  String get screenCommands;
+
+  /// No description provided for @screenCopyPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the prompt'**
+  String get screenCopyPrompt;
+
+  /// No description provided for @screenFailedMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no Google Play services, which the reader comes from.'**
+  String get screenFailedMissing;
+
+  /// No description provided for @screenFailedNoSource.
+  ///
+  /// In en, this message translates to:
+  /// **'The clip is not on this phone, and the server cannot be reached.'**
+  String get screenFailedNoSource;
+
+  /// No description provided for @screenFailedReader.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone\'s text reader did not run.'**
+  String get screenFailedReader;
+
+  /// No description provided for @screenFound.
+  ///
+  /// In en, this message translates to:
+  /// **'On screen'**
+  String get screenFound;
+
+  /// No description provided for @screenLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Links'**
+  String get screenLinks;
+
+  /// No description provided for @screenNoneLatin.
+  ///
+  /// In en, this message translates to:
+  /// **'No text in Latin script was read in this clip\'s frames.'**
+  String get screenNoneLatin;
+
+  /// No description provided for @screenNotSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'What was written in the clip, not what was said.'**
+  String get screenNotSaid;
+
+  /// No description provided for @screenOpenLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the link'**
+  String get screenOpenLink;
+
+  /// No description provided for @screenPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reads links, commands and prompts written in Latin script. It reads on the phone itself, and no picture leaves it. It does not read Arabic.'**
+  String get screenPhoneHint;
+
+  /// No description provided for @screenPhoneNote.
+  ///
+  /// In en, this message translates to:
+  /// **'What is read shows in the clip\'s On screen tab, and in its menu.'**
+  String get screenPhoneNote;
+
+  /// No description provided for @screenPhoneSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Read on-screen text on this phone'**
+  String get screenPhoneSwitch;
+
+  /// No description provided for @screenPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the reader ready…'**
+  String get screenPreparing;
+
+  /// No description provided for @screenPrompts.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompts'**
+  String get screenPrompts;
+
+  /// No description provided for @screenSettingsGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'On-screen text'**
+  String get screenSettingsGroup;
+
+  /// No description provided for @screenSkills.
+  ///
+  /// In en, this message translates to:
+  /// **'Skills'**
+  String get screenSkills;
+
+  /// No description provided for @screenSourcePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Read on this phone · {date} · Latin script only'**
+  String screenSourcePhone(String date);
+
+  /// No description provided for @screenTab.
+  ///
+  /// In en, this message translates to:
+  /// **'On screen'**
+  String get screenTab;
+
   /// No description provided for @searchLogs.
   ///
   /// In en, this message translates to:

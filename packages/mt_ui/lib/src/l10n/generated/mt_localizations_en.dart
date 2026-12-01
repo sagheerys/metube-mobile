@@ -6919,6 +6919,74 @@ class MTLocalizationsEn extends MTLocalizations {
   String get savedOnDevice => 'Saved on device';
 
   @override
+  String get screenAll => 'Everything written';
+
+  @override
+  String get screenCommands => 'Commands';
+
+  @override
+  String get screenCopyPrompt => 'Copy the prompt';
+
+  @override
+  String get screenFailedMissing =>
+      'This phone has no Google Play services, which the reader comes from.';
+
+  @override
+  String get screenFailedNoSource =>
+      'The clip is not on this phone, and the server cannot be reached.';
+
+  @override
+  String get screenFailedReader => 'The phone\'s text reader did not run.';
+
+  @override
+  String get screenFound => 'On screen';
+
+  @override
+  String get screenLinks => 'Links';
+
+  @override
+  String get screenNoneLatin =>
+      'No text in Latin script was read in this clip\'s frames.';
+
+  @override
+  String get screenNotSaid =>
+      'What was written in the clip, not what was said.';
+
+  @override
+  String get screenOpenLink => 'Open the link';
+
+  @override
+  String get screenPhoneHint =>
+      'Reads links, commands and prompts written in Latin script. It reads on the phone itself, and no picture leaves it. It does not read Arabic.';
+
+  @override
+  String get screenPhoneNote =>
+      'What is read shows in the clip\'s On screen tab, and in its menu.';
+
+  @override
+  String get screenPhoneSwitch => 'Read on-screen text on this phone';
+
+  @override
+  String get screenPreparing => 'Getting the reader ready…';
+
+  @override
+  String get screenPrompts => 'Prompts';
+
+  @override
+  String get screenSettingsGroup => 'On-screen text';
+
+  @override
+  String get screenSkills => 'Skills';
+
+  @override
+  String screenSourcePhone(String date) {
+    return 'Read on this phone · $date · Latin script only';
+  }
+
+  @override
+  String get screenTab => 'On screen';
+
+  @override
   String get searchLogs => 'Search logs…';
 
   @override

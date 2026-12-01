@@ -8,6 +8,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../library/library_providers.dart';
+import '../screen/screen_entry.dart';
 import '../sync/phone_sync_settings.dart';
 import 'refetch.dart';
 import 'text_sources_state.dart';
@@ -170,6 +171,7 @@ class _SourceList extends StatelessWidget {
               onTap: () => Navigator.pop(context, SourceButton._refetch),
             ),
           ],
+          ScreenSourceRow(url: shown.canonicalUrl),
           if (syncOn)
             Padding(
               padding: const EdgeInsets.fromLTRB(

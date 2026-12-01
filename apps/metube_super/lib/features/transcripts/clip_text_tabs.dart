@@ -5,9 +5,11 @@ import 'package:mt_ui/mt_ui.dart';
 
 import '../ai/ask_data.dart';
 import '../ai/card_data.dart';
+import '../screen/screen_entry.dart';
+import '../screen/screen_view.dart';
 
 /// The tabs over a clip's text sheet.
-enum ClipTextTab { text, summary, ask }
+enum ClipTextTab { text, summary, ask, screen }
 
 /// The transcript alone, or with the summary and "Ask" as tabs beside it
 /// once they apply: the summary once a provider is set up or the clip has
@@ -23,6 +25,8 @@ class ClipTextSwitch extends ConsumerWidget {
     required this.text,
     this.summaryView,
     this.askView,
+    this.onMoment,
+    this.scroll,
     this.onClose,
   });
 
@@ -35,6 +39,11 @@ class ClipTextSwitch extends ConsumerWidget {
   final Widget Function()? summaryView;
   final Widget Function()? askView;
 
+  /// Plays from a line of the screen's text; with it, "On screen" shows
+  /// once the clip's screen was read or is being read.
+  final ValueChanged<Duration>? onMoment;
+  final ScrollController? scroll;
+
   /// Closes the panel the tabs sit in; null in a sheet.
   final VoidCallback? onClose;
 
@@ -42,10 +51,12 @@ class ClipTextSwitch extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final summary = summaryView != null && ref.watch(summaryShownProvider(url));
     final ask = askView != null && ref.watch(askOfferedProvider);
-    if (!summary && !ask) return text();
+    final screen = onMoment != null && screenShown(ref, url);
+    if (!summary && !ask && !screen) return text();
     final shown = switch (tab) {
       ClipTextTab.summary when summary => ClipTextTab.summary,
       ClipTextTab.ask when ask => ClipTextTab.ask,
+      ClipTextTab.screen when screen => ClipTextTab.screen,
       _ => ClipTextTab.text,
     };
     return Column(
@@ -55,6 +66,7 @@ class ClipTextSwitch extends ConsumerWidget {
           tab: shown,
           summary: summary,
           ask: ask,
+          screen: screen,
           onPick: onPick,
           onClose: shown == ClipTextTab.text ? null : onClose,
         ),
@@ -63,6 +75,11 @@ class ClipTextSwitch extends ConsumerWidget {
           child: switch (shown) {
             ClipTextTab.summary => summaryView!(),
             ClipTextTab.ask => askView!(),
+            ClipTextTab.screen => ScreenView(
+              url: url,
+              onMoment: onMoment!,
+              scroll: scroll,
+            ),
             ClipTextTab.text => text(),
           },
         ),
@@ -81,6 +98,7 @@ class ClipTextTabs extends StatelessWidget {
     required this.onPick,
     this.summary = true,
     this.ask = false,
+    this.screen = false,
     this.onClose,
   });
 
@@ -91,6 +109,7 @@ class ClipTextTabs extends StatelessWidget {
   /// Which of the two tabs beside the transcript show.
   final bool summary;
   final bool ask;
+  final bool screen;
 
   /// Closes the panel the tabs sit in; the transcript's heading carries a
   /// close button of its own, so this is given for the other tabs alone.
@@ -125,6 +144,13 @@ class ClipTextTabs extends StatelessWidget {
                   label: l.askTab,
                   selected: tab == ClipTextTab.ask,
                   onTap: () => onPick(ClipTextTab.ask),
+                ),
+              if (screen)
+                MTPanelTab(
+                  icon: MTIcons.screenText,
+                  label: l.screenTab,
+                  selected: tab == ClipTextTab.screen,
+                  onTap: () => onPick(ClipTextTab.screen),
                 ),
             ],
           ),

@@ -127,6 +127,7 @@ List<SuperSetting> superSettings(MTLocalizations l, SuperSettingsState s) {
   add(look, 'look.language', l.language, l.settingsWordsLanguage);
   const tr = SettingsPane.transcripts;
   add(tr, 'tr.search', l.transcriptsSearch, l.settingsWordsSearchInside);
+  add(tr, 'tr.screen', l.screenPhoneSwitch, l.settingsWordsOcr);
   final afterText = s.transcripts
       ? null
       : l.settingsSearchHiddenAfter(l.transcriptsSearch);

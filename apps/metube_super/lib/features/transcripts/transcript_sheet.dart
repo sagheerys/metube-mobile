@@ -201,9 +201,7 @@ class _TranscriptSheetState extends State<TranscriptSheet> {
   }
 
   Widget _body(ScrollController scroll) {
-    final summary = widget.summary;
-    final ask = widget.ask;
-    if (summary == null && ask == null) return _text(scroll);
+    final (summary, ask) = (widget.summary, widget.ask);
     return ClipTextSwitch(
       url: _shown!.canonicalUrl,
       tab: _tab,
@@ -212,6 +210,8 @@ class _TranscriptSheetState extends State<TranscriptSheet> {
       text: () => _text(scroll),
       summaryView: summary == null ? null : () => summary(scroll),
       askView: ask == null ? null : () => ask(scroll),
+      onMoment: widget.onMoment,
+      scroll: scroll,
     );
   }
 

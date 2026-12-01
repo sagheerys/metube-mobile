@@ -5,8 +5,10 @@ import 'package:mt_ui/mt_ui.dart';
 
 import '../ai/ask_data.dart';
 import '../ai/card_data.dart';
+import '../screen/screen_entry.dart';
+import '../screen/screen_view.dart';
 
-enum _Tab { transcript, summary, ask, chapters }
+enum _Tab { transcript, summary, ask, chapters, screen }
 
 /// The transcript beside a full-screen video, with the clip's summary,
 /// "Ask" and its chapters as tabs: the chapter playing lit as playback moves, and a
@@ -46,11 +48,13 @@ class _TranscriptPanelTabsState extends ConsumerState<TranscriptPanelTabs> {
   _Tab _tab = _Tab.transcript;
   final _summaryScroll = ScrollController();
   final _askScroll = ScrollController();
+  final _screenScroll = ScrollController();
 
   @override
   void dispose() {
     _summaryScroll.dispose();
     _askScroll.dispose();
+    _screenScroll.dispose();
     super.dispose();
   }
 
@@ -59,9 +63,11 @@ class _TranscriptPanelTabsState extends ConsumerState<TranscriptPanelTabs> {
     final l10n = context.mtl;
     final withSummary = ref.watch(summaryShownProvider(widget.url));
     final withAsk = widget.ask != null && ref.watch(askOfferedProvider);
+    final withScreen = screenShown(ref, widget.url);
     final tab = switch (_tab) {
       _Tab.summary when !withSummary => _Tab.transcript,
       _Tab.ask when !withAsk => _Tab.transcript,
+      _Tab.screen when !withScreen => _Tab.transcript,
       final chosen => chosen,
     };
     MTPanelTab chip(_Tab of, MTIconData icon, String label) => MTPanelTab(
@@ -99,6 +105,8 @@ class _TranscriptPanelTabsState extends ConsumerState<TranscriptPanelTabs> {
                         '${widget.chapters.length}',
                       ]),
                     ),
+                    if (withScreen)
+                      chip(_Tab.screen, MTIcons.screenText, l10n.screenTab),
                   ],
                 ),
               ),
@@ -122,6 +130,14 @@ class _TranscriptPanelTabsState extends ConsumerState<TranscriptPanelTabs> {
             _Tab.ask => Padding(
               padding: const EdgeInsets.all(MTSpace.lg),
               child: widget.ask!(_askScroll),
+            ),
+            _Tab.screen => Padding(
+              padding: const EdgeInsets.all(MTSpace.lg),
+              child: ScreenView(
+                url: widget.url,
+                onMoment: widget.session.seek,
+                scroll: _screenScroll,
+              ),
             ),
             _Tab.chapters => SingleChildScrollView(
               padding: const EdgeInsets.all(MTSpace.lg),
