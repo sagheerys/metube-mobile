@@ -32,7 +32,7 @@ class MainActivity : AudioServiceActivity() {
         syncTree.register(engine.dartExecutor.binaryMessenger)
         ShareInbox.register(engine.dartExecutor.binaryMessenger)
         AudioCut.register(engine.dartExecutor.binaryMessenger)
-        ScreenRead.register(engine.dartExecutor.binaryMessenger)
+        ScreenRead.register(applicationContext, engine.dartExecutor.binaryMessenger)
         PhoneSpeech.register(engine.dartExecutor.binaryMessenger)
         MethodChannel(engine.dartExecutor.binaryMessenger, channel)
             .setMethodCallHandler { call, result ->

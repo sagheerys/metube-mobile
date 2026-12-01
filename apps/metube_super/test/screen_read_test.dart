@@ -144,6 +144,7 @@ void main() {
   test('the reader\'s failures are named, and a stop leaves nothing', () {
     expect(screenReadFrom({'error': 'frames'}).failure, ScreenFailure.frames);
     expect(screenReadFrom({'error': 'source'}).failure, ScreenFailure.noSource);
+    expect(screenReadFrom({'error': 'missing'}).failure, ScreenFailure.missing);
     expect(screenReadFrom({'error': 'odd'}).failure, ScreenFailure.reader);
     expect(screenReadFrom('not a map').failure, ScreenFailure.reader);
     expect(screenReadFrom({'error': 'cancelled'}).cancelled, isTrue);

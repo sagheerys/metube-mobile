@@ -14,6 +14,10 @@ enum ScreenFailure {
 
   /// The text reader did not run.
   reader,
+
+  /// Google Play services could not give the reader: a phone without
+  /// them, or a download that did not finish.
+  missing,
 }
 
 /// What the phone's reader gave: the frames read, or why there are none.
@@ -35,7 +39,8 @@ final class ScreenRead {
 /// Takes a clip's frames and reads the Latin text in each, on the phone.
 abstract interface class ScreenReaderPort {
   /// Reads the clip at [path] on the phone, or at [url] on the server with
-  /// [headers], one frame every [step], at most [most] frames.
+  /// [headers], one frame every [step], at most [most] frames. [onProgress]
+  /// hears (0, 0) while the reader itself is fetched on first use.
   Future<ScreenRead> read({
     String? path,
     String? url,
@@ -112,6 +117,8 @@ ScreenRead screenReadFrom(Object? raw) {
       return const ScreenRead.failed(ScreenFailure.noSource);
     case 'frames':
       return const ScreenRead.failed(ScreenFailure.frames);
+    case 'missing':
+      return const ScreenRead.failed(ScreenFailure.missing);
     case final Object _:
       return const ScreenRead.failed(ScreenFailure.reader);
   }

@@ -61,6 +61,10 @@ class ScreenJob {
   final ScreenFailure? failure;
 
   bool get failed => failure != null;
+
+  /// Before the first frame: the reader itself is still being fetched by
+  /// Google Play services on its first use.
+  bool get preparing => !failed && total == 0;
   int get percent => total <= 0 ? 0 : done * 100 ~/ total;
 }
 

@@ -66,8 +66,12 @@ android {
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     // The on-device text reader for what a clip shows on screen (Latin
-    // script), bundled so it works without Google Play's download.
-    implementation("com.google.mlkit:text-recognition:16.0.1")
+    // script), from Google Play services: bundled, it would add some
+    // 18 MB to every update for a feature that is off by default. Play
+    // services downloads it once, on first use; the reading itself still
+    // runs on the phone.
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
+    implementation("com.google.android.gms:play-services-base:18.5.0")
 }
 
 kotlin {

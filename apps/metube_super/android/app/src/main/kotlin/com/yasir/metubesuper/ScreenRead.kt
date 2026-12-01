@@ -1,10 +1,13 @@
 package com.yasir.metubesuper
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import com.google.android.gms.common.moduleinstall.ModuleInstall
+import com.google.android.gms.common.moduleinstall.ModuleInstallRequest
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
@@ -17,8 +20,9 @@ import kotlin.math.max
 /**
  * What is written on a clip's screen, read on the phone, on the
  * `mt/screen_read` channel: frames taken at even steps from the local copy
- * or straight from the server's stream, each read by the text reader that
- * ships inside the app. No picture leaves the phone.
+ * or straight from the server's stream, each read by Google's on-device
+ * text reader. No picture leaves the phone. The reader comes from Google
+ * Play services, downloaded once on first use (see [ensureReader]).
  *
  * The reader reads Latin script only (Google's on-device reader has no
  * Arabic): links, commands, prompts and skill names, which is what a reel
@@ -42,7 +46,11 @@ object ScreenRead {
     @Volatile
     private var cancelled = false
 
-    fun register(messenger: BinaryMessenger) {
+    /** How long the first use waits for Play services to download the
+     *  reader before saying it could not. */
+    private const val DOWNLOAD_WAIT_MS = 180_000L
+
+    fun register(context: Context, messenger: BinaryMessenger) {
         val channel = MethodChannel(messenger, "mt/screen_read")
         channel.setMethodCallHandler { call, result ->
             when (call.method) {
@@ -56,7 +64,7 @@ object ScreenRead {
                     cancelled = false
                     Thread {
                         val answer = try {
-                            read(path, url, headers, stepMs, most) { done, total ->
+                            read(context, path, url, headers, stepMs, most) { done, total ->
                                 main.post {
                                     channel.invokeMethod(
                                         "progress",
@@ -80,6 +88,7 @@ object ScreenRead {
     }
 
     private fun read(
+        context: Context,
         path: String?,
         url: String?,
         headers: Map<String, String>,
@@ -87,8 +96,15 @@ object ScreenRead {
         most: Int,
         progress: (Int, Int) -> Unit,
     ): Map<String, Any?> {
-        val retriever = MediaMetadataRetriever()
         val reader = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+        // Nothing to read with: no Play services, or the download failed.
+        // Total 0 tells Dart the reader is being fetched, not the clip.
+        progress(0, 0)
+        if (!ensureReader(context, reader)) {
+            reader.close()
+            return mapOf("error" to if (cancelled) "cancelled" else "missing")
+        }
+        val retriever = MediaMetadataRetriever()
         try {
             when {
                 path != null -> retriever.setDataSource(path)
@@ -150,6 +166,37 @@ object ScreenRead {
             } catch (_: Throwable) {
             }
         }
+    }
+
+    /**
+     * Whether the reader is on the phone, asking Play services for it when
+     * it is not and waiting for the download. False on a phone without
+     * Play services, or when the download does not finish in time.
+     */
+    private fun ensureReader(
+        context: Context,
+        reader: com.google.mlkit.vision.text.TextRecognizer,
+    ): Boolean = try {
+        val client = ModuleInstall.getClient(context)
+        if (Tasks.await(client.areModulesAvailable(reader)).areModulesAvailable()) {
+            true
+        } else {
+            Tasks.await(
+                client.installModules(
+                    ModuleInstallRequest.newBuilder().addApi(reader).build(),
+                ),
+            )
+            val until = System.currentTimeMillis() + DOWNLOAD_WAIT_MS
+            var ready = false
+            while (!ready && !cancelled && System.currentTimeMillis() < until) {
+                Thread.sleep(1000)
+                ready = Tasks.await(client.areModulesAvailable(reader))
+                    .areModulesAvailable()
+            }
+            ready
+        }
+    } catch (_: Throwable) {
+        false
     }
 
     /** The frame nearest a key frame at [ms], at most [READ_EDGE] long. */
