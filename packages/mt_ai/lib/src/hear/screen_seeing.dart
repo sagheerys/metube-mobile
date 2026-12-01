@@ -10,6 +10,7 @@ import '../provider/ai_reply.dart';
 import '../provider/ai_secret.dart';
 import '../store/ai_ledger.dart';
 import 'clip_hearing.dart';
+import 'hear_models.dart';
 import 'hear_request.dart';
 
 /// One frame of a clip, as a small JPEG, and the moment it shows.
@@ -41,8 +42,10 @@ final class ScreenSeeing {
   static const task = 'screen';
 
   /// What the provider counts a picture as, near enough for the line said
-  /// before sending (its documentation, 2026-12: 258 tokens a picture).
-  static const tokensPerFrame = 258;
+  /// before sending. Measured on a real reel (2026-12): 15 frames of 768
+  /// pixels were counted as 16,780 tokens in, about 1,060 a picture, four
+  /// times the 258 older documentation gives.
+  static const tokensPerFrame = 1060;
 
   /// The most frames sent for one clip: a reel's captions at a second and
   /// a half, and a request well under the provider's limit.
@@ -66,6 +69,52 @@ final class ScreenSeeing {
     await admit(clip);
     if (frames.isEmpty) return const [];
     final sent = frames.take(maxFrames).toList();
+    // As hearing does: a free key is often refused by one model under load
+    // while another still answers, so a busy or gone model hands over to
+    // the next in the key's list.
+    final tried = <String>[];
+    var next = model;
+    List<String>? names;
+    var waited = 0;
+    while (true) {
+      tried.add(next);
+      try {
+        return await _seeOnce(next, clip, sent, cancel);
+      } on AiFailure catch (f) {
+        if (f.kind != AiFailureKind.modelUnavailable) waited++;
+        if (!_tryAnother(f) ||
+            waited >= Hearing.attempts ||
+            (cancel?.isCancelled ?? false)) {
+          rethrow;
+        }
+        try {
+          names ??= await ClipHearing(
+            key: key,
+            transport: transport,
+          ).models(cancel);
+        } on AiFailure {
+          throw f;
+        }
+        final other = hearingFallbacks(names, tried: tried).firstOrNull;
+        if (other == null) rethrow;
+        next = other;
+      }
+    }
+  }
+
+  static bool _tryAnother(AiFailure f) => switch (f.kind) {
+    AiFailureKind.providerDown ||
+    AiFailureKind.modelUnavailable ||
+    AiFailureKind.cutAfterSend => true,
+    _ => false,
+  };
+
+  Future<List<ScreenLine>> _seeOnce(
+    String model,
+    AiClipRef clip,
+    List<SeenFrame> sent,
+    AiCancel? cancel,
+  ) async {
     final watch = Stopwatch()..start();
     var usage = const AiUsage();
     try {
@@ -111,10 +160,10 @@ final class ScreenSeeing {
       if (lines == null) {
         throw AiFailure(AiFailureKind.malformed, model: model, sent: true);
       }
-      await _count(clip, usage, 'ok', watch);
+      await _count(model, clip, usage, 'ok', watch);
       return lines;
     } on AiFailure catch (f) {
-      if (f.sent) await _count(clip, usage, f.kind.name, watch);
+      if (f.sent) await _count(model, clip, usage, _outcome(f), watch);
       rethrow;
     } on Object catch (e) {
       throw AiFailure(
@@ -124,7 +173,13 @@ final class ScreenSeeing {
     }
   }
 
+  /// The failure's kind, with the provider's status when it gave one, so
+  /// the log tells a busy model from a refused request.
+  static String _outcome(AiFailure f) =>
+      f.status == null ? f.kind.name : '${f.kind.name} ${f.status}';
+
   Future<void> _count(
+    String model,
     AiClipRef clip,
     AiUsage usage,
     String outcome,

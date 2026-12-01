@@ -177,9 +177,7 @@ class ScreenJobs extends Notifier<Map<String, ScreenJob>> {
     } on AiFailure catch (f) {
       _set(url, ScreenJob(sendFailure: f));
       unawaited(
-        ref
-            .read(loggerProvider)
-            .log('screen not sent: ${f.kind.name}', tag: 'screen'),
+        ref.read(loggerProvider).log('screen not sent: $f', tag: 'screen'),
       );
     } finally {
       _current = null;

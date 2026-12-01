@@ -43,6 +43,8 @@ object ScreenRead {
     /** Two frames whose small grey copies differ by less than this, on
      *  average out of 255, are the same picture. */
     private const val SAME_FRAME = 6.0
+    private const val SHARP_CELL = 40
+    private const val SHARP_CELLS = 4
 
     private const val TAG = "ScreenRead"
 
@@ -283,10 +285,17 @@ object ScreenRead {
         }
     }
 
+    // A caption changing a word over a still picture moves the average
+    // too little, so a few cells changing sharply also count.
     internal fun differs(a: IntArray, b: IntArray): Boolean {
         var sum = 0L
-        for (i in a.indices) sum += abs(a[i] - b[i])
-        return sum.toDouble() / a.size >= SAME_FRAME
+        var sharp = 0
+        for (i in a.indices) {
+            val d = abs(a[i] - b[i])
+            sum += d
+            if (d >= SHARP_CELL) sharp++
+        }
+        return sum.toDouble() / a.size >= SAME_FRAME || sharp >= SHARP_CELLS
     }
 
     internal fun describe(e: Throwable) =

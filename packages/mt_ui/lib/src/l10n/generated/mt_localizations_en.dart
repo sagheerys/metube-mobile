@@ -6986,8 +6986,16 @@ class MTLocalizationsEn extends MTLocalizations {
   String get screenRepos => 'Repositories';
 
   @override
-  String screenSendBody(String count, String tokens) {
-    return 'Sends $count pictures from this clip to Gemini to read what is written in them. About $tokens thousand tokens. Gemini is asked to keep nothing after it answers.';
+  String screenSendBody(int count, String tokens) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Sends $count pictures from this clip to Gemini to read what is written in them. About $tokens tokens. Gemini is asked to keep nothing after it answers.',
+      one:
+          'Sends 1 picture from this clip to Gemini to read what is written in them. About $tokens tokens. Gemini is asked to keep nothing after it answers.',
+    );
+    return '$_temp0';
   }
 
   @override

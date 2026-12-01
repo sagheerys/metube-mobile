@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -8,10 +9,12 @@ import 'package:metube_super/features/ai/hear_data.dart';
 import 'package:metube_super/features/library/library_providers.dart';
 import 'package:metube_super/features/screen/screen_data.dart';
 import 'package:metube_super/features/screen/screen_entry.dart';
+import 'package:metube_super/features/screen/screen_send.dart';
+import 'package:metube_super/features/screen/screen_send_flow.dart';
 import 'package:metube_super/features/screen/screen_settings.dart';
 import 'package:metube_super/features/screen/screen_view.dart';
 import 'package:metube_super/features/transcripts/transcript_sheet.dart';
-import 'package:mt_ai/mt_ai.dart' show AiKey, AiSecret;
+import 'package:mt_ai/mt_ai.dart' show AiKey, AiSecret, SeenFrame;
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
@@ -50,6 +53,112 @@ class _Jobs extends ScreenJobs {
   Map<String, ScreenJob> build() => jobs;
 }
 
+/// One grey pixel, a picture the test can draw.
+const _pixel = <int>[
+  137,
+  80,
+  78,
+  71,
+  13,
+  10,
+  26,
+  10,
+  0,
+  0,
+  0,
+  13,
+  73,
+  72,
+  68,
+  82,
+  0,
+  0,
+  0,
+  1,
+  0,
+  0,
+  0,
+  1,
+  8,
+  0,
+  0,
+  0,
+  0,
+  58,
+  126,
+  155,
+  85,
+  0,
+  0,
+  0,
+  10,
+  73,
+  68,
+  65,
+  84,
+  120,
+  156,
+  99,
+  104,
+  0,
+  0,
+  0,
+  130,
+  0,
+  129,
+  119,
+  205,
+  114,
+  182,
+  0,
+  0,
+  0,
+  0,
+  73,
+  69,
+  78,
+  68,
+  174,
+  66,
+  96,
+  130,
+];
+
+/// Jobs whose sending only asks the user, with two pictures.
+class _AskingJobs extends _Jobs {
+  _AskingJobs() : super(const {});
+  @override
+  Future<void> see(
+    LibraryItem item,
+    Future<bool> Function(List<SeenFrame> frames) confirm,
+  ) async {
+    await confirm([
+      (at: Duration.zero, jpeg: _pixel),
+      (at: const Duration(seconds: 2), jpeg: _pixel),
+    ]);
+  }
+}
+
+/// Jobs that show their progress, as the real ones do, before asking: the
+/// tab's contents give way to it while the user is asked.
+class _ProgressThenAsk extends _Jobs {
+  _ProgressThenAsk() : super(const {});
+  var asked = 0;
+  @override
+  Future<void> see(
+    LibraryItem item,
+    Future<bool> Function(List<SeenFrame> frames) confirm,
+  ) async {
+    state = {item.canonicalUrl: const ScreenJob(done: 1, total: 2)};
+    // Taking the frames takes a while: the view has shown the progress
+    // by the time the user is asked.
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    asked++;
+    if (await confirm([(at: Duration.zero, jpeg: _pixel)])) return;
+    state = const {};
+  }
+}
+
 /// The Gemini key "Hear and translate" uses, as the test sets it.
 class _Key extends HearKeyController {
   _Key(this.key);
@@ -75,12 +184,15 @@ void main() {
     ScreenText? read,
     Map<String, ScreenJob> jobs = const {},
     bool on = true,
+    bool send = false,
+    ScreenJobs Function()? makeJobs,
     HearKey? hearKey,
     Locale? locale = const Locale('en'),
     Brightness brightness = Brightness.light,
   }) {
     final prefs = MemoryKeyValueStore();
     if (on) prefs.setBool(ScreenOn.key, true);
+    if (send) prefs.setBool(ScreenSendOn.key, true);
     return ProviderScope(
       overrides: [
         keyValueStoreProvider.overrideWithValue(prefs),
@@ -88,7 +200,7 @@ void main() {
           MTLogger(filePath: '${Directory.systemTemp.path}/screen_view.log'),
         ),
         screenTextForProvider.overrideWith((ref, url) async => read),
-        screenJobsProvider.overrideWith(() => _Jobs(jobs)),
+        screenJobsProvider.overrideWith(makeJobs ?? () => _Jobs(jobs)),
         hearKeyProvider.overrideWith(() => _Key(hearKey)),
         libraryItemsProvider.overrideWith(
           (ref) async => const [
@@ -235,6 +347,92 @@ void main() {
       await tester.pumpWidget(menu(read: _read, on: false));
       await tester.pumpAndSettle();
       expect(find.text(l10n(tester).screenFound), findsOneWidget);
+    });
+  });
+
+  group('sending to Gemini', () {
+    Future<List<String>> startAndAnswer(WidgetTester tester, String tap) async {
+      await tester.pumpWidget(
+        host(
+          const SizedBox(),
+          on: false,
+          send: true,
+          hearKey: _gemini,
+          makeJobs: _AskingJobs.new,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final context = tester.element(find.byType(SizedBox));
+      final app = ProviderScope.containerOf(context, listen: false);
+      await app.read(screenSendOnProvider.future);
+      await app.read(hearKeyProvider.future);
+      final said = <String>[];
+      unawaited(
+        startScreen(
+          context,
+          app,
+          const LibraryItem(canonicalUrl: _reel, title: 'Reel'),
+          onSent: () => said.add('sent'),
+        ).then((here) => said.add(here ? 'here' : 'away')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(l10n(tester).screenSendTitle), findsOneWidget);
+      await tester.tap(find.text(tap));
+      await tester.pumpAndSettle();
+      return said;
+    }
+
+    testWidgets('**the guard**: once the pictures are sent, the sheet is '
+        'told to open, though the reading began elsewhere', (tester) async {
+      final said = await startAndAnswer(tester, 'Send');
+      expect(said, containsAll(['away', 'sent']));
+    });
+
+    testWidgets('put off at the last word, no sheet is asked for', (
+      tester,
+    ) async {
+      final said = await startAndAnswer(tester, 'Cancel');
+      expect(said, ['away']);
+    });
+
+    testWidgets('**the guard**: read again from the foot of the tab, the '
+        'pictures are still offered once its progress has replaced the '
+        'button pressed', (tester) async {
+      final jobs = _ProgressThenAsk();
+      await tester.pumpWidget(
+        host(
+          ScreenView(url: _reel, onMoment: (_) {}),
+          read: _read,
+          on: false,
+          send: true,
+          hearKey: _gemini,
+          makeJobs: () => jobs,
+        ),
+      );
+      await tester.pumpAndSettle();
+      // The switches are not loaded first: the tab never shows them.
+      final again = find.text(l10n(tester).screenReadAgain);
+      await tester.scrollUntilVisible(again, 200);
+      await tester.tap(again);
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(jobs.asked, 1);
+      expect(find.text(l10n(tester).screenSendTitle), findsOneWidget);
+    });
+
+    testWidgets('**the guard**: the count is said in words that agree with '
+        'it, in Arabic too', (tester) async {
+      await tester.pumpWidget(
+        host(const SizedBox(), locale: const Locale('ar')),
+      );
+      await tester.pumpAndSettle();
+      final l = l10n(tester);
+      expect(l.screenSendBody(1, '1100'), contains('صورة واحدة'));
+      expect(l.screenSendBody(2, '1400'), contains('صورتان'));
+      expect(l.screenSendBody(4, '1900'), contains('4 صور '));
+      expect(l.screenSendBody(12, '4000'), contains('12 صورة'));
+      expect(l.screenSendBody(4, '1900'), isNot(contains('آلاف')));
     });
   });
 

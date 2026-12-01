@@ -7201,8 +7201,22 @@ class MTLocalizationsAr extends MTLocalizations {
   String get screenRepos => 'مستودعات';
 
   @override
-  String screenSendBody(String count, String tokens) {
-    return 'ستُرسل $count صورة من هذا المقطع إلى Gemini ليقرأ ما كُتب فيها، بنحو $tokens آلاف توكن. ويُطلب من Gemini ألا يحفظ شيئاً بعد الرد.';
+  String screenSendBody(int count, String tokens) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'ستُرسل $count صورة من هذا المقطع إلى Gemini ليقرأ ما كُتب فيها، بنحو $tokens توكن. ويُطلب من Gemini ألا يحفظ شيئاً بعد الرد.',
+      many:
+          'ستُرسل $count صورة من هذا المقطع إلى Gemini ليقرأ ما كُتب فيها، بنحو $tokens توكن. ويُطلب من Gemini ألا يحفظ شيئاً بعد الرد.',
+      few:
+          'ستُرسل $count صور من هذا المقطع إلى Gemini ليقرأ ما كُتب فيها، بنحو $tokens توكن. ويُطلب من Gemini ألا يحفظ شيئاً بعد الرد.',
+      two:
+          'ستُرسل صورتان من هذا المقطع إلى Gemini ليقرأ ما كُتب فيها، بنحو $tokens توكن. ويُطلب من Gemini ألا يحفظ شيئاً بعد الرد.',
+      one:
+          'ستُرسل صورة واحدة من هذا المقطع إلى Gemini ليقرأ ما كُتب فيها، بنحو $tokens توكن. ويُطلب من Gemini ألا يحفظ شيئاً بعد الرد.',
+    );
+    return '$_temp0';
   }
 
   @override

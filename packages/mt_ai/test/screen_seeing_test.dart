@@ -56,6 +56,52 @@ ScreenSeeing _seeing(
   rules: () async => rules,
 );
 
+/// Gemini under load: the first model is busy, the key's list is read,
+/// and the next model answers.
+final class _Busy implements AiTransport {
+  final sent = <AiHttpRequest>[];
+
+  @override
+  Future<AiHttpResponse> send(
+    AiHttpRequest request, {
+    AiCancel? cancel,
+    void Function(String line)? onLine,
+  }) async {
+    sent.add(request);
+    if (request.method == 'GET') {
+      return AiHttpResponse(
+        status: 200,
+        contentType: 'application/json',
+        body: jsonEncode({
+          'models': [
+            {'name': 'models/gemini-3.8-flash'},
+            {'name': 'models/gemini-3.5-flash'},
+          ],
+        }),
+      );
+    }
+    final model = (jsonDecode(request.body!) as Map)['model'];
+    if (model == 'gemini-3.8-flash') {
+      return AiHttpResponse(
+        status: 503,
+        contentType: 'application/json',
+        body: jsonEncode({
+          'error': {
+            'code': 503,
+            'message': 'The model is overloaded. Please try again later.',
+            'status': 'UNAVAILABLE',
+          },
+        }),
+      );
+    }
+    return _reply({
+      'lines': [
+        {'at': '00:01', 'text': 'ادعمكم'},
+      ],
+    });
+  }
+}
+
 const _reel = AiClipRef(canonicalUrl: 'https://www.instagram.com/reel/skill1');
 
 final _frames = <SeenFrame>[
@@ -139,7 +185,31 @@ void main() {
     },
   );
 
-  test('the cost said before sending grows with the frames', () {
+  test('**the guard**: the cost said before sending is the one measured, '
+      'not the documentation figure', () {
     expect(ScreenSeeing.estimate(24), 24 * ScreenSeeing.tokensPerFrame + 900);
+    // 15 frames of a real reel were counted as 16,780 tokens in.
+    expect(ScreenSeeing.estimate(15), inInclusiveRange(15000, 19000));
+  });
+
+  test('**the guard**: a busy model hands the frames to the next one in '
+      'the key list, and the log says which and why', () async {
+    final t = _Busy();
+    final logged = <String>[];
+    final lines = await ScreenSeeing(
+      key: AiKey(
+        'generativelanguage.googleapis.com',
+        AiSecret('AIzaTest0000aaaa1111bbbb2222'),
+      ),
+      transport: t,
+      log: (line, {required failed}) => logged.add(line),
+    ).see(clip: _reel, frames: _frames);
+    expect(lines.single.text, 'ادعمكم');
+    final posted = [
+      for (final r in t.sent)
+        if (r.method == 'POST') (jsonDecode(r.body!) as Map)['model'],
+    ];
+    expect(posted, ['gemini-3.8-flash', 'gemini-3.5-flash']);
+    expect(logged.first, contains('providerDown 503'));
   });
 }

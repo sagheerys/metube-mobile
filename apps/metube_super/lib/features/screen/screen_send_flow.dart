@@ -14,37 +14,49 @@ import 'screen_send.dart';
 
 /// Starts reading [item]'s screen the way the user allowed: on this phone,
 /// by Gemini, or, both allowed, asked where. A private clip is never sent;
-/// sending asks once more with the pictures in view. Returns once the way
-/// is decided, the reading going on behind.
-Future<void> startScreen(
+/// sending asks once more with the pictures in view, and [onSent] is
+/// called once the user sends them. Returns once the way is decided, the
+/// reading going on behind: true when it is read on this phone.
+Future<bool> startScreen(
   BuildContext host,
   ProviderContainer app,
-  LibraryItem item,
-) async {
-  final phone = app.read(screenOnProvider).valueOrNull ?? false;
+  LibraryItem item, {
+  VoidCallback? onSent,
+}) async {
+  // Read from the settings, not from what happens to be loaded: opened
+  // from a tab that never showed the switches, they may not be yet.
+  final phone = await app.read(screenOnProvider.future);
   final send =
-      (app.read(screenSendOnProvider).valueOrNull ?? false) &&
-      app.read(hearKeyProvider).valueOrNull != null;
+      await app.read(screenSendOnProvider.future) &&
+      await app.read(hearKeyProvider.future) != null;
   var byGemini = send && !phone;
   if (phone && send) {
+    if (!host.mounted) return false;
     final chosen = await showMTSheet<bool>(
       context: host,
       useRootNavigator: true,
       builder: (_) => const _Where(),
     );
-    if (chosen == null) return;
+    if (chosen == null) return false;
     byGemini = chosen;
   }
   final jobs = app.read(screenJobsProvider.notifier);
   if (!byGemini) {
     unawaited(jobs.read(item));
-    return;
+    return true;
   }
   if (app.read(hearPrivateProvider(item))) {
     if (host.mounted) await _private(host);
-    return;
+    return false;
   }
-  unawaited(jobs.see(item, (frames) => _confirm(host, frames)));
+  unawaited(
+    jobs.see(item, (frames) async {
+      final yes = await _confirm(host, frames);
+      if (yes) onSent?.call();
+      return yes;
+    }),
+  );
+  return false;
 }
 
 /// [startScreen] for the clip of [url], found in the library.
@@ -126,7 +138,7 @@ Future<bool> _confirm(BuildContext host, List<SeenFrame> frames) async {
   if (!host.mounted) return false;
   final shown = frames.take(6).toList();
   final sent = frames.length.clamp(0, ScreenSeeing.maxFrames);
-  final thousands = (ScreenSeeing.estimate(sent) / 1000).ceil();
+  final tokens = (ScreenSeeing.estimate(sent) / 100).round() * 100;
   final yes = await showMTDialog<bool>(
     context: host,
     builder: (dialog) {
@@ -139,12 +151,7 @@ Future<bool> _confirm(BuildContext host, List<SeenFrame> frames) async {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                l.screenSendBody(
-                  mtWesternDigits('$sent'),
-                  mtWesternDigits('$thousands'),
-                ),
-              ),
+              Text(mtWesternDigits(l.screenSendBody(sent, '$tokens'))),
               const SizedBox(height: MTSpace.md),
               Wrap(
                 spacing: MTSpace.xs,

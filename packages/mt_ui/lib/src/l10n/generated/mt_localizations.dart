@@ -10939,8 +10939,8 @@ abstract class MTLocalizations {
   /// No description provided for @screenSendBody.
   ///
   /// In en, this message translates to:
-  /// **'Sends {count} pictures from this clip to Gemini to read what is written in them. About {tokens} thousand tokens. Gemini is asked to keep nothing after it answers.'**
-  String screenSendBody(String count, String tokens);
+  /// **'{count, plural, =1{Sends 1 picture from this clip to Gemini to read what is written in them. About {tokens} tokens. Gemini is asked to keep nothing after it answers.} other{Sends {count} pictures from this clip to Gemini to read what is written in them. About {tokens} tokens. Gemini is asked to keep nothing after it answers.}}'**
+  String screenSendBody(int count, String tokens);
 
   /// No description provided for @screenSendGo.
   ///

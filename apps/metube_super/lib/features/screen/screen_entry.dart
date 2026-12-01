@@ -71,10 +71,13 @@ class ScreenMenuTile extends ConsumerWidget {
       onTap: () async {
         final app = ProviderScope.containerOf(context, listen: false);
         Navigator.pop(context);
-        if (!shown) await startScreen(host, app, item);
-        // Not when the choice of where to read was put away unanswered.
-        final started = app.read(screenJobsProvider).containsKey(url);
-        if ((shown || started) && host.mounted) showScreenSheet(host, item);
+        void open() {
+          if (host.mounted) showScreenSheet(host, item);
+        }
+
+        // Read here, the sheet opens at once; sent to Gemini, once the
+        // pictures are sent; neither when the choice was put away.
+        if (shown || await startScreen(host, app, item, onSent: open)) open();
       },
     );
   }

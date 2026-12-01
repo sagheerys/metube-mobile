@@ -150,7 +150,7 @@ final class ClipHearing {
           rethrow;
         }
         try {
-          names ??= await _models(cancel);
+          names ??= await models(cancel);
         } on AiFailure {
           // No list to choose from: the first refusal is the one to say.
           throw f;
@@ -245,10 +245,10 @@ final class ClipHearing {
   /// the newest Flash there. Throws when the key is refused, so saving a
   /// key tests it without spending any of its quota.
   Future<String> check({AiCancel? cancel}) async =>
-      pickHearingModel(await _models(cancel), preferred: model);
+      pickHearingModel(await models(cancel), preferred: model);
 
   /// The models the key reaches, by id.
-  Future<List<String>> _models(AiCancel? cancel) async {
+  Future<List<String>> models(AiCancel? cancel) async {
     final reply = await transport.send(
       AiHttpRequest(
         'GET',

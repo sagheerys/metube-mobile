@@ -96,7 +96,7 @@ class _Job extends ConsumerWidget {
         title: l.desktopScreenFailedTitle,
         message: aiFailureText(l, f),
         actionLabel: l.retry,
-        onAction: () => unawaited(startScreenFor(context, url)),
+        onAction: () => unawaited(startScreenFor(_lasting(context), url)),
       );
     }
     if (job.failure case final why?) {
@@ -140,6 +140,12 @@ class _Job extends ConsumerWidget {
   }
 }
 
+/// A context that outlives this tab's contents: once reading starts the
+/// button pressed gives way to the progress, and what is asked of the user
+/// after (where to read, the pictures to send) must still have a place.
+BuildContext _lasting(BuildContext context) =>
+    Navigator.of(context, rootNavigator: true).context;
+
 String screenFailureText(MTLocalizations l, ScreenFailure why) => switch (why) {
   ScreenFailure.noSource => l.screenFailedNoSource,
   ScreenFailure.frames => l.desktopScreenFailedFrames,
@@ -165,8 +171,10 @@ class _Line extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Room after the second, so a line in Arabic, which ends at
+            // it, does not run into it.
             SizedBox(
-              width: 44,
+              width: 44 + MTSpace.sm,
               child: Text(
                 mtFormatDuration(line.at),
                 textDirection: TextDirection.ltr,
@@ -217,7 +225,7 @@ class _Source extends ConsumerWidget {
                 ?.copyWith(color: p.ink3),
           ),
           TextButton.icon(
-            onPressed: () => unawaited(startScreenFor(context, url)),
+            onPressed: () => unawaited(startScreenFor(_lasting(context), url)),
             icon: const MTIcon(MTIcons.refresh, size: 18),
             label: Text(l.screenReadAgain),
           ),
