@@ -50,9 +50,15 @@ void main() {
         .transform
         .getTranslation()
         .y;
+    // The loop's own fade, above the icon: a translucent ink gives the
+    // icon an Opacity of its own inside it.
+    final loop = find.descendant(
+      of: glyph,
+      matching: find.byType(AnimatedBuilder),
+    );
     final opacity = tester
         .widget<Opacity>(
-          find.descendant(of: glyph, matching: find.byType(Opacity)),
+          find.descendant(of: loop, matching: find.byType(Opacity)).first,
         )
         .opacity;
     return (shift, opacity);

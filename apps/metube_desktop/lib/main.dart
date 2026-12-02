@@ -74,9 +74,7 @@ import 'shell/video_surface.dart';
 /// `--ltr` for the other theme and direction.
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
-  registerMTIconLicenses();
-  registerMTFontLicenses();
-  registerEmberProgramLicenses();
+  registerEmberLicenses();
   if (args.contains('--gallery')) {
     runApp(
       EmberGalleryApp(

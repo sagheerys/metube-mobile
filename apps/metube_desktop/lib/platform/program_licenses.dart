@@ -1,14 +1,18 @@
 import 'package:flutter/foundation.dart';
+import 'package:mt_ui/mt_ui.dart';
 
 /// Registers what Ember carries or fetches beyond its Dart packages, which
-/// Flutter lists by itself: libmpv, the video player built into the app as
-/// its own replaceable library, and whisper.cpp, the speech engine fetched
-/// from its publisher the first time hearing is turned on.
-void registerEmberProgramLicenses() {
+/// Flutter lists by itself: the fonts and icon shapes every app ships,
+/// libmpv, the video player built into the app as its own replaceable
+/// library, and whisper.cpp, the speech engine fetched from its publisher
+/// the first time hearing is turned on.
+void registerEmberLicenses() {
+  registerMTIconLicenses();
+  registerMTFontLicenses();
   LicenseRegistry.addLicense(() => Stream.fromIterable(emberProgramLicenses));
 }
 
-/// The entries [registerEmberProgramLicenses] adds, for the tests.
+/// Ember's own entries among those [registerEmberLicenses] adds.
 @visibleForTesting
 const emberProgramLicenses = [
   LicenseEntryWithLineBreaks(

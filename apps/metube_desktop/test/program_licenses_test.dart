@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_desktop/platform/program_licenses.dart';
 import 'package:mt_ui/mt_ui.dart';
@@ -7,11 +8,28 @@ import 'package:mt_ui/mt_ui.dart';
 /// The licence page owes a notice to what Ember carries beyond its Dart
 /// packages: the fonts, the icon shapes, the player and the speech engine.
 void main() {
-  test('**the guard**: startup registers every notice', () {
+  tearDown(LicenseRegistry.reset);
+
+  test('**the guard**: startup registers every notice', () async {
     final main = File('lib/main.dart').readAsStringSync();
-    expect(main, contains('registerMTFontLicenses();'));
-    expect(main, contains('registerMTIconLicenses();'));
-    expect(main, contains('registerEmberProgramLicenses();'));
+    expect(main, contains('registerEmberLicenses();'));
+
+    LicenseRegistry.reset();
+    registerEmberLicenses();
+    final listed = {
+      await for (final entry in LicenseRegistry.licenses) ...entry.packages,
+    };
+    expect(
+      listed,
+      containsAll([
+        'Tajawal',
+        'Noto Kufi Arabic',
+        'Material Symbols',
+        'Tabler Icons',
+        'mpv',
+        'whisper.cpp',
+      ]),
+    );
   });
 
   test('the player and the speech engine carry their own licences', () {
