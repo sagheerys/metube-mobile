@@ -368,6 +368,20 @@ void main() {
     expect(find.text('10 steps'), findsOneWidget);
   });
 
+  testWidgets('**the guard**: the questions page speaks of the phone, not '
+      'of the computer: no reading room, no Ctrl+K', (tester) async {
+    await withProvider();
+    await tester.pumpWidget(
+      host(container(_Replies([])), const QuestionsScreen()),
+    );
+    await settle(tester);
+    final l = MTLocalizations.of(tester.element(find.byType(QuestionsScreen)));
+    expect(find.text(l.askSwitchHintPhone), findsOneWidget);
+    expect(find.textContaining(l.askNoteLocalPhone), findsWidgets);
+    expect(find.textContaining('Ctrl+K'), findsNothing);
+    expect(find.textContaining('computer'), findsNothing);
+  });
+
   testWidgets('**the guard**: the library search ends with "Ask your '
       'library", and its page says what is sent before asking, then lists '
       "the answer's sources", (tester) async {

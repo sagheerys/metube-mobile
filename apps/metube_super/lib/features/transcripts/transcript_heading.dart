@@ -159,30 +159,36 @@ class TranscriptHeading extends StatelessWidget {
           const SizedBox(height: MTSpace.sm),
           Row(
             children: [
+              // Scrolled sideways rather than squeezed: a clip with six
+              // languages left each about sixty points, and every name read
+              // "En…".
               Expanded(
-                child: SegmentedButton<Transcript>(
-                  showSelectedIcon: false,
-                  segments: [
-                    for (final t in transcripts)
-                      ButtonSegment(
-                        value: t,
-                        // A machine translation says so where it is chosen.
-                        label: Text(
-                          Transcript.translated(t.source)
-                              ? mtMetaLine([
-                                  mtSpokenLanguageName(t.language),
-                                  t.source == Transcript.assistant
-                                      ? l10n.transcriptsManageAssistant
-                                      : l10n.translateMachine,
-                                ])
-                              : mtLanguageName(t.language),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: SegmentedButton<Transcript>(
+                    showSelectedIcon: false,
+                    segments: [
+                      for (final t in transcripts)
+                        ButtonSegment(
+                          value: t,
+                          // A machine translation says so where it is chosen.
+                          label: Text(
+                            Transcript.translated(t.source)
+                                ? mtMetaLine([
+                                    mtSpokenLanguageName(t.language),
+                                    t.source == Transcript.assistant
+                                        ? l10n.transcriptsManageAssistant
+                                        : l10n.translateMachine,
+                                  ])
+                                : mtLanguageName(t.language),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                      ),
-                  ],
-                  selected: {shown},
-                  onSelectionChanged: (choice) => onShow(choice.first),
+                    ],
+                    selected: {shown},
+                    onSelectionChanged: (choice) => onShow(choice.first),
+                  ),
                 ),
               ),
               ?languageAction,

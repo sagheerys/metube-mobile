@@ -1799,7 +1799,7 @@ abstract class MTLocalizations {
   /// No description provided for @aiSummaryDeleteMessage.
   ///
   /// In en, this message translates to:
-  /// **'It goes from this computer. The clip and its text stay.'**
+  /// **'It goes here and from your synced devices. The clip and its text stay.'**
   String get aiSummaryDeleteMessage;
 
   /// No description provided for @aiSummaryDeleteTitle.
@@ -2810,6 +2810,12 @@ abstract class MTLocalizations {
   /// **'The search runs on this computer; only matching excerpts reach the provider.'**
   String get askNoteLocal;
 
+  /// No description provided for @askNoteLocalPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'The search runs on this phone; only matching excerpts reach the provider.'**
+  String get askNoteLocalPhone;
+
   /// No description provided for @askNotePrivate.
   ///
   /// In en, this message translates to:
@@ -2923,6 +2929,12 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'An “Ask this clip” field appears in the reading room, and “Ask your library” in search (Ctrl+K).'**
   String get askSwitchHint;
+
+  /// No description provided for @askSwitchHintPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'An “Ask” tab appears beside a clip’s transcript and summary, and “Ask your library about this” under the library search.'**
+  String get askSwitchHintPhone;
 
   /// No description provided for @askTab.
   ///

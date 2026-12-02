@@ -52,7 +52,7 @@ class QuestionsScreen extends ConsumerWidget {
                   id: 'ask.on',
                   child: ProviderRow(
                     title: l.aiTaskQuestions,
-                    hint: s.on ? l.askSwitchHint : l.askOffHint,
+                    hint: s.on ? l.askSwitchHintPhone : l.askOffHint,
                     trailing: Switch(
                       value: s.on,
                       onChanged: (v) => set((s) => s.copyWith(on: v)),
@@ -120,7 +120,7 @@ class QuestionsScreen extends ConsumerWidget {
             const SizedBox(height: MTSpace.lg),
             for (final note in [
               l.askNoteCited,
-              l.askNoteLocal,
+              l.askNoteLocalPhone,
               l.askNotePrivate,
             ])
               Padding(

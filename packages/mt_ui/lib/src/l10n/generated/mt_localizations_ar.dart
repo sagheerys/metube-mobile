@@ -1161,7 +1161,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiSummaryDeleteMessage =>
-      'يُحذف من هذا الكمبيوتر، ويبقى المقطع ونصه.';
+      'يُحذف هنا ومن أجهزتك المتزامنة، ويبقى المقطع ونصه.';
 
   @override
   String get aiSummaryDeleteTitle => 'أتحذف هذا الملخص؟';
@@ -1751,6 +1751,10 @@ class MTLocalizationsAr extends MTLocalizations {
       'البحث يجري على هذا الكمبيوتر، ولا يصل إلى المزوّد إلا المقتطفات المطابقة.';
 
   @override
+  String get askNoteLocalPhone =>
+      'البحث يجري على هذا الجوال، ولا يصل إلى المزوّد إلا المقتطفات المطابقة.';
+
+  @override
   String get askNotePrivate =>
       'المقاطع التي في مجلداتك ووسومك الخاصة لا يُرسل منها شيء إلى مزوّد على الإنترنت.';
 
@@ -1852,6 +1856,10 @@ class MTLocalizationsAr extends MTLocalizations {
   @override
   String get askSwitchHint =>
       'يظهر حقل «اسأل هذا المقطع» في غرفة القراءة، و«اسأل مكتبتك» في البحث (Ctrl+K).';
+
+  @override
+  String get askSwitchHintPhone =>
+      'يظهر لسان «اسأل» بجانب نص المقطع وملخصه، و«اسأل مكتبتك عن هذا» تحت بحث المكتبة.';
 
   @override
   String get askTab => 'اسأل';

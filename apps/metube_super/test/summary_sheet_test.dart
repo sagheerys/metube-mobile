@@ -387,6 +387,23 @@ void main() {
     expect(find.text('My own words.'), findsOneWidget);
   });
 
+  testWidgets('**the guard**: deleting a summary says it goes from the synced '
+      'devices too, and never speaks of a computer on the phone', (
+    tester,
+  ) async {
+    final c = container(_Replies([]));
+    await withProvider();
+    await tester.runAsync(() => store.write(_card()));
+    await tester.pumpWidget(host(c, sheet((_) {})));
+    await settle(tester);
+    final l = l10n(tester);
+    await tap(tester, find.text(l.delete).last);
+    expect(find.text(l.aiSummaryDeleteTitle), findsOneWidget);
+    expect(find.textContaining('synced'), findsOneWidget);
+    expect(find.textContaining('computer'), findsNothing);
+    await tap(tester, find.text(l.cancel));
+  });
+
   testWidgets("a failure says why in the user's words, with a retry", (
     tester,
   ) async {

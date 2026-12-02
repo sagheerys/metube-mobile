@@ -1127,7 +1127,7 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get aiSummaryDeleteMessage =>
-      'It goes from this computer. The clip and its text stay.';
+      'It goes here and from your synced devices. The clip and its text stay.';
 
   @override
   String get aiSummaryDeleteTitle => 'Delete this summary?';
@@ -1722,6 +1722,10 @@ class MTLocalizationsEn extends MTLocalizations {
       'The search runs on this computer; only matching excerpts reach the provider.';
 
   @override
+  String get askNoteLocalPhone =>
+      'The search runs on this phone; only matching excerpts reach the provider.';
+
+  @override
   String get askNotePrivate =>
       'Nothing from clips in your private folders and tags is sent to a provider on the internet.';
 
@@ -1815,6 +1819,10 @@ class MTLocalizationsEn extends MTLocalizations {
   @override
   String get askSwitchHint =>
       'An “Ask this clip” field appears in the reading room, and “Ask your library” in search (Ctrl+K).';
+
+  @override
+  String get askSwitchHintPhone =>
+      'An “Ask” tab appears beside a clip’s transcript and summary, and “Ask your library about this” under the library search.';
 
   @override
   String get askTab => 'Ask';
