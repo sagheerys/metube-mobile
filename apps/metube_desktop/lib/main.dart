@@ -9,7 +9,6 @@ import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/mt_media.dart';
 import 'package:mt_ui/mt_ui.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'data/addresses_data.dart';
@@ -105,15 +104,15 @@ Future<void> main(List<String> args) async {
   forgetStaleMediaKitNote();
   MediaKit.ensureInitialized();
 
-  final prefs = await SharedPreferences.getInstance();
-  final store = SharedPrefsKeyValueStore(prefs);
-  final mutex = PrefsMutex();
   final local = await getApplicationCacheDirectory();
   final roaming = await getApplicationSupportDirectory();
   final logger = MTLogger(
     filePath: '${local.path}/logs/${EmberIdentity.logFile}',
   );
   logEveryError(logger);
+  final prefs = await guardedPreferences(roaming, logger);
+  final store = SharedPrefsKeyValueStore(prefs);
+  final mutex = PrefsMutex();
   final runNote = RunNote(folder: '${local.path}/logs', logger: logger);
   await runNote.begin();
 

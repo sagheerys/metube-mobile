@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import 'package:mt_core/mt_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'prefs_guard.dart';
 
 /// A [KeyValueStore] over SharedPreferences, which on Windows is one JSON
 /// file in `%APPDATA%\MeTube Ember\`. The same adapter as the phone apps',
@@ -35,4 +39,15 @@ class SharedPrefsKeyValueStore implements KeyValueStore {
 
   @override
   Future<Set<String>> keys() async => _prefs.getKeys();
+}
+
+/// SharedPreferences, opened only after [PrefsGuard] has looked at its file
+/// in [roaming]: the plugin throws on a file cut short, and that throw came
+/// at every start, so Ember never opened until the file was deleted by hand.
+Future<SharedPreferences> guardedPreferences(
+  Directory roaming,
+  MTLogger logger,
+) async {
+  await PrefsGuard(folder: roaming.path, logger: logger).guard();
+  return SharedPreferences.getInstance();
 }
