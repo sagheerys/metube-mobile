@@ -31,6 +31,7 @@ export 'src/video/video_control_bars.dart';
 export 'src/video/video_side_panel.dart';
 export 'src/stores/audio_state_store.dart';
 export 'src/stores/media_quality_index.dart';
+export 'src/stores/media_remover.dart';
 export 'src/stores/media_shape_index.dart';
 export 'src/stores/playback_position_store.dart';
 export 'src/stores/playback_prefs.dart';

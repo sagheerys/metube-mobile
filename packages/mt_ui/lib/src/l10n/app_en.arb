@@ -2408,6 +2408,8 @@
   "mediaAccessMessage": "Your downloads are kept in the phone's Download folder, and Android needs your permission before the app can list them.",
   "mediaAccessOpenSettings": "Open settings",
   "mediaAccessTitle": "Allow access to your media",
+  "mediaDeleteRefused": "{count, plural, =1{Not deleted: Android asks your permission to delete this file, in its own window, and it was not given.} other{{count} not deleted: Android asks your permission to delete these files, in its own window, and it was not given.}}",
+  "@mediaDeleteRefused": {"placeholders": {"count": {"type": "int"}}},
   "metubeCredit": "The self-hosted server this app is a client for",
   "modeAutoNext": "Auto",
   "modeRepeatAll": "Repeat all",

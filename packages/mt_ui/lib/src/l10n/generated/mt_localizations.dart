@@ -9802,6 +9802,12 @@ abstract class MTLocalizations {
   /// **'Allow access to your media'**
   String get mediaAccessTitle;
 
+  /// No description provided for @mediaDeleteRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Not deleted: Android asks your permission to delete this file, in its own window, and it was not given.} other{{count} not deleted: Android asks your permission to delete these files, in its own window, and it was not given.}}'**
+  String mediaDeleteRefused(int count);
+
   /// No description provided for @metubeCredit.
   ///
   /// In en, this message translates to:

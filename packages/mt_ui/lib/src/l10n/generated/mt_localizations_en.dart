@@ -6314,6 +6314,18 @@ class MTLocalizationsEn extends MTLocalizations {
   String get mediaAccessTitle => 'Allow access to your media';
 
   @override
+  String mediaDeleteRefused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count not deleted: Android asks your permission to delete these files, in its own window, and it was not given.',
+      one: 'Not deleted: Android asks your permission to delete this file, in its own window, and it was not given.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get metubeCredit => 'The self-hosted server this app is a client for';
 
   @override

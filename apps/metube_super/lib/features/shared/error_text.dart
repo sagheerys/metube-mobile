@@ -1,4 +1,5 @@
 import 'package:mt_core/mt_core.dart';
+import 'package:mt_media/mt_media.dart' show MediaDeleteRefusedException;
 import 'package:mt_ui/mt_ui.dart';
 
 import '../library/device_pulls.dart' show NotEnoughSpaceException;
@@ -44,5 +45,6 @@ String errorText(MTLocalizations l10n, Object error) => switch (error) {
     mtFormatSize(needed),
     mtFormatSize(free),
   ),
+  MediaDeleteRefusedException(:final left) => l10n.mediaDeleteRefused(left),
   _ => l10n.errorGeneric(error.toString()),
 };

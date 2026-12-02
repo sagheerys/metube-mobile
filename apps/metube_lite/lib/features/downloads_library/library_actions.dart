@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_core/mt_core.dart';
+import 'package:mt_media/mt_media.dart'
+    show MTMediaRemover, MediaDeleteRefusedException;
 import 'package:mt_ui/mt_ui.dart' show mtShareWithNotice;
 import 'package:share_plus/share_plus.dart';
 
@@ -13,6 +15,9 @@ import 'library_providers.dart';
 import 'local_item.dart';
 
 final libraryActionsProvider = Provider((ref) => LibraryActions(ref));
+
+/// Deletes the phone's files, asking Android when it refuses.
+final mediaRemoverProvider = Provider((ref) => const MTMediaRemover());
 
 /// Actions on a local library item (rule 5, simplified for Lite): there are
 /// no server actions, since the file on the phone is everything and the
@@ -34,14 +39,24 @@ class LibraryActions {
 
   /// Deletes the files for good, cleans the indexes, and rescans the
   /// gallery so no trace of the deleted file is left in MediaStore.
+  ///
+  /// A file Android no longer counts as the app's (after the app's data
+  /// was cleared or it was installed again) is asked for in Android's own
+  /// dialog. One the user keeps stays with all it has, and the rest are
+  /// deleted all the same; then [MediaDeleteRefusedException] says how
+  /// many stayed.
   Future<int> deleteFiles(List<LocalItem> items) async {
-    var deleted = 0;
-    for (final item in items) {
-      final file = File(item.path);
-      if (await file.exists()) {
-        await file.delete();
-        deleted++;
-      }
+    final present = <String>{
+      for (final item in items)
+        if (await File(item.path).exists()) item.path,
+    };
+    final left = await _ref.read(mediaRemoverProvider).deleteAll(present);
+    final gone = [
+      for (final item in items)
+        if (!left.contains(item.path)) item,
+    ];
+    final deleted = present.length - left.length;
+    for (final item in gone) {
       final url = item.canonicalUrl;
       if (url != null) await _ref.read(offlineIndexProvider).removeKey(url);
       await _ref.read(titleIndexProvider).removeKey(item.key);
@@ -58,21 +73,24 @@ class LibraryActions {
     // entry, in one pass, because the check "is another key using it?"
     // needs the whole picture.
     await _ref.read(artworkIndexProvider).removeKeysAndFiles([
-      for (final item in items) item.key,
+      for (final item in gone) item.key,
     ]);
     await _ref.read(keptCoverIndexProvider).removeKeysAndFiles([
-      for (final item in items) item.key,
+      for (final item in gone) item.key,
     ]);
     // **And the saved playlists** (field report 2026-09-04): every index
     // was
     // pruned except the playlists, so a dead entry stayed and played
     // something else when tapped.
     await _ref.read(playlistsStoreProvider).removeFromAll([
-      for (final item in items) ...[item.key, item.path, ?item.canonicalUrl],
+      for (final item in gone) ...[item.key, item.path, ?item.canonicalUrl],
     ]);
     _ref.read(playlistsRevisionProvider.notifier).state++;
     _ref.invalidate(localMediaProvider);
     await _ref.read(autoBackupProvider).requestBackup();
+    if (left.isNotEmpty) {
+      throw MediaDeleteRefusedException(left: left.length, deleted: deleted);
+    }
     return deleted;
   }
 

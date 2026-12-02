@@ -31,6 +31,7 @@ class MainActivity : AudioServiceActivity() {
         UpdateInstaller.register(this, engine)
         syncTree.register(engine.dartExecutor.binaryMessenger)
         ShareInbox.register(engine.dartExecutor.binaryMessenger)
+        MediaDelete.register(this, engine.dartExecutor.binaryMessenger)
         AudioCut.register(engine.dartExecutor.binaryMessenger)
         ScreenRead.register(applicationContext, engine.dartExecutor.binaryMessenger)
         PhoneSpeech.register(engine.dartExecutor.binaryMessenger)
@@ -121,7 +122,9 @@ class MainActivity : AudioServiceActivity() {
 
     @Deprecated("The activity-result API needs AndroidX's ComponentActivity.")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (!syncTree.onResult(requestCode, resultCode, data)) {
+        if (!syncTree.onResult(requestCode, resultCode, data) &&
+            !MediaDelete.onResult(requestCode, resultCode)
+        ) {
             super.onActivityResult(requestCode, resultCode, data)
         }
     }

@@ -76,18 +76,21 @@ class _ItemActionsSheet extends ConsumerWidget {
       Future<void> Function() action, {
       String? successText,
     }) async {
+      // Taken now, and said through the screen under this sheet: the sheet
+      // and its `ref` are gone once it closes, and the work may outlast it
+      // (a delete waiting for Android's dialog).
+      final logger = ref.read(loggerProvider);
       Navigator.pop(context);
-      final messenger = ScaffoldMessenger.maybeOf(context);
       try {
         await action();
-        if (successText != null && messenger != null && context.mounted) {
-          showMTSnack(context, successText, type: MTSnackType.success);
+        if (successText != null && host.mounted) {
+          showMTSnack(host, successText, type: MTSnackType.success);
         }
       } on CancelledException {
         // Stopped on purpose; nothing went wrong.
       } catch (e) {
-        if (context.mounted) {
-          showErrorSnack(context, ref, e, tag: 'library');
+        if (host.mounted) {
+          showLoggedErrorSnack(host, logger, e, tag: 'library');
         }
       }
     }

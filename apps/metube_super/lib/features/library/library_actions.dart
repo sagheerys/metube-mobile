@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
+import 'package:mt_media/mt_media.dart'
+    show MTMediaRemover, MediaDeleteRefusedException;
 import 'package:mt_transcripts/mt_transcripts.dart';
 
 import '../../di.dart';
@@ -39,6 +41,9 @@ final offlinePullProgressProvider = Provider<Map<String, double>>((ref) {
       pull.url: pull.progress ?? 0,
   };
 });
+
+/// Deletes the phone's copies, asking Android when it refuses.
+final mediaRemoverProvider = Provider((ref) => const MTMediaRemover());
 
 final libraryActionsProvider = Provider((ref) => LibraryActions(ref));
 
@@ -253,11 +258,16 @@ class LibraryActions {
   }
 
   /// Removes only the local copy; the item stays on the server.
+  ///
+  /// A copy Android no longer counts as the app's (after the app's data
+  /// was cleared or it was installed again) is asked for in Android's own
+  /// dialog; kept there, it stays listed as on the phone, and
+  /// [MediaDeleteRefusedException] says so.
   Future<void> removeLocalCopy(LibraryItem item) async {
     final path = item.localPath;
     if (path != null) {
-      final file = File(path);
-      if (await file.exists()) await file.delete();
+      final left = await _ref.read(mediaRemoverProvider).deleteAll([path]);
+      if (left.isNotEmpty) throw const MediaDeleteRefusedException(left: 1);
     }
     await _ref.read(offlineIndexProvider).removeKey(item.canonicalUrl);
     _refreshLibrary();

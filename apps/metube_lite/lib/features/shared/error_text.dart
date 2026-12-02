@@ -1,4 +1,5 @@
 import 'package:mt_core/mt_core.dart';
+import 'package:mt_media/mt_media.dart' show MediaDeleteRefusedException;
 import 'package:mt_ui/mt_ui.dart';
 
 /// Turns the core's classified exceptions into translated text (TRD §3.3).
@@ -25,5 +26,6 @@ String errorText(MTLocalizations l10n, Object error) => switch (error) {
     detail == null ? '؟' : mtName(serverReason(detail)),
   ),
   CancelledException() => l10n.cancel,
+  MediaDeleteRefusedException(:final left) => l10n.mediaDeleteRefused(left),
   _ => l10n.errorGeneric(error.toString()),
 };

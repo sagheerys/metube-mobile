@@ -6,9 +6,14 @@ import 'package:mt_ui/mt_ui.dart';
 
 import '../grip.dart';
 import '../now_playing_bars.dart';
+import '../zoom_reorder.dart';
 
 /// What comes next, in play order, with the clip playing marked: drag a
 /// line by its grip to reorder, click it to play it now.
+/// One for the list: the dragged line stays under the pointer at every
+/// interface size.
+final _reorder = ZoomReorder();
+
 class QueueView extends StatelessWidget {
   const QueueView({super.key, required this.state, required this.player});
 
@@ -29,17 +34,20 @@ class QueueView extends StatelessWidget {
             // drawn instead, and only it starts a drag, so a click still
             // plays.
             buildDefaultDragHandles: false,
+            proxyDecorator: _reorder.decorate,
             itemCount: ordered.length,
             onReorderItem: (from, to) =>
                 unawaited(player.moveQueueItem(from, to)),
-            itemBuilder: (context, i) => _QueueLine(
-              key: ValueKey(Object.hash(ordered[i].canonicalUrl, i)),
-              index: i,
-              item: ordered[i],
-              current: i == at,
-              playing: state.playing,
-              onTap: () => unawaited(
-                player.skipToQueueItem(state.items.indexOf(ordered[i])),
+            itemBuilder: (context, i) => _reorder.line(
+              _QueueLine(
+                key: ValueKey(Object.hash(ordered[i].canonicalUrl, i)),
+                index: i,
+                item: ordered[i],
+                current: i == at,
+                playing: state.playing,
+                onTap: () => unawaited(
+                  player.skipToQueueItem(state.items.indexOf(ordered[i])),
+                ),
               ),
             ),
           ),

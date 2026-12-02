@@ -13,6 +13,8 @@ import 'package:metube_super/features/transcripts/transcripts_state.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
+import 'package:mt_media/mt_media.dart'
+    show MTMediaRemover, MediaDeleteRefusedException;
 import 'package:mt_transcripts/mt_transcripts.dart';
 
 /// **Found by reading the code 2026-09-19**, while auditing what deleting
@@ -36,6 +38,8 @@ class _Hearing extends HearJobs {
 }
 
 void main() {
+  // The copy Android refuses is asked for over a platform channel.
+  TestWidgetsFlutterBinding.ensureInitialized();
   const onServer = 'https://www.youtube.com/watch?v=aaaaaaaaaaa';
   const alsoLocal = 'https://www.youtube.com/watch?v=bbbbbbbbbbb';
 
@@ -48,9 +52,11 @@ void main() {
     ArtifactStore? results,
     HearJobs? hearing,
     ScreenTextStore? screen,
+    MTMediaRemover? remover,
   }) {
     final c = ProviderContainer(
       overrides: [
+        if (remover != null) mediaRemoverProvider.overrideWithValue(remover),
         if (screen != null) screenStoreProvider.overrideWithValue(screen),
         if (hearing != null) hearJobsProvider.overrideWith(() => hearing),
         aiArtifactStoreProvider.overrideWithValue(results),
@@ -282,6 +288,33 @@ void main() {
         expect(view.urlsWith('w:cooking'), [alsoLocal]);
         expect(await screen.read(onServer), isNull);
         expect(await screen.read(alsoLocal), isNotNull);
+      },
+    );
+
+    test(
+      '**the guard**: a copy Android no longer counts as the app own, '
+      'kept in its dialog, stays listed as on the phone and says so',
+      () async {
+        final path = saveFile('earlier_install.mp4');
+        final c = container(
+          remover: MTMediaRemover(
+            deleteFile: (_) async =>
+                throw const FileSystemException('No such file or directory'),
+          ),
+        );
+        await c.read(offlineIndexProvider).put(alsoLocal, path);
+        final item = LibraryItem(
+          canonicalUrl: alsoLocal,
+          title: 'Kept',
+          localPath: path,
+          onServer: true,
+        );
+        await expectLater(
+          c.read(libraryActionsProvider).removeLocalCopy(item),
+          throwsA(isA<MediaDeleteRefusedException>()),
+        );
+        expect(File(path).existsSync(), isTrue);
+        expect((await c.read(offlineIndexProvider).readAll())[alsoLocal], path);
       },
     );
   });

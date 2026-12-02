@@ -25,8 +25,18 @@ void showErrorSnack(
   WidgetRef ref,
   Object error, {
   String tag = 'ui',
+}) => showLoggedErrorSnack(context, ref.read(loggerProvider), error, tag: tag);
+
+/// [showErrorSnack] with the logger taken beforehand: for a sheet that
+/// closes before its work ends, whose own `ref` is gone by then (a delete
+/// that waits for Android's dialog).
+void showLoggedErrorSnack(
+  BuildContext context,
+  MTLogger logger,
+  Object error, {
+  String tag = 'ui',
 }) {
-  unawaited(logError(ref.read(loggerProvider), error, tag: tag));
+  unawaited(logError(logger, error, tag: tag));
   showMTSnack(
     context,
     errorText(context.mtl, error),

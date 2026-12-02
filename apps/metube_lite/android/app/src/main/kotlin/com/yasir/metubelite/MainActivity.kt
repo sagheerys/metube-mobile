@@ -24,6 +24,7 @@ class MainActivity : AudioServiceActivity() {
         PhysicalOrientation.register(this, flutterEngine.dartExecutor.binaryMessenger)
         UpdateInstaller.register(this, flutterEngine)
         ShareInbox.register(flutterEngine.dartExecutor.binaryMessenger)
+        MediaDelete.register(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "metube_lite/media",
@@ -118,6 +119,14 @@ class MainActivity : AudioServiceActivity() {
     /** The media probe executor: one thread serving every batch in order. */
     private val probeExecutor: java.util.concurrent.ExecutorService =
         java.util.concurrent.Executors.newSingleThreadExecutor()
+
+    // The answer of Android's own delete dialog (see MediaDelete).
+    @Deprecated("The activity-result API needs AndroidX's ComponentActivity.")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (!MediaDelete.onResult(requestCode, resultCode)) {
+            super.onActivityResult(requestCode, resultCode, data)
+        }
+    }
 
     override fun onDestroy() {
         probeExecutor.shutdown()

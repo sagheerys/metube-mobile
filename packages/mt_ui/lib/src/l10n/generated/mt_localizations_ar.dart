@@ -6514,6 +6514,23 @@ class MTLocalizationsAr extends MTLocalizations {
   String get mediaAccessTitle => 'اسمح بالوصول إلى الوسائط';
 
   @override
+  String mediaDeleteRefused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'لم يُحذف $count ملف: يطلب أندرويد إذنك لحذفها في نافذته، ولم يُعطَ.',
+      many:
+          'لم يُحذف $count ملفاً: يطلب أندرويد إذنك لحذفها في نافذته، ولم يُعطَ.',
+      few:
+          'لم تُحذف $count ملفات: يطلب أندرويد إذنك لحذفها في نافذته، ولم يُعطَ.',
+      two: 'لم يُحذف ملفان: يطلب أندرويد إذنك لحذفهما في نافذته، ولم يُعطَ.',
+      one: 'لم يُحذف: يطلب أندرويد إذنك لحذف هذا الملف في نافذته، ولم يُعطَ.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get metubeCredit => 'السيرفر ذاتي الاستضافة الذي يتصل به التطبيق';
 
   @override

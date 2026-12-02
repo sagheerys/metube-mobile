@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ui/mt_ui.dart';
 
+import '../../../di.dart';
 import '../../playlists/add_to_playlist_sheet.dart';
 import '../../shared/error_report.dart';
 import '../../shared/external_player.dart';
@@ -51,6 +52,9 @@ class _ItemActionsSheet extends ConsumerWidget {
       Future<void> Function() action, {
       String? successText,
     }) async {
+      // Taken now: this sheet, and its `ref`, are gone once it closes, and
+      // the work may outlast it (a delete waiting for Android's dialog).
+      final logger = ref.read(loggerProvider);
       Navigator.pop(context);
       try {
         await action();
@@ -59,7 +63,7 @@ class _ItemActionsSheet extends ConsumerWidget {
         }
       } catch (e) {
         if (host.mounted) {
-          showErrorSnack(host, ref, e, tag: 'library');
+          showLoggedErrorSnack(host, logger, e, tag: 'library');
         }
       }
     }

@@ -1,10 +1,14 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_lite/di.dart';
+import 'package:metube_lite/features/downloads_library/library_actions.dart';
 import 'package:metube_lite/features/downloads_library/local_item.dart';
 import 'package:metube_lite/features/downloads_library/widgets/item_actions_sheet.dart';
 import 'package:mt_core/mt_core.dart';
+import 'package:mt_media/mt_media.dart' show MediaDeleteRefusedException;
 import 'package:mt_ui/mt_ui.dart';
 
 import 'device_matrix.dart';
@@ -21,6 +25,46 @@ void main() {
     modified: DateTime.utc(2026, 9, 30),
     canonicalUrl: 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
   );
+
+  testWidgets('**the guard**: a delete that outlasts the menu, kept in '
+      "Android's dialog, still says why, though the menu is gone", (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          keyValueStoreProvider.overrideWithValue(MemoryKeyValueStore()),
+          prefsMutexProvider.overrideWithValue(PrefsMutex()),
+          loggerProvider.overrideWithValue(
+            MTLogger(filePath: '${Directory.systemTemp.path}/mtf_lite.log'),
+          ),
+          libraryActionsProvider.overrideWith(_SlowRefusal.new),
+        ],
+        child: MaterialApp(
+          theme: mtTheme(MTVariant.lite, Brightness.light),
+          localizationsDelegates: MTLocalizations.localizationsDelegates,
+          supportedLocales: MTLocalizations.supportedLocales,
+          home: Scaffold(
+            body: _OpensMenu(
+              open: (context, ref) => showItemActionsSheet(context, ref, item),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final l = MTLocalizations.of(tester.element(find.byType(_OpensMenu)));
+    await tester.tap(find.text(l.deleteVideo));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.delete).last);
+    // The menu has gone before Android's dialog is answered.
+    await tester.pumpAndSettle();
+    expect(find.text(l.deleteVideo), findsNothing);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text(l.mediaDeleteRefused(1)), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   for (final locale in const [Locale('en'), Locale('ar')]) {
     testWidgets(
@@ -50,6 +94,17 @@ void main() {
         );
       },
     );
+  }
+}
+
+/// A delete that waits, as for Android's own dialog, and is refused there.
+class _SlowRefusal extends LibraryActions {
+  _SlowRefusal(super.ref);
+
+  @override
+  Future<int> deleteFiles(List<LocalItem> items) async {
+    await Future<void>.delayed(const Duration(seconds: 2));
+    throw const MediaDeleteRefusedException(left: 1);
   }
 }
 

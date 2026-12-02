@@ -19,9 +19,14 @@ import '../../data/library_data.dart';
 import '../ai/batch/batch_button.dart';
 import '../ai/batch/batch_line.dart';
 import '../course/course_button.dart';
+import '../../shell/zoom_reorder.dart';
 
 /// One saved list: its actions, then its clips in its order, which a drag
 /// by the grip changes. A click plays the list from that clip.
+/// One for the list: the dragged line stays under the pointer at every
+/// interface size.
+final _reorder = ZoomReorder();
+
 class PlaylistPage extends ConsumerWidget {
   const PlaylistPage({super.key, required this.id});
 
@@ -108,6 +113,7 @@ class _Lines extends ConsumerWidget {
       // The grip is drawn, not Material's icon, and only it starts a drag,
       // so a click on the line still plays.
       buildDefaultDragHandles: false,
+      proxyDecorator: _reorder.decorate,
       padding: EdgeInsets.fromLTRB(side, MTSpace.sm, side, MTSpace.xl),
       header: _Header(view: view),
       itemCount: items.length,
@@ -116,29 +122,31 @@ class _Lines extends ConsumerWidget {
       itemBuilder: (context, i) {
         final item = items[i];
         final missing = view.isMissing(item);
-        return PlaylistLine(
-          key: ValueKey(item.canonicalUrl),
-          index: i,
-          item: item,
-          missing: missing,
-          current: !missing && item.canonicalUrl == current,
-          playing: state.playing,
-          onTap: () {
-            if (missing) {
-              showMTNotice(
-                context,
-                message: l.itemUnavailable,
-                kind: MTNoticeKind.failed,
+        return _reorder.line(
+          PlaylistLine(
+            key: ValueKey(item.canonicalUrl),
+            index: i,
+            item: item,
+            missing: missing,
+            current: !missing && item.canonicalUrl == current,
+            playing: state.playing,
+            onTap: () {
+              if (missing) {
+                showMTNotice(
+                  context,
+                  message: l.itemUnavailable,
+                  kind: MTNoticeKind.failed,
+                );
+                return;
+              }
+              // The place among what can play, not among the lines shown.
+              final start = view.playable.indexWhere(
+                (p) => p.canonicalUrl == item.canonicalUrl,
               );
-              return;
-            }
-            // The place among what can play, not among the lines shown.
-            final start = view.playable.indexWhere(
-              (p) => p.canonicalUrl == item.canonicalUrl,
-            );
-            unawaited(actions.play(router, view, start: start));
-          },
-          onRemove: () => _remove(context, ref, item, i),
+              unawaited(actions.play(router, view, start: start));
+            },
+            onRemove: () => _remove(context, ref, item, i),
+          ),
         );
       },
     );
