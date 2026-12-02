@@ -4,6 +4,7 @@ import '../theme/mt_theme.dart';
 import '../tokens/tokens.dart';
 import 'mt_desktop_app.dart';
 import 'mt_bottom_bar.dart';
+import 'mt_polish.dart';
 
 import '../icons/mt_icon.dart';
 import '../icons/mt_icon_data.dart';
@@ -122,7 +123,11 @@ class MTNavItem {
     required this.label,
   });
 
+  /// The outline, for a place not chosen.
   final MTIconData icon;
+
+  /// The same glyph filled, while the place is chosen: the place you are in
+  /// reads at a glance, not by the pill alone.
   final MTIconData selectedIcon;
   final String label;
 }
@@ -256,7 +261,12 @@ class MTAdaptiveScaffold extends StatelessWidget {
       for (final item in items)
         NavigationRailDestination(
           icon: MTIcon(item.icon),
-          selectedIcon: MTIcon(item.selectedIcon),
+          // Built afresh each time it is chosen, so it pulses as it comes.
+          selectedIcon: MTChosenPulse(
+            active: true,
+            onMount: true,
+            child: MTIcon(item.selectedIcon),
+          ),
           label: Text(item.label),
           padding: const EdgeInsets.symmetric(vertical: MTSpace.xs),
         ),

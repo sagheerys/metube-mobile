@@ -172,6 +172,7 @@ def to_svg(body):
     body = re.sub(r"<(path|circle)[^>]*>", lambda m: _absolute_dashes(m.group(0)), body)
     body = body.replace('class="e"', 'fill="{ember}" stroke="none"')
     body = body.replace('class="f"', 'fill="{ink}" stroke="none"')
+    body = body.replace('class="fs"', 'fill="{ink}"')
     body = body.replace('class="es"', 'stroke="{ember}"')
     attrs = w.STROKE.replace("currentColor", "{ink}")
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" {attrs}>{body}</svg>'

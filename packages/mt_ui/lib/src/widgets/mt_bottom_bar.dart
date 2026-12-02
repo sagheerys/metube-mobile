@@ -131,10 +131,14 @@ class _Destination extends StatelessWidget {
                 SizedBox(
                   height: MTBottomBar.pill.height,
                   child: Center(
-                    child: MTIconSwap(
-                      icon: selected ? item.selectedIcon : item.icon,
-                      color: icon?.color,
-                      size: icon?.size,
+                    // The outline fills as it is chosen, with a pulse.
+                    child: MTChosenPulse(
+                      active: selected,
+                      child: MTIconSwap(
+                        icon: selected ? item.selectedIcon : item.icon,
+                        color: icon?.color,
+                        size: icon?.size,
+                      ),
                     ),
                   ),
                 ),

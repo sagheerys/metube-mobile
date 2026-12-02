@@ -81,6 +81,34 @@ abstract final class MTIcons {
     'list',
     r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle fill="{ink}" stroke="none" cx="5" cy="7" r="1.05"/><circle fill="{ink}" stroke="none" cx="5" cy="12" r="1.05"/><circle fill="{ink}" stroke="none" cx="5" cy="17" r="1.05"/><path d="M8.6 7h11"/><path d="M8.6 12h11"/><path d="M8.6 17h11"/></svg>''',
   );
+  static const downloadOutline = MTIconData(
+    'download_outline',
+    r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10.5"/><path d="M7.5 10l4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></svg>''',
+  );
+  static const libraryFill = MTIconData(
+    'library_fill',
+    r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="{ink}" stroke="none" fill-rule="evenodd" d="M6.5 4h11a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM7.6 8a1 1 0 1 1-2 0a1 1 0 1 1 2 0zM7.6 12a1 1 0 1 1-2 0a1 1 0 1 1 2 0zM7.6 16a1 1 0 1 1-2 0a1 1 0 1 1 2 0zM18.4 8a1 1 0 1 1-2 0a1 1 0 1 1 2 0zM18.4 12a1 1 0 1 1-2 0a1 1 0 1 1 2 0zM18.4 16a1 1 0 1 1-2 0a1 1 0 1 1 2 0zM10.2 9v6l5-3z"/></svg>''',
+  );
+  static const queueFill = MTIconData(
+    'queue_fill',
+    r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="2.2"><path d="M17 17V4h4"/><path d="M13 5H3"/><path d="M3 9h10"/><path d="M9 13H3"/></g><circle fill="{ink}" stroke="none" cx="14" cy="17" r="3.6"/></svg>''',
+  );
+  static const settingsFill = MTIconData(
+    'settings_fill',
+    r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="{ink}" stroke="none" fill-rule="evenodd" d="M10.01 6.23L10.40 3.75A8.4 8.4 0 0 1 13.60 3.75L13.99 6.23A6.1 6.1 0 0 1 16.00 7.40L16.00 7.40L18.34 6.49A8.4 8.4 0 0 1 19.94 9.27L17.99 10.84A6.1 6.1 0 0 1 17.99 13.16L17.99 13.16L19.94 14.73A8.4 8.4 0 0 1 18.34 17.51L16.00 16.60A6.1 6.1 0 0 1 13.99 17.77L13.99 17.77L13.60 20.25A8.4 8.4 0 0 1 10.40 20.25L10.01 17.77A6.1 6.1 0 0 1 8.00 16.60L8.00 16.60L5.66 17.51A8.4 8.4 0 0 1 4.06 14.73L6.01 13.16A6.1 6.1 0 0 1 6.01 10.84L6.01 10.84L4.06 9.27A8.4 8.4 0 0 1 5.66 6.49L8.00 7.40A6.1 6.1 0 0 1 10.01 6.23z M14.6 12a2.6 2.6 0 1 1-5.2 0a2.6 2.6 0 1 1 5.2 0z"/></svg>''',
+  );
+  static const subscriptionsFill = MTIconData(
+    'subscriptions_fill',
+    r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="2.6"><path d="M5 4.8a14.2 14.2 0 0 1 14.2 14.2"/><path d="M5 10.4a8.6 8.6 0 0 1 8.6 8.6"/></g><circle fill="{ember}" stroke="none" cx="6.2" cy="17.8" r="2.1"/></svg>''',
+  );
+  static const offlineFill = MTIconData(
+    'offline_fill',
+    r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="{ink}" stroke="none" fill-rule="evenodd" d="M9.4 2.6h5.2a3.4 3.4 0 0 1 3.4 3.4v12a3.4 3.4 0 0 1-3.4 3.4h-5.2a3.4 3.4 0 0 1-3.4-3.4v-12a3.4 3.4 0 0 1 3.4-3.4zM11.2 7.6a.8 .8 0 0 1 1.6 0v4.268l1.034-1.034a.8 .8 0 0 1 1.132 1.132l-2.4 2.4a.8 .8 0 0 1-1.132 0l-2.4-2.4a.8 .8 0 0 1 1.132-1.132l1.034 1.034zM11 16.6h2a.8 .8 0 0 1 0 1.6h-2a.8 .8 0 0 1 0-1.6z"/></svg>''',
+  );
+  static const folderFill = MTIconData(
+    'folder_fill',
+    r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="{ink}" d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>''',
+  );
   static const play = MTIconData(
     'play',
     r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.6v12.8l10.2-6.4z"/></svg>''',
@@ -360,6 +388,14 @@ abstract final class MTIcons {
     'mail',
     r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="5.6" width="16.8" height="12.8" rx="2.4"/><path d="M4.4 7.2l7.6 5.6 7.6-5.6"/></svg>''',
   );
+  static const person = MTIconData(
+    'person',
+    r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.4" r="3.6"/><path d="M5.2 19.8a6.8 6.8 0 0 1 13.6 0"/></svg>''',
+  );
+  static const at = MTIconData(
+    'at',
+    r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.3"/><path d="M15.3 9v4.4a2.3 2.3 0 0 0 4.6 0V12a7.9 7.9 0 1 0-3.2 6.4"/></svg>''',
+  );
   static const bug = MTIconData(
     'bug',
     r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7.4" y="7.8" width="9.2" height="11.6" rx="4.6"/><path d="M12 11.4v8"/><path d="M9.4 5.2l1.2 2.2"/><path d="M14.6 5.2l-1.2 2.2"/><path d="M7.4 12.6h-3"/><path d="M16.6 12.6h3"/><path d="M7.6 16.6L5 18.2"/><path d="M16.4 16.6l2.6 1.6"/></svg>''',
@@ -449,6 +485,13 @@ abstract final class MTIcons {
     sidebarClose,
     sidebarOpen,
     list,
+    downloadOutline,
+    libraryFill,
+    queueFill,
+    settingsFill,
+    subscriptionsFill,
+    offlineFill,
+    folderFill,
     play,
     playFill,
     pause,
@@ -517,6 +560,8 @@ abstract final class MTIcons {
     clock,
     code,
     mail,
+    person,
+    at,
     bug,
     phone,
     phoneOff,

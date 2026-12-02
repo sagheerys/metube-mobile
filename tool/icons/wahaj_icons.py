@@ -3,12 +3,14 @@
 24-unit grid, 1.6 stroke, round caps and joins. Three motifs from the
 identity: the gap (the launcher icon cuts its symbol out of the plate), the
 ember dot (the accent, at most once per icon), and the transcript's time
-dots. Class "e" = accent fill, "es" = accent stroke, "f" = ink fill.
+dots. Class "e" = accent fill, "es" = accent stroke, "f" = ink fill,
+"fs" = ink fill under the ink stroke (a filled shape the size of its outline).
 
 Three shapes are borrowed: pause and download from Material Rounded
 (Apache 2.0), and queue from Tabler's playlist (MIT, redrawn at our stroke).
 """
 import math
+import re
 
 STROKE = 'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"'
 
@@ -37,6 +39,13 @@ def _gear(teeth, r_out, r_in, half_out, half_in, dot):
         nx, ny = xy(*pts[(i + 1) % teeth][0])
         d.append(f"A{r_in} {r_in} 0 0 1 {nx:.2f} {ny:.2f}")
     return f'<path d="{"".join(d)}z"/><circle class="e" cx="12" cy="12" r="{dot}"/>'
+
+
+def _gear_solid(teeth, r_out, r_in, half_out, half_in, hole):
+    """The same gear filled, its centre cut out: the chosen settings place."""
+    d = re.search(r'd="([^"]+)"', _gear(teeth, r_out, r_in, half_out, half_in, 0)).group(1)
+    return (f'<path class="f" fill-rule="evenodd" d="{d} '
+            f'M{12 + hole} 12a{hole} {hole} 0 1 1-{2 * hole} 0a{hole} {hole} 0 1 1 {2 * hole} 0z"/>')
 
 
 def _knob():
@@ -88,6 +97,29 @@ ICONS = {
                     '<path d="M13 9.4l2.6 2.6-2.6 2.6"/>',
     "list": '<circle class="f" cx="5" cy="7" r="1.05"/><circle class="f" cx="5" cy="12" r="1.05"/><circle class="f" cx="5" cy="17" r="1.05"/>'
             '<path d="M8.6 7h11"/><path d="M8.6 12h11"/><path d="M8.6 17h11"/>',
+    # The places' chosen faces: each outline filled, so the place you are in
+    # reads at a glance (the phones' bar and rail, the Windows sidebar). Each
+    # is named after its outline with "_fill", which is how a filled face
+    # knows to turn in right-to-left languages exactly as its outline does.
+    "download_outline": '<path d="M12 4v10.5"/><path d="M7.5 10l4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/>',
+    "library_fill": '<path class="f" fill-rule="evenodd" d="M6.5 4h11a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-11'
+                    'a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z'
+                    'M7.6 8a1 1 0 1 1-2 0a1 1 0 1 1 2 0zM7.6 12a1 1 0 1 1-2 0a1 1 0 1 1 2 0z'
+                    'M7.6 16a1 1 0 1 1-2 0a1 1 0 1 1 2 0zM18.4 8a1 1 0 1 1-2 0a1 1 0 1 1 2 0z'
+                    'M18.4 12a1 1 0 1 1-2 0a1 1 0 1 1 2 0zM18.4 16a1 1 0 1 1-2 0a1 1 0 1 1 2 0z'
+                    'M10.2 9v6l5-3z"/>',
+    "queue_fill": '<g stroke-width="2.2"><path d="M17 17V4h4"/><path d="M13 5H3"/><path d="M3 9h10"/>'
+                  '<path d="M9 13H3"/></g><circle class="f" cx="14" cy="17" r="3.6"/>',
+    "settings_fill": _gear_solid(6, 8.4, 6.1, 11, 19, 2.6),
+    "subscriptions_fill": '<g stroke-width="2.6"><path d="M5 4.8a14.2 14.2 0 0 1 14.2 14.2"/>'
+                          '<path d="M5 10.4a8.6 8.6 0 0 1 8.6 8.6"/></g><circle class="e" cx="6.2" cy="17.8" r="2.1"/>',
+    # The phone filled, its arrow and its slot cut out of it.
+    "offline_fill": '<path class="f" fill-rule="evenodd" d="M9.4 2.6h5.2a3.4 3.4 0 0 1 3.4 3.4v12'
+                    'a3.4 3.4 0 0 1-3.4 3.4h-5.2a3.4 3.4 0 0 1-3.4-3.4v-12a3.4 3.4 0 0 1 3.4-3.4z'
+                    'M11.2 7.6a.8 .8 0 0 1 1.6 0v4.268l1.034-1.034a.8 .8 0 0 1 1.132 1.132'
+                    'l-2.4 2.4a.8 .8 0 0 1-1.132 0l-2.4-2.4a.8 .8 0 0 1 1.132-1.132l1.034 1.034z'
+                    'M11 16.6h2a.8 .8 0 0 1 0 1.6h-2a.8 .8 0 0 1 0-1.6z"/>',
+    "folder_fill": '<path class="fs" d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
     # playback
     "play": '<path d="M8 5.6v12.8l10.2-6.4z"/>',
     "play_fill": '<path class="f" d="M8 5.6v12.8l10.2-6.4z"/>',
@@ -204,6 +236,10 @@ ICONS = {
     "clock": '<circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3 1.8"/>',
     "code": '<path d="M8.6 7.4L4 12l4.6 4.6"/><path d="M15.4 7.4L20 12l-4.6 4.6"/><path d="M13.2 5.8l-2.4 12.4"/>',
     "mail": '<rect x="3.6" y="5.6" width="16.8" height="12.8" rx="2.4"/><path d="M4.4 7.2l7.6 5.6 7.6-5.6"/>',
+    # A person: who made the app, on its About page.
+    "person": '<circle cx="12" cy="8.4" r="3.6"/><path d="M5.2 19.8a6.8 6.8 0 0 1 13.6 0"/>',
+    # A handle on a social site, which an envelope did not say.
+    "at": '<circle cx="12" cy="12" r="3.3"/><path d="M15.3 9v4.4a2.3 2.3 0 0 0 4.6 0V12a7.9 7.9 0 1 0-3.2 6.4"/>',
     "bug": '<rect x="7.4" y="7.8" width="9.2" height="11.6" rx="4.6"/><path d="M12 11.4v8"/><path d="M9.4 5.2l1.2 2.2"/>'
            '<path d="M14.6 5.2l-1.2 2.2"/><path d="M7.4 12.6h-3"/><path d="M16.6 12.6h3"/><path d="M7.6 16.6L5 18.2"/><path d="M16.4 16.6l2.6 1.6"/>',
     "phone": '<rect x="6.8" y="3.4" width="10.4" height="17.2" rx="2.6"/><path d="M11 17.4h2"/>',
@@ -239,7 +275,7 @@ DOCS = {
     "more_vert": "More actions behind a menu on a phone: three dots down.",
 }
 
-CSS = ".e{fill:var(--acc);stroke:none}.f{fill:currentColor;stroke:none}.es{stroke:var(--acc)}"
+CSS = ".e{fill:var(--acc);stroke:none}.f{fill:currentColor;stroke:none}.fs{fill:currentColor}.es{stroke:var(--acc)}"
 
 
 def icon(key, size=20, cls="", stroke=None):

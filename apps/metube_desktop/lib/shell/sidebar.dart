@@ -94,14 +94,20 @@ class EmberSidebar extends StatelessWidget {
   Widget _places(BuildContext context, bool narrow) {
     final l = context.mtl;
     final onPinned = pinned.any((list) => list.id == currentList);
-    Widget item(EmberPlace place, MTIconData icon, String label, String to) =>
-        SidebarItem(
-          icon: icon,
-          label: label,
-          narrow: narrow,
-          selected: current == place && !onPinned,
-          onTap: () => onGo(to),
-        );
+    Widget item(
+      EmberPlace place,
+      MTIconData icon,
+      MTIconData filled,
+      String label,
+      String to,
+    ) => SidebarItem(
+      icon: icon,
+      selectedIcon: filled,
+      label: label,
+      narrow: narrow,
+      selected: current == place && !onPinned,
+      onTap: () => onGo(to),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -116,18 +122,21 @@ class EmberSidebar extends StatelessWidget {
               item(
                 EmberPlace.library,
                 MTIcons.library,
+                MTIcons.libraryFill,
                 l.navLibrary,
                 EmberRoutes.library,
               ),
               item(
                 EmberPlace.favorites,
                 MTIcons.favorite,
+                MTIcons.favoriteOn,
                 l.favorites,
                 EmberRoutes.favorites,
               ),
               item(
                 EmberPlace.offline,
                 MTIcons.offline,
+                MTIcons.offlineFill,
                 l.filterOffline,
                 EmberRoutes.offline,
               ),
@@ -147,6 +156,7 @@ class EmberSidebar extends StatelessWidget {
               item(
                 EmberPlace.playlists,
                 MTIcons.queue,
+                MTIcons.queueFill,
                 l.navPlaylists,
                 EmberRoutes.playlists,
               ),
@@ -154,6 +164,7 @@ class EmberSidebar extends StatelessWidget {
                 SidebarItem(
                   key: ValueKey('pinned-${list.id}'),
                   icon: MTIcons.queue,
+                  selectedIcon: MTIcons.queueFill,
                   label: list.name,
                   narrow: narrow,
                   indent: true,
@@ -163,6 +174,7 @@ class EmberSidebar extends StatelessWidget {
               item(
                 EmberPlace.channels,
                 MTIcons.subscriptions,
+                MTIcons.subscriptionsFill,
                 l.desktopChannels,
                 EmberRoutes.channels,
               ),
@@ -175,6 +187,7 @@ class EmberSidebar extends StatelessWidget {
                     SidebarItem(
                       key: ValueKey('folder-${folder.path}'),
                       icon: MTIcons.folder,
+                      selectedIcon: MTIcons.folderFill,
                       label: mtName(folder.path.split('/').last),
                       trailing: '${folder.count}',
                       narrow: narrow,
@@ -191,6 +204,7 @@ class EmberSidebar extends StatelessWidget {
         item(
           EmberPlace.settings,
           MTIcons.settings,
+          MTIcons.settingsFill,
           l.navSettings,
           EmberRoutes.settings,
         ),

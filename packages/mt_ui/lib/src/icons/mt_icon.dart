@@ -34,17 +34,20 @@ class MTIcon extends StatelessWidget {
   final bool matchTextDirection;
 
   /// **On a phone these turn in Arabic by themselves**, as the Material
-  /// glyphs they replaced did: the arrow out of a box, lines of text, the
-  /// queue, adding to it, the question mark. Without it the phone's Arabic
+  /// glyphs they replaced did: the arrow out of a box, lines of text,
+  /// adding to a list, the question mark. Without it the phone's Arabic
   /// screens pointed the English way where they never had. The Windows app
   /// mirrors at its call sites instead, so it is left as it is.
-  static const _readsAlong = {
-    'external',
-    'transcript',
-    'queue',
-    'queue_add',
-    'help',
-  };
+  ///
+  /// The queue (the playlist's glyph) is left out: it carries a musical
+  /// note, which does not read along a line, and turned, its stem stood on
+  /// the wrong side of its head, a note drawn backwards. It keeps one shape
+  /// in every language. Adding to a list has no note, only lines and a
+  /// plus, so it still turns.
+  static const _readsAlong = {'external', 'transcript', 'queue_add', 'help'};
+
+  /// The suffix of a place's filled face, after the outline's own name.
+  static const _fill = '_fill';
 
   /// Drawn beneath the icon, blurred, as `Icon` draws its glyph's shadows:
   /// what keeps an icon legible over a cover of unknown colour.
@@ -59,15 +62,23 @@ class MTIcon extends StatelessWidget {
         : '#$rgb${alpha.toRadixString(16).padLeft(2, '0')}';
   }
 
-  /// The SVG as it is drawn here: the ink from [color] or the icon theme,
-  /// the ember from the palette.
+  /// The ink from [color] or the icon theme, with a theme's opacity (a
+  /// disabled button's) on top, as `Icon` dims.
+  Color _inkIn(BuildContext context) {
+    final theme = IconTheme.of(context);
+    final ink = color ?? theme.color ?? const Color(0xFF000000);
+    final opacity = theme.opacity ?? 1;
+    return opacity < 1 ? ink.withValues(alpha: ink.a * opacity) : ink;
+  }
+
+  /// The SVG as it is drawn here: the ink **opaque**, the ember from the
+  /// palette. A translucent ink is laid on the whole glyph instead, by
+  /// [build]: each stroke painted in it on its own laid the ink twice where
+  /// two strokes meet, and the joints showed as bright knots, by night
+  /// above all.
   @visibleForTesting
   String svgIn(BuildContext context) {
-    final theme = IconTheme.of(context);
-    var ink = color ?? theme.color ?? const Color(0xFF000000);
-    // A theme's opacity (a disabled button's) dims the glyph, as `Icon` does.
-    final opacity = theme.opacity ?? 1;
-    if (opacity < 1) ink = ink.withValues(alpha: ink.a * opacity);
+    final ink = _inkIn(context).withValues(alpha: 1);
     // Outside a Wahaj theme (a bare widget in a test) the ember takes the
     // ink, as Material's glyph draws without a theme.
     final ember =
@@ -79,6 +90,8 @@ class MTIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final side = size ?? IconTheme.of(context).size ?? 24;
     Widget glyph = SvgPicture.string(svgIn(context), width: side, height: side);
+    final fade = _inkIn(context).a;
+    if (fade < 1) glyph = Opacity(opacity: fade, child: glyph);
     if (shadows case final shadows? when shadows.isNotEmpty) {
       glyph = Stack(
         clipBehavior: Clip.none,
@@ -102,9 +115,15 @@ class MTIcon extends StatelessWidget {
         ],
       );
     }
+    // A filled twin turns as its outline does: a place swaps one for the
+    // other when chosen, and only one of them turning flipped the glyph
+    // across the bar at the tap.
+    final outline = icon.name.endsWith(_fill)
+        ? icon.name.substring(0, icon.name.length - _fill.length)
+        : icon.name;
     final turns =
         matchTextDirection ||
-        (_readsAlong.contains(icon.name) && !MTDesktopApp.isDesktop(context));
+        (_readsAlong.contains(outline) && !MTDesktopApp.isDesktop(context));
     if (turns && Directionality.maybeOf(context) == TextDirection.rtl) {
       glyph = Transform.flip(flipX: true, child: glyph);
     }

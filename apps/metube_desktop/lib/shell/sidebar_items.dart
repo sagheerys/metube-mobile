@@ -88,7 +88,12 @@ class SidebarItem extends StatelessWidget {
     this.depth = 0,
     this.trailing,
     this.onMenu,
+    this.selectedIcon,
   });
+
+  /// The icon filled, shown while the place is chosen: the outline the
+  /// rest of the time, as the phones' bar does.
+  final MTIconData? selectedIcon;
 
   /// A right click, at where it landed; null when the place has no menu.
   final ValueChanged<Offset>? onMenu;
@@ -115,7 +120,13 @@ class SidebarItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = MTThemeX.of(context).palette;
     final ink = selected ? p.ink : p.ink2;
-    final glyph = MTIcon(icon, size: MTDensity.desktop.icon, color: ink);
+    // The fill comes in softly, without the phones' pulse: a click needs
+    // less telling than a thumb.
+    final glyph = MTIconSwap(
+      icon: selected ? selectedIcon ?? icon : icon,
+      size: MTDensity.desktop.icon,
+      color: ink,
+    );
     final row = AnimatedContainer(
       // The fill eases from one choice to the next, as the border does.
       duration: mtMotionDuration(context, MTMotion.fast),

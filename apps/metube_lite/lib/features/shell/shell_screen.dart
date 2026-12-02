@@ -26,6 +26,7 @@ import '../update/update_sheet.dart';
 import '../update/update_state.dart';
 import '../update/whats_new_prompt.dart';
 import 'share_landing.dart';
+import 'shell_nav_items.dart';
 import 'shared_links.dart';
 
 /// The shell: three bottom destinations plus the floating layer holding
@@ -292,7 +293,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen>
                   onCollapse: () => setState(() => _panelFolded = true),
                 )
               : null,
-          items: _navItems(l10n),
+          items: shellNavItems(l10n),
           selectedIndex: branch,
           onSelected: widget.navigationShell.goBranch,
           body: widget.navigationShell,
@@ -362,24 +363,6 @@ class _ShellScreenState extends ConsumerState<ShellScreen>
       },
     );
   }
-
-  List<MTNavItem> _navItems(MTLocalizations l10n) => [
-    MTNavItem(
-      icon: MTIcons.download,
-      selectedIcon: MTIcons.download,
-      label: l10n.navMyDownloads,
-    ),
-    MTNavItem(
-      icon: MTIcons.queue,
-      selectedIcon: MTIcons.queue,
-      label: l10n.navPlaylists,
-    ),
-    MTNavItem(
-      icon: MTIcons.settings,
-      selectedIcon: MTIcons.settings,
-      label: l10n.navSettings,
-    ),
-  ];
 }
 
 /// The clipboard check, callable from the shell.

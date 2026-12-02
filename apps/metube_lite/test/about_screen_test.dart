@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_lite/features/settings/about_screen.dart';
 import 'package:mt_ui/mt_ui.dart';
@@ -69,10 +70,79 @@ void main() {
   ) async {
     await open(tester);
 
-    expect(find.text('sagheerys/metube-mobile'), findsOneWidget);
-    expect(find.text('metube-mobile/issues'), findsOneWidget);
+    expect(find.text(mtLtrRun('sagheerys/metube-mobile')), findsOneWidget);
+    expect(find.text(mtLtrRun('metube-mobile/issues')), findsOneWidget);
     expect(find.text('MeTube'), findsOneWidget);
     expect(find.text('yt-dlp'), findsOneWidget);
+  });
+
+  /// Where the letters of a line are drawn, not the box they are laid out
+  /// in: a list tile gives its lines the full width, so the boxes of a
+  /// title and of a link pushed to the far edge line up all the same.
+  Rect inked(WidgetTester tester, Finder line) {
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(of: line, matching: find.byType(RichText)).first,
+    );
+    final length = paragraph.text.toPlainText().length;
+    final boxes = paragraph.getBoxesForSelection(
+      TextSelection(baseOffset: 0, extentOffset: length),
+    );
+    final local = boxes
+        .map((b) => b.toRect())
+        .reduce((a, b) => a.expandToInclude(b));
+    return local.shift(paragraph.localToGlobal(Offset.zero));
+  }
+
+  Finder rowOf(String link) => find.ancestor(
+    of: find.text(mtLtrRun(link)),
+    matching: find.byType(ListTile),
+  );
+
+  testWidgets('**the guard**: in Arabic a link sits under its title, on '
+      'the side of its title, not against the far edge', (tester) async {
+    await open(tester);
+    final l10n = lookupMTLocalizations(const Locale('ar'));
+    for (final (title, link) in [
+      (l10n.developerName, 'github.com/sagheerys'),
+      ('X', 'x.com/Sagheer700'),
+      (l10n.reportBug, 'metube-mobile/issues'),
+      (l10n.sourceCode, 'sagheerys/metube-mobile'),
+    ]) {
+      final heading = inked(
+        tester,
+        find.descendant(of: rowOf(link), matching: find.text(title)),
+      );
+      final under = inked(tester, find.text(mtLtrRun(link)));
+      expect(under.right, closeTo(heading.right, 1), reason: link);
+    }
+  });
+
+  testWidgets('**the guard**: each link row has an icon that says what it '
+      'is, and a quieter, smaller mark for opening outside', (tester) async {
+    await open(tester);
+    final p = MTThemeX.of(tester.element(find.byType(AboutScreen))).palette;
+    List<MTIcon> iconsOf(Finder row) => tester
+        .widgetList<MTIcon>(
+          find.descendant(of: row, matching: find.byType(MTIcon)),
+        )
+        .toList();
+    MTIconData iconOf(Finder row) => iconsOf(row).first.icon;
+    Finder rowTitled(String title) =>
+        find.ancestor(of: find.text(title), matching: find.byType(ListTile));
+
+    // An envelope stood for X, a folder for the source code, a code mark
+    // for the developer and a phone for yt-dlp.
+    expect(iconOf(rowOf('github.com/sagheerys')), MTIcons.person);
+    expect(iconOf(rowOf('x.com/Sagheer700')), MTIcons.at);
+    expect(iconOf(rowOf('sagheerys/metube-mobile')), MTIcons.code);
+    expect(iconOf(rowTitled('yt-dlp')), MTIcons.download);
+
+    for (final row in [rowOf('x.com/Sagheer700'), rowTitled('yt-dlp')]) {
+      final outside = iconsOf(row).last;
+      expect(outside.icon, MTIcons.external);
+      expect(outside.size, 16);
+      expect(outside.color, p.ink3);
+    }
   });
 
   testWidgets("the app's own icon, not a generic symbol", (tester) async {
