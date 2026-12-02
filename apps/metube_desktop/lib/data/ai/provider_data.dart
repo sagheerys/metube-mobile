@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart' show LogLevel;
+import 'package:mt_ui/mt_ui.dart' show MTSecretClipboard;
 
 import '../../di.dart';
 import '../setup_data.dart';
@@ -101,7 +102,17 @@ class AiProviderController extends AsyncNotifier<AiProviderState> {
   }
 
   Future<void> add(AiProviderSettings settings, {AiSecret? key}) =>
-      _change(() => _store.save(settings, key: key));
+      _change(() async {
+        await _store.save(settings, key: key);
+        await _forgetCopied(key);
+      });
+
+  /// A key just saved is taken off the clipboard, where it was copied
+  /// from the provider's page and would otherwise wait for the next paste.
+  Future<void> _forgetCopied(AiSecret? key) async {
+    if (key == null || key.isEmpty) return;
+    await MTSecretClipboard.clearIfHolds(key.reveal());
+  }
 
   Future<void> change(AiProviderSettings Function(AiProviderSettings) f) =>
       _change(() async {
@@ -111,7 +122,9 @@ class AiProviderController extends AsyncNotifier<AiProviderState> {
 
   Future<void> replaceKey(AiSecret key) => _change(() async {
     final s = await _store.read();
-    if (s != null) await _store.save(s, key: key);
+    if (s == null) return;
+    await _store.save(s, key: key);
+    await _forgetCopied(key);
   });
 
   Future<void> deleteKey() => _change(_store.deleteKey);

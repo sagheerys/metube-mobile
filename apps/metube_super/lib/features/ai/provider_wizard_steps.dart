@@ -26,8 +26,19 @@ class ChooseStep extends StatelessWidget {
       value: t.id,
       contentPadding: EdgeInsets.zero,
       title: Text(t.custom ? l.aiTemplateOther : t.name),
-      subtitle: Text(
-        templateHint(l, t),
+      // The one a newcomer is pointed to says so before its line, in the
+      // accent: the name itself stays the provider's own.
+      subtitle: Text.rich(
+        TextSpan(
+          children: [
+            if (t == AiTemplates.recommended)
+              TextSpan(
+                text: '${l.aiWizardRecommended} · ',
+                style: TextStyle(color: p.accent, fontWeight: FontWeight.w700),
+              ),
+            TextSpan(text: templateHint(l, t)),
+          ],
+        ),
         style: text.labelSmall?.copyWith(
           color: t.policy == AiPolicy.freeKeyTrains ? p.err : p.ink3,
         ),
@@ -107,7 +118,7 @@ class KeyStep extends StatelessWidget {
           ),
         const SizedBox(height: MTSpace.xs),
         Text(
-          l.aiWizardKeyNotePhone,
+          '${l.aiWizardKeyNotePhone} ${l.aiKeyClipboardNote}',
           style: text.labelSmall?.copyWith(color: p.ink3),
         ),
       ],

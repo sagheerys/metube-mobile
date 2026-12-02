@@ -105,7 +105,8 @@ final class AiTemplate {
   }
 }
 
-/// The ready-made providers, in the order the wizard lists them. Only
+/// The ready-made providers, in the order the wizard lists them: the
+/// recommended one, the free one, then the rest. Only
 /// DeepSeek and Ollama were tried for real (2026-11-20); the others follow
 /// their documentation and are tried before any guide names them.
 abstract final class AiTemplates {
@@ -231,11 +232,15 @@ abstract final class AiTemplates {
     policy: AiPolicy.unchecked,
   );
 
+  /// The one a newcomer is pointed to: the one tried longest here, cheap,
+  /// and it answers when asked. The free one after it is often busy.
+  static AiTemplate get recommended => deepSeek;
+
   static final List<AiTemplate> cloud = [
-    anthropic,
-    openAi,
     deepSeek,
     gemini,
+    openAi,
+    anthropic,
     openRouter,
     groq,
   ];

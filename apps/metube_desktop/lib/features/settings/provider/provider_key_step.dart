@@ -62,7 +62,7 @@ class KeyStep extends StatelessWidget {
           ),
         const SizedBox(height: MTSpace.xs),
         Text(
-          l.aiWizardKeyNoteComputer,
+          '${l.aiWizardKeyNoteComputer} ${l.aiKeyClipboardNote}',
           style: text.labelSmall?.copyWith(color: p.ink3),
         ),
       ],

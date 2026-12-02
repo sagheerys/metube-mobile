@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -222,10 +223,36 @@ void main() {
   testWidgets('the setup: provider, key, test, models, disclosure, saved', (
     tester,
   ) async {
+    // The key as it was copied from the provider's page.
+    String? copied = _key;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.getData') {
+          return copied == null ? null : {'text': copied};
+        }
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String?;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
     final h = harness();
     final l = await open(tester, h);
     await tester.tap(find.text(l.aiProviderAdd));
     await tester.pumpAndSettle();
+    // **The guard**: the recommended provider leads the list and says so.
+    final first = tester.widget<RadioListTile<String>>(
+      find.byType(RadioListTile<String>).first,
+    );
+    expect(first.value, 'deepseek');
+    expect(find.textContaining(l.aiWizardRecommended), findsOneWidget);
     await tester.tap(find.text('DeepSeek'));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l.aiWizardNext));
@@ -247,6 +274,8 @@ void main() {
     await tester.pumpAndSettle();
     final stored = await secrets.read(SecretKeys.aiProviderKey);
     expect(stored, 'api.deepseek.com\n$_key', reason: 'cleaned and bound');
+    // **The guard**: once saved, the key no longer waits on the clipboard.
+    expect(copied, isEmpty);
     expect(replies.sent.every((r) => r.uri.host == 'api.deepseek.com'), isTrue);
     // The page now shows the provider, and never the key.
     expect(find.textContaining('DeepSeek'), findsWidgets);

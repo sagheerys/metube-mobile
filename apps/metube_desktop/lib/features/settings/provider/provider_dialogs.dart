@@ -79,18 +79,10 @@ class KeyField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
 
   @override
-  Widget build(BuildContext context) => TextField(
+  Widget build(BuildContext context) => MTSecretField(
     controller: controller,
+    hint: hint,
     autofocus: autofocus,
-    obscureText: true,
-    autocorrect: false,
-    enableSuggestions: false,
-    enableIMEPersonalizedLearning: false,
-    keyboardType: TextInputType.visiblePassword,
-    // No copying the key back out of the field.
-    contextMenuBuilder: (context, state) => const SizedBox.shrink(),
-    textDirection: TextDirection.ltr,
-    decoration: InputDecoration(hintText: hint),
     onSubmitted: onSubmitted,
     onChanged: onChanged,
   );

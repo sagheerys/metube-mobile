@@ -380,6 +380,16 @@ class MTLocalizationsEn extends MTLocalizations {
   }
 
   @override
+  String get aiKeyClipboardNote =>
+      'Once saved, the key is cleared from the clipboard if it is still there.';
+
+  @override
+  String get aiKeyPaste => 'Paste';
+
+  @override
+  String get aiKeyPasteNothing => 'There is no key on the clipboard.';
+
+  @override
   String aiMadeAutoTagged(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1375,11 +1385,11 @@ class MTLocalizationsEn extends MTLocalizations {
   String get aiTemplateAnthropic => 'Claude models';
 
   @override
-  String get aiTemplateDeepSeek => 'Low cost, and both request shapes';
+  String get aiTemplateDeepSeek => 'Low cost, and the steadiest in our own use';
 
   @override
   String get aiTemplateGemini =>
-      'A free key makes your texts training material that people read';
+      'Free, but often busy; a free key makes your texts training material that people read';
 
   @override
   String get aiTemplateGroq => 'Fast, with open models';

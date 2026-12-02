@@ -377,6 +377,16 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
+  String get aiKeyClipboardNote =>
+      'بعد الحفظ يُمسح المفتاح من الحافظة إن كان ما زال فيها.';
+
+  @override
+  String get aiKeyPaste => 'الصق';
+
+  @override
+  String get aiKeyPasteNothing => 'لا مفتاح في الحافظة.';
+
+  @override
   String aiMadeAutoTagged(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1404,11 +1414,11 @@ class MTLocalizationsAr extends MTLocalizations {
   String get aiTemplateAnthropic => 'نماذج Claude';
 
   @override
-  String get aiTemplateDeepSeek => 'كلفة منخفضة، ويتكلم الصيغتين';
+  String get aiTemplateDeepSeek => 'كلفة منخفضة، وهو الأثبت في تجربتنا';
 
   @override
   String get aiTemplateGemini =>
-      'المفتاح المجاني يجعل نصوصك مادة تدريب يراها بشر';
+      'مجاني لكنه يزدحم كثيراً، والمفتاح المجاني يجعل نصوصك مادة تدريب يراها بشر';
 
   @override
   String get aiTemplateGroq => 'سريع، ونماذج مفتوحة';

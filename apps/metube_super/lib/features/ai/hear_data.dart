@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
+import 'package:mt_ui/mt_ui.dart' show MTSecretClipboard;
 
 import '../../di.dart';
 import '../transcripts/transcripts_state.dart';
@@ -87,6 +88,8 @@ class HearKeyController extends AsyncNotifier<HearKey?> {
       await ref.read(keyValueStoreProvider).setString(modelKey, model);
     });
     state = AsyncData(HearKey(key, model));
+    // Copied from the provider's page: not left waiting for a paste.
+    await MTSecretClipboard.clearIfHolds(secret.reveal());
   }
 
   Future<void> delete() async {

@@ -686,6 +686,24 @@ abstract class MTLocalizations {
   /// **'{count, plural, =1{1 automatic job past today\'s limit.} other{{count} automatic jobs past today\'s limit.}}'**
   String aiHeldValue(int count);
 
+  /// No description provided for @aiKeyClipboardNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Once saved, the key is cleared from the clipboard if it is still there.'**
+  String get aiKeyClipboardNote;
+
+  /// No description provided for @aiKeyPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get aiKeyPaste;
+
+  /// No description provided for @aiKeyPasteNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no key on the clipboard.'**
+  String get aiKeyPasteNothing;
+
   /// No description provided for @aiMadeAutoTagged.
   ///
   /// In en, this message translates to:
@@ -2225,13 +2243,13 @@ abstract class MTLocalizations {
   /// No description provided for @aiTemplateDeepSeek.
   ///
   /// In en, this message translates to:
-  /// **'Low cost, and both request shapes'**
+  /// **'Low cost, and the steadiest in our own use'**
   String get aiTemplateDeepSeek;
 
   /// No description provided for @aiTemplateGemini.
   ///
   /// In en, this message translates to:
-  /// **'A free key makes your texts training material that people read'**
+  /// **'Free, but often busy; a free key makes your texts training material that people read'**
   String get aiTemplateGemini;
 
   /// No description provided for @aiTemplateGroq.
