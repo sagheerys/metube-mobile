@@ -143,6 +143,46 @@ void main() {
     expect(ring(), findsNothing);
   });
 
+  // Up in a time field stepped the time and drew a second frame inside the
+  // field's own, as if focus had moved.
+  testWidgets('**the guard**: arrows typed in a field show no ring; Tab '
+      'still does, and arrows on a button still do', (tester) async {
+    await pump(
+      tester,
+      MTFocusRingLayer(
+        child: Column(
+          children: [
+            TextButton(onPressed: () {}, child: const Text('One')),
+            const TextField(),
+          ],
+        ),
+      ),
+      desktop: true,
+    );
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+    for (final key in [
+      LogicalKeyboardKey.arrowUp,
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowLeft,
+      LogicalKeyboardKey.arrowRight,
+    ]) {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+      expect(ring(), findsNothing, reason: '$key');
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(ring(), findsOneWidget);
+
+    await tester.tap(find.text('One'));
+    await tester.pumpAndSettle();
+    expect(ring(), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(ring(), findsOneWidget);
+  });
+
   test('the desktop theme: thin scrollbar, tooltip after 600ms, no focus '
       'fill', () {
     final theme = mtDesktopTheme(MTVariant.superApp, Brightness.light);
