@@ -88,6 +88,33 @@ void main() {
     expect(view.named('ذكاء اصطناعي')!.id, 's:tech');
   });
 
+  test(
+    '**the guard**: a deleted clip takes its tags with it, so the counts '
+    'are of clips that exist, and it is no longer counted as tagged',
+    () async {
+      await store.put(_a, [_t('s:tech')], from: AutoTagBasis.title);
+      await store.put(_b, [_t('s:tech')], from: AutoTagBasis.title);
+      await store.reject(_b, 's:music');
+      await store.forgetClips([_a]);
+      final view = await store.read();
+      expect(view.counts()['s:tech'], 1);
+      expect(view.urlsWith('s:tech'), [_b]);
+      expect((await store.seen()).keys, [_b]);
+      // The word stays on the list: other clips still carry it.
+      expect(view.words.containsKey('s:tech'), isTrue);
+    },
+  );
+
+  test('a deleted clip\'s tags leave every synced device, as a removal '
+      'that wins over the older tag', () async {
+    await store.put(_a, [_t('s:tech')], from: AutoTagBasis.title);
+    await store.forgetClips([_a]);
+    final raw = jsonDecode((await kv.getString(AutoTagKeys.index))!) as Map;
+    final stamp = (raw[_a] as Map)['s:tech'] as Map;
+    expect(stamp['removed'], isTrue);
+    expect((await store.read()).of(_a), isEmpty);
+  });
+
   test('"remove it from all" takes it off the list and every clip', () async {
     await store.put(_a, [
       _t('s:tech'),

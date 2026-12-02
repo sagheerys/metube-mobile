@@ -3,9 +3,11 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_super/di.dart';
+import 'package:metube_super/features/ai/auto_tags_data.dart';
 import 'package:metube_super/features/ai/hear_jobs.dart';
 import 'package:metube_super/features/ai/privacy_data.dart';
 import 'package:metube_super/features/library/library_actions.dart';
+import 'package:metube_super/features/screen/screen_data.dart';
 import 'package:metube_super/features/settings/settings_state.dart';
 import 'package:metube_super/features/transcripts/transcripts_state.dart';
 import 'package:mt_ai/mt_ai.dart';
@@ -42,9 +44,14 @@ void main() {
   setUp(() => temp = Directory.systemTemp.createTempSync('mtf_prune'));
   tearDown(() => temp.deleteSync(recursive: true));
 
-  ProviderContainer container({ArtifactStore? results, HearJobs? hearing}) {
+  ProviderContainer container({
+    ArtifactStore? results,
+    HearJobs? hearing,
+    ScreenTextStore? screen,
+  }) {
     final c = ProviderContainer(
       overrides: [
+        if (screen != null) screenStoreProvider.overrideWithValue(screen),
         if (hearing != null) hearJobsProvider.overrideWith(() => hearing),
         aiArtifactStoreProvider.overrideWithValue(results),
         transcriptsRootProvider.overrideWith(
@@ -239,5 +246,43 @@ void main() {
         TranscriptStore.nameFor(onServer, 'en'),
       });
     });
+
+    test(
+      '**the guard**: a deleted clip takes its automatic tags and its '
+      'screen text with it; a clip still on the phone keeps its own',
+      () async {
+        final screen = ScreenTextStore(Directory('${temp.path}/screen'));
+        final c = container(screen: screen);
+        final path = saveFile('kept.mp4');
+        await c.read(offlineIndexProvider).put(alsoLocal, path);
+        final tags = c.read(autoTagStoreProvider);
+        await tags.addWords([
+          const AutoTagWord(id: 'w:cooking', name: 'cooking'),
+        ]);
+        for (final u in [onServer, alsoLocal]) {
+          await tags.put(u, [
+            const AutoTag(id: 'w:cooking', confidence: 0.9),
+          ], from: AutoTagBasis.title);
+          await screen.write(
+            ScreenText(
+              canonicalUrl: u,
+              readAt: DateTime(2026, 12, 2),
+              lines: const [ScreenLine(Duration.zero, 'github.com/x/y')],
+            ),
+          );
+        }
+
+        await c.read(libraryActionsProvider).pruneItemData([
+          onServer,
+          alsoLocal,
+        ]);
+
+        final view = await tags.read();
+        expect(view.counts()['w:cooking'], 1);
+        expect(view.urlsWith('w:cooking'), [alsoLocal]);
+        expect(await screen.read(onServer), isNull);
+        expect(await screen.read(alsoLocal), isNotNull);
+      },
+    );
   });
 }

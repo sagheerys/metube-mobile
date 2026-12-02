@@ -73,6 +73,22 @@ extension AutoTagChanges on AutoTagStore {
     await _write(AutoTagStore.seenKey, raw);
   });
 
+  /// The clips of [urls] were deleted: their tags go, marked so every
+  /// synced device drops them too, and they are no longer counted as
+  /// tagged. The user's rejections stay, so a clip downloaded again does
+  /// not get back a tag the user once took off it.
+  Future<void> forgetClips(Iterable<String> urls) => mutex.run(() async {
+    final gone = urls.toSet();
+    if (gone.isEmpty) return;
+    await _drop((url, _) => gone.contains(url));
+    final raw = StampedJson.object(
+      StampedJson.decode(await store.getString(AutoTagStore.seenKey)),
+    );
+    if (raw == null || !gone.any(raw.containsKey)) return;
+    gone.forEach(raw.remove);
+    await _write(AutoTagStore.seenKey, raw);
+  });
+
   /// The user took [id] off [canonicalUrl]: it never comes back there.
   Future<void> reject(String canonicalUrl, String id) => mutex.run(() async {
     final rejected = await _rejections();

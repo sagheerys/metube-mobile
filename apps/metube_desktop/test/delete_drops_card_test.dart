@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:metube_desktop/data/ai/auto_tags_data.dart';
 import 'package:metube_desktop/data/ai/privacy_data.dart';
 import 'package:metube_desktop/data/speech/speech_queue.dart';
 import 'package:metube_desktop/data/speech/speech_task.dart';
@@ -52,6 +53,33 @@ void main() {
     });
     expect(await tester.runAsync(() => store.readFor(url)), isEmpty);
     expect(await tester.runAsync(() => store.readFor(other)), hasLength(1));
+  });
+
+  testWidgets('**the guard**: deleting a clip takes its automatic tags off '
+      'it, so the tag list counts only clips that exist', (tester) async {
+    const url = 'https://www.youtube.com/watch?v=aaaaaaaaaaa';
+    const other = 'https://www.youtube.com/watch?v=bbbbbbbbbbb';
+    final h = ShellHarness(server: ServerConfig(baseUrl: 'http://nas:8081'));
+    await tester.pumpWidget(h.app());
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(EmberSidebar)),
+    );
+    final tags = container.read(autoTagStoreProvider);
+    await tester.runAsync(() async {
+      await tags.addWords([
+        const AutoTagWord(id: 'w:cooking', name: 'cooking'),
+      ]);
+      for (final u in [url, other]) {
+        await tags.put(u, [
+          const AutoTag(id: 'w:cooking', confidence: 0.9),
+        ], from: AutoTagBasis.title);
+      }
+      await container.read(clipActionsProvider).deleteFromServer(url);
+    });
+    final view = await tester.runAsync(tags.read);
+    expect(view!.counts()['w:cooking'], 1);
+    expect(view.urlsWith('w:cooking'), [other]);
   });
 
   testWidgets('**the guard**: deleting a clip deletes its transcripts, '

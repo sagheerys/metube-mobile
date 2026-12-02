@@ -8,6 +8,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 
 import '../../shell/open_web_link.dart';
 
+import '../../data/ai/auto_tags_data.dart';
 import '../../data/ai/card_data.dart';
 import '../../data/ai/privacy_data.dart';
 import '../../data/ai/results_sync.dart';
@@ -91,6 +92,10 @@ class ClipActions {
         ..invalidate(transcriptForProvider);
     }
     await _ref.read(screenStoreProvider)?.remove(url);
+    // And the AI's tags on it, or the tag list keeps counting a clip
+    // nobody can find.
+    await _ref.read(autoTagStoreProvider).forgetClips([url]);
+    _ref.invalidate(autoTagViewProvider);
     await _ref.read(artworkIndexProvider).removeKeysAndFiles([url]);
     await _ref.read(keptCoverIndexProvider).removeKeysAndFiles([url]);
     await _ref.read(tagsIndexProvider).removeKey(url);
