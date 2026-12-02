@@ -192,6 +192,7 @@ class SettingsPlace extends StatelessWidget {
                             child: MTLinkButton(
                               label: paneTitle(l, parent),
                               icon: MTIcons.back,
+                              matchTextDirection: true,
                               onPressed: () => context.go(parent.route),
                             ),
                           ),

@@ -3253,7 +3253,16 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String deleteMultipleConfirm(int count) {
-    return 'حذف $count فيديو؟\n\nستُزال الملفات من جهازك.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حذف $count فيديو؟\n\nستُزال الملفات من جهازك.',
+      many: 'حذف $count فيديو؟\n\nستُزال الملفات من جهازك.',
+      few: 'حذف $count فيديوهات؟\n\nستُزال الملفات من جهازك.',
+      two: 'حذف فيديوين؟\n\nسيُزال الملفان من جهازك.',
+      one: 'حذف فيديو واحد؟\n\nسيُزال الملف من جهازك.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6914,7 +6923,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get qualityHelper =>
-      'تُعتمد هذه الجودة في التحميل السريع، وفي تحميل القائمة كاملة، وفي «حمّل الآن» من شريط الحافظة، وتكون محددة مسبقاً في نافذة إضافة الرابط؛ لذا يسري أثرها سواء أكان التحميل السريع مفعّلاً أم لا.';
+      'تُعتمد هذه الجودة في التحميل السريع، وفي تحميل القائمة كاملة، وفي «تحميل» من شريط الحافظة، وتكون محددة مسبقاً في نافذة إضافة الرابط؛ لذا يسري أثرها سواء أكان التحميل السريع مفعّلاً أم لا.';
 
   @override
   String get qualityReading => 'جارٍ قراءة الملف…';
@@ -6958,7 +6967,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get quickDownloadHelp =>
-      'حين تشارك رابطاً أو تلصقه يبدأ تحميله فوراً بالجودة الافتراضية دون أي نافذة. الجودات الرقمية خاصة بيوتيوب، فما سواه يُحمَّل بأفضل جودة، أما «صوت فقط» فيسري على كل المنصات.';
+      'حين تشارك رابطاً أو تلصقه يبدأ تحميله فوراً بالجودة الافتراضية دون أي نافذة. والجودة الرقمية سقفٌ في كل مواقع الفيديو، أما SoundCloud فيُحمَّل صوته دائماً.';
 
   @override
   String get quoteExtendHint => 'المس سطراً آخر لتوسيع الاقتباس';

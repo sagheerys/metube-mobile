@@ -44,6 +44,7 @@ import 'platform/speech_wiring.dart';
 import 'platform/link_drop.dart';
 import 'platform/media_kit_debug.dart';
 import 'platform/notifications.dart';
+import 'platform/program_licenses.dart';
 import 'platform/error_log.dart';
 import 'platform/hotkeys.dart';
 import 'platform/player_desktop.dart';
@@ -75,6 +76,8 @@ import 'shell/video_surface.dart';
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   registerMTIconLicenses();
+  registerMTFontLicenses();
+  registerEmberProgramLicenses();
   if (args.contains('--gallery')) {
     runApp(
       EmberGalleryApp(

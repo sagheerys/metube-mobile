@@ -21,6 +21,8 @@ import 'features/player/square_art.dart';
 /// player, runApp.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerMTIconLicenses();
+  registerMTFontLicenses();
   // **On a phone the app is portrait and only the player rotates**
   // (decision 2026-09-05); `MTRotationScope` releases this lock while the
   // video player is open. A tablet is left free.

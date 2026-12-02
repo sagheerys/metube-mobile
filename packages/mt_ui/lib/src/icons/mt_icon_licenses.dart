@@ -4,8 +4,7 @@ import 'package:flutter/foundation.dart';
 /// on the app's licence page: pause and download from Material Symbols
 /// (Apache 2.0), and the queue from Tabler Icons (MIT).
 ///
-/// Called once by an app that draws [MTIcons]; the phone apps, which do
-/// not, never register them.
+/// Called once at startup by each app: all three draw these shapes.
 void registerMTIconLicenses() {
   LicenseRegistry.addLicense(
     () => Stream.fromIterable([

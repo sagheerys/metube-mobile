@@ -21,11 +21,16 @@ class MTLinkButton extends StatefulWidget {
     required this.onPressed,
     this.icon,
     this.danger = false,
+    this.matchTextDirection = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final MTIconData? icon;
+
+  /// For a glyph that points along the reading, such as back: mirrored in
+  /// right-to-left languages such as Arabic.
+  final bool matchTextDirection;
 
   /// Deletes or clears something: drawn in the error colour.
   final bool danger;
@@ -86,7 +91,12 @@ class _MTLinkButtonState extends State<MTLinkButton> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (widget.icon != null) ...[
-                      MTIcon(widget.icon!, size: 16, color: ink),
+                      MTIcon(
+                        widget.icon!,
+                        size: 16,
+                        color: ink,
+                        matchTextDirection: widget.matchTextDirection,
+                      ),
                       const SizedBox(width: MTSpace.xxs),
                     ],
                     // Ellipsized when the space is narrower than the label

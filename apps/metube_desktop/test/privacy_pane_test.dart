@@ -233,6 +233,11 @@ void main() {
     expect(find.text(l.aiSentLead), findsOneWidget);
     expect(find.text('api.deepseek.com'), findsOneWidget);
     expect(find.text('192.168.2.87'), findsOneWidget);
+    // **The guard**: the way back points back in Arabic too (right).
+    final backLink = tester.widget<MTLinkButton>(
+      find.widgetWithText(MTLinkButton, l.aiPrivacyTitle),
+    );
+    expect(backLink.matchTextDirection, isTrue);
     await tapShown(tester, find.text(l.aiPrivacyTitle).last);
     expect(find.text(l.aiPrivateTitle), findsOneWidget);
   });

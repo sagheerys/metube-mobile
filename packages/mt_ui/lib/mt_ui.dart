@@ -7,6 +7,7 @@ export 'src/gallery/wahaj_gallery.dart';
 export 'src/gallery/wahaj_gallery_motion.dart';
 export 'src/icons/mt_icon.dart';
 export 'src/icons/mt_icon_data.dart';
+export 'src/icons/mt_font_licenses.dart';
 export 'src/icons/mt_icon_licenses.dart';
 export 'src/icons/mt_icons.dart';
 export 'src/l10n/app_locale.dart';

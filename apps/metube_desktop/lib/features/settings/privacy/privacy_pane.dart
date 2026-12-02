@@ -54,6 +54,7 @@ class _PrivacyPaneState extends ConsumerState<PrivacyPane> {
             child: MTLinkButton(
               label: l.aiPrivacyTitle,
               icon: MTIcons.back,
+              matchTextDirection: true,
               onPressed: () => setState(() => _fullLog = false),
             ),
           ),

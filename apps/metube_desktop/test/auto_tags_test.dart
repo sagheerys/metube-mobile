@@ -217,6 +217,16 @@ void main() {
     expect(find.text(l.aiStarterTech), findsOneWidget);
   });
 
+  testWidgets('**the guard**: the way back to the provider page points '
+      'back in Arabic too (right)', (tester) async {
+    ShellHarness.useArabic(tester);
+    final l = await open(tester, await harness());
+    final back = tester.widget<MTLinkButton>(
+      find.widgetWithText(MTLinkButton, l.aiProviderTitle),
+    );
+    expect(back.matchTextDirection, isTrue);
+  });
+
   testWidgets('**the guard**: cancelled, nothing is sent', (tester) async {
     final h = await harness();
     final l = await open(tester, h);

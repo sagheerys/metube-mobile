@@ -3549,7 +3549,7 @@ abstract class MTLocalizations {
   /// No description provided for @backgroundDownload.
   ///
   /// In en, this message translates to:
-  /// **'Downloading files in background...'**
+  /// **'Downloading files in the background…'**
   String get backgroundDownload;
 
   /// No description provided for @backupNote.
@@ -4779,7 +4779,7 @@ abstract class MTLocalizations {
   /// No description provided for @deleteMultipleConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Delete {count} video(s)?\n\nThis will remove the files from your device.'**
+  /// **'{count, plural, =1{Delete 1 video?\n\nThis will remove the file from your device.} other{Delete {count} videos?\n\nThis will remove the files from your device.}}'**
   String deleteMultipleConfirm(int count);
 
   /// No description provided for @deletePlaylistConfirm.
@@ -10477,7 +10477,7 @@ abstract class MTLocalizations {
   /// No description provided for @qualityHelper.
   ///
   /// In en, this message translates to:
-  /// **'Used by quick download, by whole-playlist downloads, and by \"Download now\" in the clipboard bar, and it is the preselected option in the add-link sheet. So it matters whether or not quick download is on.'**
+  /// **'Used by quick download, by whole-playlist downloads, and by “Download” in the clipboard bar, and it is the preselected option in the add-link sheet. So it matters whether or not quick download is on.'**
   String get qualityHelper;
 
   /// No description provided for @qualityReading.
@@ -10537,7 +10537,7 @@ abstract class MTLocalizations {
   /// No description provided for @quickDownloadHelp.
   ///
   /// In en, this message translates to:
-  /// **'A shared or pasted link starts downloading immediately at the default quality, with no sheet. Numeric qualities are YouTube-only: anything else downloads at best quality, and an \"audio only\" default applies everywhere.'**
+  /// **'A shared or pasted link starts downloading immediately at the default quality, with no sheet. A numeric quality is a ceiling on every video site, and SoundCloud always downloads the sound.'**
   String get quickDownloadHelp;
 
   /// No description provided for @quoteExtendHint.

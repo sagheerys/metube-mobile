@@ -2239,7 +2239,7 @@ class MTLocalizationsEn extends MTLocalizations {
   String get availableOfflineNow => 'Now available offline';
 
   @override
-  String get backgroundDownload => 'Downloading files in background...';
+  String get backgroundDownload => 'Downloading files in the background…';
 
   @override
   String get backupNote =>
@@ -3123,7 +3123,14 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String deleteMultipleConfirm(int count) {
-    return 'Delete $count video(s)?\n\nThis will remove the files from your device.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Delete $count videos?\n\nThis will remove the files from your device.',
+      one: 'Delete 1 video?\n\nThis will remove the file from your device.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6706,7 +6713,7 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get qualityHelper =>
-      'Used by quick download, by whole-playlist downloads, and by \"Download now\" in the clipboard bar, and it is the preselected option in the add-link sheet. So it matters whether or not quick download is on.';
+      'Used by quick download, by whole-playlist downloads, and by “Download” in the clipboard bar, and it is the preselected option in the add-link sheet. So it matters whether or not quick download is on.';
 
   @override
   String get qualityReading => 'Reading the file…';
@@ -6748,7 +6755,7 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get quickDownloadHelp =>
-      'A shared or pasted link starts downloading immediately at the default quality, with no sheet. Numeric qualities are YouTube-only: anything else downloads at best quality, and an \"audio only\" default applies everywhere.';
+      'A shared or pasted link starts downloading immediately at the default quality, with no sheet. A numeric quality is a ceiling on every video site, and SoundCloud always downloads the sound.';
 
   @override
   String get quoteExtendHint => 'Touch another line to take it in';
