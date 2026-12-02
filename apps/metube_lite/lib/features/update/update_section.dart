@@ -47,7 +47,11 @@ class UpdateSection extends ConsumerWidget {
           ),
           trailing: state.phase == UpdatePhase.checking
               ? const MTSpinner(size: 18)
-              : MTIcon(hasUpdate ? MTIcons.forward : MTIcons.refresh),
+              : MTIcon(
+                  hasUpdate ? MTIcons.forward : MTIcons.refresh,
+                  // The arrow points the way the page opens: left in Arabic.
+                  matchTextDirection: hasUpdate,
+                ),
           onTap: state.busy
               ? null
               : () async {

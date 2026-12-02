@@ -97,11 +97,17 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       ref.read(libraryViewProvider.notifier).setQuery('');
     }
 
-    // Back closes the search first, rather than leaving the app.
+    // Back undoes a selection first, then closes the search, rather than
+    // leaving the app and losing what was ticked.
     return PopScope(
-      canPop: !searching,
+      canPop: !searching && !options.selecting,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) closeSearch();
+        if (didPop) return;
+        if (options.selecting) {
+          ref.read(libraryViewProvider.notifier).clearSelection();
+        } else {
+          closeSearch();
+        }
       },
       child: Scaffold(
         // Selecting swaps the bar with a short fade rather than a cut.

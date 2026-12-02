@@ -23,7 +23,10 @@ final keptCoverFolderProvider = FutureProvider<Directory?>(
 /// server's headers only for the server's own address.
 final coverFetcherProvider = Provider<CoverFetcher>((ref) {
   final api = ref.watch(apiClientProvider);
-  return defaultCoverFetcher((url) => api?.imageHeadersFor(url) ?? const {});
+  return defaultCoverFetcher(
+    (url) => api?.imageHeadersFor(url) ?? const {},
+    isServer: (url) => api != null && sameOrigin(url, api.config.baseUrl),
+  );
 });
 
 /// A frame of the file at a path on the phone; null when none came.

@@ -54,11 +54,31 @@ class ShortLinkResolver {
   Future<String> resolveForRouting(String url) =>
       resolve(url)
           .timeout(MTConstants.routingResolveTimeout, onTimeout: () => url);
+
+  /// A short link that may turn out to be a playlist once followed, so the
+  /// choice between the sheet and the playlist screen waits for it. Of the
+  /// short links, only SoundCloud's leads to one the app tells apart; any
+  /// other short link opens the sheet at once, which follows it itself.
+  static bool mayHidePlaylist(String url) =>
+      UrlKit.needsResolution(url) &&
+      url.toLowerCase().contains('on.soundcloud.com');
+
+  /// Whether links shared to the app are followed before anything shows:
+  /// several links go to one screen together, a quick download is filed
+  /// at once under the address it ends at, and a single link waits only
+  /// when it [mayHidePlaylist]. Following a TikTok link took seconds
+  /// before its sheet showed.
+  static bool shareWaits(List<String> shared, {required bool quick}) =>
+      shared.length > 1 || quick || mayHidePlaylist(shared.first);
 }
 
 /// The default dart:io implementation: a GET with no automatic following,
 /// reading the Location header only and closing the response without
 /// pulling the body.
+///
+/// The body used to be read whole: the last hop of a TikTok link is the
+/// video page itself, some 440 KB, read on a phone's connection while the
+/// share waited for its sheet.
 Future<String?> ioRedirectStep(String url) async {
   final client = HttpClient()
     ..connectionTimeout = MTConstants.testConnectionTimeout;
@@ -66,7 +86,6 @@ Future<String?> ioRedirectStep(String url) async {
     final request = await client.getUrl(Uri.parse(url));
     request.followRedirects = false;
     final response = await request.close();
-    await response.drain<void>();
     if (response.statusCode >= 300 && response.statusCode < 400) {
       return response.headers.value(HttpHeaders.locationHeader);
     }

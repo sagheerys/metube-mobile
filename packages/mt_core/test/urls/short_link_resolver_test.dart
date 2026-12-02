@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:mt_core/mt_core.dart';
 import 'package:test/test.dart';
 
@@ -272,5 +275,68 @@ void main() {
       },
       timeout: const Timeout(Duration(seconds: 30)),
     );
+  });
+
+  group('a shared short link opens its sheet at once', () {
+    test('**the guard**: only a SoundCloud short link waits to be followed, '
+        'since only it may turn out to be an album', () {
+      expect(
+        ShortLinkResolver.mayHidePlaylist('https://on.soundcloud.com/AbCd1'),
+        isTrue,
+      );
+      for (final link in [
+        'https://vt.tiktok.com/ZSabc123/',
+        'https://vm.tiktok.com/ZMabc123/',
+        'https://youtu.be/jNQXAC9IVRw',
+        'https://soundcloud.com/artist/track',
+      ]) {
+        expect(ShortLinkResolver.mayHidePlaylist(link), isFalse, reason: link);
+      }
+    });
+
+    test('**the guard**: a single TikTok link opens its sheet without '
+        'waiting; several links, a quick download or a SoundCloud short '
+        'link are followed first', () {
+      const tiktok = 'https://vt.tiktok.com/ZSabc123/';
+      expect(ShortLinkResolver.shareWaits([tiktok], quick: false), isFalse);
+      expect(ShortLinkResolver.shareWaits([tiktok], quick: true), isTrue);
+      expect(
+        ShortLinkResolver.shareWaits([tiktok, tiktok], quick: false),
+        isTrue,
+      );
+      expect(
+        ShortLinkResolver.shareWaits([
+          'https://on.soundcloud.com/AbCd1',
+        ], quick: false),
+        isTrue,
+      );
+    });
+
+    test('**the guard**: following a redirect reads its Location, not the '
+        'page behind it', () async {
+      // A redirect whose body never ends: reading it whole would never
+      // return.
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      final served = server.listen((request) async {
+        request.response
+          ..statusCode = HttpStatus.found
+          ..headers.set(HttpHeaders.locationHeader, 'https://example.com/v/1')
+          ..bufferOutput = false;
+        try {
+          while (true) {
+            request.response.add(List.filled(64 * 1024, 32));
+            await request.response.flush();
+            await Future<void>.delayed(const Duration(milliseconds: 5));
+          }
+        } on Object {
+          // The client closed the connection, as it should.
+        }
+      });
+      addTearDown(served.cancel);
+      final next = await ioRedirectStep('http://127.0.0.1:${server.port}/short')
+          .timeout(const Duration(seconds: 5));
+      expect(next, 'https://example.com/v/1');
+    });
   });
 }

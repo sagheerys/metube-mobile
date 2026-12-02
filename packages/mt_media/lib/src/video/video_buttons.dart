@@ -20,9 +20,14 @@ class MTVideoIconButton extends StatelessWidget {
     this.size = 36,
     this.active = false,
     this.onLongPress,
+    this.matchTextDirection = false,
   });
 
   final MTIconData icon;
+
+  /// For a glyph that points along the reading, such as back: mirrored in
+  /// right-to-left languages such as Arabic.
+  final bool matchTextDirection;
   final VoidCallback onTap;
 
   /// A second action on a long press. The tooltip then no longer opens on
@@ -56,6 +61,7 @@ class MTVideoIconButton extends StatelessWidget {
               icon: icon,
               size: size * 0.42,
               color: MTPalette.serverCardInk,
+              matchTextDirection: matchTextDirection,
             ),
           ),
         ),

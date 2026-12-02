@@ -286,6 +286,19 @@ void main() {
       },
     );
 
+    testWidgets('**the guard**: in Arabic the arrow to the update points '
+        'left, the way the page opens', (tester) async {
+      final c = container();
+      await c.read(updateControllerProvider.notifier).checkSilently();
+      await tester.pumpWidget(host(c));
+      await tester.pumpAndSettle();
+      final arrow = tester
+          .widgetList<MTIcon>(find.byType(MTIcon))
+          .where((i) => i.icon == MTIcons.forward)
+          .first;
+      expect(arrow.matchTextDirection, isTrue);
+    });
+
     testWidgets('**device matrix**: the row does not overflow', (tester) async {
       final c = container();
       await c.read(updateControllerProvider.notifier).checkSilently();

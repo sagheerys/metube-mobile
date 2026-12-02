@@ -112,7 +112,11 @@ final coverEnrichmentProvider = Provider<void>((ref) {
   final cache = ref.watch(artworkCacheProvider);
   final CoverFetcher fetch = cache == null
       ? (_) async => const FetchedCover.failed()
-      : cachedCoverFetcher(cache, api.imageHeadersFor);
+      : cachedCoverFetcher(
+          cache,
+          api.imageHeadersFor,
+          isServer: (url) => sameOrigin(url, api.config.baseUrl),
+        );
   var running = false;
   var stopped = false;
   ref.onDispose(() => stopped = true);

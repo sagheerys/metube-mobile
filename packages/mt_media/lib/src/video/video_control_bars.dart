@@ -63,6 +63,8 @@ class MTVideoTopBar extends StatelessWidget {
       children: [
         MTVideoIconButton(
           icon: fullscreen ? MTIcons.back : MTIcons.chevronDown,
+          // Back points the way the page goes back: right in Arabic.
+          matchTextDirection: fullscreen,
           onTap: onBack,
           tooltip: l10n.dismiss,
         ),

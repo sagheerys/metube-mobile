@@ -76,6 +76,25 @@ void main() {
     };
   }
 
+  testWidgets('**the guard**: back during a selection undoes the selection '
+      'and stays, rather than leaving the app', (tester) async {
+    final host = await hostFor(LibraryViewMode.list, const Locale('en'));
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+    final c = ProviderScope.containerOf(
+      tester.element(find.byType(LibraryScreen)),
+    );
+    c.read(libraryViewProvider.notifier).toggleSelected(items.first.key);
+    await tester.pumpAndSettle();
+    expect(c.read(libraryViewProvider).selecting, isTrue);
+    // The system back button; true when the app kept it.
+    final kept = await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(kept, isTrue);
+    expect(c.read(libraryViewProvider).selecting, isFalse);
+    expect(find.byType(LibraryScreen), findsOneWidget);
+  });
+
   for (final mode in LibraryViewMode.values) {
     testWidgets('**device matrix**: the ${mode.name} mode never overflows', (
       tester,

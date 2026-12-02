@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_super/di.dart';
+import 'package:metube_super/features/library/library_providers.dart';
 import 'package:metube_super/features/library/library_screen.dart';
 import 'package:metube_super/features/settings/settings_state.dart';
 import 'package:mt_core/mt_core.dart';
@@ -68,6 +69,27 @@ void main() {
       );
     };
   }
+
+  testWidgets('**the guard**: back during a selection undoes the selection '
+      'and stays, rather than leaving the app', (tester) async {
+    final host = await hostFor(LibraryViewMode.list, const Locale('en'));
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+    final c = ProviderScope.containerOf(
+      tester.element(find.byType(LibraryScreen)),
+    );
+    c
+        .read(libraryViewProvider.notifier)
+        .toggleSelected('https://www.youtube.com/watch?v=item0');
+    await tester.pumpAndSettle();
+    expect(c.read(libraryViewProvider).selecting, isTrue);
+    // The system back button; true when the app kept it.
+    final kept = await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(kept, isTrue);
+    expect(c.read(libraryViewProvider).selecting, isFalse);
+    expect(find.byType(LibraryScreen), findsOneWidget);
+  });
 
   for (final mode in LibraryViewMode.values) {
     testWidgets('**device matrix**: the ${mode.name} mode never overflows', (

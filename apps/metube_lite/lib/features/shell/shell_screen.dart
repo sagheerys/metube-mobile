@@ -177,9 +177,13 @@ class _ShellScreenState extends ConsumerState<ShellScreen>
     // screen. A link that is not short costs no wait.
     final resolver = ref.read(shortLinkResolverProvider);
     final capped = shared.length > maxSharedLinks;
+    final waits = ShortLinkResolver.shareWaits(
+      shared,
+      quick: ref.read(settingsProvider).quickDownload,
+    );
     final urls = [
       for (final url in shared.take(maxSharedLinks))
-        await resolver.resolveForRouting(url),
+        waits ? await resolver.resolveForRouting(url) : url,
     ];
     note(
       'share checked in ${DateTime.now().difference(started).inMilliseconds}ms',

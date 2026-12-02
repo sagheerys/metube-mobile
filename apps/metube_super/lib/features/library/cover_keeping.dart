@@ -21,7 +21,10 @@ final keptCoverFolderProvider = FutureProvider<Directory?>(
 /// server's headers only for the server's own address.
 final coverFetcherProvider = Provider<CoverFetcher>((ref) {
   final api = ref.watch(apiClientProvider);
-  return defaultCoverFetcher((url) => api?.imageHeadersFor(url) ?? const {});
+  return defaultCoverFetcher(
+    (url) => api?.imageHeadersFor(url) ?? const {},
+    isServer: (url) => api != null && sameOrigin(url, api.config.baseUrl),
+  );
 });
 
 /// **Keeps the library's online covers on the phone**, so a clip taken
