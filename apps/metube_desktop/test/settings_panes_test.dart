@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:metube_desktop/router.dart';
 import 'package:metube_desktop/features/settings/appearance_pane.dart';
 import 'package:metube_desktop/features/settings/appearance_preview.dart';
 import 'package:metube_desktop/data/channels_data.dart';
@@ -68,6 +69,16 @@ void main() {
     await tester.pumpAndSettle();
     return h;
   }
+
+  testWidgets('**the guard**: the AI group stands above the upkeep group, '
+      'and About closes the list', (tester) async {
+    await open(tester, EmberSettingsPane.server.route);
+    final l = MTLocalizations.of(tester.element(find.byType(EmberSidebar)));
+    double top(String text) => tester.getTopLeft(find.text(text).first).dy;
+    expect(top(l.settingsGroupAi), lessThan(top(l.settingsGroupData)));
+    expect(top(l.about), greaterThan(top(l.diagnosticLogs)));
+    expect(top(l.about), greaterThan(top(l.aiPrivacyTitle)));
+  });
 
   group('appearance', () {
     testWidgets('**the guard**: night chosen here turns the app dark and '

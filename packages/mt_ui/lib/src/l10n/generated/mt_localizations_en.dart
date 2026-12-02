@@ -4222,6 +4222,38 @@ class MTLocalizationsEn extends MTLocalizations {
   String get desktopDiscoverAdding => 'Adding and sharing';
 
   @override
+  String get desktopDiscoverAiAsk =>
+      'Type a question about the clip; the answer comes from what was said, with where it was said.';
+
+  @override
+  String get desktopDiscoverAiAssistant =>
+      'Ask Claude Desktop about your whole library, with no API key.';
+
+  @override
+  String get desktopDiscoverAiKey =>
+      'The lines above work with a key from a provider you choose, or a model on your own computer. Two minutes to set up.';
+
+  @override
+  String get desktopDiscoverAiScreen =>
+      'Links and commands written on the clip\'s screen, ready to copy.';
+
+  @override
+  String get desktopDiscoverAiSpeech =>
+      'A clip with no transcript is transcribed on this computer, and nothing is sent.';
+
+  @override
+  String get desktopDiscoverAiSummary =>
+      'What mattered in the clip as points, each one taking you to its moment.';
+
+  @override
+  String get desktopDiscoverAiTags =>
+      'A topic tag for every clip, kept or removed with a click.';
+
+  @override
+  String get desktopDiscoverAiTranslation =>
+      'Subtitles in your language over the video, for a clip that has none in it.';
+
+  @override
   String get desktopDiscoverBrowser => 'From the browser';
 
   @override
@@ -4887,7 +4919,7 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopScreenNote =>
-      'A line that mixes Arabic and Latin may come out in a mixed order. Commands and code are read by the English reader.';
+      'A line that mixes a right-to-left script with Latin may come out in a mixed order. Commands and code are read by the English reader.';
 
   @override
   String get desktopScreenSaid => 'Said';
@@ -5218,7 +5250,7 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopSpeechHonest =>
-      'Accuracy varies: standard Arabic and English are good; dialects are often wrong. The text suits search and summaries, and may not suit on-screen subtitles without a review.';
+      'Accuracy varies with the language and how clearly it is spoken: widely spoken languages come out well; dialects and noisy recordings are often wrong. The text suits search and summaries, and may not suit on-screen subtitles without a review.';
 
   @override
   String get desktopSpeechModel => 'Model';
@@ -5228,14 +5260,14 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopSpeechModelAccurateHint =>
-      'Closest to what was said in Arabic and its dialects. Without a graphics card it takes about twice the clip\'s length.';
+      'Closest to what was said, in any language and its dialects. Without a graphics card it takes about twice the clip\'s length.';
 
   @override
   String get desktopSpeechModelFast => 'Faster';
 
   @override
   String get desktopSpeechModelFastHint =>
-      'About twice as fast, with more mistakes in Arabic. English is as good.';
+      'About twice as fast. English is as good; other languages come out with more mistakes.';
 
   @override
   String get desktopSpeechNoTranscriptMessage => 'Its platform gave none.';
@@ -6984,7 +7016,7 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get screenPhoneHint =>
-      'Reads links, commands and prompts written in Latin script. It reads on the phone itself, and no picture leaves it. It does not read Arabic.';
+      'Reads links, commands and prompts written in Latin script. It reads on the phone itself, and no picture leaves it. Other scripts are not read.';
 
   @override
   String get screenPhoneNote =>
@@ -7030,7 +7062,7 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get screenSendHint =>
-      'It reads Arabic too and understands the picture, but the clip’s pictures are sent to Gemini. You are asked before each clip, and a clip from a private folder is never sent.';
+      'It reads every script and understands the picture, but the clip’s pictures are sent to Gemini. You are asked before each clip, and a clip from a private folder is never sent.';
 
   @override
   String screenSendMore(String count) {
@@ -7078,7 +7110,7 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get screenWhereGeminiHint =>
-      'Reads Arabic too · the clip’s pictures are sent';
+      'Reads every script · the clip’s pictures are sent';
 
   @override
   String get screenWherePhone => 'On this phone';

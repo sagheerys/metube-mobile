@@ -206,7 +206,7 @@ class _MTFilmStripState extends State<MTFilmStrip>
           animation: _slide,
           builder: (context, _) => CustomPaint(
             painter: _PerforationPainter(
-              color: p.ink3.withValues(alpha: 0.55),
+              color: p.ink.withValues(alpha: 0.55),
               shift: (rtl ? -1 : 1) * _slide.value,
             ),
             size: Size.infinite,

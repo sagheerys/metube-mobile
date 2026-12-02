@@ -31,7 +31,15 @@ class ScreenPane extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final on = ref.watch(screenOnProvider);
     final installed = ref.watch(screenLanguagesProvider).valueOrNull;
-    final arabicMissing = on && installed != null && !installed.contains('ar');
+    // Only to someone who reads Arabic: to anyone else a missing Arabic
+    // reader is no loss, and the warning read as the app being for
+    // somebody else.
+    final readsArabic =
+        Localizations.localeOf(context).languageCode == 'ar' ||
+        View.of(context).platformDispatcher.locales
+            .any((l) => l.languageCode == 'ar');
+    final arabicMissing =
+        on && readsArabic && installed != null && !installed.contains('ar');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

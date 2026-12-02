@@ -337,17 +337,24 @@ void main() {
       );
     });
 
-    testWidgets('a missing Arabic reader is said when turned on', (
-      tester,
-    ) async {
+    testWidgets('a missing Arabic reader is said to an Arabic reader when '
+        'turned on', (tester) async {
+      ShellHarness.useArabic(tester);
       await tester.pumpWidget(harness(installed: const {'en'}).app());
       await tester.pumpAndSettle();
       await go(tester);
       await tester.pumpAndSettle();
-      expect(
-        find.textContaining('Arabic reader is not installed'),
-        findsOneWidget,
-      );
+      final l = MTLocalizations.of(tester.element(find.byType(EmberSidebar)));
+      expect(find.text(l.desktopScreenArabicMissing), findsOneWidget);
+    });
+
+    testWidgets('**the guard**: nobody else is warned about Arabic; the '
+        'list of readers still says it is not installed', (tester) async {
+      await tester.pumpWidget(harness(installed: const {'en'}).app());
+      await tester.pumpAndSettle();
+      await go(tester);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Arabic reader'), findsNothing);
       expect(find.text('Not installed'), findsOneWidget);
     });
 

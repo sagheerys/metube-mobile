@@ -91,6 +91,27 @@ void main() {
     expect(find.byType(MTSettingsRow), findsWidgets);
   });
 
+  testWidgets('**the guard**: the AI group stands above the upkeep group, '
+      'and About closes the list', (tester) async {
+    // Tall enough for the whole list to be built at once.
+    await at(tester, const Size(411, 4000));
+    final l = l10nOf(tester);
+    final titles = [
+      for (final g in tester.widgetList<MTSettingsGroup>(
+        find.byType(MTSettingsGroup),
+      ))
+        g.title,
+    ];
+    expect(
+      titles.indexOf(l.settingsGroupAi),
+      lessThan(titles.indexOf(l.settingsGroupData)),
+    );
+    final rows = tester
+        .widgetList<MTSettingsRow>(find.byType(MTSettingsRow))
+        .toList();
+    expect(rows.last.title, l.aboutApp);
+  });
+
   testWidgets('GUARD: every section has a row, and its row opens its page', (
     tester,
   ) async {

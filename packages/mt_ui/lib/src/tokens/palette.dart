@@ -39,6 +39,12 @@ class MTPalette {
   final Color card;
   final Color cardAlt;
   final Color ink;
+
+  /// Secondary and tertiary text. **Opaque on purpose:** a translucent ink
+  /// is laid twice wherever two Arabic letters join, and the joints showed
+  /// as knots, dark by day and glowing by night. Each is the old
+  /// translucent ink already laid on its usual ground (the page by day,
+  /// the card by night), so nothing else looks different.
   final Color ink2;
   final Color ink3;
 
@@ -122,8 +128,8 @@ class MTPalette {
     card: Color(0xFFFFFFFF),
     cardAlt: Color(0xFFEAE7E1), // a secondary ground, one step below bg
     ink: Color(0xFF2B211B),
-    ink2: Color(0xAD2B211B), // rgba(43,33,27,.68)
-    ink3: Color(0x732B211B), // rgba(43,33,27,.45)
+    ink2: Color(0xFF6C645F), // ink at 68% on the page
+    ink3: Color(0xFF99948F), // ink at 45% on the page
     line: Color(0x1F2B211B), // rgba(43,33,27,.12)
     line2: Color(0x332B211B), // rgba(43,33,27,.20)
     accent: Color(0xFFC25E2E),
@@ -150,8 +156,8 @@ class MTPalette {
     card: Color(0xFF211E1B),
     cardAlt: Color(0xFF2A2622),
     ink: Color(0xFFF0EBE4),
-    ink2: Color(0xA8F0EBE4), // rgba(.66)
-    ink3: Color(0x6BF0EBE4), // rgba(.42)
+    ink2: Color(0xFFA9A59F), // ink at 66% on the card
+    ink3: Color(0xFF78746F), // ink at 42% on the card
     line: Color(0x1CF0EBE4), // rgba(.11)
     line2: Color(0x2BF0EBE4), // rgba(.17)
     accent: Color(0xFFE0784A),
@@ -182,8 +188,8 @@ class MTPalette {
     card: Color(0xFFFFFFFF),
     cardAlt: Color(0xFFEAE7E1),
     ink: Color(0xFF2B211B),
-    ink2: Color(0xAD2B211B),
-    ink3: Color(0x732B211B),
+    ink2: Color(0xFF6C645F),
+    ink3: Color(0xFF99948F),
     line: Color(0x1F2B211B),
     line2: Color(0x332B211B),
     accent: Color(0xFF2F6D74),
@@ -209,8 +215,8 @@ class MTPalette {
     card: Color(0xFF1E2627),
     cardAlt: Color(0xFF253030), // derived: one step above card
     ink: Color(0xFFEAF1F0),
-    ink2: Color(0xA8EAF1F0), // rgba(.66)
-    ink3: Color(0x6BEAF1F0), // rgba(.42)
+    ink2: Color(0xFFA4ACAB), // ink at 66% on the card
+    ink3: Color(0xFF747B7B), // ink at 42% on the card
     line: Color(0x17EAF1F0), // rgba(.09)
     line2: Color(0x2BEAF1F0), // rgba(.17)
     accent: Color(0xFF6FB3BA),

@@ -4405,6 +4405,38 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopDiscoverAdding => 'الإضافة والمشاركة';
 
   @override
+  String get desktopDiscoverAiAsk =>
+      'اكتب سؤالاً عن المقطع، ويأتيك الجواب من كلامه مع موضعه.';
+
+  @override
+  String get desktopDiscoverAiAssistant =>
+      'اسأل Claude Desktop عن مكتبتك كلها، بلا مفتاح API.';
+
+  @override
+  String get desktopDiscoverAiKey =>
+      'ما سبق يعمل بمفتاح من مزوّد تختاره، أو بنموذج على جهازك. إعداده دقيقتان.';
+
+  @override
+  String get desktopDiscoverAiScreen =>
+      'الروابط والأوامر المكتوبة على شاشة المقطع، جاهزة للنسخ.';
+
+  @override
+  String get desktopDiscoverAiSpeech =>
+      'المقطع بلا نص يُفرَّغ على هذا الكمبيوتر، ولا يُرسل شيء.';
+
+  @override
+  String get desktopDiscoverAiSummary =>
+      'أهم ما قيل في المقطع نقاطاً، وكل نقطة تأخذك إلى لحظتها.';
+
+  @override
+  String get desktopDiscoverAiTags =>
+      'وسم لكل مقطع من موضوعه، تُبقيه أو تزيله بنقرة.';
+
+  @override
+  String get desktopDiscoverAiTranslation =>
+      'ترجمة بلغتك فوق الفيديو، لمقطع لا ترجمة له بها.';
+
+  @override
   String get desktopDiscoverBrowser => 'من المتصفح';
 
   @override

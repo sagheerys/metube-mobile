@@ -61,7 +61,9 @@ class SettingsEntry {
 typedef SettingsGroupOf = (String, List<SettingsEntry>, {Widget? trailing});
 
 /// The groups the phone's home page and the tablet's list share, so one
-/// order is learnt once on either device.
+/// order is learnt once on either device. What the app does comes first,
+/// its upkeep last: the AI group stands above backups, logs and About,
+/// where it was read as an afterthought below them.
 List<SettingsGroupOf> settingsGroups(BuildContext context, WidgetRef ref) {
   final l10n = context.mtl;
   final v = _Values(context, ref);
@@ -127,6 +129,25 @@ List<SettingsGroupOf> settingsGroups(BuildContext context, WidgetRef ref) {
       trailing: null,
     ),
     (
+      l10n.settingsGroupAi,
+      [
+        SettingsEntry(
+          SettingsPane.provider,
+          MTIcons.sparkle,
+          l10n.aiProviderTitle,
+          v.provider(),
+        ),
+        SettingsEntry(
+          SettingsPane.privacy,
+          MTIcons.lock,
+          l10n.aiPrivacyTitle,
+          v.privacy(),
+        ),
+      ],
+      // One place stops it all.
+      trailing: const MTSettingFlash(id: 'ai.stopAll', child: AiGroupSwitch()),
+    ),
+    (
       l10n.settingsGroupData,
       [
         SettingsEntry(
@@ -167,25 +188,6 @@ List<SettingsGroupOf> settingsGroups(BuildContext context, WidgetRef ref) {
         ),
       ],
       trailing: null,
-    ),
-    (
-      l10n.settingsGroupAi,
-      [
-        SettingsEntry(
-          SettingsPane.provider,
-          MTIcons.sparkle,
-          l10n.aiProviderTitle,
-          v.provider(),
-        ),
-        SettingsEntry(
-          SettingsPane.privacy,
-          MTIcons.lock,
-          l10n.aiPrivacyTitle,
-          v.privacy(),
-        ),
-      ],
-      // One place stops it all.
-      trailing: const MTSettingFlash(id: 'ai.stopAll', child: AiGroupSwitch()),
     ),
   ];
 }

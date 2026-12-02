@@ -6372,6 +6372,54 @@ abstract class MTLocalizations {
   /// **'Adding and sharing'**
   String get desktopDiscoverAdding;
 
+  /// No description provided for @desktopDiscoverAiAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a question about the clip; the answer comes from what was said, with where it was said.'**
+  String get desktopDiscoverAiAsk;
+
+  /// No description provided for @desktopDiscoverAiAssistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask Claude Desktop about your whole library, with no API key.'**
+  String get desktopDiscoverAiAssistant;
+
+  /// No description provided for @desktopDiscoverAiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'The lines above work with a key from a provider you choose, or a model on your own computer. Two minutes to set up.'**
+  String get desktopDiscoverAiKey;
+
+  /// No description provided for @desktopDiscoverAiScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Links and commands written on the clip\'s screen, ready to copy.'**
+  String get desktopDiscoverAiScreen;
+
+  /// No description provided for @desktopDiscoverAiSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'A clip with no transcript is transcribed on this computer, and nothing is sent.'**
+  String get desktopDiscoverAiSpeech;
+
+  /// No description provided for @desktopDiscoverAiSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'What mattered in the clip as points, each one taking you to its moment.'**
+  String get desktopDiscoverAiSummary;
+
+  /// No description provided for @desktopDiscoverAiTags.
+  ///
+  /// In en, this message translates to:
+  /// **'A topic tag for every clip, kept or removed with a click.'**
+  String get desktopDiscoverAiTags;
+
+  /// No description provided for @desktopDiscoverAiTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles in your language over the video, for a clip that has none in it.'**
+  String get desktopDiscoverAiTranslation;
+
   /// No description provided for @desktopDiscoverBrowser.
   ///
   /// In en, this message translates to:
@@ -7479,7 +7527,7 @@ abstract class MTLocalizations {
   /// No description provided for @desktopScreenNote.
   ///
   /// In en, this message translates to:
-  /// **'A line that mixes Arabic and Latin may come out in a mixed order. Commands and code are read by the English reader.'**
+  /// **'A line that mixes a right-to-left script with Latin may come out in a mixed order. Commands and code are read by the English reader.'**
   String get desktopScreenNote;
 
   /// No description provided for @desktopScreenSaid.
@@ -8001,7 +8049,7 @@ abstract class MTLocalizations {
   /// No description provided for @desktopSpeechHonest.
   ///
   /// In en, this message translates to:
-  /// **'Accuracy varies: standard Arabic and English are good; dialects are often wrong. The text suits search and summaries, and may not suit on-screen subtitles without a review.'**
+  /// **'Accuracy varies with the language and how clearly it is spoken: widely spoken languages come out well; dialects and noisy recordings are often wrong. The text suits search and summaries, and may not suit on-screen subtitles without a review.'**
   String get desktopSpeechHonest;
 
   /// No description provided for @desktopSpeechModel.
@@ -8019,7 +8067,7 @@ abstract class MTLocalizations {
   /// No description provided for @desktopSpeechModelAccurateHint.
   ///
   /// In en, this message translates to:
-  /// **'Closest to what was said in Arabic and its dialects. Without a graphics card it takes about twice the clip\'s length.'**
+  /// **'Closest to what was said, in any language and its dialects. Without a graphics card it takes about twice the clip\'s length.'**
   String get desktopSpeechModelAccurateHint;
 
   /// No description provided for @desktopSpeechModelFast.
@@ -8031,7 +8079,7 @@ abstract class MTLocalizations {
   /// No description provided for @desktopSpeechModelFastHint.
   ///
   /// In en, this message translates to:
-  /// **'About twice as fast, with more mistakes in Arabic. English is as good.'**
+  /// **'About twice as fast. English is as good; other languages come out with more mistakes.'**
   String get desktopSpeechModelFastHint;
 
   /// No description provided for @desktopSpeechNoTranscriptMessage.
@@ -10903,7 +10951,7 @@ abstract class MTLocalizations {
   /// No description provided for @screenPhoneHint.
   ///
   /// In en, this message translates to:
-  /// **'Reads links, commands and prompts written in Latin script. It reads on the phone itself, and no picture leaves it. It does not read Arabic.'**
+  /// **'Reads links, commands and prompts written in Latin script. It reads on the phone itself, and no picture leaves it. Other scripts are not read.'**
   String get screenPhoneHint;
 
   /// No description provided for @screenPhoneNote.
@@ -10969,7 +11017,7 @@ abstract class MTLocalizations {
   /// No description provided for @screenSendHint.
   ///
   /// In en, this message translates to:
-  /// **'It reads Arabic too and understands the picture, but the clip’s pictures are sent to Gemini. You are asked before each clip, and a clip from a private folder is never sent.'**
+  /// **'It reads every script and understands the picture, but the clip’s pictures are sent to Gemini. You are asked before each clip, and a clip from a private folder is never sent.'**
   String get screenSendHint;
 
   /// No description provided for @screenSendMore.
@@ -11047,7 +11095,7 @@ abstract class MTLocalizations {
   /// No description provided for @screenWhereGeminiHint.
   ///
   /// In en, this message translates to:
-  /// **'Reads Arabic too · the clip’s pictures are sent'**
+  /// **'Reads every script · the clip’s pictures are sent'**
   String get screenWhereGeminiHint;
 
   /// No description provided for @screenWherePhone.

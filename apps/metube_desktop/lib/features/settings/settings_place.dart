@@ -70,16 +70,8 @@ class SettingsPlace extends StatelessWidget {
           EmberSettingsPane.transcripts,
         ],
       ),
-      (
-        l.settingsGroupData,
-        const [
-          EmberSettingsPane.backup,
-          EmberSettingsPane.sync,
-          EmberSettingsPane.updates,
-          EmberSettingsPane.logs,
-          EmberSettingsPane.about,
-        ],
-      ),
+      // What the app does before its upkeep: AI above backups, logs and
+      // About, which close the list.
       (
         l.settingsGroupAi,
         const [
@@ -88,6 +80,16 @@ class SettingsPlace extends StatelessWidget {
           EmberSettingsPane.speech,
           EmberSettingsPane.screen,
           EmberSettingsPane.privacy,
+        ],
+      ),
+      (
+        l.settingsGroupData,
+        const [
+          EmberSettingsPane.backup,
+          EmberSettingsPane.sync,
+          EmberSettingsPane.updates,
+          EmberSettingsPane.logs,
+          EmberSettingsPane.about,
         ],
       ),
     ];
