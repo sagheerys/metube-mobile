@@ -171,16 +171,17 @@ class _Line extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Room after the second, so a line in Arabic, which ends at
-            // it, does not run into it.
             SizedBox(
-              width: 44 + MTSpace.sm,
+              width: 44,
               child: Text(
                 mtFormatDuration(line.at),
                 textDirection: TextDirection.ltr,
                 style: text.labelSmall?.copyWith(color: p.ink3),
               ),
             ),
+            // The second is written left to right, so in Arabic it sits
+            // against the line: the room between is its own.
+            const SizedBox(width: MTSpace.sm),
             Expanded(
               child: Text(
                 line.text,
