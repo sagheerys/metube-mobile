@@ -22,6 +22,7 @@ import '../home/reception.dart';
 import '../player/playback_providers.dart';
 import '../settings/restore_prompt.dart';
 import '../settings/status_refresh.dart';
+import '../update/update_pending.dart';
 import '../update/update_sheet.dart';
 import '../update/update_state.dart';
 import '../update/whats_new_prompt.dart';
@@ -251,6 +252,9 @@ class _ShellScreenState extends ConsumerState<ShellScreen>
     final l10n = context.mtl;
     final branch = widget.navigationShell.currentIndex;
     final clipboardUrl = ref.watch(clipboardUrlProvider);
+    // Watched from the first frame: besides the dot on Settings, it posts
+    // the notification when the silent check finds a version.
+    final updatePending = ref.watch(updatePendingProvider);
 
     // **The button is always mounted, never `null`** (field report
     // 2026-09-05: "the appearing animation is strange"). Swapping the
@@ -297,7 +301,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen>
                   onCollapse: () => setState(() => _panelFolded = true),
                 )
               : null,
-          items: shellNavItems(l10n),
+          items: shellNavItems(l10n, newVersion: updatePending),
           selectedIndex: branch,
           onSelected: widget.navigationShell.goBranch,
           body: _fabShrink.watch(widget.navigationShell),

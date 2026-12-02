@@ -63,15 +63,18 @@ class BackupService {
   /// backup to a server it was never measured on. Which version's "what's
   /// new" this install has seen is about the installed app: a restore from
   /// an older backup would show a sheet already read, or show one on a
-  /// fresh install. The covers kept as files are paths on this device:
-  /// restored elsewhere they point at nothing, and the clips they stand
-  /// for show no cover at all instead of fetching theirs again.
+  /// fresh install. Which version this install was notified of is the
+  /// same kind of fact: restored on another device it would keep that
+  /// device from ever being told. The covers kept as files are paths on
+  /// this device: restored elsewhere they point at nothing, and the clips
+  /// they stand for show no cover at all instead of fetching theirs again.
   static const _deviceOnlyKeys = {
     KeptCoverIndex.keptKey,
     PendingDownloadsStore.prefsKey,
     TrashcanProbe.prefsKey,
     UpdatePrefs.lastSeenVersionKey,
     UpdatePrefs.notesKey,
+    UpdatePrefs.notifiedVersionKey,
   };
 
   /// Returns the URL without `user:pass@`, and anything that is not a URL

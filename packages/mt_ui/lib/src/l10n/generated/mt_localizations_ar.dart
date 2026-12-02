@@ -8831,6 +8831,9 @@ class MTLocalizationsAr extends MTLocalizations {
   String get updateNever => 'لم يحدث بعد';
 
   @override
+  String get updateNoticeBody => 'افتح التطبيق لتثبيته.';
+
+  @override
   String get updateNow => 'تنزيل التحديث';
 
   @override

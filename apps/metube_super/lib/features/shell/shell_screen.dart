@@ -30,6 +30,7 @@ import '../subscriptions/arrival_watcher.dart';
 import '../transcripts/sidecar_backfill.dart';
 import '../transcripts/transcript_panels.dart';
 import '../transcripts/transcripts_state.dart';
+import '../update/update_pending.dart';
 import '../update/update_state.dart';
 import '../update/whats_new_prompt.dart';
 import '../shared/notification_permission.dart';
@@ -248,6 +249,9 @@ class _ShellScreenState extends ConsumerState<ShellScreen>
     final l10n = context.mtl;
     final branch = widget.navigationShell.currentIndex;
     final clipboardUrl = ref.watch(clipboardUrlProvider);
+    // Watched from the first frame: besides the dot on Settings, it posts
+    // the notification when the silent check finds a version.
+    final updatePending = ref.watch(updatePendingProvider);
 
     // Kept alive so it drives the download notifications.
     ref.watch(playbackWiringProvider);
@@ -310,7 +314,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen>
                   onCollapse: () => setState(() => _panelFolded = true),
                 )
               : null,
-          items: shellNavItems(l10n),
+          items: shellNavItems(l10n, newVersion: updatePending),
           selectedIndex: branch,
           onSelected: widget.navigationShell.goBranch,
           body: _fabShrink.watch(widget.navigationShell),

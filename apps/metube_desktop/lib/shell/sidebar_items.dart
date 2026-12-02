@@ -89,7 +89,12 @@ class SidebarItem extends StatelessWidget {
     this.trailing,
     this.onMenu,
     this.selectedIcon,
+    this.dot,
   });
+
+  /// A dot on the icon, for something waiting in that place that has no
+  /// count, such as an update. This text says what, to a screen reader.
+  final String? dot;
 
   /// The icon filled, shown while the place is chosen: the outline the
   /// rest of the time, as the phones' bar does.
@@ -122,10 +127,14 @@ class SidebarItem extends StatelessWidget {
     final ink = selected ? p.ink : p.ink2;
     // The fill comes in softly, without the phones' pulse: a click needs
     // less telling than a thumb.
-    final glyph = MTIconSwap(
-      icon: selected ? selectedIcon ?? icon : icon,
-      size: MTDensity.desktop.icon,
-      color: ink,
+    // The dot rides on the icon, so the narrow sidebar shows it too.
+    final glyph = MTNavDot(
+      label: dot,
+      child: MTIconSwap(
+        icon: selected ? selectedIcon ?? icon : icon,
+        size: MTDensity.desktop.icon,
+        color: ink,
+      ),
     );
     final row = AnimatedContainer(
       // The fill eases from one choice to the next, as the border does.

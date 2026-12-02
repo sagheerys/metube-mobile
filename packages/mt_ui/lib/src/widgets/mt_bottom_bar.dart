@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/tokens.dart';
-import 'mt_adaptive.dart';
+import 'mt_nav_item.dart';
 import 'mt_polish.dart';
 
 /// The phone's bottom bar, with **one pill that slides** to the section
@@ -115,6 +115,9 @@ class _Destination extends StatelessWidget {
       selected: selected,
       button: true,
       label: item.label,
+      // What its dot stands for: the children below are hidden from the
+      // reader, the dot with them.
+      value: item.dot,
       hint: hint,
       child: InkWell(
         onTap: onTap,
@@ -131,13 +134,16 @@ class _Destination extends StatelessWidget {
                 SizedBox(
                   height: MTBottomBar.pill.height,
                   child: Center(
-                    // The outline fills as it is chosen, with a pulse.
-                    child: MTChosenPulse(
-                      active: selected,
-                      child: MTIconSwap(
-                        icon: selected ? item.selectedIcon : item.icon,
-                        color: icon?.color,
-                        size: icon?.size,
+                    child: MTNavDot(
+                      label: item.dot,
+                      // The outline fills as it is chosen, with a pulse.
+                      child: MTChosenPulse(
+                        active: selected,
+                        child: MTIconSwap(
+                          icon: selected ? item.selectedIcon : item.icon,
+                          color: icon?.color,
+                          size: icon?.size,
+                        ),
                       ),
                     ),
                   ),

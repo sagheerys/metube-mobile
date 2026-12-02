@@ -2489,6 +2489,7 @@
   "updateInstall": "تثبيت",
   "updateLater": "لاحقاً",
   "updateNever": "لم يحدث بعد",
+  "updateNoticeBody": "افتح التطبيق لتثبيته.",
   "updateNow": "تنزيل التحديث",
   "updateOpenSystemSettings": "فتح الإعدادات",
   "updateReady": "جاهز للتثبيت",

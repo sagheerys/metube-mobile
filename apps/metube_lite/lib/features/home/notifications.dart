@@ -12,6 +12,17 @@ class DownloadNotifications {
   static const progressChannelId = 'com.yasir.metubelite.progress';
   static const resultChannelId = 'com.yasir.metubelite.result';
 
+  /// A newer version's notice, in a channel of its own so it can be muted
+  /// without losing the downloads'.
+  static const updatesChannelId = 'com.yasir.metubelite.updates';
+
+  /// One id for it: a newer version replaces the notice instead of
+  /// stacking beside it. Negative, where no task's id can land.
+  static const updateId = -7402;
+
+  /// What a tap on it carries back to the app.
+  static const updatePayload = 'update:offer';
+
   final FlutterLocalNotificationsPlugin _plugin;
 
   /// Called once at startup. [onOpenItem] carries the completed item's key
@@ -94,6 +105,47 @@ class DownloadNotifications {
     ),
     payload: payload,
   );
+
+  /// Whether Android lets this app notify at all. Asked before the update
+  /// notice, which never requests the permission itself.
+  Future<bool> allowed() async =>
+      await _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >()
+          ?.areNotificationsEnabled() ??
+      false;
+
+  /// "Version 2.9.0 is available": once a version and nothing urgent, so
+  /// it arrives without a sound.
+  Future<void> showUpdate({
+    required String title,
+    required String body,
+    required String channelName,
+  }) => _plugin.show(
+    id: updateId,
+    title: title,
+    body: body,
+    notificationDetails: NotificationDetails(
+      android: AndroidNotificationDetails(
+        updatesChannelId,
+        channelName,
+        importance: Importance.low,
+        priority: Priority.low,
+        playSound: false,
+      ),
+    ),
+    payload: updatePayload,
+  );
+
+  /// The payload of the notification whose tap started the app, or null
+  /// when it was opened any other way. A tap on a running app comes
+  /// through [init]'s callback instead.
+  Future<String?> launchPayload() async {
+    final launch = await _plugin.getNotificationAppLaunchDetails();
+    if (launch == null || !launch.didNotificationLaunchApp) return null;
+    return launch.notificationResponse?.payload;
+  }
 
   Future<void> cancel(int id) => _plugin.cancel(id: id);
 }

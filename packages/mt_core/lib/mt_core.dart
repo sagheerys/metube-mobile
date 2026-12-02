@@ -75,6 +75,7 @@ export 'src/update/app_version.dart';
 export 'src/update/metube_release_checker.dart';
 export 'src/update/release_notes.dart';
 export 'src/update/update_checker.dart';
+export 'src/update/update_notice.dart';
 export 'src/update/update_prefs.dart';
 export 'src/update/update_release.dart';
 export 'src/update/whats_new.dart';

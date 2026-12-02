@@ -3082,6 +3082,7 @@
   "updateInstall": "Install",
   "updateLater": "Later",
   "updateNever": "Not yet",
+  "updateNoticeBody": "Open the app to install it.",
   "updateNow": "Download update",
   "updateOpenSystemSettings": "Open settings",
   "updateReady": "Ready to install",

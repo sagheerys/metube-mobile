@@ -4,10 +4,10 @@ import '../theme/mt_theme.dart';
 import '../tokens/tokens.dart';
 import 'mt_desktop_app.dart';
 import 'mt_bottom_bar.dart';
+import 'mt_nav_item.dart';
 import 'mt_polish.dart';
 
 import '../icons/mt_icon.dart';
-import '../icons/mt_icon_data.dart';
 
 /// Window size classes, after Material 3's own breakpoints.
 ///
@@ -112,24 +112,6 @@ class MTReadableWidth extends StatelessWidget {
       child: child,
     ),
   );
-}
-
-/// One destination of the shell, drawn as a bottom bar item on a phone and
-/// as a rail item from medium width.
-class MTNavItem {
-  const MTNavItem({
-    required this.icon,
-    required this.selectedIcon,
-    required this.label,
-  });
-
-  /// The outline, for a place not chosen.
-  final MTIconData icon;
-
-  /// The same glyph filled, while the place is chosen: the place you are in
-  /// reads at a glance, not by the pill alone.
-  final MTIconData selectedIcon;
-  final String label;
 }
 
 /// The shell's frame: **a bottom bar on a phone, a side rail from medium
@@ -260,12 +242,15 @@ class MTAdaptiveScaffold extends StatelessWidget {
     destinations: [
       for (final item in items)
         NavigationRailDestination(
-          icon: MTIcon(item.icon),
+          icon: MTNavDot(label: item.dot, child: MTIcon(item.icon)),
           // Built afresh each time it is chosen, so it pulses as it comes.
-          selectedIcon: MTChosenPulse(
-            active: true,
-            onMount: true,
-            child: MTIcon(item.selectedIcon),
+          selectedIcon: MTNavDot(
+            label: item.dot,
+            child: MTChosenPulse(
+              active: true,
+              onMount: true,
+              child: MTIcon(item.selectedIcon),
+            ),
           ),
           label: Text(item.label),
           padding: const EdgeInsets.symmetric(vertical: MTSpace.xs),

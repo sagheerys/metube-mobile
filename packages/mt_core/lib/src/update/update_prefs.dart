@@ -29,6 +29,10 @@ class UpdatePrefs {
   /// can show them after the update without a network.
   static const String notesKey = 'update_notes';
 
+  /// The version the last system notification told of. A version is told
+  /// of once, however many checks find it afterwards.
+  static const String notifiedVersionKey = 'update_notified_version';
+
   /// **On by default**: whoever never opens settings is exactly who needs
   /// updates most.
   Future<bool> autoCheck() async => await store.getBool(autoCheckKey) ?? true;
@@ -68,6 +72,17 @@ class UpdatePrefs {
 
   Future<void> setLastSeenVersion(String version) =>
       mutex.run(() => store.setString(lastSeenVersionKey, version));
+
+  Future<String?> notifiedVersion() => store.getString(notifiedVersionKey);
+
+  /// True the first time it is asked about [version] and false ever after.
+  /// Read and written under one lock: the check at launch and the one on
+  /// return can finish together, and both would otherwise post.
+  Future<bool> claimNotice(String version) => mutex.run(() async {
+    if (await store.getString(notifiedVersionKey) == version) return false;
+    await store.setString(notifiedVersionKey, version);
+    return true;
+  });
 
   /// The saved notes as (version, notes), or `null`.
   Future<(String, String)?> savedNotes() async {

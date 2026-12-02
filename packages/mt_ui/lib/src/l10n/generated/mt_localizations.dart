@@ -13438,6 +13438,12 @@ abstract class MTLocalizations {
   /// **'Not yet'**
   String get updateNever;
 
+  /// No description provided for @updateNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the app to install it.'**
+  String get updateNoticeBody;
+
   /// No description provided for @updateNow.
   ///
   /// In en, this message translates to:

@@ -9,11 +9,13 @@ import 'package:mt_ui/mt_ui.dart';
 import '../../data/hints_data.dart';
 import '../../data/update_data.dart';
 import '../../router.dart';
+import '../notices/update_notice.dart';
 import 'simple_panes.dart';
 import 'whats_new.dart';
 
 /// At start-up: "what's new" for a version just installed, then a quiet
-/// look for a newer one, said in a notice that opens this section.
+/// look for a newer one, said in a notice that opens this section, and in
+/// a Windows notification when the window is not there to show it.
 Future<void> startupNotes(BuildContext context, WidgetRef ref) async {
   await maybeShowWhatsNew(context, ref);
   await ref.read(updateProvider.notifier).checkSilently();
@@ -21,6 +23,14 @@ Future<void> startupNotes(BuildContext context, WidgetRef ref) async {
   if (release == null || !context.mounted) return;
   ref.read(hintsProvider.notifier).interrupted();
   final router = GoRouter.of(context);
+  unawaited(
+    tellUpdateFound(
+      ref,
+      l: context.mtl,
+      router: router,
+      version: release.version.toString(),
+    ),
+  );
   showMTNotice(
     context,
     message: context.mtl.updateVersionAvailable(release.version.toString()),

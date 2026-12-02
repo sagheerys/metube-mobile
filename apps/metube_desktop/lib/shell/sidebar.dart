@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_core/mt_core.dart' show SavedPlaylist;
 import 'package:mt_ui/mt_ui.dart';
 
 import '../data/saved_searches.dart';
+import '../data/update_data.dart';
 import '../features/folders/folder_tree.dart';
 import '../router.dart';
 import 'server_line.dart';
@@ -99,14 +101,16 @@ class EmberSidebar extends StatelessWidget {
       MTIconData icon,
       MTIconData filled,
       String label,
-      String to,
-    ) => SidebarItem(
+      String to, {
+      String? dot,
+    }) => SidebarItem(
       icon: icon,
       selectedIcon: filled,
       label: label,
       narrow: narrow,
       selected: current == place && !onPinned,
       onTap: () => onGo(to),
+      dot: dot,
     );
 
     return Column(
@@ -200,13 +204,23 @@ class EmberSidebar extends StatelessWidget {
           ),
         ),
         SidebarServerLine(narrow: narrow),
-        // Its toggle is in the title bar, above it.
-        item(
-          EmberPlace.settings,
-          MTIcons.settings,
-          MTIcons.settingsFill,
-          l.navSettings,
-          EmberRoutes.settings,
+        // Its toggle is in the title bar, above it. A dot while an update
+        // waits to be installed or skipped: the notice at start says so for
+        // ten seconds, and not at all to a window that was away.
+        Consumer(
+          builder: (context, ref, _) {
+            final release = ref.watch(updateProvider).release;
+            return item(
+              EmberPlace.settings,
+              MTIcons.settings,
+              MTIcons.settingsFill,
+              l.navSettings,
+              EmberRoutes.settings,
+              dot: release == null
+                  ? null
+                  : l.updateVersionAvailable(release.version.toString()),
+            );
+          },
         ),
       ],
     );

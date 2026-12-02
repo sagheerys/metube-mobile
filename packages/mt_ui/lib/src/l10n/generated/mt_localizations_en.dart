@@ -8568,6 +8568,9 @@ class MTLocalizationsEn extends MTLocalizations {
   String get updateNever => 'Not yet';
 
   @override
+  String get updateNoticeBody => 'Open the app to install it.';
+
+  @override
   String get updateNow => 'Download update';
 
   @override

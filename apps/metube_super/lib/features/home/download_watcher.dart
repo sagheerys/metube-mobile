@@ -9,6 +9,7 @@ import '../ai/ai_notices.dart';
 import '../library/library_providers.dart';
 import '../shared/error_text.dart';
 import 'background_hold.dart';
+import '../update/update_pending.dart';
 import 'notifications.dart';
 
 final notificationsProvider = Provider((ref) => DownloadNotifications());
@@ -194,11 +195,16 @@ Future<void> initDownloadNotifications(WidgetRef ref) async {
   try {
     await notifications.init(
       onOpenItem: (key) {
+        if (openUpdateNotice(ref, key)) return;
         if (openAiNotice(ref, key)) return;
         ref.read(highlightedItemProvider.notifier).state = key;
       },
     );
     await notifications.requestPermission();
+    // The app started by a tap on the update notice: the callback above
+    // hears only taps on a running app.
+    final launch = await notifications.launchPayload();
+    if (launch != null) openUpdateNotice(ref, launch);
   } on Object catch (e) {
     // The logging itself is defensive: the logger may not be injected in a
     // test environment.
