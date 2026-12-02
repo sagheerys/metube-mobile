@@ -1175,7 +1175,7 @@
   "batchRetagKeep": "Tags you set yourself are not touched, and a tag you refused does not come back.",
   "batchRetagLine": "Tagging again: {done} of {total}",
   "@batchRetagLine": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
-  "batchRetagOff": "Automatic tags are off",
+  "batchRetagOff": "Off",
   "batchRetagStopped": "Stopped at {done} of {total}. What was tagged stays.",
   "@batchRetagStopped": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
   "batchRetagTitle": "Tag {where} again",

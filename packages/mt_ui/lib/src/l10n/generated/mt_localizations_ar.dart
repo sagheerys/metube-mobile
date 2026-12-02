@@ -2538,7 +2538,7 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
-  String get batchRetagOff => 'الوسوم التلقائية متوقفة';
+  String get batchRetagOff => 'متوقفة';
 
   @override
   String batchRetagStopped(int done, int total) {

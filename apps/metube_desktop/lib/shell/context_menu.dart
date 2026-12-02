@@ -105,6 +105,9 @@ Future<T?> showEmberMenu<T>(
             size.height - at.dy,
           )
         : RelativeRect.fromLTRB(at.dx, at.dy, size.width, size.height - at.dy),
+    // Wider than Flutter's 280: an Arabic row and its note side by side
+    // were both cut at the default.
+    constraints: const BoxConstraints(minWidth: 112, maxWidth: 420),
     color: p.card,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(MTCorners.desktop.card),

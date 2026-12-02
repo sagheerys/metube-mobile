@@ -130,7 +130,9 @@ class SentTable extends ConsumerWidget {
         local.year == now.year &&
         local.month == now.month &&
         local.day == now.day;
-    return today ? time : '${m.formatShortMonthDay(local)} $time';
+    return today
+        ? time
+        : '${mtWesternDigits(m.formatShortMonthDay(local))} $time';
   }
 }
 

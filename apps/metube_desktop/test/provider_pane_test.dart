@@ -1,3 +1,5 @@
+import 'package:intl/date_symbol_data_local.dart';
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -159,6 +161,25 @@ void main() {
         await expectNoOverflow(tester, h.app, then: goProvider);
       }
     });
+  });
+
+  testWidgets('**the guard**: in Arabic the day the key was added is in the '
+      'same numerals as the rest of the app', (tester) async {
+    ShellHarness.useArabic(tester);
+    // Without Arabic's date data the test would write dates in English, and
+    // could not see the numerals the app shows.
+    await tester.runAsync(() => initializeDateFormatting('ar'));
+    final h = harness();
+    await saved(h, deepseek());
+    final l = await open(tester, h);
+    final added = [
+      for (final e in find.byType(RichText).evaluate())
+        (e.widget as RichText).text.toPlainText(),
+    ].where((t) => t.contains('أُضيف')).toList();
+    expect(added, hasLength(1));
+    expect(added.single, matches(RegExp(r'أُضيف \d')));
+    expect(added.single, isNot(matches(RegExp('[٠-٩]'))));
+    expect(l.localeName, 'ar');
   });
 
   testWidgets('the setup fits every window at each of its steps', (

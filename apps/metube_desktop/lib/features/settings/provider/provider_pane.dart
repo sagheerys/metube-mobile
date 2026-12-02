@@ -103,8 +103,9 @@ class _ProviderPaneState extends ConsumerState<ProviderPane> {
     final t = s.template;
     final local = s.local;
     final check = s.check;
-    final added = MaterialLocalizations.of(context)
-        .formatShortMonthDay(s.addedAt);
+    final added = mtWesternDigits(
+      MaterialLocalizations.of(context).formatShortMonthDay(s.addedAt),
+    );
     final failure = _lastFailure;
     final name = t.custom ? s.endpoint.host : t.name;
     return Column(

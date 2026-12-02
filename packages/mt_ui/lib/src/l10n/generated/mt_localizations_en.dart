@@ -2447,7 +2447,7 @@ class MTLocalizationsEn extends MTLocalizations {
   }
 
   @override
-  String get batchRetagOff => 'Automatic tags are off';
+  String get batchRetagOff => 'Off';
 
   @override
   String batchRetagStopped(int done, int total) {

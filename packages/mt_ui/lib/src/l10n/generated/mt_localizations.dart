@@ -3801,7 +3801,7 @@ abstract class MTLocalizations {
   /// No description provided for @batchRetagOff.
   ///
   /// In en, this message translates to:
-  /// **'Automatic tags are off'**
+  /// **'Off'**
   String get batchRetagOff;
 
   /// No description provided for @batchRetagStopped.
