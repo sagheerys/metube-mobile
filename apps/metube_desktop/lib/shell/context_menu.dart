@@ -105,9 +105,12 @@ Future<T?> showEmberMenu<T>(
             size.height - at.dy,
           )
         : RelativeRect.fromLTRB(at.dx, at.dy, size.width, size.height - at.dy),
-    // Wider than Flutter's 280: an Arabic row and its note side by side
-    // were both cut at the default.
-    constraints: const BoxConstraints(minWidth: 112, maxWidth: 420),
+    // Wider than Flutter's 280 only where a row has a note beside it: an
+    // Arabic row and its note were both cut at the default. Other menus
+    // keep their width, so they still open on the reading side.
+    constraints: entries.any((e) => e.note != null)
+        ? const BoxConstraints(minWidth: 112, maxWidth: 420)
+        : null,
     color: p.card,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(MTCorners.desktop.card),

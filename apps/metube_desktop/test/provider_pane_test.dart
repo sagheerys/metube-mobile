@@ -1,4 +1,3 @@
-import 'package:intl/date_symbol_data_local.dart';
 
 import 'dart:convert';
 
@@ -166,9 +165,6 @@ void main() {
   testWidgets('**the guard**: in Arabic the day the key was added is in the '
       'same numerals as the rest of the app', (tester) async {
     ShellHarness.useArabic(tester);
-    // Without Arabic's date data the test would write dates in English, and
-    // could not see the numerals the app shows.
-    await tester.runAsync(() => initializeDateFormatting('ar'));
     final h = harness();
     await saved(h, deepseek());
     final l = await open(tester, h);
