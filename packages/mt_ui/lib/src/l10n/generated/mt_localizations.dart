@@ -9880,6 +9880,126 @@ abstract class MTLocalizations {
   /// **'The self-hosted server this app is a client for'**
   String get metubeCredit;
 
+  /// No description provided for @mobileDiscover.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover MeTube Super'**
+  String get mobileDiscover;
+
+  /// No description provided for @mobileDiscoverAiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'The lines above work with a key from a provider you choose. Two minutes to set up.'**
+  String get mobileDiscoverAiKey;
+
+  /// No description provided for @mobileDiscoverBatchLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a playlist\'s link and pick what you want from it.'**
+  String get mobileDiscoverBatchLine;
+
+  /// No description provided for @mobileDiscoverHearLine.
+  ///
+  /// In en, this message translates to:
+  /// **'The Translate button on a clip with no text writes what was said and translates it: on the phone itself for English, or with a Gemini key for every language.'**
+  String get mobileDiscoverHearLine;
+
+  /// No description provided for @mobileDiscoverHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything the app can do, a line each.'**
+  String get mobileDiscoverHint;
+
+  /// No description provided for @mobileDiscoverNetworksLine.
+  ///
+  /// In en, this message translates to:
+  /// **'One address at home and another outside it; the app switches between them by itself.'**
+  String get mobileDiscoverNetworksLine;
+
+  /// No description provided for @mobileDiscoverOfflineLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a copy of any clip on the phone to play it with no network.'**
+  String get mobileDiscoverOfflineLine;
+
+  /// No description provided for @mobileDiscoverPipLine.
+  ///
+  /// In en, this message translates to:
+  /// **'The video stays in a small window when you leave the app.'**
+  String get mobileDiscoverPipLine;
+
+  /// No description provided for @mobileDiscoverQuickLine.
+  ///
+  /// In en, this message translates to:
+  /// **'The download starts as soon as you share, at your chosen quality, with no sheet of options.'**
+  String get mobileDiscoverQuickLine;
+
+  /// No description provided for @mobileDiscoverReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the transcript'**
+  String get mobileDiscoverReading;
+
+  /// No description provided for @mobileDiscoverReadingLine.
+  ///
+  /// In en, this message translates to:
+  /// **'The transcript as an article: tap a sentence to hear it from there.'**
+  String get mobileDiscoverReadingLine;
+
+  /// No description provided for @mobileDiscoverReels.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorts'**
+  String get mobileDiscoverReels;
+
+  /// No description provided for @mobileDiscoverReelsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Short clips full screen, one swipe up to the next.'**
+  String get mobileDiscoverReelsLine;
+
+  /// No description provided for @mobileDiscoverSearchLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Searches what was said in the clips, not their titles alone.'**
+  String get mobileDiscoverSearchLine;
+
+  /// No description provided for @mobileDiscoverShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share to MeTube'**
+  String get mobileDiscoverShare;
+
+  /// No description provided for @mobileDiscoverShareLine.
+  ///
+  /// In en, this message translates to:
+  /// **'From YouTube or any app: Share, then MeTube Super, and the download starts.'**
+  String get mobileDiscoverShareLine;
+
+  /// No description provided for @mobileDiscoverSubscriptionsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow a channel or a playlist, and its new clips arrive by themselves, with a notice.'**
+  String get mobileDiscoverSubscriptionsLine;
+
+  /// No description provided for @mobileDiscoverSubtitlesLine.
+  ///
+  /// In en, this message translates to:
+  /// **'The platform\'s subtitles over the video, in your language when it has them.'**
+  String get mobileDiscoverSubtitlesLine;
+
+  /// No description provided for @mobileDiscoverSyncLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags, lists and resume points, shared with MeTube Ember through a folder you choose.'**
+  String get mobileDiscoverSyncLine;
+
+  /// No description provided for @mobileDiscoverTagsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort clips with your own tags, and open the library filtered by any of them.'**
+  String get mobileDiscoverTagsLine;
+
   /// No description provided for @modeAutoNext.
   ///
   /// In en, this message translates to:

@@ -3,6 +3,8 @@ import 'package:mt_ui/mt_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'discover_screen.dart';
+
 /// About: the version, the developer, the project, what it is built on,
 /// and the disclaimer.
 ///
@@ -76,7 +78,21 @@ class AboutScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: MTSpace.xxl),
+            const SizedBox(height: MTSpace.xl),
+            // What the app can do, before who made it: the one row here
+            // a newcomer has a use for.
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: MTIcon(MTIcons.sparkle, color: p.ink2),
+              title: Text(l10n.mobileDiscover),
+              subtitle: Text(
+                l10n.mobileDiscoverHint,
+                style: text.bodySmall!.copyWith(color: p.ink3),
+              ),
+              trailing: const MTIcon(MTIcons.forward, matchTextDirection: true),
+              onTap: () => DiscoverScreen.open(context),
+            ),
+            const SizedBox(height: MTSpace.lg),
             MTSectionHeader(title: l10n.developer),
             _LinkTile(
               icon: MTIcons.person,

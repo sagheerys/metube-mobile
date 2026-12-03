@@ -6585,6 +6585,81 @@ class MTLocalizationsAr extends MTLocalizations {
   String get metubeCredit => 'السيرفر ذاتي الاستضافة الذي يتصل به التطبيق';
 
   @override
+  String get mobileDiscover => 'اكتشف MeTube Super';
+
+  @override
+  String get mobileDiscoverAiKey =>
+      'ما سبق يعمل بمفتاح من مزوّد تختاره. إعداده دقيقتان.';
+
+  @override
+  String get mobileDiscoverBatchLine =>
+      'الصق رابط قائمة تشغيل واختر منها ما تريد.';
+
+  @override
+  String get mobileDiscoverHearLine =>
+      'زر «ترجم» على مقطع بلا نص يكتب ما قيل فيه ويترجمه: على الجوال نفسه للإنجليزية، أو بمفتاح Gemini لكل اللغات.';
+
+  @override
+  String get mobileDiscoverHint => 'كل ما يستطيعه التطبيق، سطراً لكل ميزة.';
+
+  @override
+  String get mobileDiscoverNetworksLine =>
+      'عنوان في البيت وآخر خارجه، والتطبيق يبدّل بينهما وحده.';
+
+  @override
+  String get mobileDiscoverOfflineLine =>
+      'احفظ نسخة من أي مقطع على الجوال لتشغّله بلا شبكة.';
+
+  @override
+  String get mobileDiscoverPipLine =>
+      'يبقى الفيديو في نافذة صغيرة حين تخرج من التطبيق.';
+
+  @override
+  String get mobileDiscoverQuickLine =>
+      'يبدأ التحميل فور المشاركة بجودتك المختارة، بلا ورقة خيارات.';
+
+  @override
+  String get mobileDiscoverReading => 'قراءة النص';
+
+  @override
+  String get mobileDiscoverReadingLine =>
+      'نص المقطع مقالاً: المس جملة لتسمعها من هناك.';
+
+  @override
+  String get mobileDiscoverReels => 'القِصار';
+
+  @override
+  String get mobileDiscoverReelsLine =>
+      'المقاطع القصيرة بملء الشاشة، تُقلَّب بالسحب لأعلى.';
+
+  @override
+  String get mobileDiscoverSearchLine =>
+      'يبحث فيما قيل في المقاطع، لا في عناوينها وحدها.';
+
+  @override
+  String get mobileDiscoverShare => 'شارك إلى MeTube';
+
+  @override
+  String get mobileDiscoverShareLine =>
+      'من يوتيوب أو أي تطبيق: زر المشاركة ثم MeTube Super، ويبدأ التحميل.';
+
+  @override
+  String get mobileDiscoverSubscriptionsLine =>
+      'تابع قناة أو قائمة، فتصلك مقاطعها الجديدة وحدها مع إشعار.';
+
+  @override
+  String get mobileDiscoverSubtitlesLine =>
+      'ترجمة المنصة فوق الفيديو، بلغتك إن توفرت.';
+
+  @override
+  String get mobileDiscoverSyncLine =>
+      'الوسوم والقوائم ونقاط المتابعة مشتركة مع MeTube Ember عبر مجلد تختاره.';
+
+  @override
+  String get mobileDiscoverTagsLine =>
+      'صنّف مقاطعك بوسومك، وافتح المكتبة مصفّاة بأي وسم.';
+
+  @override
   String get modeAutoNext => 'تلقائي';
 
   @override

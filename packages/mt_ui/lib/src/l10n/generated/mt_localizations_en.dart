@@ -6378,6 +6378,81 @@ class MTLocalizationsEn extends MTLocalizations {
   String get metubeCredit => 'The self-hosted server this app is a client for';
 
   @override
+  String get mobileDiscover => 'Discover MeTube Super';
+
+  @override
+  String get mobileDiscoverAiKey =>
+      'The lines above work with a key from a provider you choose. Two minutes to set up.';
+
+  @override
+  String get mobileDiscoverBatchLine =>
+      'Paste a playlist\'s link and pick what you want from it.';
+
+  @override
+  String get mobileDiscoverHearLine =>
+      'The Translate button on a clip with no text writes what was said and translates it: on the phone itself for English, or with a Gemini key for every language.';
+
+  @override
+  String get mobileDiscoverHint => 'Everything the app can do, a line each.';
+
+  @override
+  String get mobileDiscoverNetworksLine =>
+      'One address at home and another outside it; the app switches between them by itself.';
+
+  @override
+  String get mobileDiscoverOfflineLine =>
+      'Keep a copy of any clip on the phone to play it with no network.';
+
+  @override
+  String get mobileDiscoverPipLine =>
+      'The video stays in a small window when you leave the app.';
+
+  @override
+  String get mobileDiscoverQuickLine =>
+      'The download starts as soon as you share, at your chosen quality, with no sheet of options.';
+
+  @override
+  String get mobileDiscoverReading => 'Read the transcript';
+
+  @override
+  String get mobileDiscoverReadingLine =>
+      'The transcript as an article: tap a sentence to hear it from there.';
+
+  @override
+  String get mobileDiscoverReels => 'Shorts';
+
+  @override
+  String get mobileDiscoverReelsLine =>
+      'Short clips full screen, one swipe up to the next.';
+
+  @override
+  String get mobileDiscoverSearchLine =>
+      'Searches what was said in the clips, not their titles alone.';
+
+  @override
+  String get mobileDiscoverShare => 'Share to MeTube';
+
+  @override
+  String get mobileDiscoverShareLine =>
+      'From YouTube or any app: Share, then MeTube Super, and the download starts.';
+
+  @override
+  String get mobileDiscoverSubscriptionsLine =>
+      'Follow a channel or a playlist, and its new clips arrive by themselves, with a notice.';
+
+  @override
+  String get mobileDiscoverSubtitlesLine =>
+      'The platform\'s subtitles over the video, in your language when it has them.';
+
+  @override
+  String get mobileDiscoverSyncLine =>
+      'Tags, lists and resume points, shared with MeTube Ember through a folder you choose.';
+
+  @override
+  String get mobileDiscoverTagsLine =>
+      'Sort clips with your own tags, and open the library filtered by any of them.';
+
+  @override
   String get modeAutoNext => 'Auto';
 
   @override
