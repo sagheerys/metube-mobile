@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:metube_desktop/data/ai/batch_plan.dart';
 import 'package:metube_desktop/data/ai/privacy_data.dart';
+import 'package:metube_desktop/data/screen/screen_data.dart';
 import 'package:metube_desktop/features/ai/batch/batch_dialog.dart';
 import 'package:metube_desktop/features/clip/auto_tags_section.dart';
 import 'package:metube_desktop/features/library/library_page.dart';
@@ -17,6 +20,7 @@ import 'package:metube_desktop/router.dart';
 import 'package:metube_desktop/shell/sidebar.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/mt_media.dart' show PlaybackPositionStore;
+import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import 'support/shell_harness.dart';
@@ -57,6 +61,54 @@ void main() {
     expect(find.text('1 tagged · 3 untagged'), findsOneWidget);
     expect(find.text('Tag the rest'), findsOneWidget);
     expect(find.text('No clips yet'), findsOneWidget);
+  });
+
+  testWidgets('**the guard**: screen text counts only clips in this '
+      'library, not every reading kept on the computer', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('stats_screen');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final store = ScreenTextStore(dir);
+    await tester.runAsync(() async {
+      for (final url in [
+        statsUrl(statsA),
+        'https://youtu.be/gonegonegon',
+        'https://another.server/clip',
+      ]) {
+        await store.write(
+          ScreenText(
+            canonicalUrl: url,
+            readAt: DateTime(2026, 12, 3),
+            lines: const [ScreenLine(Duration.zero, 'github.com/x/y')],
+          ),
+        );
+      }
+    });
+    await _open(
+      tester,
+      overrides: [
+        ...statsWithAi(StatsPlans()),
+        screenStoreProvider.overrideWithValue(store),
+      ],
+    );
+    // The folder is read from the disk, outside the test's clock.
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pumpAndSettle();
+    }
+    final row = find.ancestor(
+      of: find.text('On-screen text'),
+      matching: find.byType(Column),
+    );
+    expect(
+      find.descendant(of: row.first, matching: find.text('1 clip')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: row.first, matching: find.text('3 clips')),
+      findsNothing,
+    );
   });
 
   testWidgets('**the guard**: without a provider, one quiet offer and the '

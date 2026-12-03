@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_media/library.dart';
@@ -62,13 +64,16 @@ final statsAiCountsProvider = FutureProvider.autoDispose<StatsAiCounts>((
   final cards = await ref.watch(cardUrlsProvider.future);
   final index = await ref.watch(transcriptIndexProvider.future);
   final tags = await ref.watch(autoTagViewProvider.future);
-  final screen = await ref.watch(screenStoreProvider)?.count() ?? 0;
-  var summarized = 0, translated = 0, tagged = 0;
+  final screenNames = await _screenNames(ref.watch(screenStoreProvider));
+  var summarized = 0, translated = 0, tagged = 0, screen = 0;
   final languages = <String, int>{};
   for (final item in items) {
     final url = item.canonicalUrl;
     if (cards.contains(url)) summarized++;
     if (tags.of(url).isNotEmpty) tagged++;
+    if (screenNames.contains(TranscriptStore.nameFor(url, 'screen'))) {
+      screen++;
+    }
     // One clip counts once per language, whoever translated it.
     final into = {
       for (final t in index.transcriptsFor(url))
@@ -86,11 +91,22 @@ final statsAiCountsProvider = FutureProvider.autoDispose<StatsAiCounts>((
     byLanguage: languages.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value)),
     tagged: tagged,
-    // Screen readings are kept by clip, a few perhaps of clips gone since:
-    // never more than the library holds.
-    screen: screen > items.length ? items.length : screen,
+    screen: screen,
   );
 });
+
+/// The file names of the screen readings kept on this computer. A reading
+/// is counted only for a clip in this library: the folder also holds those
+/// of clips deleted since, or of another server's library, and counting
+/// the folder said "14 clips" of a library that had none.
+Future<Set<String>> _screenNames(ScreenTextStore? store) async {
+  final root = store?.root;
+  if (root == null || !await root.exists()) return const {};
+  return {
+    await for (final e in root.list())
+      if (e is File && e.path.endsWith('.json')) e.uri.pathSegments.last,
+  };
+}
 
 /// About what summarising the clips without a summary would take, from the
 /// batch's own plan. Planned again only when the library's size or its
