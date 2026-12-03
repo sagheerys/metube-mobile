@@ -4,7 +4,6 @@ import '../theme/mt_theme.dart';
 import '../tokens/tokens.dart';
 import 'mt_polish.dart';
 
-import '../icons/mt_icon.dart';
 import '../icons/mt_icon_data.dart';
 import '../icons/mt_icons.dart';
 
@@ -29,24 +28,21 @@ const double _fabSide = 56;
 ///
 /// A link waiting in the clipboard turns the glyph into "paste", deepens
 /// the colour and rings the button softly, so the change is seen without a
-/// word. [adds] puts a small plus before [icon], for a button that adds
-/// something other than a link (a channel), so the two never look alike.
+/// word. A button that adds something other than a link takes one glyph
+/// of its own, drawn with its plus (a channel: [MTIcons.subscriptionsAdd]),
+/// never two glyphs side by side, which read as two buttons.
 class MTFab extends StatelessWidget {
   const MTFab({
     super.key,
     required this.label,
     required this.onPressed,
     this.icon = MTIcons.plus,
-    this.adds = false,
     this.highlighted = false,
   });
 
   final String label;
   final VoidCallback onPressed;
   final MTIconData icon;
-
-  /// A small plus before [icon]: "add a [icon]".
-  final bool adds;
 
   /// The "link ready to paste" state.
   final bool highlighted;
@@ -75,11 +71,8 @@ class MTFab extends StatelessWidget {
           child: AnimatedContainer(
             duration: duration,
             curve: MTMotion.entrance,
-            constraints: const BoxConstraints(
-              minWidth: _fabSide,
-              minHeight: _fabSide,
-              maxHeight: _fabSide,
-            ),
+            width: _fabSide,
+            height: _fabSide,
             decoration: BoxDecoration(
               color: highlighted ? p.accentDeep : p.accent,
               borderRadius: radius,
@@ -98,20 +91,7 @@ class MTFab extends StatelessWidget {
               child: InkWell(
                 onTap: onPressed,
                 borderRadius: radius,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: MTSpace.md),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (adds && !highlighted) ...[
-                        MTIcon(MTIcons.plus, size: 16, color: p.onAccent),
-                        const SizedBox(width: MTSpace.xxs),
-                      ],
-                      glyph,
-                    ],
-                  ),
-                ),
+                child: Center(child: glyph),
               ),
             ),
           ),

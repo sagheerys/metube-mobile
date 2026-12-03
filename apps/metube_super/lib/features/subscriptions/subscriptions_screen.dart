@@ -46,9 +46,9 @@ class SubscriptionsScreen extends ConsumerWidget {
       floatingActionButton: (state.valueOrNull?.supported ?? false)
           ? MTFab(
               label: l10n.followChannel,
-              // A plus and a channel: not the library's add, at a glance.
-              icon: MTIcons.subscriptions,
-              adds: true,
+              // The channel's waves with their plus: not the library's
+              // plain plus, at a glance, and the same size.
+              icon: MTIcons.subscriptionsAdd,
               onPressed: () => showSubscriptionSheet(context, ref),
             )
           : null,

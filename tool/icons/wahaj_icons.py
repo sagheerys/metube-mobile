@@ -194,6 +194,11 @@ ICONS = {
     "cookie": '<path d="M19.8 12.6a7.9 7.9 0 1 1-8.4-8.4 2.7 2.7 0 0 0 3.2 3.2 2.7 2.7 0 0 0 3 3 2.6 2.6 0 0 0 2.2 2.2z"/>'
               '<circle class="f" cx="9" cy="10" r="1"/><circle class="e" cx="14.6" cy="14.6" r="1.1"/><circle class="f" cx="9.4" cy="15.4" r="1"/>',
     "subscriptions": '<path d="M5 4.8a14.2 14.2 0 0 1 14.2 14.2"/><path d="M5 10.4a8.6 8.6 0 0 1 8.6 8.6"/><circle class="e" cx="6.2" cy="17.8" r="1.6"/>',
+    # Following a channel: the subscriptions' waves with a plus where their
+    # dot was, all in the ink, since on the accent button an ember dot
+    # vanished. Drawn to fill its box, so on the button it weighs as much
+    # as the library's plain plus beside it.
+    "subscriptions_add": '<path d="M8.2 3a12.8 12.8 0 0 1 12.8 12.8"/><path d="M8.2 8.6a7.2 7.2 0 0 1 7.2 7.2"/><path d="M6.6 13.2v9.4"/><path d="M1.9 17.9h9.4"/>',
     "playback": '<circle cx="12" cy="12" r="8.4"/><path d="M10.2 9v6l4.8-3z"/>',
     "monitor": '<rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M9 20h6"/><path d="M12 16v4"/>',
     # Text read off a clip's screen: the monitor with lines of writing.

@@ -266,6 +266,10 @@ abstract final class MTIcons {
     'subscriptions',
     r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.8a14.2 14.2 0 0 1 14.2 14.2"/><path d="M5 10.4a8.6 8.6 0 0 1 8.6 8.6"/><circle fill="{ember}" stroke="none" cx="6.2" cy="17.8" r="1.6"/></svg>''',
   );
+  static const subscriptionsAdd = MTIconData(
+    'subscriptions_add',
+    r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 3a12.8 12.8 0 0 1 12.8 12.8"/><path d="M8.2 8.6a7.2 7.2 0 0 1 7.2 7.2"/><path d="M6.6 13.2v9.4"/><path d="M1.9 17.9h9.4"/></svg>''',
+  );
   static const playback = MTIconData(
     'playback',
     r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M10.2 9v6l4.8-3z"/></svg>''',
@@ -534,6 +538,7 @@ abstract final class MTIcons {
     more,
     cookie,
     subscriptions,
+    subscriptionsAdd,
     playback,
     monitor,
     screenText,

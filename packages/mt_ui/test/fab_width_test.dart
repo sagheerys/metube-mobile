@@ -65,32 +65,34 @@ void main() {
     expect(shadows.length, MTShadow.float.length + 1, reason: 'the ring');
   });
 
-  testWidgets('**the guard**: the channel button is a plus with the channel '
-      'glyph, unlike the library\'s single plus', (tester) async {
+  testWidgets('**the guard**: the channel button is one glyph, the waves '
+      'with their plus, in the same square as the library button', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       host(
         MTFab(
           label: 'Follow a channel',
-          icon: MTIcons.subscriptions,
-          adds: true,
+          icon: MTIcons.subscriptionsAdd,
           onPressed: () {},
         ),
       ),
     );
     await tester.pumpAndSettle();
     expect(find.text('Follow a channel'), findsNothing);
-    final plus = find.descendant(
-      of: find.byType(MTFab),
-      matching: find.byWidgetPredicate(
-        (w) => w is MTIcon && w.icon == MTIcons.plus,
-      ),
-    );
-    expect(plus, findsOneWidget);
     final glyph = tester.widget<MTIconSwap>(find.byType(MTIconSwap));
-    expect(glyph.icon, MTIcons.subscriptions);
-    final size = tester.getSize(find.byType(MTFab));
-    expect(size.height, 56);
-    expect(size.width, greaterThan(56));
+    expect(glyph.icon, MTIcons.subscriptionsAdd);
+    // One glyph only: two side by side read as two buttons.
+    expect(
+      find.descendant(of: find.byType(MTFab), matching: find.byType(MTIcon)),
+      findsOneWidget,
+    );
+    expect(tester.getSize(find.byType(MTFab)), const Size(56, 56));
+  });
+
+  testWidgets('**the guard**: the channel glyph is drawn in the ink alone, '
+      'so no part of it vanishes on the accent', (tester) async {
+    expect(MTIcons.subscriptionsAdd.svg.contains('{ember}'), isFalse);
   });
 
   testWidgets('no overflow on the smallest phone at the largest text', (
@@ -105,8 +107,7 @@ void main() {
         host(
           MTFab(
             label: 'Follow a channel',
-            icon: MTIcons.subscriptions,
-            adds: true,
+            icon: MTIcons.subscriptionsAdd,
             onPressed: () {},
           ),
           size: size,
