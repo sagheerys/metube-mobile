@@ -218,7 +218,20 @@ void main() {
 
   testWidgets('a server not set up yet says so on its row', (tester) async {
     await at(tester, const Size(411, 914));
-    expect(find.text(l10nOf(tester).settingsValueNotSet), findsOneWidget);
+    final l = l10nOf(tester);
+    // The server's own row: the AI group, above the upkeep group since
+    // 2.8.0, is on this screen too and says the same of its provider.
+    final serverRow = find.ancestor(
+      of: find.text(l.serverConfiguration),
+      matching: find.byType(MTSettingsRow),
+    );
+    expect(
+      find.descendant(
+        of: serverRow,
+        matching: find.text(l.settingsValueNotSet),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a tablet on its side opens the server pane beside the list', (
