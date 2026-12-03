@@ -264,6 +264,11 @@ void main() {
   test('the question is what follows a leading ?', () {
     expect(paletteQuestion('  ? where is it '), 'where is it');
     expect(paletteQuestion('where is it'), isNull);
+  });
+
+  test('**the guard**: the Arabic question mark asks too, since an Arabic '
+      'keyboard types it on the same key', () {
+    expect(paletteQuestion(' ؟ أين '), 'أين');
     expect(asksAbout('> theme'), isFalse);
     expect(askAboutThousands(const AskLimits()), 6);
   });

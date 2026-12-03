@@ -19,10 +19,12 @@ import 'palette_open.dart';
 import 'palette_rows.dart';
 
 /// The question in the palette's words: what follows a leading `?`, or
-/// null when the words do not start with one.
+/// null when the words do not start with one. The Arabic question mark
+/// counts too: it is what an Arabic keyboard types on the same key.
 String? paletteQuestion(String words) {
   final w = words.trimLeft();
-  return w.startsWith('?') ? w.substring(1).trim() : null;
+  final asks = w.startsWith('?') || w.startsWith('؟');
+  return asks ? w.substring(1).trim() : null;
 }
 
 /// Keeps the library's conversation while the palette is open, with a
