@@ -23,7 +23,7 @@ import 'palette_rows.dart';
 /// counts too: it is what an Arabic keyboard types on the same key.
 String? paletteQuestion(String words) {
   final w = words.trimLeft();
-  final asks = w.startsWith('?') || w.startsWith('؟');
+  final asks = w.startsWith('?') || w.startsWith('\u061F');
   return asks ? w.substring(1).trim() : null;
 }
 

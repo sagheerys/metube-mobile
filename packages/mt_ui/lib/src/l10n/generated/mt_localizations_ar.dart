@@ -84,11 +84,11 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiAllStoppedBody =>
-      'الذكاء الاصطناعي متوقف كله: لا يُرسل شيء إلى مزوّد، ولا يقرأ المساعد المربوط شيئاً، وينتظر سائر العمل على هذا الجهاز؛ أما التفريغ الصوتي وقراءة نص الشاشة فيكملان لأنهما لا يرسلان شيئاً. وما أُنتج يبقى.';
+      'الذكاء الاصطناعي متوقف كله: لا يُرسل شيء إلى مزوّد، ولا يقرأ المساعد المربوط شيئاً، وينتظر سائر العمل على هذا الجهاز؛ أما التفريغ الصوتي وقراءة نص الشاشة فيستمران لأنهما لا يرسلان شيئاً. وما أُنتج يبقى.';
 
   @override
   String get aiAllStoppedBodyPhone =>
-      'الذكاء الاصطناعي متوقف كله: لا يُرسل شيء إلى مزوّد، أما السماع على الجوال فيكمل لأنه لا يرسل شيئاً. وما أُنتج يبقى.';
+      'الذكاء الاصطناعي متوقف كله: لا يُرسل شيء إلى مزوّد؛ أما السماع على الجوال فيستمر لأنه لا يرسل شيئاً. وما أُنتج يبقى.';
 
   @override
   String get aiAnswerCopied => 'نُسخ رد النموذج';
@@ -101,7 +101,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiAutoPerDayHint =>
-      'ما زاد ينتظر موافقتك. يحمي من اشتراك ينزّل مئات المقاطع دفعة.';
+      'ما زاد ينتظر موافقتك. يحمي من اشتراك ينزّل مئات المقاطع دفعةً واحدة.';
 
   @override
   String aiAutoPerDayValue(int count) {
@@ -150,7 +150,7 @@ class MTLocalizationsAr extends MTLocalizations {
       'المفتاح مربوط بعنوان مزوّده، فلا يُرسل إلى عنوان آخر. ستلصق مفتاح المزوّد الجديد في المعالج.';
 
   @override
-  String get aiChangeProviderNote => 'ما وُلِّد سابقاً يبقى ولا يُعاد حسابه.';
+  String get aiChangeProviderNote => 'ما وُلِّد سابقاً يبقى ولا يُعاد توليده.';
 
   @override
   String get aiChangeProviderTitle => 'تغيير المزوّد يمسح المفتاح المحفوظ';
@@ -181,7 +181,7 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
-  String get aiCheckStructured => 'المخرج المقيّد يعمل';
+  String get aiCheckStructured => 'المخرج المنظَّم يعمل';
 
   @override
   String get aiCheckStructuredFailed => 'لم يأتِ جواب بالشكل المطلوب';
@@ -203,11 +203,11 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiDeleteKeyBody =>
-      'يتوقف التلخيص والوسوم والترجمة من أزرار التطبيق، وما وُلِّد يبقى.';
+      'يتوقف التلخيص والوسم والترجمة من أزرار التطبيق، وما وُلِّد يبقى.';
 
   @override
   String get aiDeleteKeyNote =>
-      'حذفه هنا لا يلغيه عند المزوّد. إن شككت أنه تسرّب فألغِه من صفحة المفاتيح عنده.';
+      'حذفه هنا لا يلغيه عند المزوّد. إن شككت في أنه تسرّب فألغِه من صفحة المفاتيح عنده.';
 
   @override
   String get aiDeleteKeyTitle => 'حذف المفتاح من هذا الجهاز؟';
@@ -233,7 +233,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiEraseStays =>
-      'يبقى: المقاطع نفسها، ونصوص المنصة، والوسوم التي وضعتها بيدك. وإعادة توليد ما حُذف تعيد كلفته.';
+      'يبقى: المقاطع نفسها، ونصوص المنصة، والوسوم التي وضعتها بيدك. وإعادة توليد ما حُذف تُكلِّف من جديد.';
 
   @override
   String get aiEraseTitle => 'حذف كل ما أنتجه الذكاء الاصطناعي؟';
@@ -246,7 +246,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiFailAiOff =>
-      'الذكاء الاصطناعي متوقف كله. أعد تشغيله من رأس إعدادات الذكاء الاصطناعي.';
+      'الذكاء الاصطناعي متوقف كله. أعد تشغيله من أعلى إعدادات الذكاء الاصطناعي.';
 
   @override
   String get aiFailCancelled => 'أُلغي.';
@@ -264,7 +264,8 @@ class MTLocalizationsAr extends MTLocalizations {
       'بلغ العمل التلقائي اليوم سقفه، والباقي ينتظر موافقتك.';
 
   @override
-  String get aiFailDailyQuota => 'حصة اليوم انتهت. يُستأنف غداً.';
+  String get aiFailDailyQuota =>
+      'نفدت الطلبات المجانية لهذا اليوم. يُستأنف العمل غداً.';
 
   @override
   String get aiFailInputTooLong => 'المقطع أطول مما يتّسع له هذا النموذج.';
@@ -274,7 +275,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiFailLocalInputCut =>
-      'النموذج قرأ جزءاً من النص. اضبط سياق النموذج على ما يستعمله البرنامج.';
+      'لم يقرأ النموذج إلا جزءاً من النص. اضبط سياق النموذج على ما يستعمله البرنامج.';
 
   @override
   String get aiFailLocalModelMissing =>
@@ -300,14 +301,15 @@ class MTLocalizationsAr extends MTLocalizations {
       'بلغ هذا الشهر السقف الذي وضعته، فلم يُرسل شيء. ارفعه من صفحة المزوّد.';
 
   @override
-  String get aiFailNotAProvider => 'هذا العنوان لا يجيب كمزوّد ذكاء. راجعه.';
+  String get aiFailNotAProvider =>
+      'هذا العنوان لا يردّ كما يردّ مزوّد ذكاء اصطناعي. راجعه.';
 
   @override
   String get aiFailOtherHost =>
       'لم يُرسل الطلب: كان يشير إلى عنوان غير عنوان المزوّد.';
 
   @override
-  String get aiFailOutOfCredit => 'رصيدك عند المزوّد انتهى أو بلغ حدّه.';
+  String get aiFailOutOfCredit => 'نفد رصيدك عند المزوّد أو بلغ حدّه.';
 
   @override
   String get aiFailPlainHttp =>
@@ -322,14 +324,23 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String aiFailRateLimited(int seconds) {
-    return 'المزوّد يطلب التمهّل. يُستأنف بعد $seconds ثانية.';
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds ثانية',
+      many: '$seconds ثانية',
+      few: '$seconds ثوانٍ',
+      two: 'ثانيتين',
+      one: 'ثانية واحدة',
+    );
+    return 'المزوّد يطلب التمهّل. يُستأنف بعد $_temp0.';
   }
 
   @override
   String get aiFailRateLimitedSoon => 'المزوّد يطلب التمهّل. يُستأنف بعد قليل.';
 
   @override
-  String get aiFailRefused => 'النموذج امتنع عن هذا المقطع.';
+  String get aiFailRefused => 'رفض النموذج معالجة هذا المقطع.';
 
   @override
   String get aiFailServer => 'تعذّر الوصول إلى السيرفر لجلب المقطع.';
@@ -576,18 +587,18 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiNoticesHint =>
-      'حين يطول عمل الذكاء وأنت خارج التطبيق. العمل التلقائي لا يُشعر إلا إن تعثّر.';
+      'حين يطول عمل الذكاء وأنت خارج التطبيق. والعمل التلقائي لا يُشعرك إلا إن تعثّر.';
 
   @override
   String get aiNoticesTitle => 'إشعارات المعالجة';
 
   @override
   String get aiPolicyDependsOnRoute =>
-      'ما يحدث له بحسب المزوّد الذي يُوجَّه إليه الطلب، ولا يُختار منهم من يحتفظ به.';
+      'ما يحدث له يتوقف على المزوّد الذي يُوجَّه إليه الطلب، ولا يُختار منهم من يحتفظ به.';
 
   @override
   String get aiPolicyFreeKeyTrains =>
-      'بالمفتاح المجاني تصير نصوصك مادة تدريب لنماذجه وقد يقرؤها بشر. والمفتاح المدفوع لا.';
+      'بالمفتاح المجاني تصير نصوصك مادة تدريب لنماذجه وقد يقرؤها بشر. أما المفتاح المدفوع فلا.';
 
   @override
   String get aiPolicyNoTraining30Days =>
@@ -609,7 +620,7 @@ class MTLocalizationsAr extends MTLocalizations {
   String get aiPricesInput => 'المدخل';
 
   @override
-  String get aiPricesNone => 'اختر نموذجاً لعمل أولاً.';
+  String get aiPricesNone => 'اختر أولاً نموذجاً لأحد الأعمال.';
 
   @override
   String get aiPricesOutput => 'المخرج';
@@ -638,7 +649,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiPrivacyHint =>
-      'ما يُرسل إلى مزوّد وما يراه مساعد مربوط بيدك أنت. هنا تستثني ما لا تريد أن يغادر، وترى ما غادر، وتمحو ما أُنتج.';
+      'بيدك أنت ما يُرسل إلى مزوّد وما يراه المساعد المربوط. هنا تستثني ما لا تريد أن يغادر، وترى ما غادر، وتمحو ما أُنتج.';
 
   @override
   String get aiPrivacyHintPhone =>
@@ -698,7 +709,8 @@ class MTLocalizationsAr extends MTLocalizations {
       'لا يُرسل منها شيء إلى مزوّد على الإنترنت. والمزوّد الذي في شبكتك يعمل عليها.';
 
   @override
-  String get aiPrivateNone => 'لا شيء مستثنى: كل مقطع يُرسل نصه حين تطلب عمله.';
+  String get aiPrivateNone =>
+      'لا شيء مستثنى: كل مقطع يُرسل نصه حين تطلب معالجته.';
 
   @override
   String get aiPrivateNoneShort => 'لا شيء مستثنى';
@@ -725,7 +737,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiPrivateSyncs =>
-      'القائمة تسير مع المزامنة، فما استثنيته هنا مستثنى على أجهزتك الأخرى.';
+      'القائمة تنتقل مع المزامنة، فما استثنيته هنا مستثنى على أجهزتك الأخرى.';
 
   @override
   String get aiPrivateTags => 'الوسوم';
@@ -764,7 +776,7 @@ class MTLocalizationsAr extends MTLocalizations {
       one: 'نموذج واحد',
       zero: 'لا نماذج',
     );
-    return 'المفتاح مقبول · المخرج المقيّد يعمل · $_temp0';
+    return 'المفتاح مقبول · المخرج المنظَّم يعمل · $_temp0';
   }
 
   @override
@@ -779,7 +791,7 @@ class MTLocalizationsAr extends MTLocalizations {
       one: 'نموذج واحد',
       zero: 'لا نماذج',
     );
-    return 'المخرج المقيّد يعمل · $_temp0 في البرنامج';
+    return 'المخرج المنظَّم يعمل · $_temp0 في البرنامج';
   }
 
   @override
@@ -787,7 +799,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiProviderContextHint =>
-      'النص الأطول يُقطَّع على الفصول ثم يُجمع. إن رفعت السياق في البرنامج فارفعه هنا أيضاً.';
+      'النص الأطول منه يُقسَّم عند فصوله ثم يُجمع. إن رفعت السياق في البرنامج فارفعه هنا أيضاً.';
 
   @override
   String aiProviderContextValue(int count) {
@@ -813,11 +825,11 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiProviderHint =>
-      'الخدمة التي تولّد الملخص والوسوم والترجمة حين تطلبها من أزرار التطبيق. تدفع لها بالاستهلاك بمفتاح API، أو تشغّل نموذجاً في شبكتك بلا كلفة. وربط المساعد (MCP) طريق آخر لا يحتاج مزوّداً.';
+      'الخدمة التي تولّد الملخص والوسوم والترجمة حين تطلبها من أزرار التطبيق. تدفع لها حسب الاستهلاك بمفتاح API، أو تشغّل نموذجاً في شبكتك بلا كلفة. وربط المساعد (MCP) طريق آخر لا يحتاج مزوّداً.';
 
   @override
   String get aiProviderHintPhone =>
-      'الخدمة التي تولّد الملخص والوسوم والترجمة حين تطلبها من أزرار التطبيق. تدفع لها بالاستهلاك بمفتاح API، أو تتصل بنموذج يعمل في شبكتك بلا كلفة.';
+      'الخدمة التي تولّد الملخص والوسوم والترجمة حين تطلبها من أزرار التطبيق. تدفع لها حسب الاستهلاك بمفتاح API، أو تتصل بنموذج يعمل في شبكتك بلا كلفة.';
 
   @override
   String get aiProviderKeyHint =>
@@ -852,7 +864,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiProviderLocalOnlyHint =>
-      'لا يُرسل شيء إلا إلى عنوان في شبكتك، بحكم العنوان الذي يُتصل به فعلاً. تفعيله يوقف هذا المزوّد لأنه على الإنترنت.';
+      'لا يُرسل شيء إلا إلى عنوان في شبكتك، والعبرة بالعنوان الذي يُتصل به فعلاً. تفعيله يوقف هذا المزوّد لأنه على الإنترنت.';
 
   @override
   String get aiProviderLocalOnlyOn => 'مفعّل: لا يُرسل شيء خارج شبكتك.';
@@ -870,7 +882,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiProviderNoneKey =>
-      'المفتاح لا ينتقل من الكمبيوتر: يُلصق هنا أيضاً إن أردت أن يلخّص الجوال بنفسه.';
+      'المفتاح لا ينتقل من الكمبيوتر، فالصقه هنا أيضاً إن أردت أن يولّد الجوال بنفسه.';
 
   @override
   String get aiProviderNoneSync =>
@@ -935,7 +947,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiProviderTestLoading =>
-      'النموذج المحلي قد يأخذ دقيقة ليُحمَّل أول مرة.';
+      'قد يستغرق تحميل النموذج المحلي دقيقة في المرة الأولى.';
 
   @override
   String get aiProviderTestNever => 'لم يُختبر بعد';
@@ -959,7 +971,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String aiProviderUsageAmount(String amount) {
-    return 'نحو $amount بجدول أسعارك.';
+    return 'نحو $amount بحسب جدول أسعارك.';
   }
 
   @override
@@ -1029,7 +1041,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiSentFoot =>
-      '«أُرسل ثم فشل» غادر هذا الجهاز، وقد يكون احتُسب عند المزوّد.';
+      'ما عليه «أُرسل ثم فشل» غادر هذا الجهاز فعلاً، وقد يكون احتُسب عند المزوّد.';
 
   @override
   String get aiSentHint => 'كل إرسال إلى مزوّد ونتيجته. بلا محتوى.';
@@ -1127,7 +1139,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiSummaryAiOff =>
-      'الذكاء الاصطناعي كله موقوف. أعِده من الإعدادات لتلخيص المقاطع.';
+      'الذكاء الاصطناعي متوقف كله. أعد تشغيله من الإعدادات لتلخيص المقاطع.';
 
   @override
   String get aiSummaryAssistantMark => 'من المساعد';
@@ -1348,7 +1360,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiSummaryScreenNote =>
-      'ما على الشاشة مقروء آلياً، وقد يخطئ في الأسماء.';
+      'نص الشاشة قُرئ آلياً، وقد تأتي فيه الأسماء بإملاء خاطئ.';
 
   @override
   String get aiSummaryScreenSetting => 'ما كُتب على الشاشة';
@@ -1396,13 +1408,13 @@ class MTLocalizationsAr extends MTLocalizations {
   String get aiTaskSummary => 'الملخص';
 
   @override
-  String get aiTaskSummaryCost => 'مقطع ساعة: نحو 9 آلاف توكن';
+  String get aiTaskSummaryCost => 'مقطع مدته ساعة: نحو 9 آلاف توكن';
 
   @override
   String get aiTaskTags => 'الوسوم التلقائية';
 
   @override
-  String get aiTaskTagsCost => 'عمل كثير وخفيف، يكفيه النموذج الأصغر';
+  String get aiTaskTagsCost => 'أعمال كثيرة خفيفة يكفيها النموذج الأصغر';
 
   @override
   String get aiTaskTranslation => 'الترجمة';
@@ -1421,10 +1433,10 @@ class MTLocalizationsAr extends MTLocalizations {
       'مجاني لكنه يزدحم كثيراً، والمفتاح المجاني يجعل نصوصك مادة تدريب يراها بشر';
 
   @override
-  String get aiTemplateGroq => 'سريع، ونماذج مفتوحة';
+  String get aiTemplateGroq => 'سريع، بنماذج مفتوحة';
 
   @override
-  String get aiTemplateLmStudio => 'مثله، بواجهة';
+  String get aiTemplateLmStudio => 'مثله، وله نافذته الخاصة';
 
   @override
   String get aiTemplateOllama =>
@@ -1440,7 +1452,7 @@ class MTLocalizationsAr extends MTLocalizations {
   String get aiTemplateOther => 'عنوان آخر…';
 
   @override
-  String get aiTemplateOtherHint => 'أي خادم يتكلم صيغة OpenAI';
+  String get aiTemplateOtherHint => 'أي خادم يتّبع صيغة OpenAI';
 
   @override
   String get aiUnfinishedRetry => 'أعد المحاولة';
@@ -1534,7 +1546,7 @@ class MTLocalizationsAr extends MTLocalizations {
   String get aiWizardKeyField => 'الصق المفتاح';
 
   @override
-  String get aiWizardKeyForeign => 'يبدو مفتاح مزوّد آخر.';
+  String get aiWizardKeyForeign => 'يبدو أنه مفتاح مزوّد آخر.';
 
   @override
   String get aiWizardKeyNoteComputer =>
@@ -1560,7 +1572,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiWizardLocalListens =>
-      'البرنامج يسمع على جهازه فقط حتى تفتحه للشبكة من إعداده.';
+      'لا يقبل البرنامج الاتصال إلا من جهازه حتى تفتحه للشبكة من إعداداته.';
 
   @override
   String get aiWizardLocalOpen =>
@@ -1578,7 +1590,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiWizardNoCharge =>
-      'لا شيء يُحسب الآن. كل عمل يبدأ بطلبك، وقبله سطر بكلفته.';
+      'لا يُحتسب عليك شيء الآن. كل عمل يبدأ بطلبك، وقبله سطر بكلفته.';
 
   @override
   String get aiWizardNotSentBody =>
@@ -1621,7 +1633,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiWizardSubscription =>
-      'اشتراك Claude أو ChatGPT لا يشمل مفتاح API. المفتاح يُنشأ ويُدفع من صفحة المطوّرين عند المزوّد، وحسابه بالاستهلاك.';
+      'اشتراك Claude أو ChatGPT لا يشمل مفتاح API. يُنشأ المفتاح من صفحة المطوّرين عند المزوّد، ويُدفع ثمنه بحسب الاستهلاك.';
 
   @override
   String get aiWizardSubscriptionOnly => 'عندي اشتراك فقط';
@@ -1638,7 +1650,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get aiWizardTipOwnKey =>
-      'مفتاح خاص بهذا التطبيق، لا مفتاحاً تشاركه أدوات أخرى: إلغاؤه لا يعطّل غيره.';
+      'مفتاح خاص بهذا التطبيق، لا مفتاح تشاركه أدوات أخرى: إلغاؤه لا يعطّل غيره.';
 
   @override
   String get aiWizardTipScope => 'أضيق صلاحية يتيحها المزوّد للمفتاح.';
@@ -1709,7 +1721,7 @@ class MTLocalizationsAr extends MTLocalizations {
   String get askCost => 'الكلفة';
 
   @override
-  String get askEnterToAsk => 'Enter يسأل، ولا يُرسل شيء قبله.';
+  String get askEnterToAsk => 'Enter للسؤال، ولا يُرسل شيء قبله.';
 
   @override
   String get askFromModel => 'من معرفة النموذج لا من مكتبتك';
@@ -1733,7 +1745,7 @@ class MTLocalizationsAr extends MTLocalizations {
   String get askLibraryTitle => 'اسأل مكتبتك';
 
   @override
-  String get askLibraryType => 'اكتب سؤالك بعد علامة ?';
+  String get askLibraryType => 'اكتب سؤالك بعد علامة ؟';
 
   @override
   String askLimitsLine(String steps, String thousands) {
@@ -1754,7 +1766,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get askNoteCited =>
-      'الجواب بشواهد من نصوص مقاطعك، وكل شاهد يقفز إلى ثانيته. وما لا شاهد له يُعلَّم «من معرفة النموذج لا من مكتبتك».';
+      'الجواب بشواهد من نصوص مقاطعك، وكل شاهد ينقلك إلى لحظته. وما لا شاهد له يُعلَّم «من معرفة النموذج لا من مكتبتك».';
 
   @override
   String get askNoteLocal =>
@@ -1787,7 +1799,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get askPrivateClip =>
-      'هذا المقطع في مجلد أو وسم خاص، فلا يُرسل نصه إلى مزوّد على الإنترنت. أما المزوّد الذي في شبكتك فيُسأل عنه.';
+      'هذا المقطع في مجلد أو وسم خاص، فلا يُرسل نصه إلى مزوّد على الإنترنت. أما المزوّد الذي في شبكتك فيمكن سؤاله عنه.';
 
   @override
   String askPrivateNotSent(int count) {
@@ -1805,7 +1817,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String askSearchOn(String thousands) {
-    return 'تابع البحث · نحو $thousands آلاف توكن';
+    return 'تابع البحث · نحو $thousands ألف توكن';
   }
 
   @override
@@ -1971,7 +1983,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get autoTagsActAfterHome =>
-      'كل مقطع جديد يُصنَّف وحده عند اكتمال تنزيله.';
+      'كل مقطع جديد يُصنَّف تلقائياً عند اكتمال تنزيله.';
 
   @override
   String autoTagsActAfterValue(int count) {
@@ -1979,13 +1991,13 @@ class MTLocalizationsAr extends MTLocalizations {
       count,
       locale: localeName,
       other:
-          'كل مقطع جديد يُصنَّف وحده عند اكتمال تنزيله، حتى $count مقطع في اليوم.',
+          'كل مقطع جديد يُصنَّف تلقائياً عند اكتمال تنزيله، حتى $count مقطع في اليوم.',
       many:
-          'كل مقطع جديد يُصنَّف وحده عند اكتمال تنزيله، حتى $count مقطعاً في اليوم.',
+          'كل مقطع جديد يُصنَّف تلقائياً عند اكتمال تنزيله، حتى $count مقطعاً في اليوم.',
       few:
-          'كل مقطع جديد يُصنَّف وحده عند اكتمال تنزيله، حتى $count مقاطع في اليوم.',
-      two: 'كل مقطع جديد يُصنَّف وحده عند اكتمال تنزيله، حتى مقطعين في اليوم.',
-      one: 'كل مقطع جديد يُصنَّف وحده عند اكتمال تنزيله، حتى مقطع واحد في اليوم.',
+          'كل مقطع جديد يُصنَّف تلقائياً عند اكتمال تنزيله، حتى $count مقاطع في اليوم.',
+      two: 'كل مقطع جديد يُصنَّف تلقائياً عند اكتمال تنزيله، حتى مقطعين في اليوم.',
+      one: 'كل مقطع جديد يُصنَّف تلقائياً عند اكتمال تنزيله، حتى مقطع واحد في اليوم.',
     );
     return '$_temp0';
   }
@@ -2033,7 +2045,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get autoTagsActYoursValue =>
-      'التي وضعتها بيدك لا تُمسّ، وهي أول ما يدخل القائمة.';
+      'التي وضعتها بيدك لا تُمسّ، وتتصدّر القائمة.';
 
   @override
   String get autoTagsApprove => 'صنّفها الآن';
@@ -2058,7 +2070,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get autoTagsClipNote =>
-      'اعتماده يجعله وسمك. وإزالته لا تعيده إلى هذا المقطع.';
+      'اعتماده يجعله وسمك. وإن أزلته فلن يعود إلى هذا المقطع أبداً.';
 
   @override
   String autoTagsClips(int count) {
@@ -2089,7 +2101,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get autoTagsEmberNote =>
-      'تصنيف المكتبة كلها، وكل مقطع جديد، يجري في MeTube Ember على الكمبيوتر. وما يصنّفه يصل هنا بالمزامنة، ولو كان هذا المفتاح متوقفاً.';
+      'تصنيف المكتبة كلها، وكل مقطع جديد، يجري في MeTube Ember على الكمبيوتر. وما يصنّفه يصل هنا بالمزامنة، ولو كان هذا الخيار متوقفاً.';
 
   @override
   String get autoTagsHere => 'التصنيف من هذا الجوال';
@@ -2179,11 +2191,11 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String autoTagsRemoveAllTitle(String name) {
-    return 'أأزيل «$name» من كل المقاطع؟';
+    return 'أتزيل «$name» من كل المقاطع؟';
   }
 
   @override
-  String get autoTagsRemoveOne => 'أزله عن هذا المقطع';
+  String get autoTagsRemoveOne => 'أزله من هذا المقطع';
 
   @override
   String get autoTagsRename => 'أعد تسميته';
@@ -2216,10 +2228,10 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get autoTagsSheetNote =>
-      'إعادة التسمية تسري على كل المقاطع في أجهزتك. والإزالة لا تعيده إليها أبداً.';
+      'إعادة التسمية تسري على كل المقاطع في أجهزتك. وإن أزلته فلن يعود إليها أبداً.';
 
   @override
-  String get autoTagsStatus => 'الحال';
+  String get autoTagsStatus => 'الحالة';
 
   @override
   String get autoTagsStatusHint =>
@@ -2227,7 +2239,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get autoTagsSwitchHint =>
-      'تُصنَّف مكتبتك بحسب محتواها، ثم كل مقطع جديد عند اكتمال تنزيله. والوسوم التي وضعتها بيدك لا تُمسّ.';
+      'تُصنَّف مكتبتك بحسب موضوع كل مقطع، ثم كل مقطع جديد عند اكتمال تنزيله. والوسوم التي وضعتها بيدك لا تُمسّ.';
 
   @override
   String get autoTagsTagLibrary => 'صنّف المكتبة';
@@ -2260,7 +2272,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String autoTagsTryFiveCost(String spent, String rest) {
-    return 'الكلفة الفعلية للخمسة: $spent توكناً. فبقية المكتبة نحو $rest.';
+    return 'الكلفة الفعلية للخمسة: $spent توكن، وبقية المكتبة نحو $rest.';
   }
 
   @override
@@ -2379,7 +2391,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String batchCostAmount(String tokens, String amount) {
-    return 'نحو $tokens توكن، أي قرابة $amount بجدول أسعارك.';
+    return 'نحو $tokens توكن، أي قرابة $amount بحسب جدول أسعارك.';
   }
 
   @override
@@ -2650,7 +2662,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String batchSkippedHad(int count) {
-    return '$count لها ملخص';
+    return '$count لها ملخص أصلاً';
   }
 
   @override
@@ -3064,7 +3076,7 @@ class MTLocalizationsAr extends MTLocalizations {
   String get courseExportAnkiHint => 'بطاقات المراجعة وحدها';
 
   @override
-  String get courseExportMarkdownHint => 'عند كل درس ووقته رابط إلى لحظته';
+  String get courseExportMarkdownHint => 'لكل درس ولحظة رابط إلى موضعه';
 
   @override
   String get courseExportPdfHint => 'للطباعة أو الحفظ';
@@ -3100,11 +3112,11 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get courseIndexNoteComputer =>
-      'الفهرس مجموع من ملخصات الدروس على هذا الكمبيوتر: لا يُرسل شيء، ولا كلفة.';
+      'يُجمَع الفهرس من ملخصات الدروس على هذا الكمبيوتر: لا يُرسل شيء، ولا كلفة.';
 
   @override
   String get courseIndexNotePhone =>
-      'الفهرس مجموع من ملخصات الدروس على هذا الجوال: لا يُرسل شيء، ولا كلفة.';
+      'يُجمَع الفهرس من ملخصات الدروس على هذا الجوال: لا يُرسل شيء، ولا كلفة.';
 
   @override
   String courseLessons(int count) {
@@ -3224,7 +3236,7 @@ class MTLocalizationsAr extends MTLocalizations {
   String get courseWrite => 'اكتب';
 
   @override
-  String get courseWriting => 'يكتب… يأخذ ثوانيَ قليلة.';
+  String get courseWriting => 'يكتب… يستغرق بضع ثوانٍ.';
 
   @override
   String courseWrittenFrom(int count) {
@@ -3433,7 +3445,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String desktopAssistantDialogAfter(String name) {
-    return 'بعدها أغلق $name كلياً ثم افتحه.';
+    return 'بعد ذلك أغلق $name كلياً ثم افتحه من جديد.';
   }
 
   @override
@@ -3560,11 +3572,11 @@ class MTLocalizationsAr extends MTLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count فيها سلفاً',
-      many: '$count فيها سلفاً',
-      few: '$count فيها سلفاً',
-      two: 'اثنان فيها سلفاً',
-      one: 'واحد فيها سلفاً',
+      other: '$count فيها من قبل',
+      many: '$count فيها من قبل',
+      few: '$count فيها من قبل',
+      two: 'اثنان فيها من قبل',
+      one: 'واحد فيها من قبل',
     );
     return '$_temp0';
   }
@@ -3616,7 +3628,7 @@ class MTLocalizationsAr extends MTLocalizations {
       few: 'قائمة موجودة · $count مقاطع جديدة',
       two: 'قائمة موجودة · مقطعان جديدان',
       one: 'قائمة موجودة · مقطع جديد',
-      zero: 'قائمة موجودة · كل المقاطع فيها سلفاً',
+      zero: 'قائمة موجودة · كل المقاطع فيها من قبل',
     );
     return '$_temp0';
   }
@@ -3631,7 +3643,7 @@ class MTLocalizationsAr extends MTLocalizations {
       few: 'وسم موجود · يُضاف إلى $count مقاطع',
       two: 'وسم موجود · يُضاف إلى مقطعين',
       one: 'وسم موجود · يُضاف إلى مقطع واحد',
-      zero: 'وسم موجود · كل المقاطع عليها سلفاً',
+      zero: 'وسم موجود · كل المقاطع تحمله من قبل',
     );
     return '$_temp0';
   }
@@ -3649,7 +3661,8 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopAssistantPendingSummaryNew => 'لا ملخص له بعد';
 
   @override
-  String get desktopAssistantPendingSummaryReplaces => 'له ملخص، وسيُستبدل';
+  String get desktopAssistantPendingSummaryReplaces =>
+      'له ملخص، وهذا يحلّ محلّه';
 
   @override
   String desktopAssistantPendingTag(String name) {
@@ -3783,7 +3796,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopAssistantRefused =>
-      'ملف إعداد المساعد معطوب، فلم يُكتب فيه شيء.';
+      'ملف إعداد المساعد تالف، فلم يُكتب فيه شيء.';
 
   @override
   String desktopAssistantReplacedSummary(String title) {
@@ -3814,7 +3827,7 @@ class MTLocalizationsAr extends MTLocalizations {
       few: '$count مقاطع جديدة تُضاف إلى آخر القائمة.',
       two: 'مقطعان جديدان يُضافان إلى آخر القائمة.',
       one: 'مقطع جديد يُضاف إلى آخر القائمة.',
-      zero: 'لا علامة، فلا يُضاف شيء.',
+      zero: 'لم تعلّم شيئاً، فلا يُضاف شيء.',
     );
     return '$_temp0';
   }
@@ -3835,13 +3848,13 @@ class MTLocalizationsAr extends MTLocalizations {
       'صار لهذا المقطع ملخص، فانظر في الطلب من جديد.';
 
   @override
-  String get desktopAssistantSaveGone => 'قُرّر هذا الطلب سلفاً.';
+  String get desktopAssistantSaveGone => 'حُسم هذا الطلب من قبل.';
 
   @override
-  String get desktopAssistantSaveHasTag => 'عليه الوسم سلفاً';
+  String get desktopAssistantSaveHasTag => 'عليه الوسم من قبل';
 
   @override
-  String get desktopAssistantSaveInList => 'في القائمة سلفاً';
+  String get desktopAssistantSaveInList => 'في القائمة من قبل';
 
   @override
   String desktopAssistantSaveListCount(int count) {
@@ -3853,7 +3866,7 @@ class MTLocalizationsAr extends MTLocalizations {
       few: '$count مقاطع، بترتيب المساعد.',
       two: 'مقطعان، بترتيب المساعد.',
       one: 'مقطع واحد، بترتيب المساعد.',
-      zero: 'لا علامة، فلا تُنشأ قائمة.',
+      zero: 'لم تعلّم شيئاً، فلا تُنشأ قائمة.',
     );
     return '$_temp0';
   }
@@ -3897,7 +3910,7 @@ class MTLocalizationsAr extends MTLocalizations {
       few: 'سيُضاف إلى $count مقاطع من $total طلبها المساعد.',
       two: 'سيُضاف إلى مقطعين من $total طلبها المساعد.',
       one: 'سيُضاف إلى مقطع واحد من $total طلبها المساعد.',
-      zero: 'لا علامة، فلا يُضاف شيء.',
+      zero: 'لم تعلّم شيئاً، فلا يُضاف شيء.',
     );
     return '$_temp0';
   }
@@ -3932,7 +3945,7 @@ class MTLocalizationsAr extends MTLocalizations {
       few: 'أُضيفت $count مقاطع إلى «$name»',
       two: 'أُضيف مقطعان إلى «$name»',
       one: 'أُضيف مقطع واحد إلى «$name»',
-      zero: 'لم يُضف جديد إلى «$name»',
+      zero: 'لم يُضَف شيء جديد إلى «$name»',
     );
     return '$_temp0';
   }
@@ -4027,7 +4040,7 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopAssistantToolSpoken => 'بحث فيما قيل';
 
   @override
-  String get desktopAssistantToolStyleCard => 'أخذ بطاقة أسلوب';
+  String get desktopAssistantToolStyleCard => 'أخذ بطاقة أسلوب مقطع';
 
   @override
   String get desktopAssistantToolSummary => 'طلب حفظ ملخص';
@@ -4049,7 +4062,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopAssistantPrepareLimit =>
-      'يرى المساعد لقطات، ورشقات قصيرة عند الانتقالات، وأرقاماً عن الصوت. ولا يسمع الصوت نفسه، ولا يرى الفيديو كاملاً.';
+      'يرى المساعد لقطات، ورشقات قصيرة عند تغيّر المشهد، وأرقاماً عن الصوت. ولا يسمع الصوت نفسه، ولا يرى الفيديو كاملاً.';
 
   @override
   String get desktopAssistantPrepareNoSpeech =>
@@ -4185,7 +4198,7 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopAssistantPreparedFetch => 'السيرفر لم يستجب عند سحب المقطع';
 
   @override
-  String get desktopAssistantPreparedStopped => 'أوقفته';
+  String get desktopAssistantPreparedStopped => 'أوقفتَه أنت';
 
   @override
   String get desktopAssistantPreparedStyleCard => 'بطاقة أسلوب';
@@ -4224,7 +4237,7 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopAssistantUnlink => 'ألغِ الربط';
 
   @override
-  String get desktopAssistantUnreadable => 'ملف إعداده لا يُقرأ';
+  String get desktopAssistantUnreadable => 'تتعذّر قراءة ملف إعداده';
 
   @override
   String get desktopAssistantWhole => 'المكتبة كلها';
@@ -5077,7 +5090,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopScreenFailedLanguages =>
-      'لا لغة قراءة مثبتة في Windows. أضفها من إعدادات Windows.';
+      'لا لغة قراءة مثبتة في Windows. أضف لغة من إعدادات Windows.';
 
   @override
   String get desktopScreenFailedReader =>
@@ -5129,7 +5142,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopScreenStarted =>
-      'بدأت قراءة الشاشة، وحين تنتهي يظهر نصها بجانب النص تحت «الشاشة».';
+      'بدأت قراءة الشاشة، وحين تنتهي يظهر نصها بجانب النص المفرَّغ تحت «الشاشة».';
 
   @override
   String get desktopScreenSwitch => 'قراءة نص الشاشة';
@@ -5264,7 +5277,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String desktopSharedCardNotReady(String which) {
-    return 'لم يجهز بعد: $which. وتكتمل البطاقة بها.';
+    return 'لم يجهز بعد: $which. وتكتمل البطاقة كلما انتهى أحدها.';
   }
 
   @override
@@ -5384,7 +5397,7 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
-  String get desktopSpeechDiskFull => 'لا مكان على القرص للنموذج.';
+  String get desktopSpeechDiskFull => 'لا مساحة كافية على القرص للنموذج.';
 
   @override
   String get desktopSpeechDone => 'تمّ تفريغه';
@@ -5422,7 +5435,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopSpeechFailedNoSource =>
-      'المقطع ليس على هذا الكمبيوتر، والسيرفر لا يُوصَل إليه.';
+      'المقطع ليس على هذا الكمبيوتر، ويتعذّر الوصول إلى السيرفر.';
 
   @override
   String get desktopSpeechFailedTitle => 'لم يتمّ التفريغ';
@@ -5452,7 +5465,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopSpeechHonest =>
-      'الدقة تتفاوت: الفصحى والإنجليزية جيدتان، والعامية يخطئ فيها كثيراً. فالنص المفرَّغ يصلح للبحث والتلخيص، وقد لا يصلح ترجمةً على الشاشة بلا مراجعة.';
+      'الدقة تتفاوت: الفصحى والإنجليزية جيدتان، والعامية والتسجيلات الصاخبة تكثر فيها الأخطاء. فالنص المفرَّغ يصلح للبحث والتلخيص، وقد لا يصلح ترجمةً على الشاشة بلا مراجعة.';
 
   @override
   String get desktopSpeechModel => 'النموذج';
@@ -5462,7 +5475,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopSpeechModelAccurateHint =>
-      'الأقرب لما قيل في العربية ولهجاتها. على جهاز بلا كرت شاشة يأخذ نحو ضعف مدة المقطع.';
+      'الأقرب إلى ما قيل في العربية ولهجاتها. على جهاز بلا بطاقة رسوميات يستغرق نحو ضعف مدة المقطع.';
 
   @override
   String get desktopSpeechModelFast => 'الأسرع';
@@ -5479,7 +5492,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String desktopSpeechPace(String time) {
-    return 'على هذا الكمبيوتر: مقطع عشر دقائق يأخذ $time. قيس من آخر خمسة مقاطع.';
+    return 'على هذا الكمبيوتر: يستغرق مقطعٌ من عشر دقائق $time، بحساب آخر خمسة مقاطع.';
   }
 
   @override
@@ -5533,7 +5546,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopSpeechSwitchOn =>
-      'يعمل والتطبيق مفتوح فقط، ويتنحّى حين تشغّل مقطعاً.';
+      'لا يعمل إلا والتطبيق مفتوح، ويتنحّى حين تشغّل مقطعاً.';
 
   @override
   String get desktopSpeechTextDelete => 'احذف التفريغ';
@@ -5543,7 +5556,7 @@ class MTLocalizationsAr extends MTLocalizations {
       'يُحذف تفريغ كلام هذا المقطع من هذا الكمبيوتر ومن مجلد المزامنة. ويبقى الملخص الذي صُنع منه، ويمكنك تفريغ المقطع من جديد.';
 
   @override
-  String get desktopSpeechTextDeleteTitle => 'أتحذف تفريغ الكلام لهذا المقطع؟';
+  String get desktopSpeechTextDeleteTitle => 'أتحذف تفريغ كلام هذا المقطع؟';
 
   @override
   String get desktopSpeechTitle => 'التفريغ الصوتي';
@@ -5590,7 +5603,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopStatsAiOffBody =>
-      'أعمال الذكاء موقوفة من مفتاحها في الإعدادات. ما صُنع قبل الإيقاف محفوظ.';
+      'أُوقفت أعمال الذكاء من الإعدادات، وما صُنع قبل الإيقاف محفوظ.';
 
   @override
   String get desktopStatsAiOptional => 'ميزات الذكاء الاصطناعي، إن أردتها';
@@ -6294,7 +6307,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get hearDailyBody =>
-      'يعمل الزر من جديد غداً تلقائياً. أو أضف مفتاحاً مدفوعاً من Google للمزيد.';
+      'يعمل الزر من جديد غداً تلقائياً، أو أضف مفتاحاً مدفوعاً من Google للمزيد.';
 
   @override
   String get hearDailyTitle => 'بلغ المفتاح المجاني حدّ اليوم';
@@ -6336,10 +6349,12 @@ class MTLocalizationsAr extends MTLocalizations {
   String get hearInto => 'إلى';
 
   @override
-  String get hearKeyNeeded => 'يحتاج هذا مفتاح Gemini، وتعطيه Google مجاناً.';
+  String get hearKeyNeeded =>
+      'يحتاج هذا إلى مفتاح Gemini، وتمنحه Google مجاناً.';
 
   @override
-  String get hearKeyNote => 'يُحفظ في خزنة الجوال · مستقل عن مزوّد الملخص';
+  String get hearKeyNote =>
+      'يُحفظ في خزنة الجوال المشفّرة · مستقل عن مزوّد الملخص';
 
   @override
   String get hearKeyOpen => 'افتح Google AI Studio';
@@ -6352,7 +6367,7 @@ class MTLocalizationsAr extends MTLocalizations {
   String get hearKeySave => 'احفظ المفتاح وتابع';
 
   @override
-  String get hearKeyStep1 => 'افتح Google AI Studio وسجّل بحساب Google.';
+  String get hearKeyStep1 => 'افتح Google AI Studio وسجّل الدخول بحساب Google.';
 
   @override
   String get hearKeyStep2 => 'اضغط «Create API key» وانسخه.';
@@ -6388,7 +6403,7 @@ class MTLocalizationsAr extends MTLocalizations {
   String get hearPhoneEngine => 'لا يعمل السماع على هذا الجوال.';
 
   @override
-  String get hearPhoneFetchFailed => 'لم يكتمل التنزيل. جرّب ثانيةً.';
+  String get hearPhoneFetchFailed => 'لم يكتمل التنزيل. أعد المحاولة.';
 
   @override
   String hearPhoneFetching(String percent) {
@@ -6397,7 +6412,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String hearPhoneHint(String size) {
-    return 'للمقاطع الإنجليزية، ولا يغادر صوتها الجوال · يُنزَّل $size عند التشغيل';
+    return 'للمقاطع الإنجليزية، ولا يغادر صوتها الجوال · يُنزَّل $size عند تفعيله';
   }
 
   @override
@@ -6480,7 +6495,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get hearSilentBody =>
-      'موسيقى أو صمت، فلا شيء يُترجم. إن كان فيه كتابة على الشاشة فملخصه منها يُصنع في Ember.';
+      'موسيقى أو صمت، فلا شيء يُترجم. وإن كانت على شاشته كتابة، يصنع Ember ملخصه منها.';
 
   @override
   String get hearSilentTitle => 'لم يُسمع كلام في هذا المقطع';
@@ -6507,14 +6522,14 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
-  String get hearTooLargeTitle => 'المقطع طويل على الجوال';
+  String get hearTooLargeTitle => 'المقطع أطول مما يحتمله الجوال';
 
   @override
   String get hearUnreachableBody =>
       'لا اتصال بالإنترنت. لم يُحسب شيء من حدّ اليوم.';
 
   @override
-  String get hearUnreachableTitle => 'لم يصل Gemini';
+  String get hearUnreachableTitle => 'تعذّر الوصول إلى Gemini';
 
   @override
   String get hearWho => 'من يسمع';
@@ -6703,7 +6718,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get mobileDiscoverReadingLine =>
-      'نص المقطع مقالاً: المس جملة لتسمعها من هناك.';
+      'نص المقطع مقالاً: المس جملة ليبدأ التشغيل منها.';
 
   @override
   String get mobileDiscoverReels => 'القِصار';
@@ -6717,7 +6732,7 @@ class MTLocalizationsAr extends MTLocalizations {
       'يبحث فيما قيل في المقاطع، لا في عناوينها وحدها.';
 
   @override
-  String get mobileDiscoverShare => 'شارك إلى MeTube';
+  String get mobileDiscoverShare => 'شارك مع MeTube';
 
   @override
   String get mobileDiscoverShareLine =>
@@ -7376,17 +7391,17 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get screenFailedMissing =>
-      'لا تتوفر على هذا الجوال خدمات Google Play التي يأتي منها القارئ.';
+      'لا تتوفر على هذا الجوال خدمات Google Play التي يعتمد عليها القارئ.';
 
   @override
   String get screenFailedNoSource =>
-      'المقطع ليس على هذا الجوال، والسيرفر لا يردّ.';
+      'المقطع ليس على هذا الجوال، والسيرفر لا يستجيب.';
 
   @override
   String get screenFailedReader => 'لم يعمل قارئ النصوص على الجوال.';
 
   @override
-  String get screenFound => 'ما في الشاشة';
+  String get screenFound => 'ما على الشاشة';
 
   @override
   String get screenLinks => 'روابط';
@@ -7403,17 +7418,17 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get screenPhoneHint =>
-      'يقرأ الروابط والأوامر والبرومبتات المكتوبة بالحروف اللاتينية. القراءة على الجوال نفسه، ولا تغادر صورة. لا يقرأ العربية.';
+      'يقرأ الروابط والأوامر والبرومبتات المكتوبة بالحروف اللاتينية. القراءة على الجوال نفسه، ولا تغادره أي صورة. لا يقرأ العربية.';
 
   @override
   String get screenPhoneNote =>
       'ما يُقرأ يظهر في لسان «الشاشة» للمقطع، وفي قائمته.';
 
   @override
-  String get screenPhoneSwitch => 'اقرأ ما كُتب على الشاشة على هذا الجوال';
+  String get screenPhoneSwitch => 'اقرأ نص الشاشة على هذا الجوال';
 
   @override
-  String get screenPreparing => 'يجهّز القارئ…';
+  String get screenPreparing => 'يُجهَّز القارئ…';
 
   @override
   String get screenPrivateBody =>
@@ -7455,7 +7470,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get screenSendHint =>
-      'يقرأ العربية أيضاً ويفهم ما في الصورة، لكن صور المقطع تُرسل إلى Gemini. يُسأل قبل كل مقطع، ولا يُرسل مقطع من مجلد خاص.';
+      'يقرأ العربية أيضاً ويفهم ما في الصورة، لكن صور المقطع تُرسل إلى Gemini. تُسأل قبل كل مقطع، ولا يُرسل مقطع من مجلد خاص.';
 
   @override
   String screenSendMore(String count) {
@@ -7464,13 +7479,13 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get screenSendNoKey =>
-      'يحتاج مفتاح Gemini، وهو مفتاح «اسمع وترجم» نفسه في صفحة المزوّد.';
+      'يحتاج إلى مفتاح Gemini، وهو مفتاح «اسمع وترجم» نفسه في صفحة المزوّد.';
 
   @override
   String get screenSendSwitch => 'أرسل لقطات المقطع إلى المزوّد ليقرأها';
 
   @override
-  String get screenSendTitle => 'إرسال صور المقطع إلى Gemini؟';
+  String get screenSendTitle => 'أترسل صور المقطع إلى Gemini؟';
 
   @override
   String get screenSending => 'يقرأ Gemini الشاشة…';
@@ -7507,7 +7522,8 @@ class MTLocalizationsAr extends MTLocalizations {
   String get screenWherePhone => 'على هذا الجوال';
 
   @override
-  String get screenWherePhoneHint => 'الحروف اللاتينية وحدها · لا تغادر صورة';
+  String get screenWherePhoneHint =>
+      'الحروف اللاتينية وحدها · لا تغادر الجوالَ أي صورة';
 
   @override
   String get searchLogs => 'بحث في السجلّات…';
@@ -8111,7 +8127,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get statsAiOffBody =>
-      'أعمال الذكاء موقوفة من مفتاحها في الإعدادات. ما صُنع قبل الإيقاف محفوظ.';
+      'أُوقفت أعمال الذكاء من الإعدادات، وما صُنع قبل الإيقاف محفوظ.';
 
   @override
   String get statsAiOffTitle => 'الذكاء متوقف';
@@ -8432,7 +8448,7 @@ class MTLocalizationsAr extends MTLocalizations {
       'لخّص المقطع واسأله وترجمه، واقرأ ما كُتب على شاشته. لا يعمل شيء منها حتى تفعّله بمفتاحك، والتطبيق كامل بدونها.';
 
   @override
-  String get tourAiTitle => 'مزايا ذكاء اصطناعي، إن أردتها';
+  String get tourAiTitle => 'ميزات الذكاء الاصطناعي، إن أردتها';
 
   @override
   String get tourAllChanges => 'كل التغييرات';
@@ -8458,7 +8474,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get tourKeyBody =>
-      'دقيقتان بمفتاح من مزوّد تختاره. المفتاح يبقى على جهازك، ومفتاح واحد يوقف كل شيء متى شئت.';
+      'دقيقتان بمفتاح من مزوّد تختاره. المفتاح يبقى على جهازك، وزرٌّ واحد يوقف كل شيء متى شئت.';
 
   @override
   String get tourKeyTitle => 'إن أردت تجربتها';
@@ -8714,7 +8730,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String transcriptsManageDeleteTitle(String texts) {
-    return 'حذف $texts؟';
+    return 'أتحذف $texts؟';
   }
 
   @override
@@ -8868,7 +8884,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String translateBusy(String language, String percent) {
-    return 'تُرجم إلى $language: $percent٪';
+    return 'تجري الترجمة إلى $language: $percent٪';
   }
 
   @override
@@ -8878,7 +8894,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String translateDoneBefore(String done, String total) {
-    return 'تُرجم $done من $total سطراً من قبل، ويُرسل الباقي وحده.';
+    return 'سبقت ترجمة بعض الأسطر ($done من $total)، ويُرسل الباقي وحده.';
   }
 
   @override
@@ -8891,7 +8907,7 @@ class MTLocalizationsAr extends MTLocalizations {
   String get translateFactModel => 'النموذج';
 
   @override
-  String get translateFactSent => 'يُرسل';
+  String get translateFactSent => 'ما يُرسل';
 
   @override
   String get translateFirst => 'اللغة المقترحة أولاً';
@@ -8942,14 +8958,16 @@ class MTLocalizationsAr extends MTLocalizations {
   String get translateNoModel => 'اختر نموذجاً للترجمة في صفحة المزوّد أولاً.';
 
   @override
-  String get translateNoteEach => 'الترجمة بطلبك لكل مقطع، وقبلها سطر بكلفتها.';
+  String get translateNoteEach =>
+      'لا تبدأ ترجمة إلا بطلبك، مقطعاً مقطعاً، وتُعرض كلفتها قبل البدء.';
 
   @override
   String get translateNoteMarked =>
       'المسار المترجم يُعلَّم «آلية» بين اللغات، ولا يمسّ نص المنصة ولا يحلّ محله.';
 
   @override
-  String get translateNoteNoText => 'مقطع بلا نص لا يُترجم: يُفرَّغ أولاً.';
+  String get translateNoteNoText =>
+      'المقطع الذي لا نص له لا يُترجم قبل أن يُفرَّغ.';
 
   @override
   String get translateOffHint => 'متوقفة: لا يظهر «ترجم إلى…».';
@@ -8962,7 +8980,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String translateResume(String language, String done, String total) {
-    return '$language · تُرجم $done من $total سطراً · أكمل';
+    return '$language · الأسطر المترجمة: $done من $total · أكمل';
   }
 
   @override
@@ -8981,7 +8999,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String translateStopped(String language, String done, String total) {
-    return '$language: تُرجم $done من $total سطراً';
+    return '$language: الأسطر المترجمة $done من $total';
   }
 
   @override
