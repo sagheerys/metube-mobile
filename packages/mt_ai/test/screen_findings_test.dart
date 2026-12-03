@@ -107,6 +107,23 @@ void main() {
     expect(found.skills.map((s) => s.text), ['install this skill']);
   });
 
+  test('**the guard**: an address under a less common ending is a link, '
+      'never a repository; a real repository still is one', () {
+    final found = ScreenFindings.of(
+      _screen([
+        (14, 'github.com/qmk/qmk_firmware'),
+        (18, 'qmk / qmk_firmware'),
+        (20, 'docs.qmk.fm/newbs'),
+        (22, 'notes.example.zz/page'),
+      ]),
+    );
+    expect(found.links.map((l) => l.text), [
+      'github.com/qmk/qmk_firmware',
+      'docs.qmk.fm/newbs',
+    ]);
+    expect(found.repos.map((r) => r.text), ['qmk/qmk_firmware']);
+  });
+
   test('a screen with nothing worth keeping finds nothing', () {
     expect(
       ScreenFindings.of(_screen([(0, 'Hello'), (3, 'مرحبا')])).isEmpty,

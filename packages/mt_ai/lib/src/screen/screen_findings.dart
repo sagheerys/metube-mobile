@@ -119,7 +119,7 @@ final _link = RegExp(
   r'(?:https?://[^\s<>"]+)|'
   r'(?:\b(?:www\.)?[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.'
   r'(?:com|net|org|io|ai|dev|app|co|me|ly|gg|sh|so|to|tv|xyz|link|site|'
-  r'tech|info|page|store|cc|us|uk|sa)\b(?:/[^\s<>"]*)?)',
+  r'tech|info|page|store|cc|us|uk|sa|fm)\b(?:/[^\s<>"]*)?)',
   caseSensitive: false,
 );
 
@@ -133,9 +133,11 @@ final _command = RegExp(
 /// A line that is only `owner / repo`, as a code host's card shows it,
 /// after any mark the reader made of the host's icon ("9 lemomo-ai /
 /// lemo-opuscar", read off a real reel). Both parts at least three
-/// characters, so "and/or" and "TCP/IP" are not taken.
+/// characters, so "and/or" and "TCP/IP" are not taken. No dot in the
+/// owner, as code hosts allow none in an account's name: with one,
+/// "docs.qmk.fm/newbs" read as a repository rather than an address.
 final _repo = RegExp(
-  r'^[^A-Za-z0-9]*(?:[0-9]\s+)?([A-Za-z0-9][A-Za-z0-9._-]{2,38})\s*/\s*'
+  r'^[^A-Za-z0-9]*(?:[0-9]\s+)?([A-Za-z0-9][A-Za-z0-9_-]{2,38})\s*/\s*'
   r'([A-Za-z0-9][A-Za-z0-9._-]{2,99})$',
 );
 
