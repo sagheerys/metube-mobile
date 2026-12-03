@@ -26,6 +26,7 @@ void main() {
     MTReelsHandle handle, {
     Locale locale = const Locale('en'),
     bool withActions = false,
+    bool withCaptions = false,
   }) => MaterialApp(
     locale: locale,
     localizationsDelegates: MTLocalizations.localizationsDelegates,
@@ -38,6 +39,18 @@ void main() {
         fileExists: (_) => true,
       ),
       handle: handle,
+      captions: withCaptions
+          ? (_) => MTCaptions(
+              lines: const [
+                MTCaptionLine(
+                  start: Duration.zero,
+                  end: Duration(seconds: 30),
+                  text: 'a sentence',
+                ),
+              ],
+              shown: ValueNotifier(true),
+            )
+          : null,
       isFavorite: (_) => false,
       onToggleFavorite: withActions ? (_) {} : null,
       actionsBuilder: withActions
@@ -113,5 +126,19 @@ void main() {
         }
       }
     }
+  });
+
+  testWidgets('**the guard**: the subtitles keep clear of the side column '
+      'while it shows', (tester) async {
+    await tester.pumpWidget(
+      host(MTReelsHandle(), withActions: true, withCaptions: true),
+    );
+    // The sentence's word clock never settles; the buttons show at once.
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final layer = tester.widget<MTCaptionsLayer>(find.byType(MTCaptionsLayer));
+    expect(layer.clearStart, MTReelsRail.clearance);
+    await tester.pumpWidget(const SizedBox());
   });
 }

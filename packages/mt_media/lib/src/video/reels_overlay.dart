@@ -84,6 +84,11 @@ class MTReelsRail extends StatelessWidget {
   final VoidCallback? onToggleFavorite;
   final List<MTPlayerAction> actions;
 
+  /// The room the column takes from the screen's start edge, its margin
+  /// included: what the title and the subtitles keep clear of while it
+  /// shows.
+  static const double clearance = 74;
+
   @override
   Widget build(BuildContext context) {
     final p = MTThemeX.of(context).palette;

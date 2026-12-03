@@ -296,6 +296,9 @@ class _MTReelsPlayerState extends State<MTReelsPlayer> {
                   lift:
                       MediaQuery.paddingOf(context).bottom +
                       (_chrome ? 168 : 72),
+                  // Lowered once the buttons fade, the sentence is below
+                  // the side column and takes the whole width again.
+                  clearStart: _chrome ? MTReelsRail.clearance : 0,
                 ),
             if (_endReached)
               MTReelsEndCard(

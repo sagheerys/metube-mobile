@@ -173,7 +173,7 @@ class ReelsOverlayLayer extends StatelessWidget {
             // title. 64 clears the bar's 48-point touch strip, both above
             // the bottom safe inset, plus breathing room.
             PositionedDirectional(
-              start: 74,
+              start: MTReelsRail.clearance,
               end: MTSpace.lg,
               bottom: 64,
               child: SafeArea(
