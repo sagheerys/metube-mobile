@@ -2,84 +2,120 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mt_ui/mt_ui.dart';
 
-/// **The floating button is the one widget nothing constrains.**
-///
-/// It sits in `Scaffold.floatingActionButton`, a slot that hands its child
-/// unbounded width, so the button grows to whatever its label asks for and
-/// walks off the right edge without anyone noticing on a normal phone.
-///
-/// Measured 2026-09-20 by the device matrix while adding subscriptions: the label
-/// "Follow a channel" at text scale ×1.3 on a 320dp screen overflowed by
-/// **35 pixels**. The shipped labels ("Add link", "Paste link") are short
-/// enough to hide the fault — and more languages are planned whose words are not,
-/// so this guards the translations that do not exist yet.
+/// **The floating add button is a glyph** (owner's decision 2026-12-03):
+/// no words on screen at any text size or language, a square that covers
+/// a thumb's width of the list, and its name kept for screen readers.
 void main() {
-  Widget host(String label, {required Size size, required double scale}) =>
-      MediaQuery(
-        data: MediaQueryData(size: size, textScaler: TextScaler.linear(scale)),
-        child: MaterialApp(
-          theme: mtTheme(MTVariant.superApp, Brightness.light),
-          home: Scaffold(
-            floatingActionButton: MTFab(label: label, onPressed: () {}),
-            body: const SizedBox.shrink(),
-          ),
+  Widget host(
+    MTFab fab, {
+    Size size = const Size(411, 914),
+    double scale = 1.0,
+    Brightness brightness = Brightness.light,
+  }) => MediaQuery(
+    data: MediaQueryData(size: size, textScaler: TextScaler.linear(scale)),
+    child: MaterialApp(
+      theme: mtTheme(MTVariant.superApp, brightness),
+      home: Scaffold(floatingActionButton: fab, body: const SizedBox.shrink()),
+    ),
+  );
+
+  testWidgets('**the guard**: the add button shows no words, only its glyph, '
+      'in a square of its own', (tester) async {
+    for (final scale in [1.0, 1.3, 2.0]) {
+      await tester.pumpWidget(
+        host(
+          MTFab(label: 'Add link', onPressed: () {}),
+          scale: scale,
         ),
       );
-
-  /// Far longer than anything in either arb file today: the point is that
-  /// a translator cannot break the layout from a text file.
-  const overlyLongLabel = 'Follow a channel and keep it forever, please';
-
-  for (final scale in [1.0, 1.3, 2.0]) {
-    testWidgets('a long label does not overflow at 320dp, scale $scale', (
-      tester,
-    ) async {
-      const size = Size(320, 534);
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = size;
-      addTearDown(tester.view.reset);
-
-      await tester.pumpWidget(host(overlyLongLabel, size: size, scale: scale));
       await tester.pumpAndSettle();
+      expect(find.text('Add link'), findsNothing, reason: 'at ×$scale');
+      final size = tester.getSize(find.byType(MTFab));
+      expect(size, const Size(56, 56), reason: 'at ×$scale');
+      final glyph = tester.widget<MTIconSwap>(find.byType(MTIconSwap));
+      expect(glyph.icon, MTIcons.plus);
+    }
+  });
 
-      expect(
-        tester.takeException(),
-        isNull,
-        reason: 'MTFab overflowed at ×$scale',
-      );
-    });
-  }
+  testWidgets('**the guard**: its name is still said by a screen reader and '
+      'shown to a pointer resting on it', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(host(MTFab(label: 'Add link', onPressed: () {})));
+    expect(find.bySemanticsLabel('Add link'), findsOneWidget);
+    expect(find.byTooltip('Add link'), findsOneWidget);
+    semantics.dispose();
+  });
 
-  testWidgets('and the button stays inside the screen it is drawn on', (
+  testWidgets('**the guard**: a link waiting to be pasted turns the glyph to '
+      'paste and rings the button, still a square', (tester) async {
+    await tester.pumpWidget(
+      host(MTFab(label: 'Link ready', highlighted: true, onPressed: () {})),
+    );
+    await tester.pumpAndSettle();
+    final glyph = tester.widget<MTIconSwap>(find.byType(MTIconSwap));
+    expect(glyph.icon, MTIcons.paste);
+    expect(tester.getSize(find.byType(MTFab)), const Size(56, 56));
+    final box = tester.widget<AnimatedContainer>(
+      find.descendant(
+        of: find.byType(MTFab),
+        matching: find.byType(AnimatedContainer),
+      ),
+    );
+    final shadows = (box.decoration! as BoxDecoration).boxShadow!;
+    expect(shadows.length, MTShadow.float.length + 1, reason: 'the ring');
+  });
+
+  testWidgets('**the guard**: the channel button is a plus with the channel '
+      'glyph, unlike the library\'s single plus', (tester) async {
+    await tester.pumpWidget(
+      host(
+        MTFab(
+          label: 'Follow a channel',
+          icon: MTIcons.subscriptions,
+          adds: true,
+          onPressed: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Follow a channel'), findsNothing);
+    final plus = find.descendant(
+      of: find.byType(MTFab),
+      matching: find.byWidgetPredicate(
+        (w) => w is MTIcon && w.icon == MTIcons.plus,
+      ),
+    );
+    expect(plus, findsOneWidget);
+    final glyph = tester.widget<MTIconSwap>(find.byType(MTIconSwap));
+    expect(glyph.icon, MTIcons.subscriptions);
+    final size = tester.getSize(find.byType(MTFab));
+    expect(size.height, 56);
+    expect(size.width, greaterThan(56));
+  });
+
+  testWidgets('no overflow on the smallest phone at the largest text', (
     tester,
   ) async {
     const size = Size(320, 534);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
     addTearDown(tester.view.reset);
-
-    await tester.pumpWidget(host(overlyLongLabel, size: size, scale: 1.3));
-    await tester.pumpAndSettle();
-
-    // Not merely "no exception": a Row can be clipped by an ancestor and
-    // still be wider than the display.
-    expect(tester.getSize(find.byType(MTFab)).width, lessThanOrEqualTo(320));
-  });
-
-  testWidgets('a short label is still laid out at its natural width', (
-    tester,
-  ) async {
-    const size = Size(411, 914);
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = size;
-    addTearDown(tester.view.reset);
-
-    await tester.pumpWidget(host('Add link', size: size, scale: 1.0));
-    await tester.pumpAndSettle();
-
-    // The bound must not stretch the button: it is a pill that hugs its
-    // label, not a full-width bar.
-    expect(tester.getSize(find.byType(MTFab)).width, lessThan(240));
-    expect(find.text('Add link'), findsOneWidget);
+    for (final brightness in Brightness.values) {
+      await tester.pumpWidget(
+        host(
+          MTFab(
+            label: 'Follow a channel',
+            icon: MTIcons.subscriptions,
+            adds: true,
+            onPressed: () {},
+          ),
+          size: size,
+          scale: 2.0,
+          brightness: brightness,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
   });
 }

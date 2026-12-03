@@ -87,9 +87,6 @@ class _ShellScreenState extends ConsumerState<ShellScreen>
     ref.watch(coverKeepingProvider);
   }
 
-  /// Folds the add button to its icon while a list is read downwards.
-  final _fabShrink = MTFabShrink();
-
   @override
   void initState() {
     super.initState();
@@ -163,7 +160,6 @@ class _ShellScreenState extends ConsumerState<ShellScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _shareReceiver?.dispose();
-    _fabShrink.dispose();
     super.dispose();
   }
 
@@ -304,7 +300,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen>
           items: shellNavItems(l10n, newVersion: updatePending),
           selectedIndex: branch,
           onSelected: widget.navigationShell.goBranch,
-          body: _fabShrink.watch(widget.navigationShell),
+          body: widget.navigationShell,
           floatingActionButtonAnimator:
               FloatingActionButtonAnimator.noAnimation,
           floatingActionButton: MTHiddenUnderRoutes(
@@ -317,7 +313,6 @@ class _ShellScreenState extends ConsumerState<ShellScreen>
                   ? l10n.addLinkFab
                   : l10n.clipboardLinkReady,
               highlighted: clipboardUrl != null,
-              shrink: _fabShrink,
               onPressed: _onFabPressed,
             ),
           ),
