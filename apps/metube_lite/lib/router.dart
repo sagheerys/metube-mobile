@@ -13,7 +13,6 @@ import 'features/settings/settings_page.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/settings/settings_sections.dart';
 import 'features/shell/shell_screen.dart';
-import 'features/star/star_ask_prompt.dart';
 
 /// The single route table. No direct Navigator.push.
 /// Lite's map is Super's map **without** `/settings/network`, which is a
@@ -33,12 +32,7 @@ final router = GoRouter(
       branches: [
         StatefulShellBranch(
           routes: [
-            // The library is where the star question may open, once
-            // downloads have finished and nothing stands over it.
-            GoRoute(
-              path: '/',
-              builder: (_, _) => const StarAskPrompt(child: LibraryScreen()),
-            ),
+            GoRoute(path: '/', builder: (_, _) => const LibraryScreen()),
           ],
         ),
         StatefulShellBranch(
