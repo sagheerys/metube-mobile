@@ -187,13 +187,19 @@ class AutoTagsSection extends ConsumerWidget {
 /// An AI tag's mark: its name in a pill with a dashed edge, quiet beside
 /// the user's own, in no new colour.
 class AutoTagChip extends StatelessWidget {
-  const AutoTagChip(this.name, {super.key});
+  const AutoTagChip(this.name, {super.key, this.count});
 
   final String name;
+
+  /// How many clips carry it, quieter after the name, where a list of
+  /// tags is counted.
+  final int? count;
 
   @override
   Widget build(BuildContext context) {
     final p = MTThemeX.of(context).palette;
+    final style = Theme.of(context).textTheme.labelMedium
+        ?.copyWith(color: p.ink);
     return CustomPaint(
       painter: _DashedPill(p.ink3, MTThemeX.of(context).hairline * 1.4),
       child: Padding(
@@ -201,12 +207,26 @@ class AutoTagChip extends StatelessWidget {
           horizontal: MTSpace.md,
           vertical: MTSpace.xs,
         ),
-        child: Text(
-          '# $name',
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.labelMedium
-              ?.copyWith(color: p.ink),
-        ),
+        child: switch (count) {
+          null => Text(
+            '# $name',
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+          final n => Text.rich(
+            TextSpan(
+              text: '# $name',
+              children: [
+                TextSpan(
+                  text: '  $n',
+                  style: TextStyle(color: p.ink3),
+                ),
+              ],
+            ),
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        },
       ),
     );
   }

@@ -8110,6 +8110,88 @@ class MTLocalizationsAr extends MTLocalizations {
   String get startDownload => 'ابدأ التحميل';
 
   @override
+  String get statsAiOffBody =>
+      'أعمال الذكاء موقوفة من مفتاحها في الإعدادات. ما صُنع قبل الإيقاف محفوظ.';
+
+  @override
+  String get statsAiOffTitle => 'الذكاء متوقف';
+
+  @override
+  String get statsAiOptionalBody =>
+      'لخّص مقاطعك وترجمها وصنّفها بمفتاحك أنت. اختيارية، والتطبيق كامل بدونها.';
+
+  @override
+  String get statsAiOptionalTitle => 'ميزات الذكاء الاصطناعي، إن أردتها';
+
+  @override
+  String get statsAiTitle => 'الذكاء في مكتبتك';
+
+  @override
+  String get statsNotFinished => 'لم تكملها';
+
+  @override
+  String statsOfClips(int total, int done) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$done من $total مقطع',
+      many: '$done من $total مقطعاً',
+      few: '$done من $total مقاطع',
+      two: '$done من مقطعين',
+      one: '$done من مقطع واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsOfTotal(int done, int total) {
+    return '$done من $total';
+  }
+
+  @override
+  String statsStoppedAt(String time) {
+    return 'توقفت عند $time';
+  }
+
+  @override
+  String get statsSummarized => 'لها ملخص';
+
+  @override
+  String statsTagged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مقطع مصنّف',
+      many: '$count مقطعاً مصنّفاً',
+      few: '$count مقاطع مصنّفة',
+      two: 'مقطعان مصنّفان',
+      one: 'مقطع مصنّف',
+      zero: 'لا مقطع مصنّف',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsThisMonth => 'استهلاك هذا الشهر';
+
+  @override
+  String get statsTopTags => 'أكثر الوسوم';
+
+  @override
+  String statsUntagged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مقطع بلا وسم',
+      many: '$count مقطعاً بلا وسم',
+      few: '$count مقاطع بلا وسم',
+      two: 'مقطعان بلا وسم',
+      one: 'مقطع بلا وسم',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get status => 'الحالة';
 
   @override

@@ -2303,6 +2303,44 @@
   "starAskStar": "ضع نجمة على GitHub",
   "starAskTitle": "هل أعجبك {app}؟",
   "startDownload": "ابدأ التحميل",
+  "statsAiOffBody": "أعمال الذكاء موقوفة من مفتاحها في الإعدادات. ما صُنع قبل الإيقاف محفوظ.",
+  "statsAiOffTitle": "الذكاء متوقف",
+  "statsAiOptionalBody": "لخّص مقاطعك وترجمها وصنّفها بمفتاحك أنت. اختيارية، والتطبيق كامل بدونها.",
+  "statsAiOptionalTitle": "ميزات الذكاء الاصطناعي، إن أردتها",
+  "statsAiTitle": "الذكاء في مكتبتك",
+  "statsNotFinished": "لم تكملها",
+  "statsOfClips": "{total, plural, =1{{done} من مقطع واحد} =2{{done} من مقطعين} few{{done} من {total} مقاطع} many{{done} من {total} مقطعاً} other{{done} من {total} مقطع}}",
+  "@statsOfClips": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "statsOfTotal": "{done} من {total}",
+  "statsStoppedAt": "توقفت عند {time}",
+  "statsSummarized": "لها ملخص",
+  "statsTagged": "{count, plural, =0{لا مقطع مصنّف} =1{مقطع مصنّف} =2{مقطعان مصنّفان} few{{count} مقاطع مصنّفة} many{{count} مقطعاً مصنّفاً} other{{count} مقطع مصنّف}}",
+  "@statsTagged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsThisMonth": "استهلاك هذا الشهر",
+  "statsTopTags": "أكثر الوسوم",
+  "statsUntagged": "{count, plural, =1{مقطع بلا وسم} =2{مقطعان بلا وسم} few{{count} مقاطع بلا وسم} many{{count} مقطعاً بلا وسم} other{{count} مقطع بلا وسم}}",
+  "@statsUntagged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "status": "الحالة",
   "streamingFromServer": "يُبثّ من السيرفر",
   "subscriptionAdded": "تتابع الآن {name}",

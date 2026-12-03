@@ -2873,6 +2873,61 @@
     }
   },
   "startDownload": "Start download",
+  "statsAiOffBody": "AI work is stopped from its switch in Settings. What was made before is kept.",
+  "statsAiOffTitle": "AI is off",
+  "statsAiOptionalBody": "Summarize, translate and tag your clips with your own key. Optional, and the app is complete without it.",
+  "statsAiOptionalTitle": "AI features, if you want them",
+  "statsAiTitle": "AI in your library",
+  "statsNotFinished": "Not finished",
+  "statsOfClips": "{total, plural, =1{{done} of 1 clip} other{{done} of {total} clips}}",
+  "@statsOfClips": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "statsOfTotal": "{done} of {total}",
+  "@statsOfTotal": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "statsStoppedAt": "Stopped at {time}",
+  "@statsStoppedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsSummarized": "Summarized",
+  "statsTagged": "{count, plural, =0{None tagged} other{{count} tagged}}",
+  "@statsTagged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsThisMonth": "This month",
+  "statsTopTags": "Top tags",
+  "statsUntagged": "{count, plural, other{{count} untagged}}",
+  "@statsUntagged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "status": "Status",
   "streamingFromServer": "Streaming from the server",
   "subscriptionAdded": "Now following {name}",

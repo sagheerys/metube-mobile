@@ -12,10 +12,18 @@ typedef StatsBar = ({
 
 /// A white card with its small heading inside, as the settings groups.
 class StatsCard extends StatelessWidget {
-  const StatsCard({super.key, required this.title, required this.child});
+  const StatsCard({
+    super.key,
+    required this.title,
+    required this.child,
+    this.action,
+  });
 
   final String? title;
   final Widget child;
+
+  /// A link at the end of the heading, such as one to the page with more.
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -35,10 +43,17 @@ class StatsCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (title case final title?) ...[
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.labelSmall!
-                      .copyWith(color: x.palette.ink3),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: Theme.of(context).textTheme.labelSmall!
+                            .copyWith(color: x.palette.ink3),
+                      ),
+                    ),
+                    ?action,
+                  ],
                 ),
                 const SizedBox(height: MTSpace.sm),
               ],

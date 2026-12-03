@@ -6,10 +6,14 @@ import 'package:mt_ui/mt_ui.dart';
 
 import '../../di.dart';
 import '../library/library_providers.dart';
-import '../library/widgets/item_details_sheet.dart';
 import '../shared/platform_label.dart';
 import '../transcripts/transcripts_state.dart';
+import 'stats_ai_parts.dart';
+import 'stats_data.dart';
+import 'stats_lists.dart';
 import 'stats_parts.dart';
+import 'stats_tags.dart';
+import 'stats_usage.dart';
 
 /// The library counted: its items, the transcripts on this phone while
 /// they are on, and whether each clip was ever played here.
@@ -32,15 +36,15 @@ final libraryStatsProvider = FutureProvider.autoDispose<LibraryStats>((
   );
 });
 
-/// **Your library** (mobile plan, stage 16/F, after the Windows app): how
-/// many clips, how much room and how many hours, by site, channel and
-/// month, and what may deserve a look. It counts and never deletes: a
-/// site or a channel opens the library filtered to it, a clip its details.
+/// **Your library**: how many clips, how much room and how many hours, by
+/// site, channel and month, what the AI made for them once it is set up,
+/// the tags used most, and what may deserve a look. It counts and never
+/// deletes: a site, a channel or a tag opens the library filtered to it,
+/// a clip its details.
 class LibraryStatsScreen extends ConsumerWidget {
   const LibraryStatsScreen({super.key});
 
-  /// How many clips each suggestion lists, and how many months show.
-  static const _listed = 5;
+  /// How many months show.
   static const _months = 6;
 
   @override
@@ -53,16 +57,7 @@ class LibraryStatsScreen extends ConsumerWidget {
     return MTSettingsPage(
       title: l.yourLibrary,
       child: switch (stats.valueOrNull) {
-        final value? when value.count > 0 => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _figures(context, value),
-            _bySite(context, ref, value),
-            if (value.byChannel.isNotEmpty) _byChannel(context, ref, value),
-            if (value.byMonth.length > 1) _byMonth(context, value),
-            ..._suggestions(context, value),
-          ],
-        ),
+        final value? when value.count > 0 => _page(context, ref, value),
         _? => MTEmptyState(title: l.noVideosFound, message: l.desktopStatsHint),
         null when stats.hasError => MTEmptyState(
           title: l.serverStatusOffline,
@@ -78,27 +73,115 @@ class LibraryStatsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _figures(BuildContext context, LibraryStats s) {
+  Widget _page(BuildContext context, WidgetRef ref, LibraryStats value) {
+    final ai = ref.watch(statsAiProvider);
+    // Counted only once a provider is set up and AI is on: the figures
+    // belong to a feature in use, never to one the user did not ask for.
+    final made = ai == StatsAi.on
+        ? ref.watch(libraryAiStatsProvider).valueOrNull
+        : null;
+    final tags = ref.watch(statsTopTagsProvider);
+    final unfinished =
+        ref.watch(statsUnfinishedProvider).valueOrNull ?? const [];
+    final tablet = MTAdaptiveScaffold.hasRail(context);
+    final content = [
+      _bySite(context, ref, value),
+      if (value.byChannel.isNotEmpty) _byChannel(context, ref, value),
+      if (value.byMonth.length > 1) _byMonth(context, value),
+    ];
+    final aside = [
+      if (made != null) ...[
+        StatsAiCard(stats: made),
+        const StatsUsageCard(),
+      ] else if (ai == StatsAi.notSetUp || ai == StatsAi.off)
+        StatsAiNote(off: ai == StatsAi.off),
+      if (tags.isNotEmpty)
+        StatsTopTags(
+          tags: tags,
+          onOpen: (tag) =>
+              _openLibrary(context, ref, (view) => view.setTag(tag)),
+        ),
+    ];
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Two columns only where each still has a phone's width: the
+        // settings list beside this page leaves a small tablet too little.
+        final columns = tablet && box.maxWidth >= MTBreakpoint.medium;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _figures(context, value, made, inRow: tablet),
+            if (columns)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: _column(content)),
+                  const SizedBox(width: MTSpace.lg),
+                  Expanded(child: _column(aside)),
+                ],
+              )
+            else ...[
+              ...aside,
+              ...content,
+            ],
+            StatsWorthALook(stats: value, unfinished: unfinished),
+          ],
+        );
+      },
+    );
+  }
+
+  static Widget _column(List<Widget> children) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: children,
+  );
+
+  Widget _figures(
+    BuildContext context,
+    LibraryStats s,
+    LibraryAiStats? made, {
+    required bool inRow,
+  }) {
     final l = context.mtl;
     final p = MTThemeX.of(context).palette;
+    final figures = [
+      (value: '${s.count}', label: l.desktopStatsClips),
+      (value: mtFormatSize(s.bytes), label: l.desktopStatsRoom),
+      // Only when most lengths are known: a total of the few known
+      // would read as the whole library's.
+      if (s.timed * 2 >= s.count)
+        (
+          value: l.desktopStatsHours(s.length.inHours),
+          label: l.desktopStatsLength,
+        ),
+      if (made != null)
+        (
+          value: l.statsOfTotal(made.summarised, made.clips),
+          label: l.statsSummarized,
+        ),
+    ];
+    // Four side by side leave a phone's figures too narrow to read, so
+    // there they sit two by two; three stay in the one row they had.
+    final grid = figures.length == 4 && !inRow;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         StatsCard(
           title: null,
-          child: StatsFigures(
-            figures: [
-              (value: '${s.count}', label: l.desktopStatsClips),
-              (value: mtFormatSize(s.bytes), label: l.desktopStatsRoom),
-              // Only when most lengths are known: a total of the few known
-              // would read as the whole library's.
-              if (s.timed * 2 >= s.count)
-                (
-                  value: l.desktopStatsHours(s.length.inHours),
-                  label: l.desktopStatsLength,
-                ),
-            ],
-          ),
+          child: grid
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    StatsFigures(figures: figures.sublist(0, 2)),
+                    Divider(
+                      height: MTSpace.lg,
+                      thickness: MTThemeX.of(context).hairline,
+                      color: p.line,
+                    ),
+                    StatsFigures(figures: figures.sublist(2)),
+                  ],
+                )
+              : StatsFigures(figures: figures),
         ),
         const SizedBox(height: MTSpace.xs),
         Text(
@@ -122,7 +205,7 @@ class LibraryStatsScreen extends ConsumerWidget {
             (
               label: platformLabel(l, r.key),
               measure: sized ? r.bytes : r.count,
-              value: _countAndSize(l, r.count, r.bytes),
+              value: statsCountAndSize(l, r.count, r.bytes),
               onTap: () =>
                   _openLibrary(context, ref, (view) => view.setPlatform(r.key)),
             ),
@@ -141,7 +224,7 @@ class LibraryStatsScreen extends ConsumerWidget {
             (
               label: r.key,
               measure: r.count,
-              value: _countAndSize(l, r.count, r.bytes),
+              value: statsCountAndSize(l, r.count, r.bytes),
               onTap: () => _openLibrary(context, ref, (view) {
                 if (ref.read(libraryViewProvider).channel != r.key) {
                   view.toggleChannel(r.key);
@@ -152,7 +235,7 @@ class LibraryStatsScreen extends ConsumerWidget {
             (
               label: l.desktopStatsOtherChannels,
               measure: rest.count,
-              value: _countAndSize(l, rest.count, rest.bytes),
+              value: statsCountAndSize(l, rest.count, rest.bytes),
               onTap: null,
             ),
         ],
@@ -177,52 +260,6 @@ class LibraryStatsScreen extends ConsumerWidget {
     );
   }
 
-  List<Widget> _suggestions(BuildContext context, LibraryStats s) {
-    final l = context.mtl;
-    int room(List<LibraryItem> items) =>
-        items.fold(0, (sum, i) => sum + (i.sizeBytes ?? 0));
-    Widget list(
-      String title,
-      String meta,
-      List<LibraryItem> items,
-      String? Function(LibraryItem) detail,
-    ) => StatsCard(
-      title: mtMetaLine([title, meta]),
-      child: Column(
-        children: [
-          for (final item in items.take(_listed))
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              title: MTForeignText(item.title, maxLines: 1),
-              subtitle: switch (detail(item)) {
-                final d? => Text(d),
-                null => null,
-              },
-              onTap: () => showItemDetailsSheet(context, item),
-            ),
-        ],
-      ),
-    );
-    return [
-      if (s.neverPlayed.isNotEmpty)
-        list(
-          l.desktopStatsNeverPlayed,
-          _countAndSize(l, s.neverPlayed.length, room(s.neverPlayed)),
-          s.neverPlayed,
-          (i) => i.sizeBytes == null ? null : mtFormatSize(i.sizeBytes!),
-        ),
-      // Only while transcripts are on: off, every clip would be listed.
-      if (s.withText > 0 && s.withoutText.isNotEmpty)
-        list(
-          l.desktopStatsWithoutText,
-          l.transcriptsClips(s.withoutText.length),
-          s.withoutText,
-          (i) => i.timestamp == null ? null : mtTimeAgo(context, i.timestamp!),
-        ),
-    ];
-  }
-
   /// The library tab, filtered as [filter] sets it.
   void _openLibrary(
     BuildContext context,
@@ -233,6 +270,3 @@ class LibraryStatsScreen extends ConsumerWidget {
     context.go('/');
   }
 }
-
-String _countAndSize(MTLocalizations l, int count, int bytes) =>
-    mtMetaLine([l.transcriptsClips(count), if (bytes > 0) mtFormatSize(bytes)]);

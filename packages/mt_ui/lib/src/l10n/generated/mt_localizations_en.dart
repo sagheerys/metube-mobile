@@ -7863,6 +7863,77 @@ class MTLocalizationsEn extends MTLocalizations {
   String get startDownload => 'Start download';
 
   @override
+  String get statsAiOffBody =>
+      'AI work is stopped from its switch in Settings. What was made before is kept.';
+
+  @override
+  String get statsAiOffTitle => 'AI is off';
+
+  @override
+  String get statsAiOptionalBody =>
+      'Summarize, translate and tag your clips with your own key. Optional, and the app is complete without it.';
+
+  @override
+  String get statsAiOptionalTitle => 'AI features, if you want them';
+
+  @override
+  String get statsAiTitle => 'AI in your library';
+
+  @override
+  String get statsNotFinished => 'Not finished';
+
+  @override
+  String statsOfClips(int total, int done) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$done of $total clips',
+      one: '$done of 1 clip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsOfTotal(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String statsStoppedAt(String time) {
+    return 'Stopped at $time';
+  }
+
+  @override
+  String get statsSummarized => 'Summarized';
+
+  @override
+  String statsTagged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tagged',
+      zero: 'None tagged',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsThisMonth => 'This month';
+
+  @override
+  String get statsTopTags => 'Top tags';
+
+  @override
+  String statsUntagged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count untagged',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get status => 'Status';
 
   @override

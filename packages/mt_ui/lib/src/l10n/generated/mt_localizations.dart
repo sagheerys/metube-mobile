@@ -12340,6 +12340,90 @@ abstract class MTLocalizations {
   /// **'Start download'**
   String get startDownload;
 
+  /// No description provided for @statsAiOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'AI work is stopped from its switch in Settings. What was made before is kept.'**
+  String get statsAiOffBody;
+
+  /// No description provided for @statsAiOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is off'**
+  String get statsAiOffTitle;
+
+  /// No description provided for @statsAiOptionalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize, translate and tag your clips with your own key. Optional, and the app is complete without it.'**
+  String get statsAiOptionalBody;
+
+  /// No description provided for @statsAiOptionalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI features, if you want them'**
+  String get statsAiOptionalTitle;
+
+  /// No description provided for @statsAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI in your library'**
+  String get statsAiTitle;
+
+  /// No description provided for @statsNotFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Not finished'**
+  String get statsNotFinished;
+
+  /// No description provided for @statsOfClips.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{{done} of 1 clip} other{{done} of {total} clips}}'**
+  String statsOfClips(int total, int done);
+
+  /// No description provided for @statsOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String statsOfTotal(int done, int total);
+
+  /// No description provided for @statsStoppedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped at {time}'**
+  String statsStoppedAt(String time);
+
+  /// No description provided for @statsSummarized.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarized'**
+  String get statsSummarized;
+
+  /// No description provided for @statsTagged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{None tagged} other{{count} tagged}}'**
+  String statsTagged(int count);
+
+  /// No description provided for @statsThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get statsThisMonth;
+
+  /// No description provided for @statsTopTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Top tags'**
+  String get statsTopTags;
+
+  /// No description provided for @statsUntagged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} untagged}}'**
+  String statsUntagged(int count);
+
   /// No description provided for @status.
   ///
   /// In en, this message translates to:
