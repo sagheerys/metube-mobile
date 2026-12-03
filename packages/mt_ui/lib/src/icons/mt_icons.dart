@@ -400,6 +400,10 @@ abstract final class MTIcons {
     'bug',
     r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7.4" y="7.8" width="9.2" height="11.6" rx="4.6"/><path d="M12 11.4v8"/><path d="M9.4 5.2l1.2 2.2"/><path d="M14.6 5.2l-1.2 2.2"/><path d="M7.4 12.6h-3"/><path d="M16.6 12.6h3"/><path d="M7.6 16.6L5 18.2"/><path d="M16.4 16.6l2.6 1.6"/></svg>''',
   );
+  static const star = MTIconData(
+    'star',
+    r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path stroke-dasharray="17.721 4.135 37.214 0.000" d="M12 4.1L14.29 9.54 20.18 10.04 15.71 13.91 17.05 19.66 12 16.6 6.95 19.66 8.29 13.91 3.82 10.04 9.71 9.54z"/></svg>''',
+  );
   static const phone = MTIconData(
     'phone',
     r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6.8" y="3.4" width="10.4" height="17.2" rx="2.6"/><path d="M11 17.4h2"/></svg>''',
@@ -563,6 +567,7 @@ abstract final class MTIcons {
     person,
     at,
     bug,
+    star,
     phone,
     phoneOff,
     folderOff,

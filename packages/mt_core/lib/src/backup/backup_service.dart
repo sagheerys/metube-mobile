@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../constants/mt_constants.dart';
 import '../download/pending_downloads.dart';
 import '../download/trashcan_probe.dart';
+import '../feedback/star_ask.dart';
 import '../storage/artwork_index.dart';
 import '../storage/key_value_store.dart';
 import '../storage/secret_store.dart';
@@ -68,6 +69,9 @@ class BackupService {
   /// device from ever being told. The covers kept as files are paths on
   /// this device: restored elsewhere they point at nothing, and the clips
   /// they stand for show no cover at all instead of fetching theirs again.
+  /// How many downloads ended on this install counts toward its star
+  /// question: restored on a fresh install it would ask at the first
+  /// launch.
   static const _deviceOnlyKeys = {
     KeptCoverIndex.keptKey,
     PendingDownloadsStore.prefsKey,
@@ -75,6 +79,7 @@ class BackupService {
     UpdatePrefs.lastSeenVersionKey,
     UpdatePrefs.notesKey,
     UpdatePrefs.notifiedVersionKey,
+    ...StarAsk.installKeys,
   };
 
   /// Returns the URL without `user:pass@`, and anything that is not a URL

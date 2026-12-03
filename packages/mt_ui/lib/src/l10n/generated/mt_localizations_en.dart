@@ -7764,6 +7764,27 @@ class MTLocalizationsEn extends MTLocalizations {
   String get sourceCode => 'Source code';
 
   @override
+  String get starAskBody =>
+      'Free and open source, with no ads and no account. A star on GitHub helps others find it.';
+
+  @override
+  String get starAskIdeas => 'Suggest an idea or report a problem';
+
+  @override
+  String get starAskLater => 'Maybe later';
+
+  @override
+  String get starAskNever => 'Don\'t show this again';
+
+  @override
+  String get starAskStar => 'Star it on GitHub';
+
+  @override
+  String starAskTitle(String app) {
+    return 'Enjoying $app?';
+  }
+
+  @override
   String get startDownload => 'Start download';
 
   @override

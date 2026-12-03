@@ -242,6 +242,10 @@ ICONS = {
     "at": '<circle cx="12" cy="12" r="3.3"/><path d="M15.3 9v4.4a2.3 2.3 0 0 0 4.6 0V12a7.9 7.9 0 1 0-3.2 6.4"/>',
     "bug": '<rect x="7.4" y="7.8" width="9.2" height="11.6" rx="4.6"/><path d="M12 11.4v8"/><path d="M9.4 5.2l1.2 2.2"/>'
            '<path d="M14.6 5.2l-1.2 2.2"/><path d="M7.4 12.6h-3"/><path d="M16.6 12.6h3"/><path d="M7.6 16.6L5 18.2"/><path d="M16.4 16.6l2.6 1.6"/>',
+    # A star for GitHub, with the heart's gap at the same place on its edge.
+    "star": '<path pathLength="100" stroke-dasharray="30 7 63 0" '
+            'd="M12 4.1L14.29 9.54 20.18 10.04 15.71 13.91 17.05 19.66 12 16.6 '
+            '6.95 19.66 8.29 13.91 3.82 10.04 9.71 9.54z"/>',
     "phone": '<rect x="6.8" y="3.4" width="10.4" height="17.2" rx="2.6"/><path d="M11 17.4h2"/>',
     "phone_off": '<rect x="6.8" y="3.4" width="10.4" height="17.2" rx="2.6"/><path d="M10 8.6l4 4"/><path d="M14 8.6l-4 4"/><path d="M11 17.4h2"/>',
     "folder_off": '<path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M4.4 4.4l15.2 15.2"/>',

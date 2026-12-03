@@ -28,6 +28,7 @@ export 'src/download/pending_sweeper.dart';
 export 'src/download/local_filename.dart';
 export 'src/download/trashcan_probe.dart';
 export 'src/download/transfer.dart';
+export 'src/feedback/star_ask.dart';
 export 'src/folders/folder_choice.dart';
 export 'src/logging/mt_logger.dart';
 export 'src/logging/stack_place.dart';

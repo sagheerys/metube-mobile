@@ -8006,6 +8006,27 @@ class MTLocalizationsAr extends MTLocalizations {
   String get sourceCode => 'الشيفرة المصدرية';
 
   @override
+  String get starAskBody =>
+      'مجاني ومفتوح المصدر، بلا إعلانات ولا حساب. نجمة منك على GitHub تساعد غيرك على العثور عليه.';
+
+  @override
+  String get starAskIdeas => 'اقترح فكرة أو أبلغ عن مشكلة';
+
+  @override
+  String get starAskLater => 'ربما لاحقاً';
+
+  @override
+  String get starAskNever => 'لا تُظهره مجدداً';
+
+  @override
+  String get starAskStar => 'ضع نجمة على GitHub';
+
+  @override
+  String starAskTitle(String app) {
+    return 'هل أعجبك $app؟';
+  }
+
+  @override
   String get startDownload => 'ابدأ التحميل';
 
   @override

@@ -153,6 +153,58 @@ void main() {
       expect(await fresh.getString(UpdatePrefs.lastSeenVersionKey), isNull);
     });
 
+    test('**the guard**: the star question\'s count stays with the install, '
+        'so a restore brings no question due at a first launch; the answer '
+        'travels', () async {
+      final ask = StarAsk(store: store, mutex: PrefsMutex());
+      for (var i = 0; i < StarAsk.first; i++) {
+        await ask.countFinished();
+      }
+      await ask.shown();
+      await ask.end();
+      await store.setBool('library_compact_view', true);
+
+      final exported = await service.exportToString();
+      for (final key in StarAsk.installKeys) {
+        expect(exported, isNot(contains('"$key"')), reason: key);
+      }
+
+      // A file that carries the count anyway does not plant it here.
+      final planted = json.decode(exported) as Map<String, dynamic>;
+      (planted['prefs'] as Map<String, dynamic>)[StarAsk.countKey] = {
+        't': 'i',
+        'v': 50,
+      };
+      final fresh = MemoryKeyValueStore();
+      await BackupService(
+        store: fresh,
+        secrets: MemorySecretStore(),
+        mutex: PrefsMutex(),
+        variant: 'lite',
+      ).importFromString(json.encode(planted));
+      expect(await fresh.getInt(StarAsk.countKey), isNull);
+      // Who said "Don't show this again" is not asked after a reinstall.
+      final restored = StarAsk(store: fresh, mutex: PrefsMutex());
+      for (var i = 0; i < 30; i++) {
+        await restored.countFinished();
+      }
+      expect(await restored.isDue(), isFalse);
+
+      // And with no answer given, a restored install starts from nothing.
+      final unanswered = MemoryKeyValueStore();
+      (planted['prefs'] as Map<String, dynamic>).remove('star_ask_done');
+      await BackupService(
+        store: unanswered,
+        secrets: MemorySecretStore(),
+        mutex: PrefsMutex(),
+        variant: 'lite',
+      ).importFromString(json.encode(planted));
+      expect(
+        await StarAsk(store: unanswered, mutex: PrefsMutex()).isDue(),
+        isFalse,
+      );
+    });
+
     test('credentials embedded in the URL are stripped', () async {
       await store.setString('server_url', 'https://u:pw@host/path');
       final exported = await service.exportToString();

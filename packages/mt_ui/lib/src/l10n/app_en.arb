@@ -2837,6 +2837,19 @@
   "sortedByLastPlayed": "By last played",
   "source": "Source",
   "sourceCode": "Source code",
+  "starAskBody": "Free and open source, with no ads and no account. A star on GitHub helps others find it.",
+  "starAskIdeas": "Suggest an idea or report a problem",
+  "starAskLater": "Maybe later",
+  "starAskNever": "Don't show this again",
+  "starAskStar": "Star it on GitHub",
+  "starAskTitle": "Enjoying {app}?",
+  "@starAskTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
   "startDownload": "Start download",
   "status": "Status",
   "streamingFromServer": "Streaming from the server",

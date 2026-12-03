@@ -12196,6 +12196,42 @@ abstract class MTLocalizations {
   /// **'Source code'**
   String get sourceCode;
 
+  /// No description provided for @starAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Free and open source, with no ads and no account. A star on GitHub helps others find it.'**
+  String get starAskBody;
+
+  /// No description provided for @starAskIdeas.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest an idea or report a problem'**
+  String get starAskIdeas;
+
+  /// No description provided for @starAskLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe later'**
+  String get starAskLater;
+
+  /// No description provided for @starAskNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t show this again'**
+  String get starAskNever;
+
+  /// No description provided for @starAskStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Star it on GitHub'**
+  String get starAskStar;
+
+  /// No description provided for @starAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enjoying {app}?'**
+  String starAskTitle(String app);
+
   /// No description provided for @startDownload.
   ///
   /// In en, this message translates to:
