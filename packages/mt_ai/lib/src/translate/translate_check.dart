@@ -22,7 +22,7 @@ List<String> readTranslatedLines(
     if (entry is! Map) continue;
     final n = entry['n'], t = entry['t'];
     if (n is! int || t is! String) continue;
-    final text = t.trim();
+    final text = stripHidden(t).trim();
     if (text.isEmpty || byNumber.containsKey(n)) {
       throw AiFailure(
         AiFailureKind.malformed,

@@ -5,6 +5,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 import '../provider/ai_errors.dart';
 import '../provider/ai_failure.dart';
 import '../provider/ai_http.dart';
+import '../provider/ai_output.dart';
 import '../provider/ai_provider.dart';
 import '../provider/ai_reply.dart';
 import '../provider/ai_secret.dart';
@@ -165,9 +166,9 @@ final class ScreenSeeing {
       }
       await _count(model, clip, usage, 'ok', watch);
       return lines;
-    } on AiFailure catch (f) {
+    } on AiFailure catch (f, trace) {
       if (f.sent) await _count(model, clip, usage, _outcome(f), watch);
-      rethrow;
+      Error.throwWithStackTrace(f.withoutKey(key.secret), trace);
     } on Object catch (e) {
       throw AiFailure(
         AiFailureKind.unknown,
@@ -256,7 +257,7 @@ const seenSchema = {
 List<ScreenLine>? readSeen(String text) {
   final Object? raw;
   try {
-    raw = jsonDecode(text);
+    raw = stripHiddenDeep(jsonDecode(text));
   } on FormatException {
     return null;
   }

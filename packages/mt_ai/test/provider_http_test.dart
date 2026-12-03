@@ -175,6 +175,28 @@ void main() {
     expect(f.code, 'reply_too_large');
   });
 
+  test('**the guard**: a streamed reply with no line break is stopped at '
+      'the same size, while it still arrives', () async {
+    final hold = Completer<void>();
+    addTearDown(() => hold.isCompleted ? null : hold.complete());
+    answer = (r) async {
+      r.response.headers.contentType = ContentType('text', 'event-stream');
+      // Past the cap with no line ending, then kept open: nothing would
+      // ever hand the client a line to count.
+      for (var i = 0; i < 9; i++) {
+        r.response.add(List.filled(1024 * 1024, 0x61));
+        await r.response.flush();
+      }
+      await hold.future;
+    };
+    final e = endpoint(replyTimeout: const Duration(seconds: 3));
+    final lines = <String>[];
+    final f = await failureOf(() => AiHttp(e).send(post(e), onLine: lines.add));
+    expect(f.code, 'reply_too_large');
+    expect(f.sent, isTrue);
+    expect(lines, isEmpty);
+  });
+
   test('no answer after sending: maybe billed, sent again once', () async {
     final hold = Completer<void>();
     addTearDown(() => hold.isCompleted ? null : hold.complete());

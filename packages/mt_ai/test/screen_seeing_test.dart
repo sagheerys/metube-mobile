@@ -186,6 +186,34 @@ void main() {
     },
   );
 
+  test('**the guard**: the key, echoed back in an error, never reaches '
+      'the details, whatever its shape', () async {
+    const odd = 'mysecret-LAN-key-123456';
+    final t = _Once(
+      AiHttpResponse(
+        status: 400,
+        contentType: 'application/json',
+        body: jsonEncode({
+          'error': {'code': odd, 'message': 'bad key $odd · x'},
+        }),
+      ),
+    );
+    final seeing = ScreenSeeing(
+      key: AiKey('generativelanguage.googleapis.com', AiSecret(odd)),
+      transport: t,
+    );
+    await expectLater(
+      seeing.see(clip: _reel, frames: _frames),
+      throwsA(
+        isA<AiFailure>()
+            .having((f) => f.status, 'status', 400)
+            .having((f) => f.details, 'details', isNot(contains('mysecret')))
+            .having((f) => f.details, 'details', isNot(contains('LAN-key')))
+            .having((f) => f.details, 'details', isNot(contains('123456'))),
+      ),
+    );
+  });
+
   test('**the guard**: the cost said before sending is the one measured, '
       'not the documentation figure', () {
     expect(ScreenSeeing.estimate(24), 24 * ScreenSeeing.tokensPerFrame + 900);

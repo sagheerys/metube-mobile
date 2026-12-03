@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import '../text/hidden_characters.dart';
 import 'library_snapshot.dart';
 import 'save_limits.dart';
 import 'summary_draft.dart';
@@ -57,19 +58,24 @@ class SaveRequest {
 
   static bool isRequestId(String s) => _id.hasMatch(s);
 
-  /// [raw] as a name of this [kind]: trimmed, spaces folded, and null when
-  /// empty, too long or holding control characters.
+  /// [raw] as a name of this [kind]: trimmed, spaces folded, hidden marks
+  /// removed, and null when empty, too long or holding control characters.
   static String? cleanName(SaveKind kind, String raw) {
     if (kind == SaveKind.summary || kind == SaveKind.translation) {
       return _language.hasMatch(raw) ? raw : null;
     }
-    final name = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
+    final folded = _fold(raw);
+    if (_control.hasMatch(folded)) return null;
+    // A direction override or a zero-width mark would make the name read
+    // as something else in the dialog that asks the user to accept it.
+    final name = _fold(folded.replaceAll(hiddenCharacters, ''));
     final max = kind == SaveKind.tag
         ? SaveLimits.maxTagLength
         : SaveLimits.maxPlaylistName;
-    if (name.isEmpty || name.runes.length > max) return null;
-    return _control.hasMatch(name) ? null : name;
+    return name.isEmpty || name.runes.length > max ? null : name;
   }
+
+  static String _fold(String s) => s.trim().replaceAll(RegExp(r'\s+'), ' ');
 
   /// A new id: the time and a random part, so two requests in the same
   /// moment still differ.
@@ -148,8 +154,9 @@ class SaveRequest {
   }
 
   static String? _assistantName(String raw) {
-    final name = raw.trim();
-    if (name.isEmpty || _control.hasMatch(name)) return null;
+    if (_control.hasMatch(raw.trim())) return null;
+    final name = raw.replaceAll(hiddenCharacters, '').trim();
+    if (name.isEmpty) return null;
     return name.runes.length <= SaveLimits.maxAssistantName
         ? name
         : String.fromCharCodes(name.runes.take(SaveLimits.maxAssistantName));

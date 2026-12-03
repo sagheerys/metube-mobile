@@ -44,6 +44,44 @@ void main() {
       expect(bad.packages, contains('http'));
       expect(networkUsers(bad), isNotEmpty);
     });
+
+    test('**the guard**: the pattern knows every way dart:io connects, '
+        'and leaves files and processes alone', () {
+      for (final code in [
+        'Socket.startConnect(host, 80)',
+        'await Socket.connect(host, 80)',
+        'Socket . startConnect(host, 80)',
+        'RawSocket.connect(host, 80)',
+        'SecureSocket.startConnect(host, 443)',
+        'RawSecureSocket.connect(host, 443)',
+        'ServerSocket.bind(any, 0)',
+        'SecureServerSocket.bind(any, 0, context)',
+        'RawServerSocket.bind(any, 0)',
+        'RawSecureServerSocket.bind(any, 0, context)',
+        'RawDatagramSocket.bind(any, 0)',
+        'RawSynchronousSocket.connectSync(host, 80)',
+        'HttpClient()',
+        'HttpServer.bind(any, 0)',
+        'HttpOverrides.global = o',
+        'WebSocket.connect(url)',
+        'WebSocketTransformer.upgrade(request)',
+        'ConnectionTask<Socket> task',
+        'NetworkInterface.list()',
+        'InternetAddress.lookup(host)',
+        'InternetAddress.reverse(address)',
+      ]) {
+        expect(networkUse.hasMatch(code), isTrue, reason: code);
+      }
+      for (final code in [
+        'Process.start(exe, args)',
+        'on SocketException catch (e)',
+        'stdin.transform(utf8.decoder)',
+        'File(path).readAsString()',
+        'InternetAddress.loopbackIPv4',
+      ]) {
+        expect(networkUse.hasMatch(code), isFalse, reason: code);
+      }
+    });
   });
 
   test('the companion cannot reach Flutter or the secret store', () {

@@ -88,6 +88,26 @@ void main() {
     expect((await requests.list()).map((r) => r.name), contains('a b'));
   });
 
+  test('**the guard**: a direction override or a zero-width mark is taken '
+      'out of a name, so the name asked about is the one saved', () async {
+    final rlo = String.fromCharCode(0x202E);
+    final marks = [0x200B, 0x200F, 0x2066, 0x2069, 0xFEFF];
+    final hidden = String.fromCharCodes(marks);
+    final t = tools();
+    final tagged = await t.tagClips('Tra${rlo}vel$hidden', [backups]);
+    expect(tagged.isError, isFalse);
+    expect((await t.makePlaylist('${rlo}Kids', [backups])).isError, isFalse);
+    expect(
+      (await requests.list()).map((r) => r.name),
+      unorderedEquals(['Travel', 'Kids']),
+    );
+    // A name of marks alone is no name.
+    expect((await t.tagClips('$rlo$hidden', [backups])).isError, isTrue);
+    expect(SaveRequest.cleanName(SaveKind.tag, 'خبز$rlo'), 'خبز');
+    expect(SaveRequest.assistantName('Cl${hidden}aude$rlo'), 'Claude');
+    expect(SaveRequest.assistantName(hidden), isNull);
+  });
+
   test('no clips, or more than fifty, are refused', () async {
     final t = tools();
     expect((await t.tagClips('x', [])).isError, isTrue);

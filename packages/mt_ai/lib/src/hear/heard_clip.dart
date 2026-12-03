@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:mt_transcripts/mt_transcripts.dart';
 
 import '../asr/whisper_output.dart';
+import '../provider/ai_output.dart';
 
 /// What a model that hears wrote from one clip: what was said, in the
 /// language said, and its translation, line for line at the same times.
@@ -74,7 +75,7 @@ HeardClip? readHeard(
 }) {
   final Object? json;
   try {
-    json = jsonDecode(_unfenced(answer));
+    json = stripHiddenDeep(jsonDecode(_unfenced(answer)));
   } on FormatException {
     return null;
   }

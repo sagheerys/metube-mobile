@@ -85,11 +85,14 @@ class ImportGraph {
 }
 
 /// A class or call that opens a connection. `dart:io` itself is allowed:
-/// the companion needs files and stdio.
+/// the companion needs files and stdio. Every socket class is named, not
+/// only its `connect`: `Socket.startConnect`, a server socket, or a socket
+/// handed in as a type reach the network as well.
 final networkUse = RegExp(
-  r'\b(HttpClient|HttpServer|RawSocket|ServerSocket|SecureSocket|'
-  r'RawSecureSocket|RawDatagramSocket|WebSocket|Socket\.connect|'
-  r'NetworkInterface|InternetAddress\.lookup)\b',
+  r'\b(?:HttpClient|HttpServer|HttpOverrides|WebSocket|WebSocketTransformer|'
+  r'(?:Raw)?(?:Secure)?(?:Server)?Socket|RawDatagramSocket|'
+  r'RawSynchronousSocket|ConnectionTask|NetworkInterface|'
+  r'InternetAddress\s*\.\s*(?:lookup|reverse))\b',
 );
 
 /// Packages whose purpose is the network.

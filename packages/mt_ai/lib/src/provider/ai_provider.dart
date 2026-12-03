@@ -267,8 +267,8 @@ final class AiProvider {
   Future<T> _guard<T>(Future<T> Function() run) async {
     try {
       return await run();
-    } on AiFailure {
-      rethrow;
+    } on AiFailure catch (f, trace) {
+      Error.throwWithStackTrace(f.withoutKey(key?.secret), trace);
     } on ArgumentError {
       rethrow;
     } on Object catch (e) {

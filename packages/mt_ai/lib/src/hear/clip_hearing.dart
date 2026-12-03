@@ -236,9 +236,9 @@ final class ClipHearing {
       }
       await _count(model, clip, usage, 'ok', watch);
       return heard;
-    } on AiFailure catch (f) {
+    } on AiFailure catch (f, trace) {
       if (f.sent) await _count(model, clip, usage, f.kind.name, watch);
-      rethrow;
+      Error.throwWithStackTrace(f.withoutKey(key.secret), trace);
     } on Object catch (e) {
       throw AiFailure(
         AiFailureKind.unknown,

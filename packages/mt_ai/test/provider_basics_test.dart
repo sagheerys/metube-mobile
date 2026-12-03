@@ -1,7 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:mt_ai/provider.dart';
 import 'package:test/test.dart';
+
+import 'support/provider_fixture.dart';
 
 void main() {
   group('the key', () {
@@ -62,6 +65,40 @@ void main() {
       expect(f.details, isNot(contains('aaaa1111')));
       expect(f.message, endsWith('invalid.'), reason: 'first sentence only');
       expect('$f', isNot(contains('aaaa1111')));
+    });
+
+    test('**the guard**: a key of no known shape, echoed by its own server, '
+        'never reaches the details', () async {
+      const lan = 'mysecret-LAN-key-123456';
+      final e = AiEndpoint.parse(
+        'http://192.168.1.20:8080',
+        protocol: AiProtocol.openAiCompatible,
+      );
+      Future<AiFailure> echo(String message) => failureOf(
+        () => AiProvider(
+          e,
+          key: AiKey(e.host, AiSecret(lan)),
+          transport: FakeTransport([
+            AiHttpResponse(
+              status: 401,
+              contentType: 'application/json',
+              requestId: lan,
+              body: jsonEncode({
+                'error': {'message': message, 'code': lan, 'type': lan},
+              }),
+            ),
+          ]),
+        ).complete(const AiRequest(model: 'm', user: 'x')),
+      );
+      // Short, and long enough that the first-sentence cut splits the key.
+      for (final message in ['bad key $lan · x', '${'x' * 190} $lan']) {
+        final f = await echo(message);
+        expect(f.status, 401, reason: 'the reply was read');
+        for (final part in ['mysecret', 'LAN-key', '123456']) {
+          expect(f.details, isNot(contains(part)), reason: message);
+          expect('$f', isNot(contains(part)), reason: message);
+        }
+      }
     });
   });
 

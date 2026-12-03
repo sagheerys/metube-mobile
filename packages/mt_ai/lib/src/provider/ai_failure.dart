@@ -96,7 +96,8 @@ final class AiFailure implements Exception {
     this.spentOnThinking = false,
     this.sent = false,
     this.keptReply,
-  }) : message = message == null ? null : _firstSentence(scrubKeys(message));
+  }) : _said = message == null ? null : scrubKeys(message),
+       message = message == null ? null : _firstSentence(scrubKeys(message));
 
   final AiFailureKind kind;
 
@@ -110,6 +111,10 @@ final class AiFailure implements Exception {
   /// The first sentence of the provider's message, keys removed: shown
   /// isolated in an unknown error and copied into a bug report.
   final String? message;
+
+  /// The whole message, before [message] cut it to its first sentence: a
+  /// key the cut split in two is still whole here for [withoutKey].
+  final String? _said;
   final String? requestId;
   final Duration? retryAfter;
   final String? model;
@@ -129,7 +134,7 @@ final class AiFailure implements Exception {
     kind,
     status: status,
     code: code,
-    message: message,
+    message: _said,
     requestId: requestId,
     retryAfter: retryAfter,
     model: model,
@@ -138,6 +143,28 @@ final class AiFailure implements Exception {
     sent: sent,
     keptReply: id,
   );
+
+  /// This failure with [key] removed from all a server wrote into it. The
+  /// constructor removes what looks like a key; a key of a shape no pattern
+  /// knows, as one for a program at home may be, is only found by its
+  /// value, which the code that builds a failure from a reply never holds.
+  AiFailure withoutKey(AiSecret? key) {
+    String? clean(String? text) =>
+        text == null ? null : scrubKeys(text, known: key);
+    return AiFailure(
+      kind,
+      status: status,
+      code: clean(code),
+      message: clean(_said),
+      requestId: clean(requestId),
+      retryAfter: retryAfter,
+      model: model,
+      blockedBy: blockedBy,
+      spentOnThinking: spentOnThinking,
+      sent: sent,
+      keptReply: keptReply,
+    );
+  }
 
   /// One technical line for "copy error details": no key, no content.
   String get details => [

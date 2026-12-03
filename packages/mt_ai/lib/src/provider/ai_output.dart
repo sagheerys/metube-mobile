@@ -1,14 +1,9 @@
 import 'dart:convert';
 
-/// Characters that change how text reads without being seen: direction
-/// overrides and isolates, zero-width marks, the byte-order mark, the soft
-/// hyphen, and control characters other than line breaks and tabs. A model
-/// answer is untrusted text; with these, a tag or a summary could read as
-/// something else, or a link could hide where it goes.
-final RegExp _hidden = RegExp(
-  '[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F'
-  '\u00AD\u061C\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]',
-);
+import '../text/hidden_characters.dart';
+
+/// The set [cleanModelText] removes; see [hiddenCharacters].
+final RegExp _hidden = hiddenCharacters;
 
 /// A reasoning model that writes its thinking into the answer itself.
 final RegExp _thinkBlock = RegExp(
@@ -24,6 +19,23 @@ String cleanModelText(String text) =>
 /// True when [text] contains a character [cleanModelText] would remove.
 bool hasHiddenCharacters(String text) => _hidden.hasMatch(text);
 
+/// [text] without the hidden characters, and nothing else changed: no trim,
+/// no thinking removed. For a string decoded from a model's JSON, where an
+/// escape such as `\u202e` only becomes the character once decoded, after
+/// [cleanModelText] ran over the raw answer.
+String stripHidden(String text) => text.replaceAll(_hidden, '');
+
+/// [value], decoded JSON, with [stripHidden] applied to every string in it,
+/// however deep.
+Object? stripHiddenDeep(Object? value) => switch (value) {
+  final String s => stripHidden(s),
+  final List<Object?> l => [for (final v in l) stripHiddenDeep(v)],
+  final Map<String, Object?> m => {
+    for (final e in m.entries) e.key: stripHiddenDeep(e.value),
+  },
+  _ => value,
+};
+
 /// The JSON object in a model's answer, read leniently: a small model
 /// wraps it in a code fence (gemma3 does, measured on the owner's card) or
 /// adds a sentence around it. Null when there is no object to read.
@@ -33,7 +45,9 @@ Map<String, Object?>? readJsonObject(String answer) {
   for (final candidate in [?fenced?.group(1), text, ?_firstObject(text)]) {
     try {
       final v = jsonDecode(candidate.trim());
-      if (v is Map<String, Object?>) return v;
+      if (v is Map<String, Object?>) {
+        return stripHiddenDeep(v) as Map<String, Object?>;
+      }
     } on FormatException {
       continue;
     }
