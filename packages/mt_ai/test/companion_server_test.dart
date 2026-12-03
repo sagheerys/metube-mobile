@@ -193,13 +193,19 @@ void main() {
     expect(text, contains(Tools.open));
     expect(text, contains(Tools.prepare));
     // Only the tools that start something on the computer admit they are
-    // not read-only: opening a clip, and preparing one or several.
+    // not read-only: opening a clip, pointing at clips in it, and
+    // preparing one or several.
     final listed = (await w.call('tools/list'))['result']['tools'] as List;
     for (final t in listed) {
       final readOnly = t['annotations']['readOnlyHint'] as bool;
       expect(
         readOnly,
-        !{Tools.open, Tools.prepare, Tools.studyStyles}.contains(t['name']),
+        !{
+          Tools.open,
+          Tools.showClips,
+          Tools.prepare,
+          Tools.studyStyles,
+        }.contains(t['name']),
         reason: '${t['name']}',
       );
     }
@@ -320,15 +326,17 @@ void main() {
     await w.close();
   });
 
-  test('the catalog is fixed: sixteen tools, prefixed, closed schemas', () {
+  test('the catalog is fixed: eighteen tools, prefixed, closed schemas', () {
     expect(catalog.map((t) => t.name), [
       Tools.overview,
       Tools.findClips,
+      Tools.selectedClips,
       Tools.searchSpoken,
       Tools.card,
       Tools.chapters,
       Tools.transcript,
       Tools.open,
+      Tools.showClips,
       Tools.localFile,
       Tools.prepare,
       Tools.frames,

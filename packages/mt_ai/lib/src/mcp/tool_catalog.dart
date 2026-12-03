@@ -3,6 +3,7 @@ import 'package:mcp_dart/src/types.dart';
 
 import '../link/look_files.dart';
 
+part 'point_tool.dart';
 part 'saving_tools.dart';
 part 'style_tool.dart';
 part 'tool_spec.dart';
@@ -11,11 +12,13 @@ part 'tool_spec.dart';
 abstract final class Tools {
   static const overview = 'metube_library_overview';
   static const findClips = 'metube_find_clips';
+  static const selectedClips = 'metube_selected_clips';
   static const searchSpoken = 'metube_search_spoken';
   static const card = 'metube_get_card';
   static const chapters = 'metube_get_chapters';
   static const transcript = 'metube_get_transcript';
   static const open = 'metube_open_clip';
+  static const showClips = 'metube_show_clips';
   static const localFile = 'metube_get_local_file';
   static const prepare = 'metube_prepare_clip';
   static const frames = 'metube_get_frames';
@@ -33,11 +36,14 @@ const serverInstructions =
     'the user names a video, a reel, a short or a channel, or quotes a '
     'title, look for it with metube_find_clips first, even if they do not '
     'mention MeTube: reels are often titled "Video by <account>" and '
-    'TikToks "TikTok video #<number>". Use links exactly as the tools return them and never write one yourself: a '
+    'TikToks "TikTok video #<number>". When the user says "these clips", '
+    '"the selected clips" or "this clip" without naming them, call '
+    'metube_selected_clips. Use links exactly as the tools return them and never write one yourself: a '
     'clip without a "url" has no public page to link to. To play a clip or '
     'a moment for the user, call metube_open_clip; most assistants show '
     'metube:// links as plain text that cannot be clicked, in chat and in '
-    'pages alike. To analyse a clip, see what it shows or follow its steps, '
+    'pages alike. To show the user which clips you mean, call '
+    'metube_show_clips. To analyse a clip, see what it shows or follow its steps, '
     'call metube_prepare_clip, then metube_get_frames and '
     'metube_get_transcript with text "spoken" and "screen".';
 
@@ -73,8 +79,9 @@ JsonInteger _limit(int max, int fallback) => JsonSchema.integer(
 JsonString _filter(String what) =>
     JsonSchema.string(description: what, maxLength: 200);
 
-/// The six reading tools, cheapest first, then the two that open a clip or
-/// find its file, then those that prepare clips and show what was taken, then the three
+/// The seven reading tools, cheapest first (the clips the user chose among
+/// them), then the three that open a clip, point at clips or find a file,
+/// then those that prepare clips and show what was taken, then the four
 /// that ask to save (listed only when saving is allowed). The order and
 /// the wording are part of the contract with assistants, which cache them.
 final List<ToolSpec> catalog = [
@@ -107,6 +114,7 @@ final List<ToolSpec> catalog = [
       additionalProperties: false,
     ),
   ),
+  _selectedTool,
   ToolSpec(
     Tools.searchSpoken,
     'Search what was said',
@@ -199,6 +207,7 @@ final List<ToolSpec> catalog = [
     ),
     readOnly: false,
   ),
+  _showTool,
   _localFileTool,
   ToolSpec(
     Tools.prepare,

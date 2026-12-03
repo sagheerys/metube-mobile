@@ -15,6 +15,7 @@ import 'package:mcp_dart/src/types.dart';
 import '../link/library_tools.dart';
 import '../link/linked_library.dart';
 import '../link/local_file_tools.dart';
+import '../link/point_tools.dart';
 import '../link/prepare_tools.dart';
 import '../link/references_tools.dart';
 import '../link/save_tools.dart';
@@ -150,6 +151,14 @@ Future<ToolAnswer> _answer(
         platform: text('platform'),
         cursor: a['cursor'],
         limit: number('limit') ?? 20,
+      ),
+      Tools.selectedClips => await tools.selectedClips(
+        cursor: a['cursor'],
+        limit: number('limit') ?? 20,
+      ),
+      Tools.showClips => await tools.showClips(
+        a['clips'],
+        assistant: assistant,
       ),
       Tools.searchSpoken => await tools.searchSpoken(
         text('phrase') ?? '',

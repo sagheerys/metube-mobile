@@ -87,6 +87,7 @@ LibrarySnapshot buildSnapshot({
   required DateTime now,
   bool prepare = false,
   bool save = false,
+  bool point = false,
   String? summaryLanguage,
 }) {
   final servers = serverHostsOf(serverHosts);
@@ -135,6 +136,7 @@ LibrarySnapshot buildSnapshot({
     clips: clips,
     prepare: prepare,
     save: save,
+    point: point,
     summaryLanguage: summaryLanguage,
   );
 }

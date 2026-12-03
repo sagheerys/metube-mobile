@@ -104,11 +104,13 @@ void main() {
       [
         'metube_library_overview',
         'metube_find_clips',
+        'metube_selected_clips',
         'metube_search_spoken',
         'metube_get_card',
         'metube_get_chapters',
         'metube_get_transcript',
         'metube_open_clip',
+        'metube_show_clips',
         'metube_get_local_file',
         'metube_prepare_clip',
         'metube_get_frames',
@@ -124,6 +126,7 @@ void main() {
         // are not reading.
         'readOnlyHint': !{
           'metube_open_clip',
+          'metube_show_clips',
           'metube_prepare_clip',
           'metube_study_styles',
         }.contains(t['name']),

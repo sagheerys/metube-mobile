@@ -194,6 +194,7 @@ class LibrarySnapshot {
     required List<SnapshotClip> clips,
     this.prepare = false,
     this.save = false,
+    this.point = false,
     this.summaryLanguage,
   }) : clips = List.unmodifiable(clips),
        _byId = {for (final c in clips) c.id: c};
@@ -217,6 +218,11 @@ class LibrarySnapshot {
   /// before showing a request.
   final bool save;
 
+  /// Whether the user lets the assistant point at clips in Ember's
+  /// library, so the companion can say at once when it may not. Ember
+  /// checks its own switch again before showing anything.
+  final bool point;
+
   /// The language MeTube shows summaries in, the app's own: the one an
   /// assistant writes a summary in for it to show.
   final String? summaryLanguage;
@@ -228,6 +234,7 @@ class LibrarySnapshot {
     'writtenAt': writtenAt.toUtc().toIso8601String(),
     if (prepare) 'prepare': true,
     if (save) 'save': true,
+    if (point) 'point': true,
     'summaryLanguage': ?summaryLanguage,
     'clips': [for (final c in clips) c.toJson()],
   });
@@ -253,6 +260,7 @@ class LibrarySnapshot {
       writtenAt: written,
       prepare: raw['prepare'] == true,
       save: raw['save'] == true,
+      point: raw['point'] == true,
       summaryLanguage: switch (raw['summaryLanguage']) {
         final String l when _language.hasMatch(l) => l,
         _ => null,
