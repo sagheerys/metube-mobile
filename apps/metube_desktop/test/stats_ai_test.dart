@@ -280,6 +280,18 @@ void main() {
         .map((e) => e.flex)
         .toList();
     expect(shares, [30900, 10300]);
+    // Drawn, not only laid out: each part fills the bar's height (in the
+    // real window they once drew at zero and the bar showed empty).
+    for (final part in tester.widgetList<Expanded>(
+      find.descendant(of: usage, matching: find.byType(Expanded)),
+    )) {
+      final box = find.descendant(
+        of: find.byWidget(part),
+        matching: find.byType(ColoredBox),
+      );
+      if (box.evaluate().isEmpty) continue;
+      expect(tester.getSize(box.first).height, greaterThan(0));
+    }
     expect(
       find.descendant(
         of: usage,

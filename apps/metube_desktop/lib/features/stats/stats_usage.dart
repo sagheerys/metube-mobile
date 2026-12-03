@@ -88,6 +88,9 @@ class StatsUsage extends ConsumerWidget {
                     height: _thickness,
                     color: p.cardAlt,
                     child: Row(
+                      // A part has no height of its own: without the
+                      // stretch each drew at zero and the bar showed empty.
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         for (final (i, u) in uses.indexed)
                           Expanded(
