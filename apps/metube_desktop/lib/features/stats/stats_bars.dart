@@ -118,10 +118,12 @@ class StatsFigures extends StatelessWidget {
     );
     return LayoutBuilder(
       builder: (context, box) {
-        final across = (box.maxWidth / _minWidth).floor().clamp(
-          1,
-          figures.length,
-        );
+        final fit = (box.maxWidth / _minWidth).floor().clamp(1, figures.length);
+        // As few rows as fit, then the figures spread evenly over them:
+        // six where five fit became a row of five and one alone, beside
+        // four empty cells.
+        final lines = (figures.length / fit).ceil();
+        final across = (figures.length / lines).ceil();
         final rows = [
           for (var i = 0; i < figures.length; i += across)
             figures.sublist(i, (i + across).clamp(0, figures.length)),
