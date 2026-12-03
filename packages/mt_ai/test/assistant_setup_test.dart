@@ -148,6 +148,104 @@ void main() {
     });
   });
 
+  group('the copies kept beside the settings file', () {
+    late File settings;
+    setUp(() => settings = File(p(['claude_desktop_config.json'])));
+
+    final users = jsonEncode({
+      'mcpServers': {
+        'other': {
+          'command': 'x.exe',
+          'env': {'TOKEN': 'secret'},
+        },
+      },
+    });
+    String read(File f) => f.readAsStringSync();
+    const moved = r'D:\moved\metube-mcp.exe';
+
+    test('**the guard**: the first link keeps both the original and the '
+        'latest copy, each the file as the user had it', () async {
+      settings.writeAsStringSync(users);
+      await linkAssistant(settings, exe);
+      expect(read(originalCopyOf(settings)), users);
+      expect(read(latestCopyOf(settings)), users);
+    });
+
+    test(
+      '**the guard**: a second change replaces only the latest copy',
+      () async {
+        settings.writeAsStringSync(users);
+        await linkAssistant(settings, exe);
+        final linked = read(settings);
+        await linkAssistant(settings, moved);
+        expect(read(originalCopyOf(settings)), users);
+        expect(read(latestCopyOf(settings)), linked);
+      },
+    );
+
+    test(
+      '**the guard**: the original outlives an unlink and a relink',
+      () async {
+        settings.writeAsStringSync(users);
+        await linkAssistant(settings, exe);
+        await unlinkAssistant(settings);
+        final unlinked = read(settings);
+        await linkAssistant(settings, exe);
+        expect(read(originalCopyOf(settings)), users);
+        expect(read(latestCopyOf(settings)), unlinked);
+      },
+    );
+
+    test(
+      '**the guard**: no copy at all of a file that did not exist',
+      () async {
+        await linkAssistant(settings, exe);
+        expect(originalCopyOf(settings).existsSync(), isFalse);
+        expect(latestCopyOf(settings).existsSync(), isFalse);
+        // Nor any other file beside it.
+        expect(root.listSync().map((e) => e.uri.pathSegments.last), [
+          'claude_desktop_config.json',
+        ]);
+      },
+    );
+
+    test('**the guard**: two copies at most, however many changes', () async {
+      settings.writeAsStringSync(users);
+      for (var i = 0; i < 4; i++) {
+        await linkAssistant(settings, i.isEven ? exe : moved);
+        await unlinkAssistant(settings);
+      }
+      expect(root.listSync().map((e) => e.uri.pathSegments.last).toSet(), {
+        'claude_desktop_config.json',
+        'claude_desktop_config.json.metube-original',
+        'claude_desktop_config.json.metube-backup',
+      });
+    });
+
+    test('**the guard**: linked by a version that kept one copy, the '
+        'earlier copy becomes the original, not the linked file', () async {
+      final linked = jsonEncode({
+        'mcpServers': {
+          'other': {'command': 'x.exe'},
+          linkServerName: {'command': exe, 'args': <Object?>[]},
+        },
+      });
+      settings.writeAsStringSync(linked);
+      latestCopyOf(settings).writeAsStringSync(users);
+      await unlinkAssistant(settings);
+      expect(read(originalCopyOf(settings)), users);
+      expect(read(latestCopyOf(settings)), linked);
+    });
+
+    test('a file the link created gets no original on its next change, '
+        'since nothing in it was the user\'s', () async {
+      await linkAssistant(settings, exe);
+      await linkAssistant(settings, moved);
+      expect(originalCopyOf(settings).existsSync(), isFalse);
+      expect(latestCopyOf(settings).existsSync(), isTrue);
+    });
+  });
+
   group('Bionic\'s server list', () {
     const list = SettingsShape.serverList;
     late File settings;

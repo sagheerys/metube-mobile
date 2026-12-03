@@ -124,15 +124,16 @@ class SetupRefused implements Exception {
 }
 
 /// Adds the companion at [exe] to [settings], or points the existing entry
-/// at [exe], keeping everything else in the file. A copy of the file is
-/// kept next to it first. A file that is not valid JSON is not touched:
-/// rewriting it would lose what the user had in it.
+/// at [exe], keeping everything else in the file. Copies of the file are
+/// kept next to it first (see [originalCopyOf] and [latestCopyOf]). A file
+/// that is not valid JSON is not touched: rewriting it would lose what the
+/// user had in it.
 Future<void> linkAssistant(
   File settings,
   String exe, {
   SettingsShape shape = SettingsShape.serverMap,
 }) async {
-  final json = await _readForEdit(settings);
+  final json = await _readForEdit(settings, shape);
   _putOurs(json, exe, shape);
   await _write(settings, json);
 }
@@ -143,13 +144,30 @@ Future<void> unlinkAssistant(
   SettingsShape shape = SettingsShape.serverMap,
 }) async {
   if (!await settings.exists()) return;
-  final json = await _readForEdit(settings);
+  final json = await _readForEdit(settings, shape);
   if (_entryOf(json, shape) == null) return;
   _removeOurs(json, shape);
   await _write(settings, json);
 }
 
-Future<Map<String, Object?>> _readForEdit(File settings) async {
+/// The copy of [settings] as it was before MeTube first changed it, kept
+/// so that every link and unlink can be undone by hand. Written once and
+/// never replaced.
+File originalCopyOf(File settings) => File('${settings.path}.metube-original');
+
+/// The copy of [settings] as it was before MeTube's most recent change.
+/// Its name is the one the single copy of earlier versions had, so a copy
+/// already on disk keeps its meaning.
+File latestCopyOf(File settings) => File('${settings.path}.metube-backup');
+
+/// Reads [settings] for an edit and keeps its copies. Only two: the file
+/// may hold other MCP servers' keys and passwords, and every further copy
+/// is one more copy of them on disk. A file that does not exist yet, or is
+/// empty, has nothing of the user's in it to keep.
+Future<Map<String, Object?>> _readForEdit(
+  File settings,
+  SettingsShape shape,
+) async {
   if (!await settings.exists()) return {};
   final text = await settings.readAsString();
   if (text.trim().isEmpty) return {};
@@ -157,8 +175,36 @@ Future<Map<String, Object?>> _readForEdit(File settings) async {
   if (json == null) {
     throw const SetupRefused('settings file is not valid JSON');
   }
-  await settings.copy('${settings.path}.metube-backup');
+  await _keepOriginal(settings, json, shape);
+  await settings.copy(latestCopyOf(settings).path);
   return json;
+}
+
+/// Writes the original copy when there is none yet. The file holds the
+/// user's own settings only while it has no entry of ours; once it has
+/// one (linked by a version that kept a single copy), the earlier copy is
+/// the user's own file if it has no entry of ours either.
+Future<void> _keepOriginal(
+  File settings,
+  Map<String, Object?> json,
+  SettingsShape shape,
+) async {
+  final original = originalCopyOf(settings);
+  if (await original.exists()) return;
+  if (_entryOf(json, shape) == null) {
+    await settings.copy(original.path);
+    return;
+  }
+  final latest = latestCopyOf(settings);
+  try {
+    if (!await latest.exists()) return;
+    final kept = _decode(await latest.readAsString());
+    if (kept != null && _entryOf(kept, shape) == null) {
+      await latest.copy(original.path);
+    }
+  } on FileSystemException {
+    // An old copy that cannot be read is no reason to refuse the link.
+  }
 }
 
 Future<void> _write(File settings, Map<String, Object?> json) async {
