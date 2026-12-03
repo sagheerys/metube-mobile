@@ -7196,9 +7196,6 @@ class MTLocalizationsEn extends MTLocalizations {
       'What was written in the clip, not what was said.';
 
   @override
-  String get screenOpenLink => 'Open the link';
-
-  @override
   String get screenPhoneHint =>
       'Reads links, commands and prompts written in Latin script. It reads on the phone itself, and no picture leaves it. Other scripts are not read.';
 

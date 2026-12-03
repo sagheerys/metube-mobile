@@ -2672,7 +2672,6 @@
   "screenLinks": "Links",
   "screenNoneLatin": "No text in Latin script was read in this clip's frames.",
   "screenNotSaid": "What was written in the clip, not what was said.",
-  "screenOpenLink": "Open the link",
   "screenPhoneHint": "Reads links, commands and prompts written in Latin script. It reads on the phone itself, and no picture leaves it. Other scripts are not read.",
   "screenPhoneNote": "What is read shows in the clip's On screen tab, and in its menu.",
   "screenPhoneSwitch": "Read on-screen text on this phone",

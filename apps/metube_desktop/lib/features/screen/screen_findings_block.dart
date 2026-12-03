@@ -10,12 +10,15 @@ import 'package:mt_ui/mt_ui.dart';
 
 import '../../data/library_data.dart';
 import '../../data/screen/screen_data.dart';
-import '../../shell/open_web_link.dart';
 
 /// "On screen" above a clip's screen lines in the side panel: the
 /// repositories, links, commands, prompts and skills it shows, each with a
-/// copy, a link with open too, then the heading over every line written.
-/// Nothing when the screen holds none of them.
+/// copy, then the heading over every line written. Nothing when the screen
+/// holds none of them.
+///
+/// A link is copied, never opened: it was read off someone else's video
+/// and may be a lure, and copying puts the user's eye on the whole address
+/// before any browser does.
 class ScreenFindingsBlock extends StatelessWidget {
   const ScreenFindingsBlock({super.key, required this.screen});
 
@@ -31,7 +34,7 @@ class ScreenFindingsBlock extends StatelessWidget {
       children: [
         _Heading(l.screenFound, icon: MTIcons.screenText),
         _Group(l.screenRepos, found.repos),
-        _Group(l.screenLinks, found.links, link: true),
+        _Group(l.screenLinks, found.links),
         _Group(l.screenCommands, found.commands),
         if (found.prompts.isNotEmpty)
           _Heading(
@@ -102,11 +105,10 @@ class _Heading extends StatelessWidget {
 }
 
 class _Group extends StatelessWidget {
-  const _Group(this.title, this.items, {this.link = false, this.code = true});
+  const _Group(this.title, this.items, {this.code = true});
 
   final String title;
   final List<ScreenFinding> items;
-  final bool link;
   final bool code;
 
   @override
@@ -127,7 +129,7 @@ class _Group extends StatelessWidget {
             children: [
               for (final (i, f) in items.indexed) ...[
                 if (i > 0) Divider(height: 1, color: p.line),
-                _Finding(finding: f, link: link, code: code),
+                _Finding(finding: f, code: code),
               ],
             ],
           ),
@@ -138,14 +140,9 @@ class _Group extends StatelessWidget {
 }
 
 class _Finding extends StatelessWidget {
-  const _Finding({
-    required this.finding,
-    required this.link,
-    required this.code,
-  });
+  const _Finding({required this.finding, required this.code});
 
   final ScreenFinding finding;
-  final bool link;
   final bool code;
 
   @override
@@ -184,13 +181,6 @@ class _Finding extends StatelessWidget {
             textDirection: TextDirection.ltr,
             style: text.labelSmall?.copyWith(color: p.ink3),
           ),
-          if (link)
-            IconButton(
-              tooltip: l.screenOpenLink,
-              iconSize: 16,
-              icon: MTIcon(MTIcons.external, size: 16, color: p.ink2),
-              onPressed: () => unawaited(openWebLink(_webOf(finding.text))),
-            ),
           if (code)
             IconButton(
               tooltip: l.aiSummaryCopy,
@@ -205,12 +195,6 @@ class _Finding extends StatelessWidget {
     );
   }
 }
-
-/// A link read without its scheme, as a page address the browser opens.
-String _webOf(String link) =>
-    RegExp('^https?://', caseSensitive: false).hasMatch(link)
-    ? link
-    : 'https://$link';
 
 void _copy(BuildContext context, String text) {
   unawaited(Clipboard.setData(ClipboardData(text: text)));

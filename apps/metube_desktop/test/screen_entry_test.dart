@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_desktop/data/library_data.dart';
@@ -181,6 +182,13 @@ void main() {
     ],
   );
 
+  /// A reel that shows a bare link to a page.
+  final linkReel = ScreenText(
+    canonicalUrl: _url,
+    readAt: DateTime(2026, 12, 1),
+    lines: const [ScreenLine(Duration(seconds: 2), 'free-prompts.io/claim')],
+  );
+
   group('what the screen holds, in the side panel', () {
     const item = PlaylistItem(canonicalUrl: _url, title: 'Slides talk');
 
@@ -210,6 +218,58 @@ void main() {
       await tester.tap(find.text(l.screenReadAgain));
       await settle(tester);
       expect(asked, [_url]);
+    });
+
+    testWidgets('**the guard**: a link read off the screen is copied, never '
+        'opened, since it came from a video someone else made', (tester) async {
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await tester.pumpWidget(
+        host(
+          TranscriptView(item: item, player: FakePlayer()),
+          fromMemory: true,
+          screen: linkReel,
+        ),
+      );
+      await settle(tester);
+      final l = l10n(tester);
+      await tester.tap(find.text(l.desktopScreenShown));
+      await settle(tester);
+      expect(find.text(mtMetaLine([l.screenLinks, '1'])), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is MTIcon && w.icon == MTIcons.external,
+        ),
+        findsNothing,
+      );
+      final row = find.ancestor(
+        of: find.text('free-prompts.io/claim').first,
+        matching: find.byType(Row),
+      );
+      final copy = find.descendant(
+        of: row.first,
+        matching: find.byType(IconButton),
+      );
+      expect(copy, findsOneWidget);
+      await tester.tap(copy);
+      await tester.pump();
+      expect(copied, 'free-prompts.io/claim');
+      expect(find.text(l.copiedToClipboard), findsOneWidget);
+      await settle(tester);
     });
 
     testWidgets('fits a narrow panel at every window, text size and '

@@ -7440,9 +7440,6 @@ class MTLocalizationsAr extends MTLocalizations {
   String get screenNotSaid => 'هذا ما كُتب في المقطع، لا ما قيل فيه.';
 
   @override
-  String get screenOpenLink => 'افتح الرابط';
-
-  @override
   String get screenPhoneHint =>
       'يقرأ الروابط والأوامر والبرومبتات المكتوبة بالحروف اللاتينية. القراءة على الجوال نفسه، ولا تغادره أي صورة. لا يقرأ العربية.';
 

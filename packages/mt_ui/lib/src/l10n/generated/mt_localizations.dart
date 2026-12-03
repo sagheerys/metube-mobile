@@ -11206,12 +11206,6 @@ abstract class MTLocalizations {
   /// **'What was written in the clip, not what was said.'**
   String get screenNotSaid;
 
-  /// No description provided for @screenOpenLink.
-  ///
-  /// In en, this message translates to:
-  /// **'Open the link'**
-  String get screenOpenLink;
-
   /// No description provided for @screenPhoneHint.
   ///
   /// In en, this message translates to:

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_super/di.dart';
@@ -245,6 +246,50 @@ void main() {
     await tester.scrollUntilVisible(line, 200);
     await tester.tap(line);
     expect(played, [const Duration(seconds: 4)]);
+  });
+
+  testWidgets('**the guard**: a link read off the screen is copied, never '
+      'opened, since it came from a video someone else made', (tester) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String?;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await tester.pumpWidget(
+      host(
+        ScreenView(url: _reel, onMoment: (_) {}),
+        read: _read,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byWidgetPredicate((w) => w is MTIcon && w.icon == MTIcons.external),
+      findsNothing,
+    );
+    final row = find.ancestor(
+      of: find.text('github.com/anthropics/skills').first,
+      matching: find.byType(Row),
+    );
+    final copy = find.descendant(
+      of: row.first,
+      matching: find.byType(IconButton),
+    );
+    expect(copy, findsOneWidget);
+    await tester.tap(copy);
+    await tester.pump();
+    expect(copied, 'github.com/anthropics/skills');
+    expect(find.text(l10n(tester).copiedToClipboard), findsOneWidget);
   });
 
   testWidgets('**the guard**: a reading that came out poor can be read '

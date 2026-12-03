@@ -6,8 +6,6 @@ import 'package:mt_ai/mt_ai.dart' show ScreenFinding;
 import 'package:mt_media/mt_media.dart' show mtFormatDuration;
 import 'package:mt_ui/mt_ui.dart';
 
-import '../shared/open_web_link.dart';
-
 /// A small heading over a part of what the screen holds.
 class ScreenHeading extends StatelessWidget {
   const ScreenHeading(this.text, {super.key, this.icon});
@@ -39,20 +37,22 @@ class ScreenHeading extends StatelessWidget {
   }
 }
 
-/// One kind of finding with its count, each with copy, and a link with
-/// open too. Nothing when there is none of that kind.
+/// One kind of finding with its count, each with copy. Nothing when there
+/// is none of that kind.
+///
+/// A link is copied, never opened: it was read off someone else's video
+/// and may be a lure, and copying puts the user's eye on the whole address
+/// before any browser does.
 class ScreenFindingGroup extends StatelessWidget {
   const ScreenFindingGroup(
     this.title,
     this.items, {
     super.key,
-    this.link = false,
     this.code = true,
   });
 
   final String title;
   final List<ScreenFinding> items;
-  final bool link;
   final bool code;
 
   @override
@@ -73,7 +73,7 @@ class ScreenFindingGroup extends StatelessWidget {
             children: [
               for (final (i, f) in items.indexed) ...[
                 if (i > 0) Divider(height: 1, color: p.line),
-                _Finding(finding: f, link: link, code: code),
+                _Finding(finding: f, code: code),
               ],
             ],
           ),
@@ -84,14 +84,9 @@ class ScreenFindingGroup extends StatelessWidget {
 }
 
 class _Finding extends StatelessWidget {
-  const _Finding({
-    required this.finding,
-    required this.link,
-    required this.code,
-  });
+  const _Finding({required this.finding, required this.code});
 
   final ScreenFinding finding;
-  final bool link;
   final bool code;
 
   @override
@@ -130,12 +125,6 @@ class _Finding extends StatelessWidget {
             textDirection: TextDirection.ltr,
             style: text.labelSmall?.copyWith(color: p.ink3),
           ),
-          if (link)
-            IconButton(
-              tooltip: l.screenOpenLink,
-              icon: MTIcon(MTIcons.external, size: 18, color: p.ink2),
-              onPressed: () => unawaited(openWebLink(_webOf(finding.text))),
-            ),
           if (code)
             IconButton(
               tooltip: l.aiSummaryCopy,
@@ -149,12 +138,6 @@ class _Finding extends StatelessWidget {
     );
   }
 }
-
-/// A link read without its scheme, as a page address the browser opens.
-String _webOf(String link) =>
-    RegExp('^https?://', caseSensitive: false).hasMatch(link)
-    ? link
-    : 'https://$link';
 
 void _copy(BuildContext context, String text) {
   unawaited(Clipboard.setData(ClipboardData(text: text)));
