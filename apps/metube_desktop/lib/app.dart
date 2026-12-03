@@ -16,6 +16,7 @@ import 'features/library/library_page.dart';
 import 'features/lists/lists_page.dart';
 import 'features/lists/playlist_page.dart';
 import 'features/settings/settings_place.dart';
+import 'features/star/star_ask_corner.dart';
 import 'features/stats/stats_page.dart';
 import 'router.dart';
 import 'shell/shell_metrics.dart';
@@ -61,8 +62,13 @@ class _EmberAppState extends ConsumerState<EmberApp> {
         initialLocation: widget.initialLocation ?? EmberRoutes.library,
         shell: (_, state, child) =>
             EmberShell(location: state.uri, child: child),
-        library: (only) =>
-            LibraryPage(key: ValueKey(only), scope: LibraryPage.scopeOf(only)),
+        // The library is where the star question's card may appear.
+        library: (only) => StarAskCorner(
+          child: LibraryPage(
+            key: ValueKey(only),
+            scope: LibraryPage.scopeOf(only),
+          ),
+        ),
         item: (url) => ClipPage(key: ValueKey(url), canonicalUrl: url ?? ''),
         reading: (url) =>
             ReadingRoom(key: ValueKey(url), canonicalUrl: url ?? ''),

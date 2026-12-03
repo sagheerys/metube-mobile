@@ -17,6 +17,7 @@ import 'features/settings/settings_page.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/settings/settings_sections.dart';
 import 'features/shell/shell_screen.dart';
+import 'features/star/star_ask_prompt.dart';
 import 'features/subscriptions/channel_page.dart';
 import 'features/transcripts/manage/manage_screen.dart';
 
@@ -36,7 +37,12 @@ final router = GoRouter(
       branches: [
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/', builder: (_, _) => const LibraryScreen()),
+            // The library is where the star question may open, once
+            // downloads have finished and nothing stands over it.
+            GoRoute(
+              path: '/',
+              builder: (_, _) => const StarAskPrompt(child: LibraryScreen()),
+            ),
           ],
         ),
         StatefulShellBranch(

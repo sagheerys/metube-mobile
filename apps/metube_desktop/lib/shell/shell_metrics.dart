@@ -47,6 +47,11 @@ abstract final class EmberShellSize {
   /// The picture in the reading room's corner: small beside the article,
   /// still large enough to follow who is speaking.
   static const double readingVideo = 300;
+
+  /// The star question's card in the library's corner: wide enough for
+  /// its two answers on a line, narrow enough to cover no more than a
+  /// cell or two.
+  static const double starCard = 384;
 }
 
 /// How the columns share a given window width.

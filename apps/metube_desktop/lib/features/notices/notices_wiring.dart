@@ -15,6 +15,7 @@ import '../../data/folders_data.dart';
 import '../../data/library_data.dart';
 import '../../data/local_copies.dart';
 import '../../data/notices.dart';
+import '../../data/star_data.dart';
 import '../../di.dart';
 import '../../router.dart';
 import '../../shell/error_text.dart';
@@ -87,6 +88,11 @@ class _NoticesWiringState extends ConsumerState<NoticesWiring> {
       ..addAll({for (final task in tasks) task.id: task.phase});
     for (final task in ended) {
       unawaited(_show(_forTask(task)));
+      // One this app sent and the server completed: the star question
+      // counts those.
+      if (task.phase == TaskPhase.completed) {
+        unawaited(countFinishedDownload(ref));
+      }
     }
   }
 
