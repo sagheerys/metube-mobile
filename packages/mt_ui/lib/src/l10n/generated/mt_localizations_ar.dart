@@ -5578,6 +5578,28 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopStats => 'إحصاءات المكتبة';
 
   @override
+  String desktopStatsAboutAmount(String amount) {
+    return 'نحو $amount';
+  }
+
+  @override
+  String get desktopStatsAi => 'الذكاء في مكتبتك';
+
+  @override
+  String get desktopStatsAiOff => 'الذكاء متوقف';
+
+  @override
+  String get desktopStatsAiOffBody =>
+      'أعمال الذكاء موقوفة من مفتاحها في الإعدادات. ما صُنع قبل الإيقاف محفوظ.';
+
+  @override
+  String get desktopStatsAiOptional => 'ميزات الذكاء الاصطناعي، إن أردتها';
+
+  @override
+  String get desktopStatsAiOptionalBody =>
+      'لخّص مقاطعك وترجمها وصنّفها بمفتاحك أنت، أو اربط مساعدك بلا مفتاح. اختيارية، والتطبيق كامل بدونها.';
+
+  @override
   String get desktopStatsByChannel => 'حسب القناة';
 
   @override
@@ -5612,6 +5634,14 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopStatsLargest => 'أكبرها:';
 
   @override
+  String desktopStatsLastAt(String at) {
+    return 'آخرها عند $at';
+  }
+
+  @override
+  String get desktopStatsLatest => 'آخرها تشغيلاً:';
+
+  @override
   String get desktopStatsLength => 'المدة';
 
   @override
@@ -5624,10 +5654,60 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopStatsNewest => 'أحدثها:';
 
   @override
+  String get desktopStatsNotFinished => 'لم تكملها';
+
+  @override
+  String desktopStatsOfClips(int total, int done) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$done من $total مقطع',
+      many: '$done من $total مقطعاً',
+      few: '$done من $total مقاطع',
+      two: '$done من مقطعين',
+      one: '$done من مقطع واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get desktopStatsOtherChannels => 'قنوات أخرى';
 
   @override
+  String desktopStatsRestCost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'نحو $count ألف توكن للباقي',
+      few: 'نحو $count آلاف توكن للباقي',
+      two: 'نحو ألفي توكن للباقي',
+      one: 'نحو ألف توكن للباقي',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get desktopStatsRoom => 'المساحة';
+
+  @override
+  String get desktopStatsSummarizeRest => 'لخّص الباقي';
+
+  @override
+  String get desktopStatsSummarized => 'لها ملخص';
+
+  @override
+  String get desktopStatsTagRest => 'صنّف الباقي';
+
+  @override
+  String desktopStatsTaggedLine(int tagged, int untagged) {
+    return '$tagged مصنّفة · $untagged بلا وسم';
+  }
+
+  @override
+  String get desktopStatsThisMonth => 'استهلاك هذا الشهر';
+
+  @override
+  String get desktopStatsTopTags => 'أكثر الوسوم';
 
   @override
   String get desktopStatsUnnamed => 'بلا اسم قناة';

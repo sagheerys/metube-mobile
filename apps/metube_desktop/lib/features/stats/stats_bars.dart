@@ -47,7 +47,10 @@ class StatsBars extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: MTSpace.md),
-                  Expanded(flex: 4, child: _Bar(share: row.measure / largest)),
+                  Expanded(
+                    flex: 4,
+                    child: StatsMeter(share: row.measure / largest),
+                  ),
                   const SizedBox(width: MTSpace.md),
                   Expanded(
                     flex: 3,
@@ -68,8 +71,8 @@ class StatsBars extends StatelessWidget {
 }
 
 /// A thin bar on a quiet track, rounded at both ends, grown from the start.
-class _Bar extends StatelessWidget {
-  const _Bar({required this.share});
+class StatsMeter extends StatelessWidget {
+  const StatsMeter({super.key, required this.share});
 
   final double share;
 
@@ -219,6 +222,12 @@ class StatsSuggestion extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = MTThemeX.of(context).palette;
     final text = Theme.of(context).textTheme;
+    return LayoutBuilder(
+      builder: (context, box) => _list(context, p, text, box.maxWidth / 2),
+    );
+  }
+
+  Widget _list(BuildContext context, MTPalette p, TextTheme text, double half) {
     return Padding(
       padding: const EdgeInsets.only(bottom: MTSpace.lg),
       child: Column(
@@ -255,10 +264,17 @@ class StatsSuggestion extends StatelessWidget {
                       ),
                       if (detail(item) case final line?) ...[
                         const SizedBox(width: MTSpace.md),
-                        Text(
-                          line,
-                          style: text.labelSmall?.tabular.copyWith(
-                            color: p.ink3,
+                        // Never past half the row: three suggestions side
+                        // by side leave each a narrow one.
+                        ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: half),
+                          child: Text(
+                            line,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.labelSmall?.tabular.copyWith(
+                              color: p.ink3,
+                            ),
                           ),
                         ),
                       ],

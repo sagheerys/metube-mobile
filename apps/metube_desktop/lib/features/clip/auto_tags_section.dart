@@ -196,7 +196,7 @@ class AutoTagChip extends StatelessWidget {
     final p = MTThemeX.of(context).palette;
     final text = Theme.of(context).textTheme;
     return CustomPaint(
-      painter: _DashedPill(p.ink3, MTThemeX.of(context).hairline * 1.4),
+      painter: AutoTagEdge(p.ink3, MTThemeX.of(context).hairline * 1.4),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: MTSpace.md,
@@ -212,8 +212,10 @@ class AutoTagChip extends StatelessWidget {
   }
 }
 
-class _DashedPill extends CustomPainter {
-  const _DashedPill(this.color, this.width);
+/// The dashed pill edge of [AutoTagChip], public so any chip that names
+/// an AI tag carries the same mark.
+class AutoTagEdge extends CustomPainter {
+  const AutoTagEdge(this.color, this.width);
 
   final Color color;
   final double width;
@@ -238,6 +240,6 @@ class _DashedPill extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DashedPill old) =>
+  bool shouldRepaint(AutoTagEdge old) =>
       old.color != color || old.width != width;
 }

@@ -8286,6 +8286,42 @@ abstract class MTLocalizations {
   /// **'Library statistics'**
   String get desktopStats;
 
+  /// No description provided for @desktopStatsAboutAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'about {amount}'**
+  String desktopStatsAboutAmount(String amount);
+
+  /// No description provided for @desktopStatsAi.
+  ///
+  /// In en, this message translates to:
+  /// **'AI in your library'**
+  String get desktopStatsAi;
+
+  /// No description provided for @desktopStatsAiOff.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is off'**
+  String get desktopStatsAiOff;
+
+  /// No description provided for @desktopStatsAiOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'AI work is stopped from its switch in Settings. What was made before is kept.'**
+  String get desktopStatsAiOffBody;
+
+  /// No description provided for @desktopStatsAiOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'AI features, if you want them'**
+  String get desktopStatsAiOptional;
+
+  /// No description provided for @desktopStatsAiOptionalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize, translate and tag your clips with your own key, or link your assistant without one. Optional, and the app is complete without it.'**
+  String get desktopStatsAiOptionalBody;
+
   /// No description provided for @desktopStatsByChannel.
   ///
   /// In en, this message translates to:
@@ -8328,6 +8364,18 @@ abstract class MTLocalizations {
   /// **'The largest:'**
   String get desktopStatsLargest;
 
+  /// No description provided for @desktopStatsLastAt.
+  ///
+  /// In en, this message translates to:
+  /// **'last at {at}'**
+  String desktopStatsLastAt(String at);
+
+  /// No description provided for @desktopStatsLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'The latest:'**
+  String get desktopStatsLatest;
+
   /// No description provided for @desktopStatsLength.
   ///
   /// In en, this message translates to:
@@ -8352,17 +8400,71 @@ abstract class MTLocalizations {
   /// **'The newest:'**
   String get desktopStatsNewest;
 
+  /// No description provided for @desktopStatsNotFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Not finished'**
+  String get desktopStatsNotFinished;
+
+  /// No description provided for @desktopStatsOfClips.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{{done} of 1 clip} other{{done} of {total} clips}}'**
+  String desktopStatsOfClips(int total, int done);
+
   /// No description provided for @desktopStatsOtherChannels.
   ///
   /// In en, this message translates to:
   /// **'Other channels'**
   String get desktopStatsOtherChannels;
 
+  /// No description provided for @desktopStatsRestCost.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{about a thousand tokens for the rest} other{about {count} thousand tokens for the rest}}'**
+  String desktopStatsRestCost(int count);
+
   /// No description provided for @desktopStatsRoom.
   ///
   /// In en, this message translates to:
   /// **'Room taken'**
   String get desktopStatsRoom;
+
+  /// No description provided for @desktopStatsSummarizeRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize the rest'**
+  String get desktopStatsSummarizeRest;
+
+  /// No description provided for @desktopStatsSummarized.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarized'**
+  String get desktopStatsSummarized;
+
+  /// No description provided for @desktopStatsTagRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag the rest'**
+  String get desktopStatsTagRest;
+
+  /// No description provided for @desktopStatsTaggedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{tagged} tagged · {untagged} untagged'**
+  String desktopStatsTaggedLine(int tagged, int untagged);
+
+  /// No description provided for @desktopStatsThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get desktopStatsThisMonth;
+
+  /// No description provided for @desktopStatsTopTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Top tags'**
+  String get desktopStatsTopTags;
 
   /// No description provided for @desktopStatsUnnamed.
   ///

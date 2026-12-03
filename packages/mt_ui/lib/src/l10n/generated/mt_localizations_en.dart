@@ -5388,6 +5388,28 @@ class MTLocalizationsEn extends MTLocalizations {
   String get desktopStats => 'Library statistics';
 
   @override
+  String desktopStatsAboutAmount(String amount) {
+    return 'about $amount';
+  }
+
+  @override
+  String get desktopStatsAi => 'AI in your library';
+
+  @override
+  String get desktopStatsAiOff => 'AI is off';
+
+  @override
+  String get desktopStatsAiOffBody =>
+      'AI work is stopped from its switch in Settings. What was made before is kept.';
+
+  @override
+  String get desktopStatsAiOptional => 'AI features, if you want them';
+
+  @override
+  String get desktopStatsAiOptionalBody =>
+      'Summarize, translate and tag your clips with your own key, or link your assistant without one. Optional, and the app is complete without it.';
+
+  @override
   String get desktopStatsByChannel => 'By channel';
 
   @override
@@ -5419,6 +5441,14 @@ class MTLocalizationsEn extends MTLocalizations {
   String get desktopStatsLargest => 'The largest:';
 
   @override
+  String desktopStatsLastAt(String at) {
+    return 'last at $at';
+  }
+
+  @override
+  String get desktopStatsLatest => 'The latest:';
+
+  @override
   String get desktopStatsLength => 'Running time';
 
   @override
@@ -5431,10 +5461,55 @@ class MTLocalizationsEn extends MTLocalizations {
   String get desktopStatsNewest => 'The newest:';
 
   @override
+  String get desktopStatsNotFinished => 'Not finished';
+
+  @override
+  String desktopStatsOfClips(int total, int done) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$done of $total clips',
+      one: '$done of 1 clip',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get desktopStatsOtherChannels => 'Other channels';
 
   @override
+  String desktopStatsRestCost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'about $count thousand tokens for the rest',
+      one: 'about a thousand tokens for the rest',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get desktopStatsRoom => 'Room taken';
+
+  @override
+  String get desktopStatsSummarizeRest => 'Summarize the rest';
+
+  @override
+  String get desktopStatsSummarized => 'Summarized';
+
+  @override
+  String get desktopStatsTagRest => 'Tag the rest';
+
+  @override
+  String desktopStatsTaggedLine(int tagged, int untagged) {
+    return '$tagged tagged · $untagged untagged';
+  }
+
+  @override
+  String get desktopStatsThisMonth => 'This month';
+
+  @override
+  String get desktopStatsTopTags => 'Top tags';
 
   @override
   String get desktopStatsUnnamed => 'No channel named';
