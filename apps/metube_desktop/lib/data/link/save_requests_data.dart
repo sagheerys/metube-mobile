@@ -9,6 +9,7 @@ import 'package:mt_media/library.dart';
 
 import '../../di.dart';
 import '../ai/card_data.dart';
+import '../ai/privacy_data.dart';
 import '../library_data.dart';
 import '../lists_data.dart';
 import 'link_settings.dart';
@@ -23,15 +24,19 @@ final saveRequestsProvider = Provider<SaveRequests?>((ref) {
   return folder == null ? null : SaveRequests(folder);
 });
 
-/// The ids of the clips in the link scope, as the snapshot holds them.
-/// Null until the library has loaded.
+/// The ids of the clips in the link scope, as the snapshot holds them:
+/// private clips left out. Null until the library and the private list
+/// have loaded.
 final linkScopeIdsProvider = Provider<Set<String>?>((ref) {
   final entries = ref.watch(linkEntriesProvider).valueOrNull;
-  if (entries == null) return null;
+  final private = ref.watch(aiPrivateProvider).valueOrNull;
+  if (entries == null || private == null) return null;
   return {
     for (final c in buildSnapshot(
       entries: entries,
       scope: ref.watch(linkSettingsProvider.select((s) => s.scope)),
+      privateFolders: private.folders,
+      privateTags: private.tags,
       now: DateTime.now(),
     ).clips)
       c.id,
@@ -65,14 +70,21 @@ class PendingSaves extends Notifier<List<PendingSave>> {
     final files = ref.watch(saveRequestsProvider);
     ref.onDispose(() => _timer?.cancel());
     if (files == null) return const [];
+    void drop() {
+      _read = const [];
+      state = const [];
+      unawaited(files.removeAll());
+    }
+
     ref.listen(linkSettingsProvider.select((s) => s.on && s.save), (
       _,
       allowed,
     ) {
-      if (allowed) return;
-      _read = const [];
-      state = const [];
-      unawaited(files.removeAll());
+      if (!allowed) drop();
+    });
+    // "Stop all AI" stops the assistant writing too, not only reading.
+    ref.listen(aiOffProvider, (_, off) {
+      if (off) drop();
     });
     // The library, the lists and the scope decide what a request shows;
     // the cards and the summaries being made, what a summary request does.
@@ -104,7 +116,7 @@ class PendingSaves extends Notifier<List<PendingSave>> {
 
   bool get _allowed {
     final s = ref.read(linkSettingsProvider);
-    return s.on && s.save;
+    return s.on && s.save && !ref.read(aiOffProvider);
   }
 
   Future<void> _poll(SaveRequests files) async {

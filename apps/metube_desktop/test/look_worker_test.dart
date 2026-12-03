@@ -51,7 +51,7 @@ void main() {
     }
   });
 
-  ProviderContainer make(LinkSettings settings) {
+  ProviderContainer make(LinkSettings settings, {KeyValueStore? store}) {
     final library = [
       for (final (url, folder) in [(_kids, 'Kids'), (_talk, 'Talks')])
         LibraryItem(
@@ -66,7 +66,7 @@ void main() {
     ];
     final c = ProviderContainer(
       overrides: [
-        keyValueStoreProvider.overrideWithValue(MemoryKeyValueStore()),
+        keyValueStoreProvider.overrideWithValue(store ?? MemoryKeyValueStore()),
         libraryItemsProvider.overrideWith((ref) async => library),
         playlistsProvider.overrideWith((ref) async => const []),
         transcriptStoreProvider.overrideWithValue(null),
@@ -166,6 +166,25 @@ void main() {
     await until(() => !looks.requestOf(clipIdFor(_talk)).existsSync());
     await Future<void>.delayed(const Duration(milliseconds: 300));
     expect(await looks.readStatus(clipIdFor(_talk)), isNull);
+    expect(taken, isEmpty);
+  }, timeout: const Timeout(Duration(seconds: 30)));
+
+  test('**the guard**: a look at a private clip is dropped unanswered, '
+      'though the clip is in the scope: the companion never sees it, so '
+      'the request comes from some other program', () async {
+    final store = MemoryKeyValueStore();
+    await store.setString(
+      PrivateList.prefsKey,
+      PrivateList.encode({
+        PrivateList.folderKey('Kids'): const Stamped(true, 1),
+      }),
+    );
+    final c = make(allowed, store: store);
+    await c.read(linkEntriesProvider.future);
+    await ask(_kids, 0, 5000);
+    await until(() => !looks.requestOf(clipIdFor(_kids)).existsSync());
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(await looks.readStatus(clipIdFor(_kids)), isNull);
     expect(taken, isEmpty);
   }, timeout: const Timeout(Duration(seconds: 30)));
 

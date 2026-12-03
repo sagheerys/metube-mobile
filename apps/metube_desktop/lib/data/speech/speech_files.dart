@@ -36,16 +36,19 @@ class SpeechFiles {
   File model(SpeechModel m) => File(_join(modelsDir.path, m.fileName));
   File get voice => File(_join(modelsDir.path, speechVoiceModel.name));
 
-  /// Every engine file present and matching its fingerprint. About 12 MB
-  /// to read, so it is cheap enough to check before every run: a program
-  /// altered on disk is never started.
+  /// Every engine file present and matching its fingerprint, and nothing
+  /// else beside them. About 12 MB to read, so it is cheap enough to check
+  /// before every run: a program altered on disk is never started. The
+  /// engine loads its parts from its own folder by name, so a library
+  /// added there would run inside it though every listed file matched;
+  /// the folder holds only what the unpacking wrote.
   Future<bool> engineIntact() async {
     for (final MapEntry(key: name, value: sha) in speechEngineFiles.entries) {
       final f = File(_join(engineDir.path, name));
       if (!f.existsSync()) return false;
       if (await PinnedDownloader.sha256Of(f) != sha) return false;
     }
-    return true;
+    return holdsOnly(engineDir, speechEngineFiles.keys);
   }
 
   /// A model's file in place at its pinned size. Its fingerprint was
@@ -158,6 +161,17 @@ class SpeechFiles {
   }
 
   static String _join(String a, String b) => '$a\\$b';
+}
+
+/// Whether [dir] holds files named [names] and nothing else: no other
+/// file, no folder. Windows names ignore case.
+bool holdsOnly(Directory dir, Iterable<String> names) {
+  final known = {for (final n in names) n.toLowerCase()};
+  for (final e in dir.listSync()) {
+    final name = e.path.split(RegExp(r'[\\/]')).last.toLowerCase();
+    if (e is! File || !known.contains(name)) return false;
+  }
+  return true;
 }
 
 /// The pinned engine files in a whisper.cpp release archive, by name.

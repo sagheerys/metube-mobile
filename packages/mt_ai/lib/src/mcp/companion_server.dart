@@ -225,7 +225,10 @@ Future<ToolAnswer> _answer(
   } catch (e, st) {
     // A bad call must never bring the companion down: the assistant would
     // lose every tool until it restarts. The details stay in the log.
-    log.write('$tool failed: ${e.runtimeType}: $e\n$st');
+    // A format error's own text quotes the file it choked on, which may be
+    // a title or a transcript line: the log keeps only its reason.
+    final why = e is FormatException ? 'at ${e.offset}: ${e.message}' : '$e';
+    log.write('$tool failed: ${e.runtimeType}: $why\n$st');
     return const ToolAnswer.error(
       'MeTube could not read the library just now. Try again; if it keeps '
       'failing, the details are in the MeTube MCP log.',

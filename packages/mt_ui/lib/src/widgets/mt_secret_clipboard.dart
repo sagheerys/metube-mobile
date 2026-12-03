@@ -15,7 +15,10 @@ abstract final class MTSecretClipboard {
   static const maxLength = 512;
 
   /// What the clipboard holds, when it can be a key: one unbroken run of
-  /// characters, with a leading `Bearer` and the space around it dropped.
+  /// characters, with quotes around it, a leading `Bearer` and the space
+  /// around it dropped, as the key field drops them. A key copied from a
+  /// code sample comes in quotes, and the saved key must still be found
+  /// on the clipboard to be cleared from it.
   /// Null when the clipboard is empty or holds something else.
   static Future<String?> read() async {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
@@ -26,6 +29,11 @@ abstract final class MTSecretClipboard {
   static String? clean(String? text) {
     if (text == null) return null;
     var key = text.trim();
+    if (key.length >= 2 &&
+        (key.startsWith('"') && key.endsWith('"') ||
+            key.startsWith("'") && key.endsWith("'"))) {
+      key = key.substring(1, key.length - 1).trim();
+    }
     if (key.toLowerCase().startsWith('bearer ')) key = key.substring(7).trim();
     if (key.isEmpty || key.length > maxLength) return null;
     if (key.contains(RegExp(r'\s'))) return null;

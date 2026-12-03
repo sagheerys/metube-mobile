@@ -112,6 +112,15 @@ void main() {
     expect(other.text(), 'https://example.com/a');
   });
 
+  testWidgets('**the guard**: a key copied in quotes, as code samples '
+      'show it, is still taken off the clipboard once saved', (tester) async {
+    for (final quoted in ['"$key"', "'$key'", ' "Bearer $key" ']) {
+      final board = clipboard(tester, quoted);
+      expect(await MTSecretClipboard.clearIfHolds(key), isTrue, reason: quoted);
+      expect(board.text(), isEmpty);
+    }
+  });
+
   testWidgets('a clipboard that cannot be reached is not an error', (
     tester,
   ) async {

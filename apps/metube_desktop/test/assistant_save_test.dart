@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:metube_desktop/data/ai/privacy_data.dart';
 import 'package:metube_desktop/data/channels_data.dart';
 import 'package:metube_desktop/data/library_data.dart';
 import 'package:metube_desktop/data/link/link_assistants.dart';
@@ -200,6 +201,17 @@ void main() {
       await files.write(r);
       await shown(c, r.id);
       await c.read(linkSettingsProvider.notifier).setSave(false);
+      await until(() => !files.folder.existsSync());
+      expect(c.read(pendingSavesProvider), isEmpty);
+    });
+
+    test('**the guard**: stopping all AI drops what was waiting, so '
+        'nothing an assistant asked can still be saved', () async {
+      final c = make();
+      final r = _request(SaveKind.tag, 'x', [_kids]);
+      await files.write(r);
+      await shown(c, r.id);
+      await c.read(aiOffProvider.notifier).set(true);
       await until(() => !files.folder.existsSync());
       expect(c.read(pendingSavesProvider), isEmpty);
     });

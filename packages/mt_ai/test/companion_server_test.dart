@@ -84,6 +84,16 @@ class _Exploding extends LibraryTools {
   Future<ToolAnswer> overview() => throw StateError('disk on fire');
 }
 
+/// Chokes on a snapshot line that holds a clip title.
+class _Garbled extends LibraryTools {
+  _Garbled(super.library);
+  @override
+  Future<ToolAnswer> overview() => throw const FormatException(
+    'Unexpected character',
+    '{"title": "Our wedding',
+  );
+}
+
 void main() {
   late LibraryFixture f;
   late StringBuffer err;
@@ -298,6 +308,15 @@ void main() {
     expect(text, contains('could not read the library'));
     expect(text, isNot(contains('disk on fire')));
     expect(err.toString(), contains('disk on fire'));
+    await w.close();
+  });
+
+  test('**the guard**: a file that cannot be read is logged by its reason, '
+      'never by the text it choked on', () async {
+    final w = await Wire.connect(_Garbled(LinkedLibrary(f.dir)), log);
+    expect((await w.tool(Tools.overview)).$2, isTrue);
+    expect(err.toString(), contains('Unexpected character'));
+    expect(err.toString(), isNot(contains('wedding')));
     await w.close();
   });
 
