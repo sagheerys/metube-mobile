@@ -8025,6 +8025,83 @@ class MTLocalizationsEn extends MTLocalizations {
   }
 
   @override
+  String get tourAiBody =>
+      'Summarize a clip, ask it, translate it, and read what is written on its screen. None of it runs until you turn it on with your own key, and the app is complete without it.';
+
+  @override
+  String get tourAiTitle => 'AI features, if you want them';
+
+  @override
+  String get tourAllChanges => 'All changes';
+
+  @override
+  String get tourAskBody =>
+      'Type a question; the answer comes from what was said in the clip, with where it was said.';
+
+  @override
+  String get tourAskTitle => 'Ask the clip';
+
+  @override
+  String get tourAssistantBody =>
+      'Ask Claude Desktop about your whole library, with no API key.';
+
+  @override
+  String get tourAssistantTitle => 'Link your assistant';
+
+  @override
+  String tourCount(int n, int total) {
+    return '$n / $total';
+  }
+
+  @override
+  String get tourKeyBody =>
+      'Two minutes, with a key from a provider you choose. The key stays on your device, and one switch stops it all whenever you like.';
+
+  @override
+  String get tourKeyTitle => 'If you\'d like to try it';
+
+  @override
+  String get tourNew => 'New';
+
+  @override
+  String get tourScreenBody =>
+      'Links and commands written in the clip, ready to copy.';
+
+  @override
+  String get tourScreenTitle => 'On-screen text';
+
+  @override
+  String get tourSkip => 'Skip';
+
+  @override
+  String get tourSummaryBody =>
+      'What mattered in the clip as points, each one taking you to its moment.';
+
+  @override
+  String get tourSummaryTitle => 'A summary in seconds';
+
+  @override
+  String get tourTagsBody =>
+      'A topic tag for every clip, kept or removed with a click.';
+
+  @override
+  String get tourTagsTitle => 'Automatic tags';
+
+  @override
+  String get tourTranslateBody =>
+      'A clip with no subtitles? What was said is written down and translated to your language, over the video.';
+
+  @override
+  String get tourTranslateBodyComputer =>
+      'A clip with no subtitles is transcribed on this computer and translated to your language, over the video.';
+
+  @override
+  String get tourTranslateTitle => 'Translate and transcribe';
+
+  @override
+  String get tourTryNow => 'Try it now';
+
+  @override
   String get transcript => 'Transcript';
 
   @override

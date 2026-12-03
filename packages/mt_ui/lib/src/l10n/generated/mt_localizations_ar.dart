@@ -8266,6 +8266,82 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
+  String get tourAiBody =>
+      'لخّص المقطع واسأله وترجمه، واقرأ ما كُتب على شاشته. لا يعمل شيء منها حتى تفعّله بمفتاحك، والتطبيق كامل بدونها.';
+
+  @override
+  String get tourAiTitle => 'مزايا ذكاء اصطناعي، إن أردتها';
+
+  @override
+  String get tourAllChanges => 'كل التغييرات';
+
+  @override
+  String get tourAskBody =>
+      'اكتب سؤالك، ويأتيك الجواب من كلام المقطع نفسه مع موضعه.';
+
+  @override
+  String get tourAskTitle => 'اسأل المقطع';
+
+  @override
+  String get tourAssistantBody =>
+      'اسأل Claude Desktop عن مكتبتك كلها، بلا مفتاح API.';
+
+  @override
+  String get tourAssistantTitle => 'اربط مساعدك';
+
+  @override
+  String tourCount(int n, int total) {
+    return '$n / $total';
+  }
+
+  @override
+  String get tourKeyBody =>
+      'دقيقتان بمفتاح من مزوّد تختاره. المفتاح يبقى على جهازك، ومفتاح واحد يوقف كل شيء متى شئت.';
+
+  @override
+  String get tourKeyTitle => 'إن أردت تجربتها';
+
+  @override
+  String get tourNew => 'جديد';
+
+  @override
+  String get tourScreenBody =>
+      'الروابط والأوامر المكتوبة في المقطع، جاهزة للنسخ.';
+
+  @override
+  String get tourScreenTitle => 'نص الشاشة';
+
+  @override
+  String get tourSkip => 'تخطَّ';
+
+  @override
+  String get tourSummaryBody =>
+      'أهم ما قيل في المقطع نقاطاً، وكل نقطة تأخذك إلى لحظتها.';
+
+  @override
+  String get tourSummaryTitle => 'ملخص في ثوانٍ';
+
+  @override
+  String get tourTagsBody => 'وسم لكل مقطع من موضوعه، تُبقيه أو تزيله بنقرة.';
+
+  @override
+  String get tourTagsTitle => 'وسوم تلقائية';
+
+  @override
+  String get tourTranslateBody =>
+      'مقطع بلا ترجمة؟ يُكتب ما قيل فيه ويُترجم إلى لغتك، وتظهر الترجمة فوق الفيديو.';
+
+  @override
+  String get tourTranslateBodyComputer =>
+      'المقطع بلا ترجمة يُفرَّغ على هذا الكمبيوتر ويُترجم إلى لغتك، وتظهر الترجمة فوق الفيديو.';
+
+  @override
+  String get tourTranslateTitle => 'ترجمة وتفريغ';
+
+  @override
+  String get tourTryNow => 'جرّب الآن';
+
+  @override
   String get transcript => 'النص';
 
   @override

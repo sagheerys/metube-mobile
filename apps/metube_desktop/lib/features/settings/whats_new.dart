@@ -12,6 +12,7 @@ import '../../shell/shell_metrics.dart';
 import '../discover/discover_dialog.dart';
 import '../../shell/ember_dialog.dart';
 import '../../shell/open_web_link.dart';
+import 'whats_new_tour.dart';
 
 final whatsNewServiceProvider = Provider(
   (ref) => WhatsNewService(
@@ -41,7 +42,7 @@ Future<void> maybeShowWhatsNew(BuildContext context, WidgetRef ref) async {
   if (pending == null || !context.mounted) return;
   ref.read(hintsProvider.notifier).interrupted();
   await ref.read(whatsNewServiceProvider).markSeen(pending.version);
-  if (context.mounted) unawaited(showWhatsNewDialog(context, pending));
+  if (context.mounted) unawaited(_showFor(context, ref, pending));
 }
 
 /// The notes of the version running now, on request from About.
@@ -53,9 +54,15 @@ Future<void> showWhatsNewNow(BuildContext context, WidgetRef ref) async {
   } on Object {
     return;
   }
-  if (notes != null && context.mounted) {
-    await showWhatsNewDialog(context, notes);
-  }
+  if (notes != null && context.mounted) await _showFor(context, ref, notes);
+}
+
+/// A version with cards shows its tour; any other its notes.
+Future<void> _showFor(BuildContext context, WidgetRef ref, WhatsNew notes) {
+  final cards = emberTourFor(context, notes.version);
+  return cards == null
+      ? showWhatsNewDialog(context, notes)
+      : showWhatsNewTour(context, ref, notes, cards);
 }
 
 /// "What's new" in the middle of the window, as a computer shows it, not

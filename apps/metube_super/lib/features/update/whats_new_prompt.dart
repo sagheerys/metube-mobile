@@ -2,12 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mt_core/mt_core.dart';
 import 'package:mt_ui/mt_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../di.dart';
+import '../ai/provider_data.dart';
+import '../settings/settings_sections.dart';
 import 'update_state.dart';
+import 'whats_new_cards.dart';
 import '../shared/open_web_link.dart';
 
 /// The running version, and whether Android installed it over an older
@@ -79,7 +83,7 @@ Future<WhatsNewOutcome> _maybeShow(BuildContext context, WidgetRef ref) async {
   if (!context.mounted) return WhatsNewOutcome.later;
   // Logged because it can open as a share arrives.
   unawaited(ref.read(loggerProvider).log('whats-new shown', tag: 'ui'));
-  _show(context, pending);
+  _show(context, ref, pending);
   return WhatsNewOutcome.shown;
 }
 
@@ -100,10 +104,65 @@ Future<void> showWhatsNewNow(BuildContext context, WidgetRef ref) async {
     _opening = false;
   }
   if (notes == null || !context.mounted) return;
-  _show(context, notes);
+  _show(context, ref, notes);
 }
 
-void _show(BuildContext context, WhatsNew notes) {
+/// A version with cards shows its tour; any other its notes as text.
+void _show(BuildContext context, WidgetRef ref, WhatsNew notes) {
+  final cards = superTourFor(context, notes.version);
+  if (cards == null) {
+    _showNotes(context, notes);
+  } else {
+    unawaited(_showTour(context, ref, notes, cards));
+  }
+}
+
+/// The tour, then what its last card asked for once the sheet has closed:
+/// the notes as text, or the provider's page for someone with no key yet.
+/// Someone with a provider set up is simply left where they were, to try
+/// it on a clip.
+Future<void> _showTour(
+  BuildContext context,
+  WidgetRef ref,
+  WhatsNew notes,
+  List<MTTourCard> cards,
+) async {
+  final ready = await _aiReady(ref);
+  if (!context.mounted) return;
+  final router = GoRouter.maybeOf(context);
+  final l = context.mtl;
+  final choice = await showMTTourSheet(
+    context,
+    version: notes.version,
+    cards: cards,
+    primaryLabel: ready ? l.tourTryNow : l.aiProviderAddKey,
+  );
+  if (!context.mounted) return;
+  switch (choice) {
+    case MTTourChoice.allChanges:
+      _showNotes(context, notes);
+    case MTTourChoice.primary when !ready:
+      router?.go(SettingsPane.provider.route);
+    case _:
+      break;
+  }
+}
+
+/// Whether a provider is set up and has the key it needs. Any failure to
+/// read it reads as "not yet": the tour then offers to add a key, which
+/// is harmless for someone who has one.
+Future<bool> _aiReady(WidgetRef ref) async {
+  try {
+    final state = await ref.read(aiProviderStateProvider.future);
+    return state.settings != null && !state.missingKey;
+  } on Object {
+    return false;
+  }
+}
+
+/// The release notes as text: every version without cards, and "All
+/// changes" at the end of a tour.
+void _showNotes(BuildContext context, WhatsNew notes) {
   final arabic = Localizations.localeOf(context).languageCode == 'ar';
   showMTWhatsNewSheet(
     context,

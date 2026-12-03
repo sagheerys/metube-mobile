@@ -111,3 +111,5 @@ flutter:
     # The mark, from tool/icons/ember_kit.py: the title bar and About.
     - brand/ember-symbol-dark.svg
     - brand/ember-symbol-small.svg
+    # The pictures of a version's "what's new" tour, one folder a version.
+    - assets/whats_new/2.8.0/

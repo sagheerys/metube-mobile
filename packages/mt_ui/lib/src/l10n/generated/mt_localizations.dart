@@ -12640,6 +12640,138 @@ abstract class MTLocalizations {
   /// **'Total: {duration}'**
   String totalDuration(Object duration);
 
+  /// No description provided for @tourAiBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize a clip, ask it, translate it, and read what is written on its screen. None of it runs until you turn it on with your own key, and the app is complete without it.'**
+  String get tourAiBody;
+
+  /// No description provided for @tourAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI features, if you want them'**
+  String get tourAiTitle;
+
+  /// No description provided for @tourAllChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'All changes'**
+  String get tourAllChanges;
+
+  /// No description provided for @tourAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a question; the answer comes from what was said in the clip, with where it was said.'**
+  String get tourAskBody;
+
+  /// No description provided for @tourAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the clip'**
+  String get tourAskTitle;
+
+  /// No description provided for @tourAssistantBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask Claude Desktop about your whole library, with no API key.'**
+  String get tourAssistantBody;
+
+  /// No description provided for @tourAssistantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link your assistant'**
+  String get tourAssistantTitle;
+
+  /// No description provided for @tourCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} / {total}'**
+  String tourCount(int n, int total);
+
+  /// No description provided for @tourKeyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Two minutes, with a key from a provider you choose. The key stays on your device, and one switch stops it all whenever you like.'**
+  String get tourKeyBody;
+
+  /// No description provided for @tourKeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'If you\'d like to try it'**
+  String get tourKeyTitle;
+
+  /// No description provided for @tourNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get tourNew;
+
+  /// No description provided for @tourScreenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Links and commands written in the clip, ready to copy.'**
+  String get tourScreenBody;
+
+  /// No description provided for @tourScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On-screen text'**
+  String get tourScreenTitle;
+
+  /// No description provided for @tourSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get tourSkip;
+
+  /// No description provided for @tourSummaryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What mattered in the clip as points, each one taking you to its moment.'**
+  String get tourSummaryBody;
+
+  /// No description provided for @tourSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A summary in seconds'**
+  String get tourSummaryTitle;
+
+  /// No description provided for @tourTagsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A topic tag for every clip, kept or removed with a click.'**
+  String get tourTagsBody;
+
+  /// No description provided for @tourTagsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic tags'**
+  String get tourTagsTitle;
+
+  /// No description provided for @tourTranslateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A clip with no subtitles? What was said is written down and translated to your language, over the video.'**
+  String get tourTranslateBody;
+
+  /// No description provided for @tourTranslateBodyComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'A clip with no subtitles is transcribed on this computer and translated to your language, over the video.'**
+  String get tourTranslateBodyComputer;
+
+  /// No description provided for @tourTranslateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate and transcribe'**
+  String get tourTranslateTitle;
+
+  /// No description provided for @tourTryNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it now'**
+  String get tourTryNow;
+
   /// No description provided for @transcript.
   ///
   /// In en, this message translates to:

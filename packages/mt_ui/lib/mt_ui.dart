@@ -70,6 +70,8 @@ export 'src/widgets/mt_snackbar.dart';
 export 'src/widgets/mt_star_ask.dart';
 export 'src/widgets/mt_system_bars.dart';
 export 'src/widgets/mt_text_prompt.dart';
+export 'src/widgets/mt_tour_card.dart';
+export 'src/widgets/mt_tour_pager.dart';
 export 'src/widgets/mt_url_input_sheet.dart';
 export 'src/widgets/mt_whats_new_sheet.dart';
 export 'src/wahaj/mt_badge.dart';

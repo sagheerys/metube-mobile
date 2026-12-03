@@ -36,6 +36,11 @@ abstract final class EmberShellSize {
   /// A dialog of many lines: several links, a playlist's clips.
   static const double wideDialog = 720;
 
+  /// "What's new" as a tour: a picture of four by five beside its text.
+  /// The largest it grows; a smaller window takes a share of its own.
+  static const double tourDialogWidth = 760;
+  static const double tourDialogHeight = 440;
+
   /// A list's card: a cover a little smaller than the library's widest
   /// cell, so the cards wrap like a shelf.
   static const double listCard = 200;
