@@ -88,8 +88,9 @@ class HearKeyController extends AsyncNotifier<HearKey?> {
       await ref.read(keyValueStoreProvider).setString(modelKey, model);
     });
     state = AsyncData(HearKey(key, model));
-    // Copied from the provider's page: not left waiting for a paste.
-    await MTSecretClipboard.clearIfHolds(secret.reveal());
+    // Copied from the provider's page: not left waiting for a paste. Not
+    // waited for: the key is saved whether or not the clipboard answers.
+    unawaited(MTSecretClipboard.clearIfHolds(secret.reveal()));
   }
 
   Future<void> delete() async {

@@ -103,14 +103,15 @@ class AiProviderController extends AsyncNotifier<AiProviderState> {
   Future<void> add(AiProviderSettings settings, {AiSecret? key}) =>
       _change(() async {
         await _store.save(settings, key: key);
-        await _forgetCopied(key);
+        _forgetCopied(key);
       });
 
   /// A key just saved is taken off the clipboard, where it was copied
   /// from the provider's page and would otherwise wait for the next paste.
-  Future<void> _forgetCopied(AiSecret? key) async {
+  /// Not waited for: the key is saved whether or not the clipboard answers.
+  void _forgetCopied(AiSecret? key) {
     if (key == null || key.isEmpty) return;
-    await MTSecretClipboard.clearIfHolds(key.reveal());
+    unawaited(MTSecretClipboard.clearIfHolds(key.reveal()));
   }
 
   Future<void> change(AiProviderSettings Function(AiProviderSettings) f) =>
@@ -123,7 +124,7 @@ class AiProviderController extends AsyncNotifier<AiProviderState> {
     final s = await _store.read();
     if (s == null) return;
     await _store.save(s, key: key);
-    await _forgetCopied(key);
+    _forgetCopied(key);
   });
 
   Future<void> deleteKey() => _change(_store.deleteKey);

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metube_super/di.dart';
@@ -196,8 +197,34 @@ void main() {
   testWidgets('the setup: key, test, models, disclosure, saved', (
     tester,
   ) async {
+    // The key as it was copied from the provider's page.
+    String? copied = _key;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.getData') {
+          return copied == null ? null : {'text': copied};
+        }
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String?;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
     final l = await open(tester);
     await tapShown(tester, find.text(l.aiProviderAdd));
+    // **The guard**: the recommended provider leads the list and says so.
+    final first = tester.widget<RadioListTile<String>>(
+      find.byType(RadioListTile<String>).first,
+    );
+    expect(first.value, 'deepseek');
+    expect(find.textContaining(l.aiWizardRecommended), findsOneWidget);
     await tapShown(tester, find.text('DeepSeek'));
     await tapShown(tester, find.text(l.aiWizardNext));
     await tester.enterText(find.byType(TextField).last, '"$_key"');
@@ -214,6 +241,8 @@ void main() {
       await secrets.read(SecretKeys.aiProviderKey),
       'api.deepseek.com\n$_key',
     );
+    // **The guard**: once saved, the key no longer waits on the clipboard.
+    expect(copied, isEmpty);
     expect(find.textContaining('aaaa1111'), findsNothing);
     expect(find.text(l.aiProviderRowTest), findsOneWidget);
     // The template's model for questions is kept all the same.
