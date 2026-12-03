@@ -21,10 +21,9 @@ class ProviderDisclosure extends ConsumerWidget {
     final l = context.mtl;
     final p = MTThemeX.of(context).palette;
     final text = Theme.of(context).textTheme;
-    final t = settings.template;
-    final words = t.local
+    final words = settings.local
         ? l.aiProviderDisclosureLocal
-        : '${l.aiProviderDisclosure} ${policyLine(l, t.policy)}';
+        : '${l.aiProviderDisclosure} ${policyLine(l, settings.policy)}';
     return Padding(
       padding: const EdgeInsets.only(top: MTSpace.lg),
       child: Column(

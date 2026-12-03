@@ -88,11 +88,11 @@ final class AiTemplate {
 
   bool get needsKey => !local && !custom;
 
-  AiEndpoint endpoint({String? address, bool localOnly = false}) =>
+  AiEndpoint endpoint({String? address, bool localOnly = false, bool? local}) =>
       AiEndpoint.parse(
         address ?? this.address,
         protocol: protocol,
-        local: local,
+        local: local ?? this.local,
         localOnly: localOnly,
         structured: structured,
         extraBody: extraBody,

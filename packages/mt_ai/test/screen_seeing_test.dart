@@ -152,6 +152,7 @@ void main() {
       AiSendRules(off: true),
       AiSendRules(localOnly: true),
       AiSendRules(private: PrivateList(folders: {'Family'})),
+      AiSendRules(capReached: true),
     ]) {
       final t = _Once(_reply({'lines': []}));
       await expectLater(

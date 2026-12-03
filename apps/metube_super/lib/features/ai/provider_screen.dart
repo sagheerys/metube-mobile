@@ -340,7 +340,7 @@ class _ProviderScreenState extends ConsumerState<ProviderScreen> {
           child: Text(
             local
                 ? l.aiProviderDisclosureLocal
-                : '${l.aiProviderDisclosure} ${policyLine(l, t.policy)}',
+                : '${l.aiProviderDisclosure} ${policyLine(l, s.policy)}',
             style: text.labelSmall?.copyWith(color: p.ink3),
           ),
         ),

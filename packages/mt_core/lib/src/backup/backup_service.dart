@@ -9,6 +9,7 @@ import '../storage/key_value_store.dart';
 import '../storage/secret_store.dart';
 import '../update/update_prefs.dart';
 import 'backup_addresses.dart';
+import 'backup_ai_guard.dart';
 import 'backup_crypto.dart';
 
 part 'backup_cells.dart';
@@ -136,7 +137,9 @@ class BackupService {
   Future<String> exportToString() => mutex.run(() async {
     final prefsMap = <String, dynamic>{};
     for (final key in await store.keys()) {
-      if (_deviceOnlyKeys.contains(key)) continue;
+      if (_deviceOnlyKeys.contains(key) || BackupAiGuard.deviceOnly(key)) {
+        continue;
+      }
       final cell = _encodeCell(BackupAddresses.sanitize(await store.get(key)));
       if (cell != null) prefsMap[key] = cell;
     }
@@ -220,8 +223,11 @@ class BackupService {
         for (final entry in prefs.entries) {
           // A file written by this version carries none; one edited by
           // hand, or by a build between two releases, might.
-          if (_deviceOnlyKeys.contains(entry.key.toString())) continue;
-          if (await _applyCell(entry.key.toString(), entry.value)) restored++;
+          final key = entry.key.toString();
+          if (_deviceOnlyKeys.contains(key)) continue;
+          final cell = await BackupAiGuard.admit(key, entry.value, store);
+          if (cell == null) continue;
+          if (await _applyCell(key, cell)) restored++;
         }
         if (format == BackupFormat.legacyLite ||
             format == BackupFormat.legacySuper) {

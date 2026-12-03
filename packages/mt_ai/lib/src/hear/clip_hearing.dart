@@ -74,7 +74,10 @@ final class ClipHearing {
   AiEndpoint get _endpoint => Hearing.endpoint;
 
   /// Refused before anything leaves: all AI stopped, "local only" (the
-  /// provider is never at home), or a private clip.
+  /// provider is never at home), a private clip, or the month's limit
+  /// reached. Asked again before every send, since one hearing may send
+  /// the clip several times (another model, a second pass) and the user
+  /// may stop it all in between.
   Future<void> admit(AiClipRef clip) async {
     final now = await rules?.call() ?? AiSendRules.open;
     final by = now.off
@@ -83,6 +86,8 @@ final class ClipHearing {
         ? AiBlockedBy.localOnly
         : now.private.covers(folder: clip.folder, tags: clip.tags)
         ? AiBlockedBy.privateClip
+        : now.capReached
+        ? AiBlockedBy.monthlyCap
         : null;
     if (by != null) {
       throw AiFailure(AiFailureKind.blockedBySetting, blockedBy: by);
@@ -179,6 +184,7 @@ final class ClipHearing {
     Duration? length,
     AiCancel? cancel,
   ) async {
+    await admit(clip);
     final watch = Stopwatch()..start();
     var usage = const AiUsage();
     try {

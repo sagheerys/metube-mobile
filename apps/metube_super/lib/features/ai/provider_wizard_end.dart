@@ -74,9 +74,13 @@ class ModelsStep extends StatelessWidget {
 
 /// Step 5: what leaves the phone, and this provider's own policy.
 class DisclosureStep extends StatelessWidget {
-  const DisclosureStep({super.key, required this.template});
+  const DisclosureStep({super.key, required this.settings});
 
-  final AiTemplate template;
+  /// The provider as it would be saved: its address decides whether the
+  /// text stays home, not the template alone.
+  final AiProviderSettings settings;
+
+  AiTemplate get template => settings.template;
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +106,7 @@ class DisclosureStep extends StatelessWidget {
         ],
       ),
     );
-    if (template.local) {
+    if (settings.local) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -118,7 +122,7 @@ class DisclosureStep extends StatelessWidget {
         part(l.aiWizardNotSentTitle, l.aiWizardNotSentBody, MTIcons.close),
         part(
           l.aiWizardPolicyTitle(mtName(template.custom ? '' : template.name)),
-          policyLine(l, template.policy),
+          policyLine(l, settings.policy),
           MTIcons.shield,
         ),
         part(l.aiWizardYouSeeTitle, l.aiWizardYouSeeBody, MTIcons.list),

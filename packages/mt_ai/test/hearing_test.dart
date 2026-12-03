@@ -263,6 +263,7 @@ void main() {
         const AiSendRules(private: PrivateList(folders: {'Family'})),
         AiBlockedBy.privateClip,
       ),
+      (const AiSendRules(capReached: true), AiBlockedBy.monthlyCap),
     ]) {
       final f = await _failure(
         () => _hearing(t, rules: rules).hear(
@@ -320,6 +321,25 @@ void main() {
     ).hear(clip: _clip, bytes: bytes, fileName: 'a.mp4', to: 'ar');
     expect(t.asked, ['gemini-3.5-flash', 'gemini-2.5-flash']);
     expect(heard.said.model, 'gemini-2.5-flash');
+  });
+
+  test('**the guard**: "stop all AI" turned on while a busy model hands '
+      'over stops the clip from being sent again', () async {
+    final t = _Script([
+      busy('gemini-3.5-flash'),
+      _reply(_sleep, model: 'gemini-2.5-flash'),
+    ], models: keyModels);
+    final f = await _failure(
+      () => ClipHearing(
+        key: AiKey(Hearing.endpoint.host, AiSecret('AQ.Ab8RN6Jx0123456789')),
+        transport: t,
+        model: 'gemini-3.5-flash',
+        // Open until the clip has gone once, then everything stopped.
+        rules: () async => AiSendRules(off: t.asked.isNotEmpty),
+      ).hear(clip: _clip, bytes: bytes, fileName: 'a.mp4', to: 'ar'),
+    );
+    expect(f.blockedBy, AiBlockedBy.aiOff);
+    expect(t.asked, ['gemini-3.5-flash']);
   });
 
   test('a model gone for new users is passed over without counting, so the '

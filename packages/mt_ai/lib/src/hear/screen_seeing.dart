@@ -115,6 +115,9 @@ final class ScreenSeeing {
     List<SeenFrame> sent,
     AiCancel? cancel,
   ) async {
+    // Again before every send: another model is tried while one is busy,
+    // and "stop all AI" or the month's limit may have come in between.
+    await admit(clip);
     final watch = Stopwatch()..start();
     var usage = const AiUsage();
     try {

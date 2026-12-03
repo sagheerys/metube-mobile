@@ -194,7 +194,7 @@ class _ProviderWizardState extends ConsumerState<ProviderWizard> {
       ),
       3 => TestStep(draft: _draft, onRetest: () => unawaited(_test())),
       4 => ModelsStep(draft: _draft, onChanged: () => setState(() {})),
-      _ => DisclosureStep(template: _draft.template!),
+      _ => DisclosureStep(settings: _draft.settings()),
     };
     final title = switch (_step) {
       1 => l.aiWizardChooseTitle,

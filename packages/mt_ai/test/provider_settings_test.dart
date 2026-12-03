@@ -94,6 +94,27 @@ void main() {
       expect(far.looksHome, isFalse);
     });
 
+    test('**the guard**: a local program template aimed at a server on '
+        'the internet is not local, so no screen says the text stays home '
+        'and the limits hold', () {
+      final far = AiProviderSettings(
+        templateId: 'ollama',
+        address: 'https://ollama.some-vps.example',
+        addedAt: DateTime.utc(2026, 12, 3),
+      );
+      expect(far.local, isFalse);
+      expect(far.endpoint.local, isFalse);
+      expect(far.policy, AiPolicy.unchecked);
+      final home = AiProviderSettings(
+        templateId: 'lmstudio',
+        address: 'http://192.168.2.87:1234',
+        addedAt: DateTime.utc(2026, 12, 3),
+      );
+      expect(home.local, isTrue);
+      expect(home.endpoint.local, isTrue);
+      expect(home.policy, AiPolicy.local);
+    });
+
     test('damaged settings read as no provider', () {
       for (final bad in [null, '', '{', '[]', '{"template": 1}']) {
         expect(AiProviderSettings.decode(bad), isNull, reason: bad);

@@ -83,11 +83,24 @@ final class AiProviderSettings {
 
   AiTemplate get template => AiTemplates.byId(templateId) ?? AiTemplates.other;
 
-  bool get local => template.local;
+  /// A local program's template pointed at a home address. Its address is
+  /// the user's to edit, and the same template aimed at a server on the
+  /// internet is not local: the screen must not say the text stays home,
+  /// and the monthly and daily limits must hold for it.
+  bool get local => template.local && looksHome;
 
-  AiEndpoint get endpoint {
+  /// What the provider does with the text. A local program's template
+  /// aimed at an outside server answers for no one's policy.
+  AiPolicy get policy =>
+      template.local && !local ? AiPolicy.unchecked : template.policy;
+
+  AiEndpoint get endpoint => _endpoint(local: local);
+
+  AiEndpoint _endpoint({bool? local}) {
     final t = template;
-    if (!t.custom) return t.endpoint(address: address, localOnly: localOnly);
+    if (!t.custom) {
+      return t.endpoint(address: address, localOnly: localOnly, local: local);
+    }
     return AiEndpoint.parse(address, protocol: protocol, localOnly: localOnly);
   }
 
@@ -96,7 +109,7 @@ final class AiProviderSettings {
   /// starts. The send itself checks the address it connects to.
   bool get looksHome {
     try {
-      return looksLikeHomeName(endpoint.host);
+      return looksLikeHomeName(_endpoint().host);
     } on AiAddressError {
       return false;
     }
