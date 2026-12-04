@@ -28,7 +28,6 @@ import 'package:metube_desktop/shell/panel/panel_tabs.dart';
 import 'package:metube_desktop/features/add/add_entry.dart';
 import 'package:metube_desktop/features/add/batch_dialog.dart';
 import 'package:metube_desktop/features/discover/discover_dialog.dart';
-import 'package:metube_desktop/data/lists_data.dart';
 import 'package:metube_desktop/features/library/item_menu.dart';
 import 'package:metube_desktop/features/lists/add_clips_dialog.dart';
 import 'package:metube_desktop/features/library/library_item_view.dart';

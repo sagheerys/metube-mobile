@@ -36,6 +36,9 @@ List<String> linkChosenIds({
     scope: scope,
     privateFolders: privateFolders,
     privateTags: privateTags,
+    // Only the ids are kept from it, never a clip's link, so no server
+    // address can be carried from here.
+    serverHosts: const {},
     now: DateTime.utc(2000),
   );
   return [for (final c in shared.clips) c.id];
