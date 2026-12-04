@@ -160,8 +160,8 @@ class MTPanelTab extends StatelessWidget {
               children: [
                 MTIcon(icon, size: 15, color: fg),
                 const SizedBox(width: MTSpace.xxs),
-                // Yields at the largest text on the narrowest phone, where
-                // the transcript sheet now shows these tabs too.
+                // Yields at the largest text on the narrowest phone, where the
+                // transcript sheet shows these tabs too.
                 Flexible(
                   child: Text(
                     label,

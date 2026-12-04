@@ -121,8 +121,8 @@ void main() {
   });
 
   test('a long transcript is cut by its JSON size, not its words', () async {
-    // Measured on the owner's library: 367 short lines came to 23,124
-    // characters when only the words were counted.
+    // Measured on a real library: 367 short lines came to 23,124 characters
+    // when only the words were counted.
     const url = 'https://www.youtube.com/watch?v=longtalk01';
     final entry = await f.addTranscript(url, 'en', [
       for (var i = 0; i < 2000; i++) (i * 3, i * 3 + 2, 'Short line $i.'),

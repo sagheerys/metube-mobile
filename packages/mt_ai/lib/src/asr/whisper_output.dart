@@ -78,11 +78,11 @@ const _signOffs = <String>{
   'اشتركوا في القناة',
 };
 
-/// Whether every line heard is a sign-off. A clip whose whole speech is
-/// "Thank you." is far more often a reel of music and on-screen text than
-/// one person thanking: written down, that one line hid the clip's real
-/// content (its screen text) and was all a summary had to go on. Losing a
-/// lone real "thank you" costs nothing worth reading.
+/// Whether every line heard is a sign-off. A clip whose whole speech is "Thank
+/// you." is far more often a reel of music and on-screen text than one person
+/// thanking: written down, that one line would hide the clip's real content
+/// (its screen text) and be all a summary had to go on. Losing a lone real
+/// "thank you" costs nothing worth reading.
 bool onlySignOffs(List<TranscriptSegment> segments) =>
     segments.isNotEmpty &&
     segments.every((s) => _signOffs.contains(_plain(s.text)));

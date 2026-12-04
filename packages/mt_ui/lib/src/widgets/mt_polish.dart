@@ -161,8 +161,8 @@ Widget mtSheetPageTransition(
 }
 
 /// **The chosen place's icon gives a short pulse** as it fills: a little
-/// smaller, a little larger, then still, in under a quarter of a second.
-/// It says "you are here now" where the fill alone changed in a frame.
+/// smaller, a little larger, then still, in under a quarter of a second. It
+/// says "you are here now" where the fill alone would change in a single frame.
 ///
 /// It plays when [active] turns on, and on its first frame too when
 /// [onMount] (the rail builds the chosen icon afresh each time). The

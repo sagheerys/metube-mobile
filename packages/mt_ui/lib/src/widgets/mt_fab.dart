@@ -21,10 +21,10 @@ double mtFabClearance(BuildContext context) =>
 const double _fabSide = 56;
 
 /// **The floating add button: a glyph, never words** (owner's decision
-/// 2026-12-03). A square in the accent colour that covers a thumb's width
-/// of the list beneath it, where the worded button covered the ends of the
-/// last rows. Its [label] is still its name: said by a screen reader and
-/// shown when a pointer rests on it.
+/// 2026-12-03). A square in the accent colour that covers a thumb's width of
+/// the list beneath it, where a worded button would cover the ends of the last
+/// rows. Its [label] is still its name: said by a screen reader and shown when
+/// a pointer rests on it.
 ///
 /// A link waiting in the clipboard turns the glyph into "paste", deepens
 /// the colour and rings the button softly, so the change is seen without a
@@ -65,9 +65,9 @@ class MTFab extends StatelessWidget {
         label: label,
         excludeSemantics: true,
         child: MTPressable(
-          // **The swap is animated** (polish 2026-09-04): the colour
-          // dissolves, the glyphs trade places and the ring grows in. All
-          // used to jump at once the moment something was copied.
+          // **The swap is animated**: the colour dissolves, the glyphs trade
+          // places and the ring grows in, rather than all jumping at once the
+          // moment something is copied.
           child: AnimatedContainer(
             duration: duration,
             curve: MTMotion.entrance,

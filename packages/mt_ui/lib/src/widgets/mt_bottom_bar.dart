@@ -115,8 +115,8 @@ class _Destination extends StatelessWidget {
       selected: selected,
       button: true,
       label: item.label,
-      // What its dot stands for: the children below are hidden from the
-      // reader, the dot with them.
+      // What its dot stands for: the children below are hidden from screen
+      // readers, the dot with them.
       value: item.dot,
       hint: hint,
       child: InkWell(

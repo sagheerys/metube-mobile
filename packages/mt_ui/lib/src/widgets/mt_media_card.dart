@@ -92,9 +92,9 @@ class MTMediaCard extends StatelessWidget {
   final VoidCallback? onFavoriteToggle;
   final VoidCallback? onMore;
 
-  /// Drawn at the row's end, inside the card's tap and its selection
-  /// veil, so a picker's mark answers a tap anywhere on the row. The card
-  /// already says the state it stands for, so the reader skips it.
+  /// Drawn at the row's end, inside the card's tap and its selection veil, so a
+  /// picker's mark answers a tap anywhere on the row. The card already says the
+  /// state it stands for, so screen readers skip it.
   final Widget? trailing;
 
   /// The screen-reader description: the title, then whatever distinguishes

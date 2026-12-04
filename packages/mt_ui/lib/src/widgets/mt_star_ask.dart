@@ -134,9 +134,9 @@ class MTStarAsk extends StatelessWidget {
           Row(
             children: [
               Expanded(child: title),
-              // Not Material's own tooltip: the computer's screens build
-              // no overlay portal, which Windows' screen reader bridge
-              // cannot take.
+              // Not Material's own tooltip: it builds an overlay portal, which
+              // Windows' screen reader bridge cannot take, so the computer's
+              // screens build none.
               MTShortcutTooltip(
                 message: l.starAskLater,
                 child: IconButton(

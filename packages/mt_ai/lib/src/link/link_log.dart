@@ -15,9 +15,9 @@ class LinkLogEntry {
     this.refused = false,
   });
 
-  /// What a preparing call found: `asked` for a new request, `preparing`
-  /// or `ready` when the assistant checked on one. Null for other tools,
-  /// and for lines from a companion before this field.
+  /// What a preparing call found: `asked` for a new request, `preparing` or
+  /// `ready` when the assistant checked on one. Null for other tools, and for
+  /// lines from an older companion that did not write this field.
   final String? state;
 
   final DateTime at;
@@ -30,8 +30,8 @@ class LinkLogEntry {
   final int? chars;
   final bool ok;
 
-  /// The clip was outside the user's choice (or does not exist). Lines from
-  /// a companion before this mark read as a plain error.
+  /// The clip was outside the user's choice (or does not exist). Lines from an
+  /// older companion that did not write this mark read as a plain error.
   final bool refused;
 
   bool get isStart => tool == null;

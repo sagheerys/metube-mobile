@@ -1,15 +1,14 @@
 /// AI features for MeTube Super and MeTube Ember.
 ///
-/// Five parts so far. Reaching a model, through `provider.dart`. A clip's
-/// card: its summary, key points, chapters and what it named, asked of a
-/// model and checked by the app. The
-/// library link: the app writes a snapshot of the clips the user chose to
-/// share, and a companion MCP executable lets an
-/// assistant on the same computer read them and ask for a clip to be
-/// prepared, which the app does through the files they share. Speech
-/// transcription's pure half: how the model is run and how its output is
-/// read; the app runs the process. And reading what a clip's screen shows.
-/// Lite never depends on this package, so it can never reach any of it.
+/// Five parts so far. Reaching a model, through `provider.dart`. A clip's card:
+/// its summary, key points, chapters and what it named, asked of a model and
+/// checked by the app. The library link: the app writes a snapshot of the clips
+/// the user chose to share, and a companion MCP executable lets an assistant on
+/// the same computer read them and ask for a clip to be prepared, which the app
+/// does through the files they share. Speech transcription's pure half: how the
+/// model is run and how its output is read; the app runs the process. And
+/// reading what a clip's screen shows. Lite never depends on this package, so
+/// it can never reach any of it.
 library;
 
 export 'provider.dart';

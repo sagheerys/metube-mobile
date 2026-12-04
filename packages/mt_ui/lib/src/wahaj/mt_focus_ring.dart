@@ -79,9 +79,9 @@ class _MTFocusRingLayerState extends State<MTFocusRingLayer> {
     return false;
   }
 
-  /// Inside a text field the arrows move the caret, or step a time, and
-  /// focus stays put: a ring there drew a second frame inside the field's
-  /// own. Tab still leaves the field and still shows it.
+  /// Inside a text field the arrows move the caret, or step a time, and focus
+  /// stays put: a ring there would draw a second frame inside the field's own.
+  /// Tab still leaves the field and still shows it.
   bool get _inField =>
       _focus.primaryFocus?.context
           ?.findAncestorStateOfType<EditableTextState>() !=

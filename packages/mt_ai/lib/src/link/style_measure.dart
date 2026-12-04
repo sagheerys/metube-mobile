@@ -123,13 +123,13 @@ int? speechPercent(List<TranscriptSegment> segments, int lengthMs) {
   return (covered * 100 / lengthMs).round().clamp(0, 100);
 }
 
-/// How many of the screen's [lines] are writing a viewer reads, for the
-/// card's count. The screen reader returns more than that: circles and
-/// icons read as "oooooo", and a line caught while it was still appearing,
-/// word by word, sits beside the whole of it ("Pick from these" and "Pick
-/// from these 30"). Counted as kept, a dense reel came out too high, and
-/// two clips side by side compared their readers' noise. The kept text is
-/// not touched: search still finds every line.
+/// How many of the screen's [lines] are writing a viewer reads, for the card's
+/// count. The screen reader returns more than that: circles and icons read as
+/// "oooooo", and a line caught while it was still appearing, word by word, sits
+/// beside the whole of it ("Pick from these" and "Pick from these 30"). Counted
+/// as kept, a dense reel would come out too high, and two clips side by side
+/// would compare their readers' noise. The kept text is not touched: search
+/// still finds every line.
 int screenLines(List<ScreenLine> lines) {
   final kept = [
     for (final l in lines)

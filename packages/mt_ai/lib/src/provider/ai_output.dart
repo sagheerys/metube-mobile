@@ -36,9 +36,9 @@ Object? stripHiddenDeep(Object? value) => switch (value) {
   _ => value,
 };
 
-/// The JSON object in a model's answer, read leniently: a small model
-/// wraps it in a code fence (gemma3 does, measured on the owner's card) or
-/// adds a sentence around it. Null when there is no object to read.
+/// The JSON object in a model's answer, read leniently: a small model wraps it
+/// in a code fence (gemma3 does, measured on a local graphics card) or adds a
+/// sentence around it. Null when there is no object to read.
 Map<String, Object?>? readJsonObject(String answer) {
   final text = cleanModelText(answer);
   final fenced = RegExp(r'```(?:json)?\s*([\s\S]*?)```').firstMatch(text);

@@ -40,9 +40,9 @@ class MTNavItem {
 class MTNavDot extends StatelessWidget {
   const MTNavDot({super.key, required this.label, required this.child});
 
-  /// What waits, said to a screen reader as the place's value; null hides
-  /// the dot. A host that hides its children from the reader (the bottom
-  /// bar speaks for its own) says it itself.
+  /// What waits, said to a screen reader as the place's value; null hides the
+  /// dot. A host that hides its children from screen readers (the bottom bar
+  /// speaks for its own) says it itself.
   final String? label;
   final Widget child;
 

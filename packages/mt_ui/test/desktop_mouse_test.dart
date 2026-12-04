@@ -143,8 +143,8 @@ void main() {
     expect(ring(), findsNothing);
   });
 
-  // Up in a time field stepped the time and drew a second frame inside the
-  // field's own, as if focus had moved.
+  // Up in a time field steps the time, and must not draw a second frame inside
+  // the field's own as if focus had moved.
   testWidgets('**the guard**: arrows typed in a field show no ring; Tab '
       'still does, and arrows on a button still do', (tester) async {
     await pump(

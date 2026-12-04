@@ -8,12 +8,12 @@ import 'package:mt_core/mt_core.dart';
 /// copy left); otherwise it is downloaded, with the server's headers only
 /// when the address is the server's.
 ///
-/// **A refusal from a site is a cover that is gone.** Facebook, Instagram
-/// and TikTok cover addresses expire after a few days and then answer 403;
-/// counted as a passing failure, the cover waited in vain and a frame of
-/// the clip never took its place. From [isServer]'s own address the same
-/// answer means a wrong password or an Access refusal, and stays a
-/// failure to try again.
+/// **A refusal from a site is a cover that is gone.** Facebook, Instagram and
+/// TikTok cover addresses expire after a few days and then answer 403; counted
+/// as a passing failure, the cover would wait in vain and a frame of the clip
+/// would never take its place. From [isServer]'s own address the same answer
+/// means a wrong password or an Access refusal, and stays a failure to try
+/// again.
 CoverFetcher cachedCoverFetcher(
   BaseCacheManager cache,
   Map<String, String> Function(String url) headersFor, {

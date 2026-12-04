@@ -86,7 +86,7 @@ final class AskEngine {
     // most questions about a reel in one request; the library is searched
     // for the question as written, before the model asks for anything.
     if (from != null) {
-      // Going on: what was found is already in hand.
+      // Going on from an earlier search: what it found is already in hand.
     } else if (clip != null) {
       final whole = await source.read(clip, 0, _wholeClipSec);
       if (whole.fold(0, (n, e) => n + e.text.length) <= _wholeClipChars) {

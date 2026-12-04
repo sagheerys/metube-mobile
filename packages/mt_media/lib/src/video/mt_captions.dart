@@ -41,10 +41,9 @@ class MTCaptionsLayer extends StatefulWidget {
   /// The room kept free at the bottom, for the controls when they show.
   final double lift;
 
-  /// The room kept free at the start edge, for a column of buttons beside
-  /// the picture: the shorts' side buttons stand as high as the sentence
-  /// does while they show, and a sentence across the whole width ran
-  /// under them.
+  /// The room kept free at the start edge, for a column of buttons beside the
+  /// picture: the shorts' side buttons stand as high as the sentence does while
+  /// they show, and a sentence across the whole width would run under them.
   final double clearStart;
 
   /// The play button sits in the middle while the controls show: the

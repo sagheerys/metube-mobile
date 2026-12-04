@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mt_ui/mt_ui.dart';
 
-/// **The guard**: the chosen place's outline fills, with a short pulse as
-/// it does, in the phone's bar and the tablet's rail alike; a place left
-/// goes back to its outline. Both showed the same glyph either way, so only
-/// the pill said which place was chosen.
+/// **The guard**: the chosen place's outline fills, with a short pulse as it
+/// does, in the phone's bar and the tablet's rail alike; a place left goes back
+/// to its outline. Without it both would show the same glyph either way, and
+/// only the pill would say which place was chosen.
 void main() {
   const items = [
     MTNavItem(

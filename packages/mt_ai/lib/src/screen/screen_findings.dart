@@ -3,11 +3,10 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 /// One thing found on a clip's screen, with the second it first showed.
 typedef ScreenFinding = ({Duration at, String text});
 
-/// What a clip's screen holds that a viewer would want to keep: the links
-/// it writes, the repositories it names, the commands to type, the
-/// mentions of skills, and the long
-/// passages that are likely prompts. Reels that show one often ask for a
-/// comment to send it; this reads it off the screen instead.
+/// What a clip's screen holds that a viewer would want to keep: the links it
+/// writes, the repositories it names, the commands to type, the mentions of
+/// skills, and the long passages that are likely prompts. Reels that show one
+/// often ask for a comment to send it; this reads it off the screen instead.
 ///
 /// Found from the screen text alone, on the device, by plain rules: a link
 /// is kept exactly as it was read, never mended or guessed, so a letter the
@@ -82,10 +81,10 @@ class ScreenFindings {
     );
   }
 
-  /// The lines of one frame that are sentences, joined in order, when
-  /// there are at least two and enough words. Measured on a real reel
-  /// (2026-12-01): a frame of a dozen short captions read as a prompt
-  /// before sentences were asked for.
+  /// The lines of one frame that are sentences, joined in order, when there are
+  /// at least two and enough words. Measured on a real reel (2026-12-01):
+  /// without the sentence rule, a frame of a dozen short captions read as a
+  /// prompt.
   static List<ScreenFinding> _passages(List<ScreenLine> lines) {
     final out = <ScreenFinding>[];
     var i = 0;
@@ -130,12 +129,12 @@ final _command = RegExp(
   r'docker|winget|bunx?)\s+[^A-Z\s]\S*|^/[a-z][a-z0-9-]{2,}\b',
 );
 
-/// A line that is only `owner / repo`, as a code host's card shows it,
-/// after any mark the reader made of the host's icon ("9 lemomo-ai /
-/// lemo-opuscar", read off a real reel). Both parts at least three
-/// characters, so "and/or" and "TCP/IP" are not taken. No dot in the
-/// owner, as code hosts allow none in an account's name: with one,
-/// "docs.qmk.fm/newbs" read as a repository rather than an address.
+/// A line that is only `owner / repo`, as a code host's card shows it, after
+/// any mark the reader made of the host's icon ("9 lemomo-ai / lemo-opuscar",
+/// read off a real reel). Both parts at least three characters, so "and/or" and
+/// "TCP/IP" are not taken. No dot in the owner, as code hosts allow none in an
+/// account's name: with one, "docs.qmk.fm/newbs" would read as a repository
+/// rather than an address.
 final _repo = RegExp(
   r'^[^A-Za-z0-9]*(?:[0-9]\s+)?([A-Za-z0-9][A-Za-z0-9_-]{2,38})\s*/\s*'
   r'([A-Za-z0-9][A-Za-z0-9._-]{2,99})$',

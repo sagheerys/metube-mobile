@@ -30,20 +30,19 @@ double frameDifference(List<int> a, List<int> b) {
 /// The milliseconds of the frames an assistant is shown, from [samples]
 /// taken evenly through a clip, oldest first: at most [max].
 ///
-/// A frame the same as the one kept before it goes. When the rest fit,
-/// they all stay, as before: in a short reel each line of text that
-/// appears is a step, and a presenter moving changes the picture more
-/// than a new line does, so no measure of change may thin it.
+/// A frame the same as the one kept before it goes. When the rest fit, they all
+/// stay: in a short reel each line of text that appears is a step, and a
+/// presenter moving changes the picture more than a new line does, so no
+/// measure of change may thin it.
 ///
-/// A long clip gives more than fit. A picture it returns to is then kept
-/// once ([withoutReturns]), and if the rest still do not fit, the frames
-/// where a new scene
-/// starts come first, the strongest cuts first, for up to two thirds of
-/// [max]: a page shown for six seconds is seen even when the clip is
-/// looked at every twelve. The rest go into the longest stretches left
-/// without a frame, so no part of the clip goes unseen. Measured on an
-/// eighteen-minute talk of 128 scenes: 78 seen this way, against 72 with
-/// frames spread evenly, and no stretch over 20 seconds without one.
+/// A long clip gives more than fit. A picture it returns to is then kept once
+/// ([withoutReturns]), and if the rest still do not fit, the frames where a new
+/// scene starts come first, the strongest cuts first, for up to two thirds of
+/// [max]: a page shown for six seconds is seen even when the clip is looked at
+/// every twelve. The rest go into the longest stretches left without a frame,
+/// so no part of the clip goes unseen. Measured on an eighteen-minute talk of
+/// 128 scenes: 78 seen this way, against 72 with frames spread evenly, and no
+/// stretch over 20 seconds without one.
 List<int> pickFrames(
   List<FrameSample> samples, {
   int max = PrepareLimits.maxFrames,

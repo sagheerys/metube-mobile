@@ -3,9 +3,9 @@ part of 'metube_api_client.dart';
 /// **The request machinery every call shares**: sending, classifying a
 /// failure, and decoding the answer defensively.
 ///
-/// A mixin in a `part` file rather than its own library (rule 4, the size
-/// limit): these members are private to the client, and only a part of the
-/// same library can reach them. A mixin rather than an extension so that
+/// A mixin in a `part` file rather than its own library (the file size limit in
+/// CONTRIBUTING.md): these members are private to the client, and only a part
+/// of the same library can reach them. A mixin rather than an extension so that
 /// [MeTubeApiClient] keeps ordinary virtual calls, which a test double that
 /// extends it relies on.
 mixin _ApiCore {
@@ -33,8 +33,7 @@ mixin _ApiCore {
     if (preset) 'ytdl_options_presets': const [MeTubeApiClient.compatPreset],
   };
 
-  /// Defensive JSON decoding: HTML or broken text means this is not a
-  /// MeTube
+  /// Defensive JSON decoding: HTML or broken text means this is not a MeTube
   /// server.
   Future<Response<String>> _request(
     Future<Response<String>> Function() send,

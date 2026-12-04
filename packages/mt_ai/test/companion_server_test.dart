@@ -271,9 +271,9 @@ void main() {
         ],
       ),
     );
-    // The server reads the real clock, so the frames must still be within
-    // their day by it; a fixed date made this test fail the morning it
-    // was reached.
+    // The server reads the real clock, so the frames must still be within their
+    // day by it; a fixed date would make this test fail once that day had
+    // passed.
     await writePrepared(
       f.dir,
       backups,

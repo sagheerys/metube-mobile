@@ -4,9 +4,10 @@ part of 'download_engine.dart';
 /// polls it to completion and hands it to the pull, while catching every
 /// failure so one task can never stop the queue.
 ///
-/// A `part` file rather than its own library (rule 4, the size limit), for
-/// the same reason as [DownloadEnginePull]: this works on the engine's
-/// private state, which an extension in another library cannot reach.
+/// A `part` file rather than its own library (the file size limit in
+/// CONTRIBUTING.md), for the same reason as [DownloadEnginePull]: this works on
+/// the engine's private state, which an extension in another library cannot
+/// reach.
 extension DownloadEngineRun on DownloadEngine {
   Future<void> _pump() async {
     if (_working || _disposed) return;
@@ -28,10 +29,10 @@ extension DownloadEngineRun on DownloadEngine {
     }
   }
 
-  /// The unified handler. **The trailing `on Object` is the fix:** an
-  /// unclassified error, such as a `FileSystemException` from the
-  /// rename, escaped the pump, so the task froze and **the whole queue**
-  /// stopped with no message.
+  /// The unified handler. **The trailing `on Object` is what keeps the queue
+  /// alive:** without it an unclassified error, such as a `FileSystemException`
+  /// from the rename, escapes the pump, the task freezes and **the whole
+  /// queue** stops with no message.
   Future<void> _guard(String taskId, Future<void> Function() body) async {
     try {
       await body();
@@ -152,10 +153,10 @@ extension DownloadEngineRun on DownloadEngine {
         live: api.liveUpdates(),
       );
 
-  /// The task shows the title, the picture and the speed the server has
-  /// for it as soon as the server has them, not only once it is done:
-  /// until then the list showed a bare link and a blank where the cover
-  /// goes.
+  /// The task shows the title, the picture and the speed the server has for it
+  /// as soon as the server has them, not only once it is done: otherwise the
+  /// list shows a bare link and a blank where the cover goes for the whole
+  /// download.
   void _noteSeen(String taskId, HistoryItem item) {
     final task = _tasks[taskId];
     if (task == null) return;

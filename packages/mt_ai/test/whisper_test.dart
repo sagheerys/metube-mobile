@@ -4,8 +4,8 @@ import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:test/test.dart';
 
-/// whisper.cpp's `-oj` output, shaped as the real program writes it
-/// (measured 2026-11-18 on a reel from the owner's library).
+/// whisper.cpp's `-oj` output, shaped as the real program writes it (measured
+/// 2026-11-18 on a real reel).
 String output(List<(int, int, String)> lines, {String? detected = 'ar'}) =>
     jsonEncode({
       'params': {'model': 'm.bin', 'language': 'auto', 'translate': false},
@@ -49,7 +49,7 @@ void main() {
     });
 
     test('a clip that heard only a sign-off is silent', () {
-      // The owner's reel of music and on-screen text, measured 2026-11-24.
+      // A real reel of music and on-screen text, measured 2026-11-24.
       expect(
         HeardSpeech.parse(output([(70, 8490, 'Thank you.')], detected: 'en'))!
             .isSilent,

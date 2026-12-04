@@ -18,8 +18,8 @@ String mtFormatSize(int bytes) {
   return mtLtrRun(text);
 }
 
-/// [mtFormatSize] for things far smaller than a video, such as one
-/// transcript: kilobytes under a megabyte, where "0.0 MB" said nothing.
+/// [mtFormatSize] for things far smaller than a video, such as one transcript:
+/// kilobytes under a megabyte, where "0.0 MB" would say nothing.
 String mtFormatSmallSize(int bytes) {
   const kilobyte = 1024;
   if (bytes >= kilobyte * kilobyte) return mtFormatSize(bytes);

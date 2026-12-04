@@ -4,8 +4,8 @@ part of 'download_engine.dart';
 /// download this process could not, and the sweep of what a cancelled
 /// task left on the server.
 ///
-/// A `part` file rather than its own library (rule 4, the size limit), for
-/// the same reason as [DownloadEnginePull].
+/// A `part` file rather than its own library (the file size limit in
+/// CONTRIBUTING.md), for the same reason as [DownloadEnginePull].
 extension DownloadEngineRecords on DownloadEngine {
   /// What a cancelled task added is not left on the server.
   Future<void> _cleanupOrphan(String taskId) async {
@@ -16,8 +16,9 @@ extension DownloadEngineRecords on DownloadEngine {
     // The pull completed, so nothing was left orphaned on the server.
     if (task.localPath != null) return;
     // **Knowing the key makes this exact.** The sweep by URL cannot find an
-    // item the server filed under a URL we never sent, which is how a
-    // cancelled Reddit or Vimeo download used to be left behind.
+    // item the server filed under a URL the app never sent, as it does with
+    // Reddit and Vimeo links, so such a cancelled download would be left
+    // behind.
     final key = task.canonicalUrl;
     if (key != null && key.isNotEmpty) {
       await _matcher.deleteByKey(key);
@@ -37,8 +38,9 @@ extension DownloadEngineRecords on DownloadEngine {
   /// local path after the pull.
   ///
   /// **Fire-and-forget on purpose.** A download must not wait on
-  /// SharedPreferences, and must not fail because a write did. The worst
-  /// case of a lost record is the behaviour we had before it existed.
+  /// SharedPreferences, and must not fail because a write did. The worst case
+  /// of a lost record is a download the next launch does not finish or sweep,
+  /// as if no record had been kept.
   void _remember(DownloadTask task, {Set<String>? before}) {
     final store = pending;
     if (store == null || task.isBatchMember) return;

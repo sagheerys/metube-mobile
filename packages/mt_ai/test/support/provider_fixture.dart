@@ -3,9 +3,9 @@ import 'dart:io';
 
 import 'package:mt_ai/provider.dart';
 
-/// A real provider reply saved in `test/fixtures/providers`, as the
-/// transport hands it to an adapter. Captured from DeepSeek and from
-/// Ollama on the owner's network, keys and addresses removed.
+/// A real provider reply saved in `test/fixtures/providers`, as the transport
+/// hands it to an adapter. Captured from DeepSeek and from Ollama on a home
+/// network, keys and addresses removed.
 AiHttpResponse providerReply(String name) {
   final json = jsonDecode(
     File('test/fixtures/providers/$name.json').readAsStringSync(),

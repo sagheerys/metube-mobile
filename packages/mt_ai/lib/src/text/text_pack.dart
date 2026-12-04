@@ -164,12 +164,11 @@ String packStamp(Duration d) {
   return h > 0 ? '$h:${two(m)}:${two(s)}' : '$m:${two(s)}';
 }
 
-/// About how many tokens [text] takes. Set from the old card's measures
-/// (2026-11-20): a ten-minute transcript took at most one token per 3.7
-/// characters in English and per 3.2 in Arabic, across three tokenisers.
-/// Erring high is the point: a request estimated too small is cut by a
-/// local program without a word. The ledger corrects it per provider from
-/// what each one reports.
+/// About how many tokens [text] takes. Set from measures taken on 2026-11-20: a
+/// ten-minute transcript took at most one token per 3.7 characters in English
+/// and per 3.2 in Arabic, across three tokenisers. Erring high is the point: a
+/// request estimated too small is cut by a local program without a word. The
+/// ledger corrects it per provider from what each one reports.
 int estimateTokens(String text) {
   var arabic = 0, wide = 0, other = 0;
   for (final r in text.runes) {

@@ -5,10 +5,9 @@ import 'summary_draft.dart';
 import 'tool_answer.dart';
 import 'translation_draft.dart';
 
-/// The tools that let an assistant ask to save into the library: add a tag
-/// to clips, make a playlist of them, or save a summary or a translation
-/// it wrote. None
-/// saves anything: each writes a request that waits for the user to accept
+/// The tools that let an assistant ask to save into the library: add a tag to
+/// clips, make a playlist of them, or save a summary or a translation it wrote.
+/// None saves anything: each writes a request that waits for the user to accept
 /// it in Ember.
 ///
 /// The companion stays without a network and never touches the library

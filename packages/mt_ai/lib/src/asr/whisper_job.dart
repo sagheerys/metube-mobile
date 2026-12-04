@@ -98,12 +98,12 @@ class SpeechPace {
 /// How far a run has got, second by second.
 ///
 /// The engine reports its progress only at the end of each half minute of
-/// sound, so a one-minute reel jumped from 0 to 92 and then sat there. In
-/// between, the progress follows the time the engine has worked against
-/// the time this computer is expected to take; the engine's own figure
-/// wins whenever it is ahead. Time spent frozen while a clip plays is not
-/// worked time, so the figure stands still then, which is how the user
-/// sees that playback holds the transcription.
+/// sound, so a one-minute reel would jump from 0 to 92 and then sit there. In
+/// between, the progress follows the time the engine has worked against the
+/// time this computer is expected to take; the engine's own figure wins
+/// whenever it is ahead. Time spent frozen while a clip plays is not worked
+/// time, so the figure stands still then, which is how the user sees that
+/// playback holds the transcription.
 class SpeechEstimate {
   SpeechEstimate(this.expected);
 

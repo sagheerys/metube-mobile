@@ -15,7 +15,7 @@ enum AiTask {
 }
 
 /// What a provider says it does with what it is sent, as read from its own
-/// pages on the date in the plan. The apps show the matching sentence in
+/// pages when its template was added. The apps show the matching sentence in
 /// the disclosure before the first send.
 enum AiPolicy {
   /// Not used for training; kept 30 days.
@@ -106,9 +106,9 @@ final class AiTemplate {
 }
 
 /// The ready-made providers, in the order the wizard lists them: the
-/// recommended one, the free one, then the rest. Only
-/// DeepSeek and Ollama were tried for real (2026-11-20); the others follow
-/// their documentation and are tried before any guide names them.
+/// recommended one, the free one, then the rest. Only DeepSeek and Ollama were
+/// tried for real (2026-11-20); the others follow their documentation and are
+/// tried before any guide names them.
 abstract final class AiTemplates {
   static const otherId = 'other';
 

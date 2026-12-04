@@ -204,9 +204,8 @@ final class AiQueue {
     jobs.removeWhere(extra.contains);
   }
 
-  /// Read once, however many ask at the same moment: each read used to
-  /// add the file's batches again, and a second read could drop a write
-  /// made after the first.
+  /// Read once, however many ask at the same moment: a second read would add
+  /// the file's batches again, and could drop a write made after the first.
   Future<List<AiJob>> _load() async => _jobs ?? await (_loading ??= _read());
 
   Future<List<AiJob>> _read() async {

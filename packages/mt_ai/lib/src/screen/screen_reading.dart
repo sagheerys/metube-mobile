@@ -154,7 +154,7 @@ bool _readable(String text) {
 /// letters of its own script wins: real Arabic gives the Arabic reader the
 /// longer line, and an English page gives the English reader the longer
 /// one, while each reader's noise over the other's script is short.
-/// Measured on reels and talks from the owner's library, 2026-11-19.
+/// Measured on real reels and talks, 2026-11-19.
 List<String> mergeFrame(ScreenFrame frame) {
   final arabic = <(OcrLine, String, int)>[];
   for (final line in frame.read['ar'] ?? const <OcrLine>[]) {

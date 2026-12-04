@@ -12,9 +12,9 @@ typedef _Rejections = Map<String, Map<String, Stamped<bool>>>;
 typedef _Words = Map<String, Stamped<Map<String, Object?>>>;
 
 /// **Where the AI's tags are kept**: [AutoTagKeys], beside the user's
-/// `tags_index` and never inside it, each change stamped so it syncs like
-/// a tag put on by hand. Every read-modify-write goes through the one
-/// [PrefsMutex] (rule 3), and the key of every clip is its canonical URL.
+/// `tags_index` and never inside it, each change stamped so it syncs like a tag
+/// put on by hand. Every read-modify-write goes through the one [PrefsMutex],
+/// and the key of every clip is its canonical URL.
 ///
 /// Which clips were already tagged, and from what, is kept on this device
 /// only ([seenKey]): another device's work arrives as tags, and it only

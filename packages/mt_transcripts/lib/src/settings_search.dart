@@ -70,9 +70,9 @@ List<SettingHit> searchSettings(List<SettingEntry> entries, String query) {
       byName.add((entry: entry, via: null));
       continue;
     }
-    // One other word holding the whole query, or the words together with
-    // the name ("key tunnel"); either way the first word that took part
-    // is the one told.
+    // One other word holding the whole query, or the words together with the
+    // name ("key tunnel"); either way the first other word that matched is the
+    // one the result names.
     final via =
         entry.words.where(all).firstOrNull ??
         (all([entry.title, ...entry.words].join(' '))

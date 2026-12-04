@@ -94,7 +94,7 @@ class _MTDownloadsIconState extends State<MTDownloadsIcon>
     final counting = widget.active > 0;
     return Badge(
       isLabelVisible: counting || widget.processing,
-      // No label is the small dot.
+      // With no label, the badge is the small dot.
       label: !counting
           ? null
           : AnimatedSwitcher(

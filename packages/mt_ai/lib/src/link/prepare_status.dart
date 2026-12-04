@@ -15,11 +15,11 @@ enum PreparePart {
   /// Saved in Ember before this preparing.
   had,
 
-  /// The subtitles the server keeps beside the file, read now. Apart from
-  /// [had] because before preparing the clip had no transcript in Ember,
-  /// and an assistant told "it was there already" took the two answers
-  /// for a contradiction. A companion older than this value reads it as
-  /// not tried, until its assistant starts the new one.
+  /// The subtitles the server keeps beside the file, read now. Kept apart from
+  /// [had] because before preparing the clip had no transcript in Ember, and an
+  /// assistant told "it was there already" would take the two answers for a
+  /// contradiction. A companion older than this value reads it as not tried,
+  /// until its assistant starts the new one.
   server,
 
   /// Turned off or not set up in Ember, so not tried.
@@ -213,8 +213,8 @@ abstract final class PrepareLimits {
   /// The most requests Ember starts in an hour.
   static const perHour = 30;
 
-  /// One frame each three seconds: enough for the steps of a reel, as
-  /// measured on two reels from the owner's library on 2026-11-13.
+  /// One frame each three seconds: enough for the steps of a reel, as measured
+  /// on two real reels on 2026-11-13.
   static const finest = Duration(seconds: 3);
 
   /// The most frames of one clip an assistant is shown.

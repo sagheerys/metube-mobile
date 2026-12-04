@@ -289,7 +289,8 @@ void main() {
         PrepareLimits.step(const Duration(seconds: 60)),
         PrepareLimits.finest,
       );
-      // Up to four and a half minutes, every three seconds, as before.
+      // Up to four and a half minutes, every three seconds, as for a short
+      // clip.
       expect(
         PrepareLimits.step(const Duration(seconds: 270)),
         PrepareLimits.finest,

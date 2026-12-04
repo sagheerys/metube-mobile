@@ -170,7 +170,7 @@ class TranscriptStore {
     await temp.writeAsString(jsonEncode(transcript.toJson()), flush: true);
     await temp.rename(file.path);
     _owners[nameOf(transcript)] = transcript.canonicalUrl;
-    // The same transcript under a name it had before would now be read
+    // The same transcript under a name it had before would otherwise be read
     // twice.
     for (final name in _olderNames(transcript)) {
       final older = _file(name);

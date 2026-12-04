@@ -181,9 +181,9 @@ void main() {
       find.descendant(of: find.byType(MTIcon), matching: find.byType(Opacity));
   Opacity fadeOf(WidgetTester tester) => tester.widget<Opacity>(fade());
 
-  /// **The guard**: dimmed through its colour, each stroke was painted on
-  /// its own and the ink laid twice where two met, bright knots by night.
-  /// The glyph is drawn opaque and dimmed whole.
+  /// **The guard**: dimmed through its colour, each stroke would be painted on
+  /// its own and the ink laid twice where two meet, bright knots by night. So
+  /// the glyph is drawn opaque and dimmed whole.
   testWidgets("a disabled button's dimmed icon theme dims the whole glyph", (
     tester,
   ) async {

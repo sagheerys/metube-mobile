@@ -42,8 +42,8 @@ class MTWarningBox extends StatelessWidget {
           children: [
             MTIcon(MTIcons.alert, size: 16, color: p.accent),
             const SizedBox(width: MTSpace.sm),
-            // The action under the sentence, not beside it: beside, a
-            // small phone with large text had no room left for either.
+            // The action under the sentence, not beside it: beside, a small
+            // phone with large text has no room left for either.
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

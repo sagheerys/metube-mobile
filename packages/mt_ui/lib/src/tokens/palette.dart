@@ -40,11 +40,11 @@ class MTPalette {
   final Color cardAlt;
   final Color ink;
 
-  /// Secondary and tertiary text. **Opaque on purpose:** a translucent ink
-  /// is laid twice wherever two Arabic letters join, and the joints showed
-  /// as knots, dark by day and glowing by night. Each is the old
-  /// translucent ink already laid on its usual ground (the page by day,
-  /// the card by night), so nothing else looks different.
+  /// Secondary and tertiary text. **Opaque on purpose:** a translucent ink is
+  /// laid twice wherever two Arabic letters join, and the joints show as knots,
+  /// dark by day and glowing by night. Each is a translucent ink already
+  /// blended onto its usual ground (the page by day, the card by night), so it
+  /// looks there as the translucent ink would.
   final Color ink2;
   final Color ink3;
 

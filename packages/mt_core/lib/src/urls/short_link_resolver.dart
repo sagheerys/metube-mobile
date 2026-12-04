@@ -64,10 +64,10 @@ class ShortLinkResolver {
       url.toLowerCase().contains('on.soundcloud.com');
 
   /// Whether links shared to the app are followed before anything shows:
-  /// several links go to one screen together, a quick download is filed
-  /// at once under the address it ends at, and a single link waits only
-  /// when it [mayHidePlaylist]. Following a TikTok link took seconds
-  /// before its sheet showed.
+  /// several links go to one screen together, a quick download is filed at once
+  /// under the address it ends at, and a single link waits only when it
+  /// [mayHidePlaylist]. Following a TikTok link can take seconds, too long to
+  /// hold its sheet back for.
   static bool shareWaits(List<String> shared, {required bool quick}) =>
       shared.length > 1 || quick || mayHidePlaylist(shared.first);
 }
@@ -76,9 +76,9 @@ class ShortLinkResolver {
 /// reading the Location header only and closing the response without
 /// pulling the body.
 ///
-/// The body used to be read whole: the last hop of a TikTok link is the
-/// video page itself, some 440 KB, read on a phone's connection while the
-/// share waited for its sheet.
+/// The body is never read: the last hop of a TikTok link is the video page
+/// itself, some 440 KB, which would be read on a phone's connection while the
+/// share waits for its sheet.
 Future<String?> ioRedirectStep(String url) async {
   final client = HttpClient()
     ..connectionTimeout = MTConstants.testConnectionTimeout;

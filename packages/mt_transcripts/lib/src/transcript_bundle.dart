@@ -12,9 +12,9 @@ abstract final class TranscriptBundle {
   static const kind = 'mtf-transcripts';
   static const version = 1;
 
-  /// [summaries] ride along as they are, written by the app that keeps
-  /// them: this package does not read them. A file with none is the same
-  /// as before they could be added.
+  /// [summaries] ride along as they are, written by the app that keeps them:
+  /// this package does not read them. A file with none is identical to one
+  /// written before summaries could be carried.
   static String encode(
     Iterable<Transcript> transcripts, {
     List<Object?> summaries = const [],

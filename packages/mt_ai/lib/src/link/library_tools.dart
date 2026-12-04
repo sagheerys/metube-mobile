@@ -156,8 +156,8 @@ class LibraryTools {
         },
       },
     );
-    // A card at every ceiling at once would pass the answer's size; what it
-    // names is the part to let go.
+    // A card at every ceiling at once would pass the answer's size limit; then
+    // the mentions are the part left out.
     final full = answer(mentions: true);
     return full.length <= ToolAnswer.maxChars ? full : answer(mentions: false);
   }

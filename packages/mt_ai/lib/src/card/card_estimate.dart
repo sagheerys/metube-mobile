@@ -1,6 +1,6 @@
-/// Told before each request: the first part is 1. A card made in one
-/// request has one part; one made in parts has a last request that joins
-/// them.
+/// Called before each request with its number and the total; the first is 1. A
+/// card made in one request has one part; one made in parts has a last request
+/// that joins them.
 typedef CardProgress = void Function(int step, int steps);
 
 /// What a card is expected to take, said before it is asked for.

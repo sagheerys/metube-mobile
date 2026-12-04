@@ -39,11 +39,11 @@ class MTIcon extends StatelessWidget {
   /// screens pointed the English way where they never had. The Windows app
   /// mirrors at its call sites instead, so it is left as it is.
   ///
-  /// The queue (the playlist's glyph) is left out: it carries a musical
-  /// note, which does not read along a line, and turned, its stem stood on
-  /// the wrong side of its head, a note drawn backwards. It keeps one shape
-  /// in every language. Adding to a list has no note, only lines and a
-  /// plus, so it still turns.
+  /// The queue (the playlist's glyph) is left out: it carries a musical note,
+  /// which does not read along a line, and mirrored, its stem would stand on
+  /// the wrong side of its head, a note drawn backwards. It keeps one shape in
+  /// every language. Adding to a list has no note, only lines and a plus, so it
+  /// still turns.
   static const _readsAlong = {'external', 'transcript', 'queue_add', 'help'};
 
   /// The suffix of a place's filled face, after the outline's own name.
@@ -72,10 +72,10 @@ class MTIcon extends StatelessWidget {
   }
 
   /// The SVG as it is drawn here: the ink **opaque**, the ember from the
-  /// palette. A translucent ink is laid on the whole glyph instead, by
-  /// [build]: each stroke painted in it on its own laid the ink twice where
-  /// two strokes meet, and the joints showed as bright knots, by night
-  /// above all.
+  /// palette. A translucent ink is laid on the whole glyph instead, by [build]:
+  /// painting each stroke in it on its own would lay the ink twice where two
+  /// strokes meet, and the joints would show as bright knots, by night above
+  /// all.
   @visibleForTesting
   String svgIn(BuildContext context) {
     final ink = _inkIn(context).withValues(alpha: 1);
@@ -115,9 +115,9 @@ class MTIcon extends StatelessWidget {
         ],
       );
     }
-    // A filled twin turns as its outline does: a place swaps one for the
-    // other when chosen, and only one of them turning flipped the glyph
-    // across the bar at the tap.
+    // A filled twin turns as its outline does: a place swaps one for the other
+    // when chosen, and if only one of them turned, the glyph would flip across
+    // the bar at the tap.
     final outline = icon.name.endsWith(_fill)
         ? icon.name.substring(0, icon.name.length - _fill.length)
         : icon.name;
