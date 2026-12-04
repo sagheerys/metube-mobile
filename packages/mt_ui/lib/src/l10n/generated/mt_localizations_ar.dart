@@ -3408,6 +3408,10 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopAssistantChange => 'تعديل الاختيار';
 
   @override
+  String get desktopAssistantChoiceShared =>
+      'ما دام الربط مفعّلاً، يعرف المساعد أيّ مقاطع نطاق الربط اخترتَها في المكتبة، أو المقطع المفتوح في المشغّل، لتقول له «هذه المقاطع». والمقاطع الخاصة لا تصله أبداً.';
+
+  @override
   String get desktopAssistantChosen => 'مجلدات ووسوم أختارها';
 
   @override
@@ -3705,6 +3709,28 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
+  String get desktopAssistantPoint => 'اسمح للمساعد بالإشارة إلى المقاطع';
+
+  @override
+  String get desktopAssistantPointOff =>
+      'متوقف. يذكر المساعد المقاطع في إجاباته فقط.';
+
+  @override
+  String get desktopAssistantPointOn =>
+      'يستطيع المساعد أن يأتي بنافذة MeTube Ember إلى المقدّمة، ويُبرز بوهجٍ في مكتبتك المقاطع التي يقصدها. وهو يشير فقط: لا يحذف مقطعاً ولا يغيّره.';
+
+  @override
+  String desktopAssistantPointedBy(String assistant) {
+    return 'أشار إليها $assistant';
+  }
+
+  @override
+  String get desktopAssistantPointedByAny => 'أشار إليها مساعدك';
+
+  @override
+  String get desktopAssistantPointedClear => 'إزالة';
+
+  @override
   String get desktopAssistantPromptCopied => 'نُسخ البرومبت';
 
   @override
@@ -3718,32 +3744,46 @@ class MTLocalizationsAr extends MTLocalizations {
       'في مكتبتي في MeTube، أين قيل «اكتب العبارة هنا»؟ أعطني المقاطع وثانية كل موضع.';
 
   @override
-  String get desktopAssistantPromptMake => 'اصنع فيديو بأسلوب مقاطع موسومة';
+  String get desktopAssistantPromptMake => 'اصنع فيديو بأسلوب مقاطع مختارة';
 
   @override
   String get desktopAssistantPromptMakeText =>
-      'من مكتبتي في MeTube، خذ من ثلاثة إلى خمسة مقاطع عليها الوسم «اكتب الوسم هنا»، وادرس أسلوبها معاً ببطاقة الأسلوب المشتركة، ثم من نصوصها ولقطاتها: الافتتاح، وطول المشاهد، والكتابة على الشاشة، والألوان، والإيقاع. ثم اكتب لي خطة فيديو جديد عن «اكتب موضوعك هنا» بهذا الأسلوب: كل مشهد بثوانيه، وما يُقال فيه، وما يُكتب على الشاشة. وإن كانت عندك طرفية كما في Claude Code، فاكتب كود Remotion أو HyperFrames يصنعه، وأوامر ffmpeg اللازمة. الصناعة تجري عندك أنت: MeTube يعطيك المقاطع ولا يصنع الفيديو.';
+      'من مكتبتي في MeTube، خذ المقاطع التي اخترتها في MeTube Ember (وإن لم أختر شيئاً، فمن ثلاثة إلى خمسة مقاطع عليها الوسم «اكتب الوسم هنا»)، وادرس أسلوبها معاً ببطاقة الأسلوب المشتركة، ثم من نصوصها ولقطاتها: الافتتاح، وطول المشاهد، والكتابة على الشاشة، والألوان، والإيقاع. ثم اكتب لي خطة فيديو جديد عن «اكتب موضوعك هنا» بهذا الأسلوب: كل مشهد بثوانيه، وما يُقال فيه، وما يُكتب على الشاشة. وإن كانت عندك طرفية كما في Claude Code، فاكتب كود Remotion أو HyperFrames يصنعه، وأوامر ffmpeg اللازمة. الصناعة تجري عندك أنت: MeTube يعطيك المقاطع ولا يصنع الفيديو.';
+
+  @override
+  String get desktopAssistantPromptSteps => 'استخلص الخطوات';
+
+  @override
+  String get desktopAssistantPromptStepsText =>
+      'من مكتبتي في MeTube، خذ الشرح الذي اخترته في MeTube Ember (وإن لم أختر شيئاً، فالمقطع «اكتب اسمه هنا») وجهّزه إن احتاج. اقرأ ما قيل فيه وما كُتب على شاشته، وانظر في لقطاته حيث تظهر كل خطوة، وقرّب النظر حيث الكتابة صغيرة. ثم اكتب خطواته قائمةَ مهام بالترتيب، كلٌّ بثانيته، وانسخ حرفياً كل أمر وإعداد وعنوان ورابط كُتب على الشاشة. وعلّم ما لم تتبيّنه بوضوح بدل أن تخمّنه.';
+
+  @override
+  String get desktopAssistantPromptStudy => 'ذاكر السلسلة';
+
+  @override
+  String get desktopAssistantPromptStudyText =>
+      'من مكتبتي في MeTube، خذ المقاطع التي اخترتها في MeTube Ember سلسلةً واحدة بترتيبها (وإن لم أختر شيئاً، فالمقاطع التي في المجلد أو عليها الوسم «اكتب اسمه هنا»). اقرأ نص كل مقطع كاملاً على أجزاء. واكتب لكل مقطع ملخصاً قصيراً بأهم لحظاته وثوانيها، ثم اكتب للسلسلة كلها عشرة أسئلة أختبر بها نفسي وأجوبتها منفصلة، وبطاقات مراجعة لمصطلحاتها وأفكارها، سطراً على كل وجه. واذكر المقطع والثانية اللذين جاء منهما كل جواب.';
 
   @override
   String get desktopAssistantPromptStyle => 'حلّل أسلوب مقطع';
 
   @override
   String get desktopAssistantPromptStyleText =>
-      'من مكتبتي في MeTube، افتح المقطع «اكتب اسمه هنا» وجهّزه إن احتاج. اقرأ ما قيل فيه، وما كُتب على شاشته، وفصوله، وانظر في لقطاته من أوله إلى آخره، واطلب بطاقة أسلوبه لترى القطع والحركة وتوقيت الكلمات والصوت. ثم صِف لي أسلوبه: كيف يفتتح، وطول المشاهد وإيقاع القطع، وشكل الكتابة على الشاشة، والألوان والخطوط، وبناء المقطع. واختم بوصف قصير أطلب به مقطعاً بالأسلوب نفسه.';
+      'من مكتبتي في MeTube، خذ المقاطع التي اخترتها في MeTube Ember (وإن لم أختر شيئاً، فالمقطع «اكتب اسمه هنا») وجهّز كلاً منها إن احتاج. اقرأ ما قيل في كل مقطع، وما كُتب على شاشته، وفصوله، وانظر في لقطاته من أوله إلى آخره، واطلب بطاقة أسلوبه لترى القطع والحركة وتوقيت الكلمات والصوت. ثم صِف لي أسلوبها: كيف تفتتح، وطول المشاهد وإيقاع القطع، وشكل الكتابة على الشاشة، والألوان والخطوط، وبناء المقاطع. واختم بوصف قصير أطلب به مقطعاً بالأسلوب نفسه.';
 
   @override
   String get desktopAssistantPromptSummary => 'لخّصه واحفظ الملخص';
 
   @override
   String get desktopAssistantPromptSummaryText =>
-      'من مكتبتي في MeTube، افتح المقطع «اكتب اسمه هنا» واقرأ نصه كاملاً على أجزاء. اكتب ملخصاً من فقرة واحدة، وأهم ما فيه بثوانيه، وما ذُكر فيه من أدوات ومواقع وأشخاص، ثم احفظه في MeTube.';
+      'من مكتبتي في MeTube، خذ المقاطع التي اخترتها في MeTube Ember (وإن لم أختر شيئاً، فالمقطع «اكتب اسمه هنا»). واقرأ نص كل مقطع كاملاً على أجزاء، واكتب له ملخصاً من فقرة واحدة، وأهم ما فيه بثوانيه، وما ذُكر فيه من أدوات ومواقع وأشخاص، ثم احفظه في MeTube.';
 
   @override
   String get desktopAssistantPrompts => 'برومبتات جاهزة';
 
   @override
   String get desktopAssistantPromptsHint =>
-      'انسخ واحداً والصقه في مساعدك، ثم اكتب ما بين «».';
+      'اختر المقاطع في المكتبة أو شغّل واحداً، ثم انسخ برومبتاً والصقه في مساعدك، واكتب ما بين «».';
 
   @override
   String desktopAssistantReach(int shared, int total, int withText) {
@@ -4037,6 +4077,12 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopAssistantToolReferences => 'درس أسلوب مقاطع معاً';
 
   @override
+  String get desktopAssistantToolSelected => 'قرأ المقاطع التي اخترتها';
+
+  @override
+  String get desktopAssistantToolShow => 'أشار إلى مقاطع';
+
+  @override
   String get desktopAssistantToolSpoken => 'بحث فيما قيل';
 
   @override
@@ -4238,6 +4284,37 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopAssistantUnreadable => 'تتعذّر قراءة ملف إعداده';
+
+  @override
+  String get desktopAssistantUseFind =>
+      'كل موضع قيلت فيه عبارة في نطاق الربط، بثانيته.';
+
+  @override
+  String get desktopAssistantUseMake =>
+      'فيديو جديد بأسلوب المقاطع المختارة: يكتب المساعد خطة المشاهد، وفي Claude Code الكود الذي يصنعه. أما MeTube فلا يصنع الفيديو.';
+
+  @override
+  String get desktopAssistantUseSteps =>
+      'خطوات الشرح قائمةَ مهام، مع الأوامر والروابط المكتوبة على شاشته.';
+
+  @override
+  String get desktopAssistantUseStudy =>
+      'ملخص كل مقطع مختار، وأسئلة تختبر بها نفسك، وبطاقات مراجعة.';
+
+  @override
+  String get desktopAssistantUseStyle =>
+      'كيف بُنيت المقاطع المختارة: الافتتاح والقطع والكتابة على الشاشة والألوان والإيقاع.';
+
+  @override
+  String get desktopAssistantUseTidy =>
+      'رتّب المكتبة: ملخصات محفوظة ووسوم وقوائم، وكل طلب ينتظر موافقتك هنا.';
+
+  @override
+  String get desktopAssistantUses => 'ما يمكنك فعله بالربط';
+
+  @override
+  String get desktopAssistantUsesLimits =>
+      'يقرأ المساعد نصوص المقاطع ونص الشاشة، ويرى اللقطات صوراً، لكنه لا يسمع الصوت ولا يشاهد الفيديو كاملاً. وصناعة فيديو تعني أن يكتب خطة المشاهد، وفي Claude Code كود Remotion أو ffmpeg الذي يعمل على كمبيوترك.';
 
   @override
   String get desktopAssistantWhole => 'المكتبة كلها';

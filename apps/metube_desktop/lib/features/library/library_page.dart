@@ -8,6 +8,7 @@ import 'package:mt_media/mt_media.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../data/library_data.dart';
+import '../../data/link/point_worker.dart';
 import '../../di.dart';
 import '../../router.dart';
 import '../add/add_dialog.dart';
@@ -23,6 +24,7 @@ import 'library_skeleton.dart';
 import 'library_item_view.dart';
 import 'library_scroll.dart';
 import 'library_state.dart';
+import 'pointed.dart';
 import 'selection.dart';
 import 'selection_bar.dart';
 
@@ -73,72 +75,86 @@ class LibraryPage extends ConsumerWidget {
       _ => all.length,
     };
 
+    final shown = visible.valueOrNull ?? const <LibraryItem>[];
     return SelectionFrame(
-      items: visible.valueOrNull ?? const [],
+      items: shown,
       child: LibraryScroll(
         place: libraryPlaceKey(scope, options),
-        builder: (controller) => CustomScrollView(
+        builder: (controller) => PointedScroll(
           controller: controller,
-          slivers: [
-            PinnedHeaderSliver(
-              child: PinnedLibraryHeading(
-                child: LibraryHeading(
-                  title: title,
-                  counts: all.isEmpty
-                      ? null
-                      : mtMetaLine([
-                          l.transcriptsClips(held),
-                          if (scope == LibraryScope.all && offline > 0)
-                            l.desktopOfflineCount(offline),
-                        ]),
-                  mode: options.mode,
-                  onMode: (m) => unawaited(
-                    ref.read(libraryViewProvider.notifier).setMode(m),
-                  ),
-                  sort: options.sort,
-                  onSort: (s) => unawaited(
-                    ref.read(libraryViewProvider.notifier).setSort(s),
-                  ),
-                  ai: scope != LibraryScope.all
-                      ? null
-                      : folder == null
-                      ? BatchButton(where: where, clips: batchClips)
-                      : Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            CourseButton(
-                              source: (listId: null, folder: folder),
-                              clips: batchClips,
-                            ),
-                            BatchButton(where: where, clips: batchClips),
-                          ],
+          order: [for (final i in shown) i.canonicalUrl],
+          child: CustomScrollView(
+            controller: controller,
+            slivers: [
+              PinnedHeaderSliver(
+                // A linked assistant's marks are named under the heading,
+                // pinned with it, so the bar stays while the list scrolls.
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    PinnedLibraryHeading(
+                      child: LibraryHeading(
+                        title: title,
+                        counts: all.isEmpty
+                            ? null
+                            : mtMetaLine([
+                                l.transcriptsClips(held),
+                                if (scope == LibraryScope.all && offline > 0)
+                                  l.desktopOfflineCount(offline),
+                              ]),
+                        mode: options.mode,
+                        onMode: (m) => unawaited(
+                          ref.read(libraryViewProvider.notifier).setMode(m),
                         ),
+                        sort: options.sort,
+                        onSort: (s) => unawaited(
+                          ref.read(libraryViewProvider.notifier).setSort(s),
+                        ),
+                        ai: scope != LibraryScope.all
+                            ? null
+                            : folder == null
+                            ? BatchButton(where: where, clips: batchClips)
+                            : Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  CourseButton(
+                                    source: (listId: null, folder: folder),
+                                    clips: batchClips,
+                                  ),
+                                  BatchButton(where: where, clips: batchClips),
+                                ],
+                              ),
+                      ),
+                    ),
+                    const PointedBar(),
+                  ],
                 ),
               ),
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(
-                MTSpace.xl,
-                MTSpace.xs,
-                MTSpace.xl,
-                MTSpace.md,
-              ),
-              sliver: SliverList.list(
-                children: [
-                  if (scope == LibraryScope.all)
-                    BatchLine(where: where, clips: batchClips),
-                  LibraryChips(scope: scope),
-                  if (serverMissing && all.isNotEmpty) ...[
-                    const SizedBox(height: MTSpace.md),
-                    _ServerMissing(
-                      onRetry: () => ref.invalidate(historyProvider),
-                    ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  MTSpace.xl,
+                  MTSpace.xs,
+                  MTSpace.xl,
+                  MTSpace.md,
+                ),
+                sliver: SliverList.list(
+                  children: [
+                    if (scope == LibraryScope.all)
+                      BatchLine(where: where, clips: batchClips),
+                    LibraryChips(scope: scope),
+                    if (serverMissing && all.isNotEmpty) ...[
+                      const SizedBox(height: MTSpace.md),
+                      _ServerMissing(
+                        onRetry: () => ref.invalidate(historyProvider),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-            ..._content(context, ref, visible, all, configured, held),
-          ],
+              ..._content(context, ref, visible, all, configured, held),
+            ],
+          ),
         ),
       ),
     );
@@ -251,6 +267,7 @@ class _Items extends ConsumerWidget {
     final view = ref.read(libraryViewProvider.notifier);
     final player = ref.watch(playerProvider);
     final chosen = ref.watch(librarySelectionProvider).urls;
+    final pointed = ref.watch(pointWorkerProvider);
     final order = [for (final i in items) i.canonicalUrl];
     // A new layout, order or filter fades the list in; typing a search
     // does not, or every key would flash it.
@@ -284,7 +301,7 @@ class _Items extends ConsumerWidget {
             itemBuilder: (context, index, columns) {
               final item = items[index];
               final isCurrent = item.canonicalUrl == current;
-              return LibraryItemView(
+              final view = LibraryItemView(
                 item: item,
                 mode: options.mode,
                 columns: columns,
@@ -306,6 +323,14 @@ class _Items extends ConsumerWidget {
                     for (final i in items) toPlaylistItem(i),
                   ], index),
                 ),
+              );
+              if (pointed == null || !pointed.contains(item.canonicalUrl)) {
+                return view;
+              }
+              return PointedGlow(
+                key: PointedScroll.keyOf(context, item.canonicalUrl),
+                serial: pointed.serial,
+                child: view,
               );
             },
           );

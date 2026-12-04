@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show File;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/gestures.dart';
@@ -17,6 +18,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:metube_desktop/data/ai/card_data.dart';
+import 'package:metube_desktop/data/channels_data.dart';
+import 'package:metube_desktop/data/link/link_assistants.dart';
+import 'package:metube_desktop/data/link/link_settings.dart';
+import 'package:metube_desktop/data/link/point_worker.dart';
+import 'package:metube_desktop/data/lists_data.dart';
+import 'package:metube_desktop/data/update_data.dart';
 import 'package:metube_desktop/shell/panel/panel_tabs.dart';
 import 'package:metube_desktop/features/add/add_entry.dart';
 import 'package:metube_desktop/features/add/batch_dialog.dart';
@@ -44,6 +51,7 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import 'desktop_matrix.dart';
+import 'pointed_test.dart' show FakePointing;
 import 'support/shell_harness.dart';
 
 // Every screen and panel Ember has, through the window matrix. The titles
@@ -369,6 +377,63 @@ void main() {
       });
     });
   }
+
+  // An assistant's marks: the glow on each clip it pointed at, and the
+  // bar under the heading with the longest name an assistant may give.
+  for (final mode in emberLibraryModes) {
+    testWidgets('the library as ${mode.name} with clips an assistant '
+        'pointed at', (tester) async {
+      await expectNoOverflow(tester, () {
+        final h = ShellHarness(
+          library: _library,
+          server: _server,
+          overrides: [
+            pointWorkerProvider.overrideWith(
+              () => FakePointing(
+                PointedClips(
+                  urls: [_url, 'https://youtu.be/bbbbbbbbbbb'],
+                  serial: 1,
+                  assistant: 'An assistant with a forty-char long name',
+                ),
+              ),
+            ),
+          ],
+        );
+        unawaited(h.store.setString(EmberLibraryNotifier.modeKey, mode.name));
+        return h.app();
+      });
+    });
+  }
+
+  testWidgets('the link page: the switch to point at clips and the card of '
+      'uses', (tester) async {
+    await expectNoOverflow(
+      tester,
+      () => ShellHarness(
+        library: _library,
+        server: _server,
+        overrides: [
+          installedVersionProvider.overrideWith((ref) async => '0.1.0'),
+          channelsProvider.overrideWith((ref) async => const ChannelsState([])),
+          initialLinkSettingsProvider.overrideWithValue(
+            const LinkSettings(on: true, whole: true, save: true),
+          ),
+          assistantStatusProvider.overrideWith((ref) async => const []),
+          companionPresentProvider.overrideWith((ref) async => true),
+          companionExeProvider.overrideWithValue(
+            File(r'C:\Ember\metube-mcp.exe'),
+          ),
+          linkLogProvider.overrideWith((ref) async => const []),
+          playlistsProvider.overrideWith((ref) async => const []),
+        ],
+      ).app(),
+      then: (tester) async {
+        GoRouter.of(tester.element(find.byType(EmberSidebar)))
+            .go('/settings/assistant');
+        await tester.pumpAndSettle();
+      },
+    );
+  });
 
   testWidgets('the server stopped answering', (tester) async {
     await expectNoOverflow(

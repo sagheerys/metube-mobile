@@ -216,6 +216,7 @@ final linkSnapshotWriterProvider = Provider<void>((ref) {
     now: DateTime.now().toUtc(),
     prepare: settings.prepare,
     save: settings.save,
+    point: settings.point,
     summaryLanguage: ref.watch(cardLanguageProvider),
   );
   // The library is polled; most changes touch nothing the link shows.
@@ -224,6 +225,7 @@ final linkSnapshotWriterProvider = Provider<void>((ref) {
     clips: snapshot.clips,
     prepare: snapshot.prepare,
     save: snapshot.save,
+    point: snapshot.point,
     summaryLanguage: snapshot.summaryLanguage,
   ).encode();
   if (text == last.text) return;

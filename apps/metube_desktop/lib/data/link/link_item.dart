@@ -15,11 +15,15 @@ import 'link_snapshot.dart';
 /// snapshot: a request naming one is not the companion's (it never sees
 /// the clip) but some other program's, or one written in the moment
 /// before the clip was made private.
-LibraryItem? linkItemOf(Ref ref, String clip) {
+LibraryItem? linkItemOf(Ref ref, String clip) => linkItemsOf(ref, [clip])[clip];
+
+/// [linkItemOf] for several clips at once, checked against one view of
+/// the scope: the clips in it, by id; any other is left out.
+Map<String, LibraryItem> linkItemsOf(Ref ref, Iterable<String> clips) {
   final entries = ref.read(linkEntriesProvider).valueOrNull;
   final items = ref.read(libraryItemsProvider).valueOrNull;
   final private = ref.read(aiPrivateProvider).valueOrNull;
-  if (entries == null || items == null || private == null) return null;
+  if (entries == null || items == null || private == null) return const {};
   final shared = buildSnapshot(
     entries: entries,
     scope: ref.read(linkSettingsProvider).scope,
@@ -28,12 +32,18 @@ LibraryItem? linkItemOf(Ref ref, String clip) {
     serverHosts: ref.read(linkServerHostsProvider),
     now: DateTime.now().toUtc(),
   );
-  if (shared.clip(clip) == null) return null;
-  for (final e in entries) {
-    if (clipIdFor(e.canonicalUrl) != clip) continue;
-    return items.where((i) => i.canonicalUrl == e.canonicalUrl).firstOrNull;
-  }
-  return null;
+  final wanted = {
+    for (final c in clips)
+      if (shared.clip(c) != null) c,
+  };
+  if (wanted.isEmpty) return const {};
+  // The first item of a link wins, as a list search would find it.
+  final byUrl = {for (final i in items.reversed) i.canonicalUrl: i};
+  return {
+    for (final e in entries)
+      if (wanted.contains(clipIdFor(e.canonicalUrl)))
+        clipIdFor(e.canonicalUrl): ?byUrl[e.canonicalUrl],
+  };
 }
 
 /// Whether the link scope is known yet. At start-up the library and the

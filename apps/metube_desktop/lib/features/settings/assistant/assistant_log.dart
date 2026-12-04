@@ -152,11 +152,13 @@ class _LogLine extends StatelessWidget {
         : switch (entry.tool) {
             'metube_library_overview' => l.desktopAssistantToolOverview,
             'metube_find_clips' => l.desktopAssistantToolFind,
+            'metube_selected_clips' => l.desktopAssistantToolSelected,
             'metube_search_spoken' => l.desktopAssistantToolSpoken,
             'metube_get_card' => l.desktopAssistantToolCard,
             'metube_get_chapters' => l.desktopAssistantToolChapters,
             'metube_get_transcript' => l.desktopAssistantToolTranscript,
             'metube_open_clip' => l.desktopAssistantToolOpen,
+            'metube_show_clips' => l.desktopAssistantToolShow,
             'metube_get_local_file' => l.desktopAssistantToolLocalFile,
             // Waiting on a clip, an assistant asks again and again; each of
             // those read as a new request.
@@ -188,6 +190,8 @@ class _LogLine extends StatelessWidget {
             'metube_search_spoken' when entry.results != null =>
               l.desktopAssistantPlaces(entry.results!),
             'metube_find_clips' ||
+            'metube_selected_clips' ||
+            'metube_show_clips' ||
             'metube_tag_clips' ||
             'metube_make_playlist' ||
             'metube_study_styles' when entry.results != null =>

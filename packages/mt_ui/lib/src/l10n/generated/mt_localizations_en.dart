@@ -3262,6 +3262,10 @@ class MTLocalizationsEn extends MTLocalizations {
   String get desktopAssistantChange => 'Change';
 
   @override
+  String get desktopAssistantChoiceShared =>
+      'While the link is on, the assistant can read which clips of the link scope you selected in the library, or the one open in the player, so you can say “these clips”. Private clips never reach it.';
+
+  @override
   String get desktopAssistantChosen => 'Folders and tags I choose';
 
   @override
@@ -3540,6 +3544,28 @@ class MTLocalizationsEn extends MTLocalizations {
   }
 
   @override
+  String get desktopAssistantPoint => 'Let the assistant point at clips';
+
+  @override
+  String get desktopAssistantPointOff =>
+      'Off. The assistant names clips in its answers only.';
+
+  @override
+  String get desktopAssistantPointOn =>
+      'The assistant can bring MeTube Ember to the front and mark with a glow the clips it means in your library. It only points: it never deletes or changes a clip.';
+
+  @override
+  String desktopAssistantPointedBy(String assistant) {
+    return 'Pointed out by $assistant';
+  }
+
+  @override
+  String get desktopAssistantPointedByAny => 'Pointed out by your assistant';
+
+  @override
+  String get desktopAssistantPointedClear => 'Clear';
+
+  @override
   String get desktopAssistantPromptCopied => 'Prompt copied';
 
   @override
@@ -3554,18 +3580,32 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopAssistantPromptMake =>
-      'Make a video in the style of tagged clips';
+      'Make a video in the style of selected clips';
 
   @override
   String get desktopAssistantPromptMakeText =>
-      'From my MeTube library, take three to five clips tagged [the tag], and study their style together with the shared style card, then from their transcripts and frames: the opening, the length of the shots, the text on screen, the colours and the rhythm. Then write me a plan for a new video about [your topic] in that style: every shot with its seconds, what is said in it and what is written on screen. If you have a terminal, as in Claude Code, write the Remotion or HyperFrames code that makes it, and the ffmpeg commands it needs. The making happens on your side: MeTube gives you the clips and does not make the video.';
+      'From my MeTube library, take the clips I selected in MeTube Ember (if none is selected, three to five clips tagged [the tag]), and study their style together with the shared style card, then from their transcripts and frames: the opening, the length of the shots, the text on screen, the colours and the rhythm. Then write me a plan for a new video about [your topic] in that style: every shot with its seconds, what is said in it and what is written on screen. If you have a terminal, as in Claude Code, write the Remotion or HyperFrames code that makes it, and the ffmpeg commands it needs. The making happens on your side: MeTube gives you the clips and does not make the video.';
+
+  @override
+  String get desktopAssistantPromptSteps => 'Extract the steps';
+
+  @override
+  String get desktopAssistantPromptStepsText =>
+      'From my MeTube library, take the tutorial I selected in MeTube Ember (if none is selected, the clip [its name]) and prepare it if it needs it. Read what is said in it and what is written on its screen, and look at its frames where each step is shown; look closer where the writing is small. Then write its steps as a checklist in order, each with its second, and copy exactly every command, setting, address and link written on screen. Mark anything you could not read clearly instead of guessing.';
+
+  @override
+  String get desktopAssistantPromptStudy => 'Study the series';
+
+  @override
+  String get desktopAssistantPromptStudyText =>
+      'From my MeTube library, take the clips I selected in MeTube Ember as one series, in their order (if none is selected, the clips in the folder or with the tag [its name]). Read the whole transcript of each in parts. For each clip write a short summary with its key moments and their seconds; then for the whole series write ten questions to test myself, with the answers apart, and flash cards of its terms and ideas, one line on each side. Say which clip and second each answer comes from.';
 
   @override
   String get desktopAssistantPromptStyle => 'Analyse a clip\'s style';
 
   @override
   String get desktopAssistantPromptStyleText =>
-      'From my MeTube library, open the clip [its name] and prepare it if it needs it. Read what is said in it, what is written on its screen, and its chapters, and look at its frames from start to end, and ask for its style card to see the cuts, the motion, the timing of the words and the sound. Then describe its style to me: how it opens, the length of its shots and the rhythm of its cuts, how text looks on screen, its colours and fonts, and how the clip is built. End with a short description I can use to ask for a clip in the same style.';
+      'From my MeTube library, take the clips I selected in MeTube Ember (if none is selected, the clip [its name]) and prepare each if it needs it. Read what is said in each, what is written on its screen, and its chapters, look at its frames from start to end, and ask for its style card to see the cuts, the motion, the timing of the words and the sound. Then describe their style to me: how they open, the length of their shots and the rhythm of their cuts, how text looks on screen, their colours and fonts, and how they are built. End with a short description I can use to ask for a clip in the same style.';
 
   @override
   String get desktopAssistantPromptSummary =>
@@ -3573,14 +3613,14 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopAssistantPromptSummaryText =>
-      'From my MeTube library, open the clip [its name] and read its whole transcript in parts. Write a one-paragraph summary, its key points with their seconds, and the tools, sites and people it mentions, then save it in MeTube.';
+      'From my MeTube library, take the clips I selected in MeTube Ember (if none is selected, the clip [its name]). For each, read its whole transcript in parts, write a one-paragraph summary, its key points with their seconds, and the tools, sites and people it mentions, then save it in MeTube.';
 
   @override
   String get desktopAssistantPrompts => 'Ready prompts';
 
   @override
   String get desktopAssistantPromptsHint =>
-      'Copy one, paste it into your assistant, and fill in what is between the brackets.';
+      'Select clips in the library, or play one, then copy a prompt, paste it into your assistant, and fill in what is between the brackets.';
 
   @override
   String desktopAssistantReach(int shared, int total, int withText) {
@@ -3847,6 +3887,12 @@ class MTLocalizationsEn extends MTLocalizations {
   String get desktopAssistantToolReferences => 'Studied clips\' style together';
 
   @override
+  String get desktopAssistantToolSelected => 'Read the clips you chose';
+
+  @override
+  String get desktopAssistantToolShow => 'Pointed at clips';
+
+  @override
   String get desktopAssistantToolSpoken => 'Searched what was said';
 
   @override
@@ -4046,6 +4092,37 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopAssistantUnreadable => 'Its settings file cannot be read';
+
+  @override
+  String get desktopAssistantUseFind =>
+      'Every place in the link scope where a phrase was said, with its second.';
+
+  @override
+  String get desktopAssistantUseMake =>
+      'A new video in the style of the selected clips: the assistant writes the shot plan, and in Claude Code the code that makes it. MeTube does not make the video.';
+
+  @override
+  String get desktopAssistantUseSteps =>
+      'A tutorial\'s steps as a checklist, with the commands and links written on its screen.';
+
+  @override
+  String get desktopAssistantUseStudy =>
+      'A summary of each selected clip, questions to test yourself, and flash cards.';
+
+  @override
+  String get desktopAssistantUseStyle =>
+      'How the selected clips are built: the opening, the cuts, the text on screen, the colours and the rhythm.';
+
+  @override
+  String get desktopAssistantUseTidy =>
+      'Tidy the library: saved summaries, tags and playlists, each request waiting for your approval here.';
+
+  @override
+  String get desktopAssistantUses => 'What you can do with the link';
+
+  @override
+  String get desktopAssistantUsesLimits =>
+      'The assistant reads the transcripts and the screen text, and sees frames as pictures. It does not hear the sound or watch the whole video. Making a video means it writes the shot plan, and in Claude Code the Remotion or ffmpeg code that runs on your computer.';
 
   @override
   String get desktopAssistantWhole => 'The whole library';

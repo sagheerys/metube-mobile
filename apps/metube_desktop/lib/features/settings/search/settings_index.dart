@@ -170,9 +170,10 @@ void _ai(MTLocalizations l, EmberSettingsState s, _Add add) {
   for (final (id, title, words) in [
     ('link.prepare', l.desktopAssistantPrepare, l.settingsWordsFrames),
     ('link.save', l.desktopAssistantSave, l.settingsWordsSave),
+    ('link.point', l.desktopAssistantPoint, l.settingsWordsMcp),
     ('link.scope', l.desktopAssistantScope, l.settingsWordsMcp),
     ('link.assistants', l.desktopAssistants, l.settingsWordsMcp),
-    ('link.prompts', l.desktopAssistantPrompts, l.settingsWordsMcp),
+    ('link.prompts', l.desktopAssistantUses, l.settingsWordsMcp),
     ('link.read', l.desktopAssistantRead, l.settingsWordsSent),
   ]) {
     add(link, id, title, words, hidden: afterLink, reveal: 'link.allow');

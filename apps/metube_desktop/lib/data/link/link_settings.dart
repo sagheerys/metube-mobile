@@ -18,6 +18,7 @@ class LinkSettings {
     this.tags = const {},
     this.prepare = false,
     this.save = false,
+    this.point = true,
   });
 
   final bool on;
@@ -34,6 +35,11 @@ class LinkSettings {
   /// playlist, and each request waits for the user here. Off by default.
   final bool save;
 
+  /// "Let the assistant point at clips": it may bring the window forward
+  /// and mark clips in the library. On by default, since it shows the user
+  /// something and changes nothing.
+  final bool point;
+
   LinkScope get scope => whole
       ? const LinkScope.wholeLibrary()
       : LinkScope.chosen(folders: folders, tags: tags);
@@ -45,6 +51,7 @@ class LinkSettings {
     Set<String>? tags,
     bool? prepare,
     bool? save,
+    bool? point,
   }) => LinkSettings(
     on: on ?? this.on,
     whole: whole ?? this.whole,
@@ -52,6 +59,7 @@ class LinkSettings {
     tags: tags ?? this.tags,
     prepare: prepare ?? this.prepare,
     save: save ?? this.save,
+    point: point ?? this.point,
   );
 
   static const onKey = 'ember_link_on';
@@ -60,6 +68,7 @@ class LinkSettings {
   static const tagsKey = 'ember_link_tags';
   static const prepareKey = 'ember_link_prepare';
   static const saveKey = 'ember_link_save';
+  static const pointKey = 'ember_link_point';
 
   static Future<LinkSettings> read(KeyValueStore store) async {
     Set<String> list(Object? v) =>
@@ -71,6 +80,7 @@ class LinkSettings {
       tags: list(await store.get(tagsKey)),
       prepare: await store.getBool(prepareKey) ?? false,
       save: await store.getBool(saveKey) ?? false,
+      point: await store.getBool(pointKey) ?? true,
     );
   }
 }
@@ -80,6 +90,14 @@ class LinkSettings {
 final linkAllowsPrepareProvider = Provider<bool>(
   (ref) =>
       ref.watch(linkSettingsProvider.select((s) => s.on && s.prepare)) &&
+      !ref.watch(aiOffProvider),
+);
+
+/// Whether an assistant may point at clips now: reading on, pointing
+/// allowed, and AI not stopped as a whole.
+final linkAllowsPointProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(linkSettingsProvider.select((s) => s.on && s.point)) &&
       !ref.watch(aiOffProvider),
 );
 
@@ -105,6 +123,8 @@ class LinkSettingsNotifier extends Notifier<LinkSettings> {
 
   Future<void> setSave(bool save) => _save(state.copyWith(save: save));
 
+  Future<void> setPoint(bool point) => _save(state.copyWith(point: point));
+
   Future<void> setWhole(bool whole) => _save(state.copyWith(whole: whole));
 
   Future<void> setChoice({
@@ -122,6 +142,7 @@ class LinkSettingsNotifier extends Notifier<LinkSettings> {
       await store.setStringList(LinkSettings.tagsKey, [...next.tags]);
       await store.setBool(LinkSettings.prepareKey, next.prepare);
       await store.setBool(LinkSettings.saveKey, next.save);
+      await store.setBool(LinkSettings.pointKey, next.point);
     });
   }
 }

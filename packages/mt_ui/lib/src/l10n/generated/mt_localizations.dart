@@ -4986,6 +4986,12 @@ abstract class MTLocalizations {
   /// **'Change'**
   String get desktopAssistantChange;
 
+  /// No description provided for @desktopAssistantChoiceShared.
+  ///
+  /// In en, this message translates to:
+  /// **'While the link is on, the assistant can read which clips of the link scope you selected in the library, or the one open in the player, so you can say “these clips”. Private clips never reach it.'**
+  String get desktopAssistantChoiceShared;
+
   /// No description provided for @desktopAssistantChosen.
   ///
   /// In en, this message translates to:
@@ -5346,6 +5352,42 @@ abstract class MTLocalizations {
   /// **'{count, plural, =0{no places} =1{1 place} other{{count} places}}'**
   String desktopAssistantPlaces(int count);
 
+  /// No description provided for @desktopAssistantPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the assistant point at clips'**
+  String get desktopAssistantPoint;
+
+  /// No description provided for @desktopAssistantPointOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off. The assistant names clips in its answers only.'**
+  String get desktopAssistantPointOff;
+
+  /// No description provided for @desktopAssistantPointOn.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant can bring MeTube Ember to the front and mark with a glow the clips it means in your library. It only points: it never deletes or changes a clip.'**
+  String get desktopAssistantPointOn;
+
+  /// No description provided for @desktopAssistantPointedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pointed out by {assistant}'**
+  String desktopAssistantPointedBy(String assistant);
+
+  /// No description provided for @desktopAssistantPointedByAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Pointed out by your assistant'**
+  String get desktopAssistantPointedByAny;
+
+  /// No description provided for @desktopAssistantPointedClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get desktopAssistantPointedClear;
+
   /// No description provided for @desktopAssistantPromptCopied.
   ///
   /// In en, this message translates to:
@@ -5373,14 +5415,38 @@ abstract class MTLocalizations {
   /// No description provided for @desktopAssistantPromptMake.
   ///
   /// In en, this message translates to:
-  /// **'Make a video in the style of tagged clips'**
+  /// **'Make a video in the style of selected clips'**
   String get desktopAssistantPromptMake;
 
   /// No description provided for @desktopAssistantPromptMakeText.
   ///
   /// In en, this message translates to:
-  /// **'From my MeTube library, take three to five clips tagged [the tag], and study their style together with the shared style card, then from their transcripts and frames: the opening, the length of the shots, the text on screen, the colours and the rhythm. Then write me a plan for a new video about [your topic] in that style: every shot with its seconds, what is said in it and what is written on screen. If you have a terminal, as in Claude Code, write the Remotion or HyperFrames code that makes it, and the ffmpeg commands it needs. The making happens on your side: MeTube gives you the clips and does not make the video.'**
+  /// **'From my MeTube library, take the clips I selected in MeTube Ember (if none is selected, three to five clips tagged [the tag]), and study their style together with the shared style card, then from their transcripts and frames: the opening, the length of the shots, the text on screen, the colours and the rhythm. Then write me a plan for a new video about [your topic] in that style: every shot with its seconds, what is said in it and what is written on screen. If you have a terminal, as in Claude Code, write the Remotion or HyperFrames code that makes it, and the ffmpeg commands it needs. The making happens on your side: MeTube gives you the clips and does not make the video.'**
   String get desktopAssistantPromptMakeText;
+
+  /// No description provided for @desktopAssistantPromptSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Extract the steps'**
+  String get desktopAssistantPromptSteps;
+
+  /// No description provided for @desktopAssistantPromptStepsText.
+  ///
+  /// In en, this message translates to:
+  /// **'From my MeTube library, take the tutorial I selected in MeTube Ember (if none is selected, the clip [its name]) and prepare it if it needs it. Read what is said in it and what is written on its screen, and look at its frames where each step is shown; look closer where the writing is small. Then write its steps as a checklist in order, each with its second, and copy exactly every command, setting, address and link written on screen. Mark anything you could not read clearly instead of guessing.'**
+  String get desktopAssistantPromptStepsText;
+
+  /// No description provided for @desktopAssistantPromptStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Study the series'**
+  String get desktopAssistantPromptStudy;
+
+  /// No description provided for @desktopAssistantPromptStudyText.
+  ///
+  /// In en, this message translates to:
+  /// **'From my MeTube library, take the clips I selected in MeTube Ember as one series, in their order (if none is selected, the clips in the folder or with the tag [its name]). Read the whole transcript of each in parts. For each clip write a short summary with its key moments and their seconds; then for the whole series write ten questions to test myself, with the answers apart, and flash cards of its terms and ideas, one line on each side. Say which clip and second each answer comes from.'**
+  String get desktopAssistantPromptStudyText;
 
   /// No description provided for @desktopAssistantPromptStyle.
   ///
@@ -5391,7 +5457,7 @@ abstract class MTLocalizations {
   /// No description provided for @desktopAssistantPromptStyleText.
   ///
   /// In en, this message translates to:
-  /// **'From my MeTube library, open the clip [its name] and prepare it if it needs it. Read what is said in it, what is written on its screen, and its chapters, and look at its frames from start to end, and ask for its style card to see the cuts, the motion, the timing of the words and the sound. Then describe its style to me: how it opens, the length of its shots and the rhythm of its cuts, how text looks on screen, its colours and fonts, and how the clip is built. End with a short description I can use to ask for a clip in the same style.'**
+  /// **'From my MeTube library, take the clips I selected in MeTube Ember (if none is selected, the clip [its name]) and prepare each if it needs it. Read what is said in each, what is written on its screen, and its chapters, look at its frames from start to end, and ask for its style card to see the cuts, the motion, the timing of the words and the sound. Then describe their style to me: how they open, the length of their shots and the rhythm of their cuts, how text looks on screen, their colours and fonts, and how they are built. End with a short description I can use to ask for a clip in the same style.'**
   String get desktopAssistantPromptStyleText;
 
   /// No description provided for @desktopAssistantPromptSummary.
@@ -5403,7 +5469,7 @@ abstract class MTLocalizations {
   /// No description provided for @desktopAssistantPromptSummaryText.
   ///
   /// In en, this message translates to:
-  /// **'From my MeTube library, open the clip [its name] and read its whole transcript in parts. Write a one-paragraph summary, its key points with their seconds, and the tools, sites and people it mentions, then save it in MeTube.'**
+  /// **'From my MeTube library, take the clips I selected in MeTube Ember (if none is selected, the clip [its name]). For each, read its whole transcript in parts, write a one-paragraph summary, its key points with their seconds, and the tools, sites and people it mentions, then save it in MeTube.'**
   String get desktopAssistantPromptSummaryText;
 
   /// No description provided for @desktopAssistantPrompts.
@@ -5415,7 +5481,7 @@ abstract class MTLocalizations {
   /// No description provided for @desktopAssistantPromptsHint.
   ///
   /// In en, this message translates to:
-  /// **'Copy one, paste it into your assistant, and fill in what is between the brackets.'**
+  /// **'Select clips in the library, or play one, then copy a prompt, paste it into your assistant, and fill in what is between the brackets.'**
   String get desktopAssistantPromptsHint;
 
   /// No description provided for @desktopAssistantReach.
@@ -5754,6 +5820,18 @@ abstract class MTLocalizations {
   /// **'Studied clips\' style together'**
   String get desktopAssistantToolReferences;
 
+  /// No description provided for @desktopAssistantToolSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the clips you chose'**
+  String get desktopAssistantToolSelected;
+
+  /// No description provided for @desktopAssistantToolShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Pointed at clips'**
+  String get desktopAssistantToolShow;
+
   /// No description provided for @desktopAssistantToolSpoken.
   ///
   /// In en, this message translates to:
@@ -6077,6 +6155,54 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Its settings file cannot be read'**
   String get desktopAssistantUnreadable;
+
+  /// No description provided for @desktopAssistantUseFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Every place in the link scope where a phrase was said, with its second.'**
+  String get desktopAssistantUseFind;
+
+  /// No description provided for @desktopAssistantUseMake.
+  ///
+  /// In en, this message translates to:
+  /// **'A new video in the style of the selected clips: the assistant writes the shot plan, and in Claude Code the code that makes it. MeTube does not make the video.'**
+  String get desktopAssistantUseMake;
+
+  /// No description provided for @desktopAssistantUseSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'A tutorial\'s steps as a checklist, with the commands and links written on its screen.'**
+  String get desktopAssistantUseSteps;
+
+  /// No description provided for @desktopAssistantUseStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'A summary of each selected clip, questions to test yourself, and flash cards.'**
+  String get desktopAssistantUseStudy;
+
+  /// No description provided for @desktopAssistantUseStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'How the selected clips are built: the opening, the cuts, the text on screen, the colours and the rhythm.'**
+  String get desktopAssistantUseStyle;
+
+  /// No description provided for @desktopAssistantUseTidy.
+  ///
+  /// In en, this message translates to:
+  /// **'Tidy the library: saved summaries, tags and playlists, each request waiting for your approval here.'**
+  String get desktopAssistantUseTidy;
+
+  /// No description provided for @desktopAssistantUses.
+  ///
+  /// In en, this message translates to:
+  /// **'What you can do with the link'**
+  String get desktopAssistantUses;
+
+  /// No description provided for @desktopAssistantUsesLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant reads the transcripts and the screen text, and sees frames as pictures. It does not hear the sound or watch the whole video. Making a video means it writes the shot plan, and in Claude Code the Remotion or ffmpeg code that runs on your computer.'**
+  String get desktopAssistantUsesLimits;
 
   /// No description provided for @desktopAssistantWhole.
   ///

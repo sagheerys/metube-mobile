@@ -4,10 +4,15 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mt_ai/mt_ai.dart';
+import 'package:mt_media/library.dart' show LibraryScope;
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../data/incoming_links.dart';
 import '../../data/library_data.dart';
+import '../../data/link/point_worker.dart';
+import '../../data/notices.dart';
+import '../../router.dart';
+import '../library/library_state.dart';
 import '../palette/command_palette.dart';
 import 'add_dialog.dart';
 
@@ -15,7 +20,8 @@ import 'add_dialog.dart';
 /// user chose to add) each open the add dialog, **one at a time**: the next
 /// waits for the one before to close, rather than a pile of dialogs one
 /// over another, and none is lost. A linked assistant's `metube://open`
-/// link plays its clip instead.
+/// link plays its clip instead, and its pointing at clips brings the
+/// window forward to the library, where they are marked.
 class OutsideLinks extends ConsumerStatefulWidget {
   const OutsideLinks({super.key, required this.child});
 
@@ -84,6 +90,27 @@ class _OutsideLinksState extends ConsumerState<OutsideLinks> {
     await playFromMoment(ref, router, item, moment.at);
   }
 
+  /// A linked assistant pointed at clips: the library, with the window in
+  /// front. A filter that would hide every one of them is let go of, or
+  /// the user would see a bar naming clips and none of them.
+  Future<void> _pointed(PointedClips pointed) async {
+    final router = GoRouter.of(context);
+    final shown = ref
+        .read(visibleLibraryProvider(LibraryScope.all))
+        .valueOrNull;
+    if (shown != null && !shown.any((i) => pointed.contains(i.canonicalUrl))) {
+      ref.read(libraryViewProvider.notifier).clearFilters();
+    }
+    router.go(EmberRoutes.library);
+    await ref.read(bringWindowBackProvider)();
+  }
+
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    ref.listen(pointWorkerProvider, (before, now) {
+      if (now == null || now.serial == before?.serial) return;
+      unawaited(_pointed(now));
+    });
+    return widget.child;
+  }
 }

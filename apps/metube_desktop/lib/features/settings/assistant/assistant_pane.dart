@@ -9,7 +9,9 @@ import '../../../data/link/link_assistants.dart';
 import '../../../data/link/link_settings.dart';
 import '../../../shell/open_web_link.dart';
 import '../simple_panes.dart';
+import 'assistant_foot.dart';
 import 'assistant_log.dart';
+import 'assistant_point_switch.dart';
 import 'assistant_prepare.dart';
 import 'assistant_prepare_switch.dart';
 import 'assistant_prompts.dart';
@@ -25,7 +27,8 @@ const linkGuideUrl =
 /// "Link an assistant (MCP)": lets an assistant on this computer read the
 /// clips the user chooses, through the companion beside the app. In order:
 /// the switches and the save requests waiting, what the assistant sees,
-/// the assistants, the clips it had prepared, what it read.
+/// the assistants, pointing at clips and what can be done with the link,
+/// the clips it had prepared, what it read.
 class AssistantPane extends ConsumerStatefulWidget {
   const AssistantPane({super.key});
 
@@ -114,6 +117,11 @@ class _AssistantPaneState extends ConsumerState<AssistantPane> {
           const SizedBox(height: MTSpace.lg),
           const AssistantRows(),
           const SizedBox(height: MTSpace.lg),
+          // Beside the uses that work on the clips the user selected: the
+          // one switch that joins the assistant to the window, and what it
+          // learns of the user's choice.
+          const PointSwitch(),
+          const SizedBox(height: MTSpace.lg),
           const LinkPromptsSection(),
           if (settings.prepare) ...[
             const SizedBox(height: MTSpace.lg),
@@ -128,11 +136,11 @@ class _AssistantPaneState extends ConsumerState<AssistantPane> {
           Divider(height: 1, color: p.line),
         ],
         const SizedBox(height: MTSpace.md),
-        _FootLine(icon: MTIcons.lock, text: l.desktopAssistantFoot),
+        LinkFootLine(icon: MTIcons.lock, text: l.desktopAssistantFoot),
         if (settings.on) ...[
-          _FootLine(icon: MTIcons.shield, text: l.desktopAssistantRisk),
-          _FootLine(icon: MTIcons.info, text: l.desktopAssistantShared),
-          _FootLine(icon: MTIcons.code, text: l.desktopAssistantTerminal),
+          LinkFootLine(icon: MTIcons.shield, text: l.desktopAssistantRisk),
+          LinkFootLine(icon: MTIcons.info, text: l.desktopAssistantShared),
+          LinkFootLine(icon: MTIcons.code, text: l.desktopAssistantTerminal),
         ],
         Align(
           alignment: AlignmentDirectional.centerEnd,
@@ -264,35 +272,6 @@ class LinkBanner extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _FootLine extends StatelessWidget {
-  const _FootLine({required this.icon, required this.text});
-
-  final MTIconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = MTThemeX.of(context).palette;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: MTSpace.sm),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          MTIcon(icon, size: 14, color: p.ink3),
-          const SizedBox(width: MTSpace.sm),
-          Expanded(
-            child: Text(
-              text,
-              style: Theme.of(context).textTheme.labelSmall
-                  ?.copyWith(color: p.ink3),
-            ),
-          ),
-        ],
       ),
     );
   }
