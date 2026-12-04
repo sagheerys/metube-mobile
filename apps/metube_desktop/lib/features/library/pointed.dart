@@ -1,19 +1,29 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import '../../data/link/point_worker.dart';
 
+export 'pointed_bar.dart';
+export 'pointed_glow.dart';
+
 // The clips a linked assistant pointed at, marked in the library: a glow
-// on each, a bar under the heading that says who pointed and lets go of
-// the marks, and a scroll to the first of them.
+// on each, a bar under the heading that says who pointed, steps from one
+// to the next and lets go of the marks, and a scroll to the first of them.
+
+/// Where the bar's arrows stand among the pointed clips shown.
+typedef PointedPlace = ({int at, int count, ValueChanged<int> step});
 
 /// Scrolls [controller] to the first pointed clip of [order] (the clips as
-/// shown, by canonical URL) whenever an assistant points, and holds the
-/// keys that find a pointed clip on screen.
+/// shown, by canonical URL) whenever an assistant points, holds the keys
+/// that find a pointed clip on screen, and the one the bar's arrows stand
+/// on. F3 steps to the next of them and Shift+F3 back, from anywhere in
+/// the list.
 class PointedScroll extends ConsumerStatefulWidget {
   const PointedScroll({
     super.key,
@@ -26,12 +36,33 @@ class PointedScroll extends ConsumerStatefulWidget {
   final List<String> order;
   final Widget child;
 
+  static _PointedKeys? _of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_PointedKeys>();
+
   /// The key for the pointed clip [url] in the list around [context]; null
   /// in a list that does not scroll to them.
-  static GlobalKey? keyOf(BuildContext context, String url) => context
-      .dependOnInheritedWidgetOfExactType<_PointedKeys>()
-      ?.state
-      ._keyOf(url);
+  static GlobalKey? keyOf(BuildContext context, String url) =>
+      _of(context)?.state._keyOf(url);
+
+  /// Whether [url] is marked at full strength: the clip the arrows stand
+  /// on, or every pointed clip while there is nothing to step between.
+  static bool isCurrent(BuildContext context, String url) {
+    final current = _of(context)?.current;
+    return current == null || current == url;
+  }
+
+  /// The arrows' place, or null while fewer than two pointed clips are
+  /// shown and there is nowhere to step.
+  static PointedPlace? placeOf(BuildContext context) {
+    final keys = _of(context);
+    final current = keys?.current;
+    if (keys == null || current == null) return null;
+    return (
+      at: keys.stops.indexOf(current),
+      count: keys.stops.length,
+      step: keys.state._step,
+    );
+  }
 
   @override
   ConsumerState<PointedScroll> createState() => _PointedScrollState();
@@ -41,7 +72,23 @@ class _PointedScrollState extends ConsumerState<PointedScroll> {
   final _keys = <String, GlobalKey>{};
   int? _scrolledFor;
 
+  /// The clip the arrows stand on, and the pointing it belongs to: a new
+  /// pointing starts again from the first clip shown.
+  String? _at;
+  int? _atFor;
+
   GlobalKey _keyOf(String url) => _keys.putIfAbsent(url, GlobalKey.new);
+
+  /// The pointed clips in the order the list shows them, which is the
+  /// order the arrows walk: down the page, never back and forth across it.
+  List<String> _stops(PointedClips? pointed) => [
+    if (pointed != null)
+      for (final url in widget.order)
+        if (pointed.contains(url)) url,
+  ];
+
+  String? _current(List<String> stops) =>
+      stops.length < 2 ? null : (stops.contains(_at) ? _at : stops.first);
 
   @override
   void initState() {
@@ -60,6 +107,17 @@ class _PointedScrollState extends ConsumerState<PointedScroll> {
     if (index < 0) return;
     _scrolledFor = pointed.serial;
     unawaited(_scrollTo(widget.order[index], index));
+  }
+
+  /// One clip on, or back; past the last comes the first again, as in a
+  /// find bar, so the arrows never go dead at an end.
+  void _step(int by) {
+    final stops = _stops(ref.read(pointWorkerProvider));
+    final current = _current(stops);
+    if (current == null) return;
+    final url = stops[(stops.indexOf(current) + by) % stops.length];
+    setState(() => _at = url);
+    unawaited(_scrollTo(url, widget.order.indexOf(url)));
   }
 
   /// A list far longer than the window builds only the clips near what is
@@ -89,178 +147,47 @@ class _PointedScrollState extends ConsumerState<PointedScroll> {
 
   @override
   Widget build(BuildContext context) {
+    final pointed = ref.watch(pointWorkerProvider);
     ref.listen(pointWorkerProvider, (_, pointed) {
       // After the frame that lays out the list again with the marks.
       WidgetsBinding.instance.addPostFrameCallback((_) => _follow(pointed));
     });
-    return _PointedKeys(state: this, child: widget.child);
+    if (pointed?.serial != _atFor) {
+      _atFor = pointed?.serial;
+      _at = null;
+    }
+    final stops = _stops(pointed);
+    return _PointedKeys(
+      state: this,
+      stops: stops,
+      current: _current(stops),
+      child: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.f3): () => _step(1),
+          const SingleActivator(LogicalKeyboardKey.f3, shift: true): () =>
+              _step(-1),
+        },
+        child: widget.child,
+      ),
+    );
   }
 }
 
 class _PointedKeys extends InheritedWidget {
-  const _PointedKeys({required this.state, required super.child});
+  const _PointedKeys({
+    required this.state,
+    required this.stops,
+    required this.current,
+    required super.child,
+  });
 
   final _PointedScrollState state;
+  final List<String> stops;
+  final String? current;
 
   @override
-  bool updateShouldNotify(_PointedKeys old) => old.state != state;
-}
-
-/// The glow on a clip an assistant pointed at: the accent around it,
-/// breathing three times and then still, or still from the start when the
-/// system asks for less motion.
-class PointedGlow extends StatefulWidget {
-  const PointedGlow({super.key, required this.serial, required this.child});
-
-  /// The pointing it shows; a new one breathes again.
-  final int serial;
-  final Widget child;
-
-  @override
-  State<PointedGlow> createState() => _PointedGlowState();
-}
-
-class _PointedGlowState extends State<PointedGlow>
-    with SingleTickerProviderStateMixin {
-  late final _breath = AnimationController(
-    vsync: this,
-    duration: MTMotion.slow * 4,
-  );
-  bool _started = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final still = MediaQuery.disableAnimationsOf(context);
-    if (!_started) {
-      _started = true;
-      _start();
-    } else if (still) {
-      _breath.value = 1;
-    }
-  }
-
-  @override
-  void didUpdateWidget(PointedGlow old) {
-    super.didUpdateWidget(old);
-    if (old.serial != widget.serial) _start();
-  }
-
-  void _start() {
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _breath.value = 1;
-    } else {
-      unawaited(_breath.forward(from: 0));
-    }
-  }
-
-  @override
-  void dispose() {
-    _breath.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final p = MTThemeX.of(context).palette;
-    final corner = BorderRadius.circular(MTCorners.desktop.card);
-    return AnimatedBuilder(
-      animation: _breath,
-      child: widget.child,
-      builder: (context, child) {
-        // Three soft breaths that end on the glow they started from.
-        final t = _breath.value;
-        final strength = 0.5 + 0.5 * math.sin(math.pi * 3 * t).abs();
-        return Container(
-          decoration: BoxDecoration(
-            borderRadius: corner,
-            boxShadow: [
-              BoxShadow(
-                color: p.accent.withValues(alpha: 0.6 * strength),
-                blurRadius: MTSpace.lg,
-                spreadRadius: MTSpace.xxs / 2,
-              ),
-            ],
-          ),
-          foregroundDecoration: BoxDecoration(
-            borderRadius: corner,
-            border: Border.all(color: p.accent, width: 2),
-          ),
-          child: child,
-        );
-      },
-    );
-  }
-}
-
-/// "Pointed out by Claude Desktop · 3 clips · Clear", under the library's
-/// heading while an assistant's marks are shown. Clear lets go of the marks
-/// and nothing else.
-class PointedBar extends ConsumerWidget {
-  const PointedBar({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final pointed = ref.watch(pointWorkerProvider);
-    if (pointed == null) return const SizedBox.shrink();
-    final l = context.mtl;
-    final p = MTThemeX.of(context).palette;
-    final who = pointed.assistant;
-    final line = mtMetaLine([
-      who == null
-          ? l.desktopAssistantPointedByAny
-          : l.desktopAssistantPointedBy(who),
-      l.transcriptsClips(pointed.urls.length),
-    ]);
-    // Over the page's own ground: the night accent is see-through, and the
-    // list scrolls under the pinned heading.
-    return ColoredBox(
-      color: p.bg,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          MTSpace.xl,
-          0,
-          MTSpace.xl,
-          MTSpace.xs,
-        ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: p.accentSoft,
-            borderRadius: BorderRadius.circular(MTCorners.desktop.card),
-            border: Border.all(color: p.accent.withValues(alpha: 0.4)),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: MTSpace.md,
-              vertical: MTSpace.xs,
-            ),
-            child: LayoutBuilder(
-              builder: (context, box) => Row(
-                children: [
-                  MTIcon(MTIcons.sparkle, size: 16, color: p.accentInk),
-                  const SizedBox(width: MTSpace.sm),
-                  Expanded(
-                    child: Text(
-                      line,
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: p.ink),
-                    ),
-                  ),
-                  const SizedBox(width: MTSpace.sm),
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: box.maxWidth * 0.4),
-                    child: MTLinkButton(
-                      label: l.desktopAssistantPointedClear,
-                      icon: MTIcons.close,
-                      onPressed: ref.read(pointWorkerProvider.notifier).clear,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  bool updateShouldNotify(_PointedKeys old) =>
+      old.state != state ||
+      old.current != current ||
+      !listEquals(old.stops, stops);
 }

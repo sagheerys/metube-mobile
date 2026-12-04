@@ -3259,6 +3259,26 @@ class MTLocalizationsEn extends MTLocalizations {
       'Works even while Ember is closed, on the library as it last stood.';
 
   @override
+  String desktopAssistantAskNotice(String assistant) {
+    return '$assistant asks you to approve';
+  }
+
+  @override
+  String get desktopAssistantAskNoticeAny =>
+      'Your assistant asks you to approve';
+
+  @override
+  String desktopAssistantAskNoticeMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count requests wait on the link page',
+      one: '1 request waits on the link page',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get desktopAssistantChange => 'Change';
 
   @override
@@ -3564,6 +3584,17 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get desktopAssistantPointedClear => 'Clear';
+
+  @override
+  String get desktopAssistantPointedNext => 'Next clip';
+
+  @override
+  String desktopAssistantPointedPosition(int at, int count) {
+    return '$at of $count';
+  }
+
+  @override
+  String get desktopAssistantPointedPrevious => 'Previous clip';
 
   @override
   String get desktopAssistantPromptCopied => 'Prompt copied';
@@ -4123,6 +4154,31 @@ class MTLocalizationsEn extends MTLocalizations {
   @override
   String get desktopAssistantUsesLimits =>
       'The assistant reads the transcripts and the screen text, and sees frames as pictures. It does not hear the sound or watch the whole video. Making a video means it writes the shot plan, and in Claude Code the Remotion or ffmpeg code that runs on your computer.';
+
+  @override
+  String desktopAssistantWaiting(int count, String assistant) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count requests from $assistant await your approval',
+      one: 'A request from $assistant awaits your approval',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String desktopAssistantWaitingAny(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count requests from your assistant await your approval',
+      one: 'A request from your assistant awaits your approval',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get desktopAssistantWaitingOpen => 'Open';
 
   @override
   String get desktopAssistantWhole => 'The whole library';

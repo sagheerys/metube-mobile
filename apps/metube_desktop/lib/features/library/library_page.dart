@@ -330,6 +330,10 @@ class _Items extends ConsumerWidget {
               return PointedGlow(
                 key: PointedScroll.keyOf(context, item.canonicalUrl),
                 serial: pointed.serial,
+                frame: options.mode == LibraryViewMode.grid
+                    ? PointedFrame.card
+                    : PointedFrame.row,
+                current: PointedScroll.isCurrent(context, item.canonicalUrl),
                 child: view,
               );
             },

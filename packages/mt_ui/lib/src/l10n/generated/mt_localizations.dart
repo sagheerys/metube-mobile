@@ -4980,6 +4980,24 @@ abstract class MTLocalizations {
   /// **'Works even while Ember is closed, on the library as it last stood.'**
   String get desktopAssistantAllowOn;
 
+  /// No description provided for @desktopAssistantAskNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'{assistant} asks you to approve'**
+  String desktopAssistantAskNotice(String assistant);
+
+  /// No description provided for @desktopAssistantAskNoticeAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Your assistant asks you to approve'**
+  String get desktopAssistantAskNoticeAny;
+
+  /// No description provided for @desktopAssistantAskNoticeMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 request waits on the link page} other{{count} requests wait on the link page}}'**
+  String desktopAssistantAskNoticeMany(int count);
+
   /// No description provided for @desktopAssistantChange.
   ///
   /// In en, this message translates to:
@@ -5387,6 +5405,24 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Clear'**
   String get desktopAssistantPointedClear;
+
+  /// No description provided for @desktopAssistantPointedNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next clip'**
+  String get desktopAssistantPointedNext;
+
+  /// No description provided for @desktopAssistantPointedPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{at} of {count}'**
+  String desktopAssistantPointedPosition(int at, int count);
+
+  /// No description provided for @desktopAssistantPointedPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous clip'**
+  String get desktopAssistantPointedPrevious;
 
   /// No description provided for @desktopAssistantPromptCopied.
   ///
@@ -6203,6 +6239,24 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'The assistant reads the transcripts and the screen text, and sees frames as pictures. It does not hear the sound or watch the whole video. Making a video means it writes the shot plan, and in Claude Code the Remotion or ffmpeg code that runs on your computer.'**
   String get desktopAssistantUsesLimits;
+
+  /// No description provided for @desktopAssistantWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{A request from {assistant} awaits your approval} other{{count} requests from {assistant} await your approval}}'**
+  String desktopAssistantWaiting(int count, String assistant);
+
+  /// No description provided for @desktopAssistantWaitingAny.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{A request from your assistant awaits your approval} other{{count} requests from your assistant await your approval}}'**
+  String desktopAssistantWaitingAny(int count);
+
+  /// No description provided for @desktopAssistantWaitingOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get desktopAssistantWaitingOpen;
 
   /// No description provided for @desktopAssistantWhole.
   ///

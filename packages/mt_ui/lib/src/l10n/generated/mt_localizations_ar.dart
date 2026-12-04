@@ -3405,6 +3405,28 @@ class MTLocalizationsAr extends MTLocalizations {
       'يعمل والتطبيق مغلق أيضاً، على آخر حال للمكتبة.';
 
   @override
+  String desktopAssistantAskNotice(String assistant) {
+    return 'يطلب $assistant موافقتك';
+  }
+
+  @override
+  String get desktopAssistantAskNoticeAny => 'يطلب مساعدك موافقتك';
+
+  @override
+  String desktopAssistantAskNoticeMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب تنتظرك في صفحة الربط',
+      many: '$count طلباً تنتظرك في صفحة الربط',
+      few: '$count طلبات تنتظرك في صفحة الربط',
+      two: 'طلبان ينتظرانك في صفحة الربط',
+      one: 'طلب واحد ينتظرك في صفحة الربط',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get desktopAssistantChange => 'تعديل الاختيار';
 
   @override
@@ -3729,6 +3751,17 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopAssistantPointedClear => 'إزالة';
+
+  @override
+  String get desktopAssistantPointedNext => 'المقطع التالي';
+
+  @override
+  String desktopAssistantPointedPosition(int at, int count) {
+    return '$at من $count';
+  }
+
+  @override
+  String get desktopAssistantPointedPrevious => 'المقطع السابق';
 
   @override
   String get desktopAssistantPromptCopied => 'نُسخ البرومبت';
@@ -4315,6 +4348,37 @@ class MTLocalizationsAr extends MTLocalizations {
   @override
   String get desktopAssistantUsesLimits =>
       'يقرأ المساعد نصوص المقاطع ونص الشاشة، ويرى اللقطات صوراً، لكنه لا يسمع الصوت ولا يشاهد الفيديو كاملاً. وصناعة فيديو تعني أن يكتب خطة المشاهد، وفي Claude Code كود Remotion أو ffmpeg الذي يعمل على كمبيوترك.';
+
+  @override
+  String desktopAssistantWaiting(int count, String assistant) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب من $assistant تنتظر موافقتك',
+      many: '$count طلباً من $assistant تنتظر موافقتك',
+      few: '$count طلبات من $assistant تنتظر موافقتك',
+      two: 'طلبان من $assistant ينتظران موافقتك',
+      one: 'طلب من $assistant ينتظر موافقتك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String desktopAssistantWaitingAny(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب من مساعدك تنتظر موافقتك',
+      many: '$count طلباً من مساعدك تنتظر موافقتك',
+      few: '$count طلبات من مساعدك تنتظر موافقتك',
+      two: 'طلبان من مساعدك ينتظران موافقتك',
+      one: 'طلب من مساعدك ينتظر موافقتك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get desktopAssistantWaitingOpen => 'افتح';
 
   @override
   String get desktopAssistantWhole => 'المكتبة كلها';
