@@ -77,8 +77,8 @@ Map<String, String> starterTagNames(MTLocalizations l) => {
   'documentary': l.aiStarterDocumentary,
 };
 
-/// [word]'s name with the starter names in [starters]: for the code
-/// that has no context.
+/// [word]'s name with the starter names in [starters]: for code that has
+/// no BuildContext to read the translations from.
 String autoTagNameIn(Map<String, String> starters, AutoTagWord word) =>
     (word.starter == null ? null : starters[word.starter]) ?? word.name;
 
@@ -102,7 +102,7 @@ String autoTagLabel(MTLocalizations l, AutoTagWord word) =>
     (word.starter == null ? null : starterTagNames(l)[word.starter]) ??
     word.name;
 
-/// The starter tags' names for the code that has no context: in the
+/// The starter tags' names for code that has no BuildContext: in the
 /// language a card is written in, which is the interface's.
 final autoTagNamesProvider = Provider<Map<String, String>>((ref) {
   final code = ref.watch(cardLanguageProvider);
@@ -241,7 +241,7 @@ void autoTagsChangedBy(WidgetRef ref) {
   unawaited(ref.read(emberSyncProvider).run());
 }
 
-/// The list of tags first, when there is none: round one reads the
+/// The list of tags first, when there is none: this first round reads the
 /// library's titles once, and titles alone, so nothing is read from disk.
 Future<void> ensureAutoTagWords(
   Ref ref,

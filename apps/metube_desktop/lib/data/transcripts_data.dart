@@ -186,8 +186,9 @@ final readingLanguageProvider = StateProvider.family<String?, String>(
 );
 
 /// Deletes what this computer wrote down from one clip's speech, here, in
-/// the sync folder and on the other devices. Subtitles and translations stay: only the speech
-/// model can hear a clip wrong, and the clip can be transcribed again.
+/// the sync folder and on the other devices. Subtitles and translations
+/// stay: only the speech model can hear a clip wrong, and the clip can be
+/// transcribed again.
 Future<void> removeSpeech(WidgetRef ref, String canonicalUrl) async {
   final store = ref.read(transcriptStoreProvider);
   if (store == null) return;

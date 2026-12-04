@@ -14,7 +14,7 @@ import 'summary_copy.dart';
 import 'summary_rows.dart';
 import 'summary_states.dart';
 
-/// A clip's card in the side panel, in the approved order: the paragraph,
+/// A clip's card in the side panel, in this order: the paragraph,
 /// the key points with their moments, what the clip mentions, and where
 /// the summary came from. Shown as plain text: nothing the model wrote
 /// opens or runs, and an address is copied, never followed.

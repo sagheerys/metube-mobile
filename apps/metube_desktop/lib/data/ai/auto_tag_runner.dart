@@ -19,15 +19,15 @@ final autoTagWorkProvider = NotifierProvider<AutoTagWorker, AutoTagWork>(
   AutoTagWorker.new,
 );
 
-/// **The AI's tagging on this computer**: the whole library when they are
-/// turned on, every new clip after that, and one clip when asked. Ember
-/// alone tags the library; the phone receives the tags by sync.
+/// **The AI's tagging on this computer**: the whole library when the AI's
+/// tags are turned on, every new clip after that, and one clip when asked.
+/// Ember alone tags the library; the phone receives the tags by sync.
 class AutoTagWorker extends Notifier<AutoTagWork> {
   /// Set once the whole library was tagged: from then on, a clip found
   /// untagged at start-up is a new one.
   static const libraryDoneKey = 'ember_auto_tags_library_done';
 
-  /// Automatic tagging today: `<day>|<count>`, the user's own day.
+  /// Automatic tagging today: `<day>|<count>`, the day in local time.
   static const todayKey = 'ember_auto_tags_today';
 
   /// Clips read from disk and sent in one go by the library run: about one
@@ -183,9 +183,9 @@ class AutoTagWorker extends Notifier<AutoTagWork> {
   /// Stops the run; what was tagged stays.
   void pause() => _cancel?.cancel();
 
-  /// Five clips not yet tagged, tagged now, with what it really cost and
-  /// what the rest is expected to: seen before the whole library is paid
-  /// for.
+  /// Tags five untagged clips now and returns what that really cost and
+  /// what the rest is expected to cost, so the user sees both before
+  /// paying for the whole library.
   Future<TryFive?> tryFive() async {
     final tagger = await autoTaggerFor(ref);
     if (tagger == null) return null;

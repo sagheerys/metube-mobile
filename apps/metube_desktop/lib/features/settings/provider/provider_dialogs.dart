@@ -61,7 +61,8 @@ Future<bool> confirmChangeProvider(BuildContext context) {
 }
 
 /// A secret field: masked, with no suggestions, no learning and no way to
-/// show what was typed, as the plan's security review asks.
+/// show what was typed, so the key never lands in the keyboard's memory or
+/// on the screen.
 class KeyField extends StatelessWidget {
   const KeyField({
     super.key,

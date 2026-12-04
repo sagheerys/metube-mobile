@@ -130,7 +130,8 @@ class _AssistantPaneState extends ConsumerState<AssistantPane> {
           const SizedBox(height: MTSpace.lg),
           const AssistantLog(),
         ],
-        // Off, the switch's own hairline already closes the page above.
+        // With the link off, the switch's own hairline already closes the
+        // page, so no divider is added.
         if (settings.on) ...[
           const SizedBox(height: MTSpace.lg),
           Divider(height: 1, color: p.line),

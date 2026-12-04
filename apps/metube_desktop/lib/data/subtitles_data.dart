@@ -22,9 +22,10 @@ class EmberSubtitles {
 
   final KeyValueStore _store;
 
-  /// The saved choices read. A change made before would be written over
-  /// by them: a translation finished before the player first showed set
-  /// its language, then lost it to the saved one.
+  /// Completes once the saved choices are read. A change made before then
+  /// would be written over by them: a translation finished before the
+  /// player first showed would set its language, then lose it to the
+  /// saved one.
   late final Future<void> ready = _load();
 
   /// Shared by the CC button, the key and the switch in Settings.

@@ -92,10 +92,10 @@ const paletteSettingsShown = 6;
 /// commands whose names fit it, and nothing but commands after `>`.
 ///
 /// **Before a word is typed** it offers what the user comes back to: the
-/// searches kept and the clips [recent]ly played. It used to list every
-/// command there, most of them settings sections, though the field itself
-/// says commands are after `>`. With nothing kept or played yet (a first
-/// start) the commands stay, so it is never blank.
+/// searches kept and the clips [recent]ly played, not every command: those
+/// are mostly settings sections, and the field itself says commands come
+/// after `>`. With nothing kept or played yet (a first start) the commands
+/// stay, so it is never blank.
 ///
 /// Every comparison goes through [SearchText.fold], so a word typed
 /// without a hamza or vowel marks finds a title written with them, the

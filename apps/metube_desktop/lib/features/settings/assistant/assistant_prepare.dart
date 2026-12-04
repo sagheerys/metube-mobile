@@ -35,8 +35,9 @@ class PreparedSection extends ConsumerWidget {
         clipIdFor(i.canonicalUrl): i,
     };
     // A request names clips from a folder any program can write to: only
-    // those in the user's library are shown, and a request left with
-    // fewer than two is not one.
+    // those in the user's library are shown, and a style-references
+    // request left with fewer than [ReferenceLimits.least] has nothing to
+    // compare, so it is not shown.
     final groups = [
       for (final r
           in ref.watch(styleReferencesProvider).valueOrNull ??

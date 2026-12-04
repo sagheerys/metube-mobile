@@ -5,7 +5,7 @@ import '../../shell/folded_text.dart';
 
 /// One setting: its name, a line saying what it does, and its control at
 /// the line's far end, with a hairline under it, so a pane reads as a list
-/// of separate settings (the settings design, Desktop 08).
+/// of separate settings.
 class SettingLine extends StatelessWidget {
   const SettingLine({
     super.key,

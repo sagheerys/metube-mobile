@@ -71,8 +71,8 @@ class AiDone extends Notifier<List<AiEnd>> {
   /// [end] replaces an earlier one of the same work on the same clip.
   void add(AiEnd end, {void Function()? again}) {
     final key = (end.work, end.canonicalUrl);
-    // A setting held it back: asked again unchanged, it stops the same
-    // way, so the line opens the clip instead.
+    // No retry when a setting held it back: asked again unchanged, it
+    // would stop the same way, so the line opens the clip instead.
     final retried =
         end.failure != null &&
         end.failure!.kind != AiFailureKind.blockedBySetting;

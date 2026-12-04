@@ -65,7 +65,7 @@ class PointWorker extends Notifier<PointedClips?> {
       _timer?.cancel();
     });
     if (files == null) return null;
-    // Turned off, the marks go with the leave that made them.
+    // Turned off, the marks go with the permission that made them.
     ref.listen(linkAllowsPointProvider, (_, allowed) {
       if (!allowed) state = null;
     });

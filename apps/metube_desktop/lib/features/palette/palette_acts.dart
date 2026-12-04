@@ -15,9 +15,9 @@ import 'palette_open.dart';
 typedef PaletteAct = ({VoidCallback run, bool page, bool stays});
 
 /// Every row Enter can open, in the order they are drawn: the searches
-/// kept, the settings found, the titles (or the clips played last), the moments said, the
-/// summaries and names found, the commands, saving the search, then
-/// asking the library, which costs and so comes last.
+/// kept, the settings found, the titles (or the clips played last), the
+/// moments said, the summaries and names found, the commands, saving the
+/// search, then asking the library, which costs and so comes last.
 List<PaletteAct> paletteActs(
   PaletteResults r, {
   required WidgetRef ref,

@@ -137,7 +137,7 @@ class _Fact extends StatelessWidget {
 
 /// One of the five: its title on a line of its own and its tags under it.
 /// A title in the narrow label column of [_Fact] broke mid-word, and a
-/// handle such as "Video by griffinwooldridge1" took four lines.
+/// handle such as "Video by a_long_user_handle1" took four lines.
 class _Tried extends StatelessWidget {
   const _Tried(this.title, this.tags);
 

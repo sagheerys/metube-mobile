@@ -66,7 +66,8 @@ class WhisperProcess implements SpeechRun {
 
   /// Freezes every thread of the program; [resume] lets it go on from
   /// where it stood. Freezing rather than lowering its priority further:
-  /// a model on eight cores still costs a video frames at idle priority.
+  /// a model on eight cores still makes a playing video drop frames at
+  /// idle priority.
   @override
   void freeze() {
     if (_frozen || _ended || _handle == 0) return;

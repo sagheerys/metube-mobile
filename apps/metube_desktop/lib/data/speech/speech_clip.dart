@@ -19,8 +19,8 @@ class SpeechHeard extends SpeechResult {
 
   final Transcript transcript;
 
-  /// The sound's length and the engine's time on it, frozen spells left
-  /// out: together, this computer's pace.
+  /// The sound's length and the engine's time on it, the time it spent
+  /// frozen left out: together, this computer's pace.
   final Duration audio;
   final Duration took;
 }
@@ -162,8 +162,8 @@ class SpeechClip {
         outputBase: base,
       );
       final clock = Stopwatch()..start();
-      // Only the engine's frozen spells come off its time, not a hold
-      // that began while the sound was being read.
+      // Only the time the engine spent frozen comes off its time, not a
+      // hold that began while the sound was being read.
       _held.reset();
       final run = _run = await start(files.program, job);
       if (_stopped.isCompleted) run.kill();

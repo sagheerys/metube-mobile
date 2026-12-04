@@ -137,8 +137,9 @@ class _BatchDialogState extends ConsumerState<BatchDialog> {
                   BatchFact(l.batchCap, l.batchCapValue(groupedTokens(left))),
                 if (plan.tokens > batchLargeTokens)
                   gap(MTWarningBox(message: l.batchLarge(work))),
-                // A batch is the one place a cap matters most: told, not
-                // asked, and set from here in one step.
+                // No monthly cap on an online provider: a batch is where
+                // one matters most, so the dialog warns (it does not
+                // block) and lets the user set one here in one step.
                 if (cap == null && !local)
                   gap(
                     MTWarningBox(
