@@ -38,8 +38,8 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   final store = SharedPrefsKeyValueStore(prefs);
   const secrets = SecureSecretStore();
-  // One lock for all storage (rule 3), passed to everyone rather than
-  // created twice. Created this early because the seeding below needs it.
+  // One lock for every read-modify-write of the preferences, passed to
+  // everyone rather than created twice. Created this early because the seeding below needs it.
   final mutex = PrefsMutex();
   var initialSettings = await SuperSettings.load(store, secrets);
   // An installation configured with a single URL has no candidates to

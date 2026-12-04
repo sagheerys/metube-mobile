@@ -2,8 +2,8 @@ import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 /// What a failed request says to the user: one sentence for each kind, so
-/// none falls through to a general error. The same file lives in Super;
-/// a change is made in both.
+/// none falls through to a general error. The same file lives in Ember
+/// (`apps/metube_desktop`); a change is made in both.
 String aiFailureText(MTLocalizations l, AiFailure f) => switch (f.code) {
   // Not the provider's failures: the server the clip comes from, and the
   // phone's own speech model, each said as what it is.

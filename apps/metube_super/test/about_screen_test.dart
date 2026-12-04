@@ -130,8 +130,8 @@ void main() {
     Finder rowTitled(String title) =>
         find.ancestor(of: find.text(title), matching: find.byType(ListTile));
 
-    // An envelope stood for X, a folder for the source code, a code mark
-    // for the developer and a phone for yt-dlp.
+    // Each icon says what its row leads to: a person for the developer, an
+    // at sign for X, code for the source, a download for yt-dlp.
     expect(iconOf(rowOf('github.com/sagheerys')), MTIcons.person);
     expect(iconOf(rowOf('x.com/Sagheer700')), MTIcons.at);
     expect(iconOf(rowOf('sagheerys/metube-mobile')), MTIcons.code);

@@ -270,7 +270,8 @@ class HearSheetState extends ConsumerState<HearSheet> {
 }
 
 /// Where the clip goes, in plain lines beside an info mark: not a warning,
-/// and not a second dialog (owner's decision 2026-11-24).
+/// since nothing is wrong, and not a second dialog, which would add a tap
+/// before every translation (owner's decision 2026-11-24).
 class _Disclosure extends StatelessWidget {
   const _Disclosure({required this.lines});
 

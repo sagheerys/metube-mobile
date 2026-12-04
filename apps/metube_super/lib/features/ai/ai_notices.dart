@@ -65,7 +65,8 @@ Future<void> _notify(Ref ref, AiEnd end) async {
 }
 
 /// One notification per clip and kind of work, so a second try replaces
-/// the first. Clear of 1, the foreground service's own.
+/// the first. Never below 2, so it cannot take id 1, which the foreground
+/// service's own notification holds.
 int aiNoticeId(AiEnd end) =>
     ('ai|${end.work.name}|${end.canonicalUrl}'.hashCode & 0x7ffffffe) + 2;
 

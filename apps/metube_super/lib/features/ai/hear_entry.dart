@@ -99,8 +99,8 @@ Future<void> openHearing(BuildContext context, LibraryItem item) async {
     await _problem(context, ref, item, last);
     return;
   }
-  // Loaded first: the language offered first is the user's choice, and
-  // read before it loaded it was the interface's.
+  // Loaded first: the language offered first is the user's saved choice,
+  // and read before it loads it falls back to the interface's language.
   await ref.read(hearKeyProvider.future);
   await ref.read(phoneSpeechProvider.future);
   await ref.read(translateWishesProvider.future);

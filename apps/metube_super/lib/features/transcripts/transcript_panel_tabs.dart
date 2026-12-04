@@ -11,8 +11,8 @@ import '../screen/screen_view.dart';
 enum _Tab { transcript, summary, ask, chapters, screen }
 
 /// The transcript beside a full-screen video, with the clip's summary,
-/// "Ask" and its chapters as tabs: the chapter playing lit as playback moves, and a
-/// tap plays from there without leaving the picture.
+/// "Ask" and its chapters as tabs: the chapter playing lit as playback
+/// moves, and a tap plays from there without leaving the picture.
 class TranscriptPanelTabs extends ConsumerStatefulWidget {
   const TranscriptPanelTabs({
     super.key,

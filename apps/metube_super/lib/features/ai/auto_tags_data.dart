@@ -86,7 +86,8 @@ String autoTagNameIn(Map<String, String> starters, AutoTagWord word) =>
 String autoTagLabel(MTLocalizations l, AutoTagWord word) =>
     autoTagNameIn(starterTagNames(l), word);
 
-/// The starter tags' names for the code that has no context.
+/// The starter tags' names, for code that has no `BuildContext` to read
+/// the localizations from.
 final autoTagNamesProvider = Provider<Map<String, String>>((ref) {
   final code = ref.watch(cardLanguageProvider);
   final supported = MTLocalizations.supportedLocales.any(

@@ -164,12 +164,11 @@ class _ServerFieldsState extends ConsumerState<ServerFields> {
                   textDirection: TextDirection.ltr,
                   decoration: InputDecoration(
                     labelText: l10n.username,
-                    // **Said in the open, not behind the help button** (field
-                    // report 2026-09-19): the two fields look mandatory, so
-                    // whoever runs an open server invents a username to fill
-                    // them. The text already existed; it was only ever shown
-                    // to someone who thought to press "?", which is exactly
-                    // the person who did not need it.
+                    // **Said in the open, not behind the help button**: the
+                    // two fields look mandatory, so whoever runs an open
+                    // server invents a username to fill them. Behind "?" the
+                    // hint reaches only someone who thought to press it,
+                    // which is exactly the person who does not need it.
                     helperText: l10n.authHelper,
                     helperMaxLines: 2,
                   ),

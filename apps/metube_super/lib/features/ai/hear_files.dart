@@ -19,9 +19,9 @@ Future<Directory> hearFolderFor(Ref ref, String canonicalUrl) async {
 }
 
 /// [server]'s file into [path], for hearing here or by the provider.
-/// Unless the file is to be pulled [whole]
-/// and its sound cut after, it stops once the server says it is past the
-/// limit, where its size is known.
+/// Unless the file is to be pulled [whole] and its sound cut after, it
+/// stops once the server says it is past the limit, where its size is
+/// known.
 Future<String> pullForHearing(
   MeTubeApiClient api,
   String server,

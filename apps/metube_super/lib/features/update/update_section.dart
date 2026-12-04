@@ -30,8 +30,7 @@ class UpdateSection extends ConsumerWidget {
             leading: MTIcon(
               hasUpdate ? MTIcons.saveTo : MTIcons.refresh,
               // **The accent colour when an update exists**, read from the
-              // palette so
-              // Super's ember never leaks into Lite's petrol bay.
+              // palette so Super's ember never leaks into Lite's petrol bay.
               color: hasUpdate ? p.accent : p.ink2,
             ),
             title: Text(
@@ -63,8 +62,8 @@ class UpdateSection extends ConsumerWidget {
                     }
                     await controller.checkNow();
                     // After a manual check: an update opens the sheet
-                    // immediately, and its
-                    // absence is said plainly. Silence looks like a fault.
+                    // immediately, and its absence is said plainly. Silence
+                    // looks like a fault.
                     if (!context.mounted) return;
                     final after = ref.read(updateControllerProvider);
                     if (after.release != null) {

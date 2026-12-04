@@ -158,8 +158,8 @@ class TranscriptsService {
 
   /// Deletes what a model heard on a phone for [canonicalUrl]: the text
   /// and its translation, here, in the sync folder and on the other
-  /// devices. Whatever else the
-  /// clip keeps stays, and the index is rebuilt for it.
+  /// devices. Whatever else the clip keeps stays, and the index is rebuilt
+  /// for it.
   Future<void> removeHeard(String canonicalUrl) async {
     final store = await _ref.read(transcriptStoreProvider.future);
     final heard = [
