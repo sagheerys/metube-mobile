@@ -83,7 +83,7 @@ class PrepareFiles {
     await file.parent.create(recursive: true);
     final side = File('${file.path}.new');
     await side.writeAsString(jsonEncode(card.toJson()), flush: true);
-    await _moveOver(side, file);
+    await moveOver(side, file);
   }
 
   Future<PrepareStatus?> readStatus(String clip) async {
@@ -107,14 +107,14 @@ class PrepareFiles {
     await file.parent.create(recursive: true);
     final side = File('${file.path}.new');
     await side.writeAsString(jsonEncode(status.toJson()), flush: true);
-    await _moveOver(side, file);
+    await moveOver(side, file);
   }
 
   /// Moves [side] over [file]. Windows refuses to replace a file another
   /// program has open, and the companion reads the status every half
   /// second: a refusal for the moment of that read is tried again, or the
   /// last status written, the one that says the clip is ready, is lost.
-  static Future<void> _moveOver(File side, File file) async {
+  static Future<void> moveOver(File side, File file) async {
     for (var tries = 1; ; tries++) {
       try {
         await side.rename(file.path);

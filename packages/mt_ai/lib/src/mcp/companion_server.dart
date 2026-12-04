@@ -71,8 +71,11 @@ McpServer buildCompanionServer(
           chars: answer.length,
           results: answer.results,
           // Asked, preparing or ready: the log tells a new request from
-          // the assistant checking on one under way.
-          state: spec.name == Tools.prepare && !answer.isError
+          // the assistant checking on one under way. Finding a clip's file
+          // says the same of a copy from the server.
+          state:
+              (spec.name == Tools.prepare || spec.name == Tools.localFile) &&
+                  !answer.isError
               ? _stateOf(answer.text)
               : null,
           ok: !answer.isError,
@@ -112,7 +115,7 @@ Future<void> serveOverStdio(LibraryTools tools, CompanionLog log) async {
   ).connect(StdioServerTransport());
 }
 
-/// The `state` of a preparing answer; null when it has none.
+/// The `state` of a preparing or file answer; null when it has none.
 String? _stateOf(String text) {
   try {
     return switch (jsonDecode(text)) {

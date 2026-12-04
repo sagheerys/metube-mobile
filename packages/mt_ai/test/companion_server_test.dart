@@ -193,8 +193,9 @@ void main() {
     expect(text, contains(Tools.open));
     expect(text, contains(Tools.prepare));
     // Only the tools that start something on the computer admit they are
-    // not read-only: opening a clip, pointing at clips in it, and
-    // preparing one or several.
+    // not read-only: opening a clip, pointing at clips in it, preparing
+    // one or several, and finding a clip's file, which copies one only on
+    // the server onto the computer.
     final listed = (await w.call('tools/list'))['result']['tools'] as List;
     for (final t in listed) {
       final readOnly = t['annotations']['readOnlyHint'] as bool;
@@ -203,6 +204,7 @@ void main() {
         !{
           Tools.open,
           Tools.showClips,
+          Tools.localFile,
           Tools.prepare,
           Tools.studyStyles,
         }.contains(t['name']),

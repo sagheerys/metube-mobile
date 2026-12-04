@@ -122,11 +122,12 @@ void main() {
     for (final t in tools) {
       expect(t['annotations'], {
         'title': t['title'],
-        // Opening a clip and preparing one or several are the ones that
-        // are not reading.
+        // Opening a clip, preparing one or several and finding a clip's
+        // file (which copies one only on the server) are not reading.
         'readOnlyHint': !{
           'metube_open_clip',
           'metube_show_clips',
+          'metube_get_local_file',
           'metube_prepare_clip',
           'metube_study_styles',
         }.contains(t['name']),
