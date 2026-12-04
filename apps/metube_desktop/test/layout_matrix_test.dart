@@ -50,6 +50,8 @@ import 'package:mt_transcripts/mt_transcripts.dart';
 import 'package:mt_ui/mt_ui.dart';
 
 import 'desktop_matrix.dart';
+import 'assistant_waiting_test.dart'
+    show HeldSaves, pendingSave, waitingOverrides;
 import 'pointed_test.dart' show FakePointing;
 import 'support/shell_harness.dart';
 
@@ -378,7 +380,8 @@ void main() {
   }
 
   // An assistant's marks: the glow on each clip it pointed at, and the
-  // bar under the heading with the longest name an assistant may give.
+  // bar under the heading with the longest name an assistant may give,
+  // with its place among the clips and the arrows between them.
   for (final mode in emberLibraryModes) {
     testWidgets('the library as ${mode.name} with clips an assistant '
         'pointed at', (tester) async {
@@ -403,6 +406,28 @@ void main() {
       });
     });
   }
+
+  // A request waiting for approval: the bar over every page, counting
+  // a dozen (Arabic's longest plural form) from the longest name.
+  testWidgets('the bar of requests waiting for approval', (tester) async {
+    await expectNoOverflow(
+      tester,
+      () => ShellHarness(
+        library: _library,
+        server: _server,
+        overrides: waitingOverrides(
+          HeldSaves([
+            for (var i = 0; i < 12; i++)
+              pendingSave(
+                SaveKind.tag,
+                'tag $i',
+                assistant: 'An assistant with a forty-char long name',
+              ),
+          ]),
+        ),
+      ).app(),
+    );
+  });
 
   testWidgets('the link page: the switch to point at clips and the card of '
       'uses', (tester) async {

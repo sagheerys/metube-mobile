@@ -22,6 +22,9 @@ import '../../shell/error_text.dart';
 import '../../shell/hints_wiring.dart';
 import '../ai/ai_notices_wiring.dart';
 import '../speech/speech_notices.dart';
+import 'assistant_request_notices.dart';
+
+export 'assistant_waiting.dart' show WaitingFrame;
 
 /// **Windows notifications** for what ends while the window is away: a
 /// download done or failed on the server, a copy saved to this computer,
@@ -256,6 +259,10 @@ class _NoticesWiringState extends ConsumerState<NoticesWiring> {
   @override
   // The app's two tips come from here too.
   Widget build(BuildContext context) => HintsWiring(
-    child: SpeechNoticesWiring(child: AiNoticesWiring(child: widget.child)),
+    child: SpeechNoticesWiring(
+      child: AiNoticesWiring(
+        child: AssistantRequestNotices(child: widget.child),
+      ),
+    ),
   );
 }

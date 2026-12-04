@@ -371,7 +371,7 @@ class _EmberShellState extends ConsumerState<EmberShell> {
                             Positioned.fill(
                               child: inRegion(
                                 EmberRegion.content,
-                                widget.child,
+                                WaitingFrame(widget.location, widget.child),
                                 focus: ref.watch(contentFocusProvider),
                               ),
                             ),
