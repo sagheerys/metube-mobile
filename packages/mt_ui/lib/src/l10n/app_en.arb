@@ -960,8 +960,6 @@
   "askCost": "Cost",
   "askEnterToAsk": "Enter asks. Nothing is sent before.",
   "askFromModel": "from the model's knowledge, not your library",
-  "askKeep": "Keep conversations",
-  "askKeepHint": "Off: a conversation is gone when you close the clip or the search. On keeps it on this computer only.",
   "askLibraryHere": "Searches your library on this computer, then sends only the matching excerpts to {where}.",
   "@askLibraryHere": {"placeholders": {"where": {"type": "String"}}},
   "askLibraryRow": "Ask your library about this",

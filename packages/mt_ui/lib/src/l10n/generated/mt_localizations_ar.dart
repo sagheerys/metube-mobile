@@ -1727,13 +1727,6 @@ class MTLocalizationsAr extends MTLocalizations {
   String get askFromModel => 'من معرفة النموذج لا من مكتبتك';
 
   @override
-  String get askKeep => 'حفظ المحادثات';
-
-  @override
-  String get askKeepHint =>
-      'مطفأ: المحادثة تزول حين تغلق المقطع أو البحث. تفعيله يحفظها على هذا الكمبيوتر وحده.';
-
-  @override
   String askLibraryHere(String where) {
     return 'يبحث في مكتبتك على هذا الكمبيوتر، ثم يرسل المقتطفات المطابقة وحدها إلى $where.';
   }

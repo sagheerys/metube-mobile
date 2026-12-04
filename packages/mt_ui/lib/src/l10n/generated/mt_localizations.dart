@@ -2750,18 +2750,6 @@ abstract class MTLocalizations {
   /// **'from the model\'s knowledge, not your library'**
   String get askFromModel;
 
-  /// No description provided for @askKeep.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep conversations'**
-  String get askKeep;
-
-  /// No description provided for @askKeepHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Off: a conversation is gone when you close the clip or the search. On keeps it on this computer only.'**
-  String get askKeepHint;
-
   /// No description provided for @askLibraryHere.
   ///
   /// In en, this message translates to:

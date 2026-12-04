@@ -1685,13 +1685,6 @@ class MTLocalizationsEn extends MTLocalizations {
   String get askFromModel => 'from the model\'s knowledge, not your library';
 
   @override
-  String get askKeep => 'Keep conversations';
-
-  @override
-  String get askKeepHint =>
-      'Off: a conversation is gone when you close the clip or the search. On keeps it on this computer only.';
-
-  @override
   String askLibraryHere(String where) {
     return 'Searches your library on this computer, then sends only the matching excerpts to $where.';
   }
