@@ -10546,6 +10546,30 @@ abstract class MTLocalizations {
   /// **'Playlist'**
   String get playlist;
 
+  /// No description provided for @playlistAddClips.
+  ///
+  /// In en, this message translates to:
+  /// **'Add clips'**
+  String get playlistAddClips;
+
+  /// No description provided for @playlistAddClipsTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to {name}'**
+  String playlistAddClipsTo(String name);
+
+  /// No description provided for @playlistAddCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Add clips} =1{Add 1 clip} other{Add {count} clips}}'**
+  String playlistAddCount(int count);
+
+  /// No description provided for @playlistAddEmptyLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Clips you download appear here to choose from.'**
+  String get playlistAddEmptyLibrary;
+
   /// No description provided for @playlistCreated.
   ///
   /// In en, this message translates to:

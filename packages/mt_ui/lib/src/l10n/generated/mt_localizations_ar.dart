@@ -7007,6 +7007,32 @@ class MTLocalizationsAr extends MTLocalizations {
   String get playlist => 'قائمة التشغيل';
 
   @override
+  String get playlistAddClips => 'أضف مقاطع';
+
+  @override
+  String playlistAddClipsTo(String name) {
+    return 'أضف إلى $name';
+  }
+
+  @override
+  String playlistAddCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أضف $count مقطعاً',
+      few: 'أضف $count مقاطع',
+      two: 'أضف مقطعين',
+      one: 'أضف مقطعاً واحداً',
+      zero: 'أضف مقاطع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get playlistAddEmptyLibrary =>
+      'ستظهر هنا المقاطع التي تنزّلها لتختار منها.';
+
+  @override
   String get playlistCreated => 'أُنشئت القائمة';
 
   @override

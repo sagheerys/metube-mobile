@@ -9,6 +9,7 @@ import '../../di.dart';
 import '../downloads_library/artwork_view.dart';
 import '../home/add_flow.dart' show platformKindOf;
 import '../player/playback_providers.dart';
+import 'playlist_add_clips.dart';
 import 'playlist_dialogs.dart';
 import 'playlists_providers.dart';
 
@@ -41,6 +42,13 @@ class PlaylistDetailsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(playlist.name),
         actions: [
+          // In the bar, not floating: the shell's add-link button already
+          // floats over this page.
+          IconButton(
+            tooltip: l10n.playlistAddClips,
+            onPressed: () => pickClipsInto(context, ref, playlistId),
+            icon: const MTIcon(MTIcons.plus),
+          ),
           IconButton(
             tooltip: l10n.rename,
             onPressed: () => showPlaylistActionsSheet(context, ref, playlist),
@@ -66,6 +74,8 @@ class PlaylistDetailsScreen extends ConsumerWidget {
               ? MTEmptyState(
                   title: l10n.emptyPlaylist,
                   message: l10n.emptyPlaylistMessage,
+                  actionLabel: l10n.playlistAddClips,
+                  onAction: () => pickClipsInto(context, ref, playlistId),
                 )
               : Column(
                   children: [

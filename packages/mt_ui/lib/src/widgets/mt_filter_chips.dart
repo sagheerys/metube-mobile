@@ -142,3 +142,33 @@ class _MTGrowInState extends State<MTGrowIn>
     child: FadeTransition(opacity: _curved, child: widget.child),
   );
 }
+
+/// A choice in the library's chip row, in its one shape: the ground ink
+/// when chosen, the quiet ink when not, and no checkmark, which would
+/// widen the chip and shift the row on every tap. For a screen that offers
+/// the library's filters away from the library itself.
+class MTFilterChoiceChip extends StatelessWidget {
+  const MTFilterChoiceChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = MTThemeX.of(context).palette;
+    return ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      showCheckmark: false,
+      labelStyle: Theme.of(context).textTheme.labelMedium!
+          .copyWith(color: selected ? p.bg : p.ink2),
+      onSelected: (_) => onTap(),
+    );
+  }
+}

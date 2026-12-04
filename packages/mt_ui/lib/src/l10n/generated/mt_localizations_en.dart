@@ -6777,6 +6777,30 @@ class MTLocalizationsEn extends MTLocalizations {
   String get playlist => 'Playlist';
 
   @override
+  String get playlistAddClips => 'Add clips';
+
+  @override
+  String playlistAddClipsTo(String name) {
+    return 'Add to $name';
+  }
+
+  @override
+  String playlistAddCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count clips',
+      one: 'Add 1 clip',
+      zero: 'Add clips',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get playlistAddEmptyLibrary =>
+      'Clips you download appear here to choose from.';
+
+  @override
   String get playlistCreated => 'Playlist created';
 
   @override

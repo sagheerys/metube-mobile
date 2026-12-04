@@ -47,6 +47,7 @@ class MTMediaCard extends StatelessWidget {
     this.onLongPress,
     this.onFavoriteToggle,
     this.onMore,
+    this.trailing,
   });
 
   final String title;
@@ -90,6 +91,11 @@ class MTMediaCard extends StatelessWidget {
   final VoidCallback? onLongPress;
   final VoidCallback? onFavoriteToggle;
   final VoidCallback? onMore;
+
+  /// Drawn at the row's end, inside the card's tap and its selection
+  /// veil, so a picker's mark answers a tap anywhere on the row. The card
+  /// already says the state it stands for, so the reader skips it.
+  final Widget? trailing;
 
   /// The screen-reader description: the title, then whatever distinguishes
   /// this card's state. Built as a single string because a reader announces
@@ -229,6 +235,13 @@ class MTMediaCard extends StatelessWidget {
                     child: ExcludeSemantics(
                       child: MTEqualizer(animate: !paused),
                     ),
+                  ),
+                if (trailing case final trailing?)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: MTSpace.xs,
+                    ),
+                    child: ExcludeSemantics(child: trailing),
                   ),
                 if (onFavoriteToggle != null)
                   IconButton(

@@ -11,6 +11,8 @@ import 'features/settings/language_screen.dart';
 import 'features/library/library_screen.dart';
 import 'features/player/player_screen.dart';
 import 'features/player/reels_screen.dart';
+import 'features/playlists/playlist_add_clips.dart';
+import 'features/playlists/playlist_add_clips_screen.dart';
 import 'features/playlists/playlist_details_screen.dart';
 import 'features/playlists/playlists_screen.dart';
 import 'features/settings/settings_page.dart';
@@ -131,6 +133,13 @@ final router = GoRouter(
       path: '/batch',
       builder: (_, state) =>
           BatchScreen(playlistUrl: (state.extra ?? '').toString()),
+    ),
+    // Choosing clips for a playlist, over the whole shell: its add bar
+    // sits where the mini player and the add-link button would.
+    GoRoute(
+      path: playlistAddClipsRoute,
+      builder: (_, state) =>
+          PlaylistAddClipsScreen(playlistId: state.pathParameters['id']!),
     ),
     GoRoute(path: '/player', builder: (_, _) => const PlayerScreen()),
     GoRoute(path: '/reels', builder: (_, _) => const ReelsScreen()),

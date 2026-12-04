@@ -62,6 +62,31 @@ class ListActions {
     _changed();
   }
 
+  /// Appends [items] in their order, leaving out what the list already
+  /// holds, and returns what it put in: exactly what [undoAdd] takes out,
+  /// so an undo never removes a clip that was there before.
+  Future<List<PlaylistItem>> addAll(String id, List<PlaylistItem> items) async {
+    final before = (await _store.byId(id))?.items ?? const <PlaylistEntry>[];
+    final held = {for (final entry in before) entry.canonicalUrl};
+    final added = [
+      for (final item in items)
+        if (held.add(item.canonicalUrl)) item,
+    ];
+    if (added.isEmpty) return added;
+    await _store.addItems(id, [
+      for (final item in added) toPlaylistEntry(item),
+    ]);
+    _changed();
+    return added;
+  }
+
+  Future<void> undoAdd(String id, List<PlaylistItem> added) async {
+    for (final item in added) {
+      await _store.removeItem(id, item.canonicalUrl);
+    }
+    _changed();
+  }
+
   /// Takes one line out; [undo] puts it back exactly where it was.
   Future<void> remove(String id, PlaylistItem item) async {
     await _store.removeItem(id, item.canonicalUrl);

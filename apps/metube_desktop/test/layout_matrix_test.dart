@@ -21,7 +21,9 @@ import 'package:metube_desktop/shell/panel/panel_tabs.dart';
 import 'package:metube_desktop/features/add/add_entry.dart';
 import 'package:metube_desktop/features/add/batch_dialog.dart';
 import 'package:metube_desktop/features/discover/discover_dialog.dart';
+import 'package:metube_desktop/data/lists_data.dart';
 import 'package:metube_desktop/features/library/item_menu.dart';
+import 'package:metube_desktop/features/lists/add_clips_dialog.dart';
 import 'package:metube_desktop/features/library/library_item_view.dart';
 import 'package:metube_desktop/features/library/library_page.dart';
 import 'package:metube_desktop/features/library/library_state.dart';
@@ -29,6 +31,7 @@ import 'package:metube_desktop/router.dart';
 import 'package:metube_desktop/shell/drop_frame.dart';
 import 'package:metube_desktop/shell/ember_shell.dart';
 import 'package:metube_desktop/shell/key_cap.dart';
+import 'package:metube_desktop/shell/pill.dart';
 import 'package:metube_desktop/shell/right_panel.dart';
 import 'package:metube_desktop/shell/shell_layout.dart';
 import 'package:metube_desktop/shell/sidebar.dart';
@@ -299,6 +302,38 @@ const _stockedPlaces = [
   '/channels/s1',
 ];
 
+/// Opens a stocked list's page with two of its clips left out, so there is
+/// something to tick, opens "Add clips" and ticks the first row.
+Future<void> _addClips(WidgetTester tester, ShellHarness h) async {
+  await tester.runAsync(() async {
+    final lists = PlaylistsStore(store: h.store, mutex: PrefsMutex());
+    await lists.removeItem('p0', 'https://youtu.be/ccccccccccc');
+    await lists.removeItem('p0', 'https://www.tiktok.com/@a/video/1');
+  });
+  _container(tester).invalidate(playlistsProvider);
+  GoRouter.of(tester.element(find.byType(LibraryPage))).go('/playlists/p0');
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.byWidgetPredicate(
+      (w) =>
+          w is EmberPill && (w.label == 'Add clips' || w.label == 'أضف مقاطع'),
+    ),
+  );
+  await tester.pumpAndSettle();
+  expect(find.byType(AddClipsDialog), findsOneWidget);
+  await tester.tap(
+    find.descendant(
+      of: find.byType(AddClipsDialog),
+      matching: find.text('Blue Hour'),
+    ),
+  );
+  await tester.pumpAndSettle();
+  expect(
+    find.byWidgetPredicate((w) => w is MTPickMark && w.order == 1),
+    findsOneWidget,
+  );
+}
+
 /// The clipboard as empty: the add button reads it, and a test has none.
 void _emptyClipboard(WidgetTester tester) {
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -492,6 +527,16 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(KeyCap), findsWidgets);
       },
+    );
+  });
+
+  testWidgets('adding clips to a list, from its page', (tester) async {
+    _emptyClipboard(tester);
+    late ShellHarness h;
+    await expectNoOverflow(
+      tester,
+      () => (h = _stocked()).app(),
+      then: (tester) => _addClips(tester, h),
     );
   });
 
@@ -712,6 +757,17 @@ void main() {
         );
       });
     }
+
+    testWidgets('adding clips to a list, ${window.name}', (tester) async {
+      _emptyClipboard(tester);
+      late ShellHarness h;
+      await expectNoOverflow(
+        tester,
+        () => (h = _stocked(zoom: zoom)).app(),
+        windows: [window],
+        then: (tester) => _addClips(tester, h),
+      );
+    });
 
     testWidgets('the reading room, ${window.name}', (tester) async {
       late ShellHarness h;

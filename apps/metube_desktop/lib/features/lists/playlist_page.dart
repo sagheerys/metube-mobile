@@ -11,6 +11,7 @@ import '../../data/lists_data.dart';
 import '../../di.dart';
 import '../../router.dart';
 import '../../shell/pill.dart';
+import 'add_clips_dialog.dart';
 import 'list_actions.dart';
 import 'list_dialogs.dart';
 import 'playlist_line.dart';
@@ -181,6 +182,28 @@ class _Header extends ConsumerWidget {
       if (name != null) await actions.rename(list.id, name);
     }
 
+    // The dialog only chooses; the adding happens here, so the undo is
+    // offered on the page where the new lines are seen.
+    Future<void> addClips() async {
+      final picked = await showAddClipsDialog(context, list.id);
+      if (picked == null || picked.isEmpty) return;
+      final added = await actions.addAll(list.id, picked);
+      if (!context.mounted) return;
+      if (added.isEmpty) {
+        showMTNotice(context, message: l.alreadyInPlaylist);
+        return;
+      }
+      showMTNotice(
+        context,
+        message: added.length == 1
+            ? l.videoAdded
+            : l.addedToPlaylistCount(added.length),
+        kind: MTNoticeKind.done,
+        actionLabel: l.undo,
+        onAction: () => unawaited(actions.undoAdd(list.id, added)),
+      );
+    }
+
     Future<void> delete() async {
       if (!await confirmDeletePlaylist(context, list.name)) return;
       await actions.delete(list.id);
@@ -239,6 +262,12 @@ class _Header extends ConsumerWidget {
                       unawaited(actions.play(router, view, audioOnly: true)),
                 ),
               ],
+              EmberPill(
+                label: l.playlistAddClips,
+                icon: MTIcons.plus,
+                selected: false,
+                onTap: () => unawaited(addClips()),
+              ),
               EmberPill(
                 label: list.pinned ? l.unpinPlaylist : l.pinPlaylist,
                 selected: list.pinned,
