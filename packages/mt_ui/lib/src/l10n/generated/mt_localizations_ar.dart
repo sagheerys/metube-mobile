@@ -4092,6 +4092,12 @@ class MTLocalizationsAr extends MTLocalizations {
   String get desktopAssistantToolFind => 'بحث عن مقاطع';
 
   @override
+  String get desktopAssistantToolLocalFetch => 'طلب سحب مقطع من سيرفرك';
+
+  @override
+  String get desktopAssistantToolLocalFetchCheck => 'سأل عن حالة سحب المقطع';
+
+  @override
   String get desktopAssistantToolLocalFile => 'سأل عن مكان ملف مقطع';
 
   @override
@@ -4133,7 +4139,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopAssistantPrepareOn =>
-      'يطلب المساعد تجهيز مقطع ممّا اخترته: يفرّغ Ember كلامه، ويقرأ ما كُتب على شاشته، وينتقي لقطات منه، ويقيس أسلوبه: القطع والحركة عندها والألوان والصوت. ثم يرى المساعد اللقطات صوراً.';
+      'يطلب المساعد تجهيز مقطع ممّا اخترته: يفرّغ Ember كلامه، ويقرأ ما كُتب على شاشته، وينتقي لقطات منه، ويقيس أسلوبه: القطع والحركة عندها والألوان والصوت. ثم يرى المساعد اللقطات صوراً. ويمكن للمساعد الذي يعمل على الملفات، مثل Claude Code، أن يطلب أيضاً إتاحة مقطع دون اتصال ليعمل على تلك النسخة.';
 
   @override
   String get desktopAssistantPrepareOpen =>
@@ -4155,7 +4161,7 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get desktopAssistantPrepareDoesText =>
-      'يطلب تجهيز مقطع ممّا اخترته. فيسحبه Ember من السيرفر إن لم يكن على هذا الكمبيوتر، ويفرّغ كلامه، ويقرأ ما كُتب على شاشته، وينتقي لقطاته.';
+      'يطلب تجهيز مقطع ممّا اخترته. فيسحبه Ember من السيرفر إن لم يكن على هذا الكمبيوتر، ويفرّغ كلامه، ويقرأ ما كُتب على شاشته، وينتقي لقطاته. ويمكن للمساعد الذي يعمل على ملفات هذا الكمبيوتر أن يطلب أيضاً إتاحة مقطع دون اتصال، فتظهر نسخته في التحميلات كغيرها.';
 
   @override
   String get desktopAssistantPrepareSees => 'يرى';

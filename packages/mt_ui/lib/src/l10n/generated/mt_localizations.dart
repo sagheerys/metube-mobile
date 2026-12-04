@@ -5820,6 +5820,18 @@ abstract class MTLocalizations {
   /// **'Searched for clips'**
   String get desktopAssistantToolFind;
 
+  /// No description provided for @desktopAssistantToolLocalFetch.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked to fetch a clip from your server'**
+  String get desktopAssistantToolLocalFetch;
+
+  /// No description provided for @desktopAssistantToolLocalFetchCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked on fetching a clip'**
+  String get desktopAssistantToolLocalFetchCheck;
+
   /// No description provided for @desktopAssistantToolLocalFile.
   ///
   /// In en, this message translates to:
@@ -5901,7 +5913,7 @@ abstract class MTLocalizations {
   /// No description provided for @desktopAssistantPrepareOn.
   ///
   /// In en, this message translates to:
-  /// **'The assistant asks to prepare a clip from your selection: Ember transcribes its speech, reads what is written on its screen, picks frames from it and measures its style: the cuts, the motion at them, the colours and the sound. The assistant then sees the frames as pictures.'**
+  /// **'The assistant asks to prepare a clip from your selection: Ember transcribes its speech, reads what is written on its screen, picks frames from it and measures its style: the cuts, the motion at them, the colours and the sound. The assistant then sees the frames as pictures. An assistant that works on files, such as Claude Code, can also ask for a clip to be made available offline, to work on that copy.'**
   String get desktopAssistantPrepareOn;
 
   /// No description provided for @desktopAssistantPrepareOpen.
@@ -5937,7 +5949,7 @@ abstract class MTLocalizations {
   /// No description provided for @desktopAssistantPrepareDoesText.
   ///
   /// In en, this message translates to:
-  /// **'It asks to prepare a clip from your selection. Ember fetches it from the server if it is not on this computer, transcribes its speech, reads what is written on its screen and picks its frames.'**
+  /// **'It asks to prepare a clip from your selection. Ember fetches it from the server if it is not on this computer, transcribes its speech, reads what is written on its screen and picks its frames. An assistant that works on files on this computer can also ask Ember to make a clip available offline; the copy shows in Downloads like any other.'**
   String get desktopAssistantPrepareDoesText;
 
   /// No description provided for @desktopAssistantPrepareSees.

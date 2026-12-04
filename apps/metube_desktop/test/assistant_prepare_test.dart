@@ -629,6 +629,25 @@ void main() {
       expect(find.text('Used a tool'), findsNothing);
     });
 
+    testWidgets('a copy fetched from the server has its own lines: asked, '
+        'then checked on', (tester) async {
+      LinkLogEntry line(String state, int minutes) => LinkLogEntry(
+        at: DateTime.now().subtract(Duration(minutes: minutes)),
+        tool: 'metube_get_local_file',
+        clip: clipIdFor(_kids),
+        state: state,
+        chars: 400,
+      );
+      await open(
+        tester,
+        const LinkSettings(on: true, whole: true, prepare: true),
+        log: [line('asked', 3), line('fetching', 2), line('ready', 1)],
+      );
+      expect(find.text('Asked to fetch a clip from your server'), findsOne);
+      expect(find.text('Checked on fetching a clip'), findsOneWidget);
+      expect(find.text("Asked where a clip's file is"), findsOneWidget);
+    });
+
     testWidgets('an English title reads left to right under Arabic', (
       tester,
     ) async {

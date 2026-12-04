@@ -159,6 +159,13 @@ class _LogLine extends StatelessWidget {
             'metube_get_transcript' => l.desktopAssistantToolTranscript,
             'metube_open_clip' => l.desktopAssistantToolOpen,
             'metube_show_clips' => l.desktopAssistantToolShow,
+            // A clip only on the server is copied here first: the call that
+            // asked for the copy, and the ones checking on it, say so.
+            'metube_get_local_file'
+                when entry.state == 'asked' || entry.state == 'fetched' =>
+              l.desktopAssistantToolLocalFetch,
+            'metube_get_local_file' when entry.state == 'fetching' =>
+              l.desktopAssistantToolLocalFetchCheck,
             'metube_get_local_file' => l.desktopAssistantToolLocalFile,
             // Waiting on a clip, an assistant asks again and again; each of
             // those read as a new request.
