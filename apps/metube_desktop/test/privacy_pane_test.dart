@@ -202,7 +202,8 @@ void main() {
       findsOneWidget,
     );
 
-    // Taken out again from its chip: a removal sync carries, not a blank.
+    // Taken out again from its chip: saved as a removal that sync carries
+    // to other devices, not as a blank entry.
     await tapShown(
       tester,
       find.descendant(

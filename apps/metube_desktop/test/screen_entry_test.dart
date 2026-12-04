@@ -73,7 +73,8 @@ void main() {
       screenStoreProvider.overrideWithValue(screens),
       apiClientProvider.overrideWithValue(null),
       initialScreenOnProvider.overrideWithValue(on),
-      // No disk under the matrix, whose every frame must settle.
+      // Read from memory under the layout matrix: every frame there must
+      // settle, and real file reads would keep it waiting.
       if (fromMemory) ...[
         transcriptForProvider.overrideWith((ref, key) async => _spoken),
         screenTextForProvider.overrideWith((ref, url) async => screen),

@@ -28,8 +28,7 @@ class UpdateSection extends ConsumerWidget {
           leading: MTIcon(
             hasUpdate ? MTIcons.saveTo : MTIcons.refresh,
             // **The accent colour when an update exists**, read from the
-            // palette so
-            // Super's ember never leaks into Lite's petrol bay.
+            // palette so Super's ember never leaks into Lite's petrol bay.
             color: hasUpdate ? p.accent : p.ink2,
           ),
           title: Text(

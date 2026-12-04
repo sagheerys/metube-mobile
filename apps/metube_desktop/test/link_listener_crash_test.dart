@@ -35,8 +35,8 @@ void main() {
     }
   });
 
-  // The window went grey on the owner's computer two seconds after the
-  // automatic tags of a new clip were saved: the save requests read the
+  // Guards a grey window seen two seconds after the automatic tags of a
+  // new clip were saved: the save requests read the
   // link's scope from inside a library listener, and that read rebuilt the
   // link's view of the library while it was itself refreshing what it
   // reads, which Riverpod refuses ("Concurrent modification during

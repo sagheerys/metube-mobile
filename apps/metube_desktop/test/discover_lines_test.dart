@@ -32,7 +32,8 @@ void main() {
       for (final line in lines) {
         line.tryIt?.call();
       }
-      // A summary and a question live on the clip, so they go nowhere.
+      // A summary and a question are asked on a clip, not in a settings
+      // page, so trying those two lines goes nowhere.
       expect(went, [
         EmberSettingsPane.translation.route,
         EmberSettingsPane.autoTags.route,

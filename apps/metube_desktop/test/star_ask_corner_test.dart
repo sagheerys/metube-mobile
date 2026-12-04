@@ -247,7 +247,8 @@ void main() {
     await tester.pumpAndSettle();
     Iterable<String> faults() =>
         log.lines.where((line) => line.contains('star question failed'));
-    // The look as the library opened could not read whether it is due.
+    // When the library opened, the check whether the question is due
+    // could not read the store.
     expect(faults(), hasLength(1));
     // And the count of a finished download cannot be kept.
     await finish(tester, h, 1);

@@ -127,7 +127,7 @@ void main() {
       final r = _request(SaveKind.tag, 'home lab', [_kids, _talk, _home]);
       await files.write(r);
       final p = await shown(c, r.id);
-      // Talks carries it already: shown faded, never added twice.
+      // The talk already carries the tag: shown faded, never added twice.
       expect(p.tagExists, isTrue);
       expect(p.already, {_talk});
       expect(p.adds.map((i) => i.canonicalUrl), [_kids, _home]);

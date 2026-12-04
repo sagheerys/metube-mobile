@@ -13,9 +13,9 @@ import 'playlists_providers.dart';
 
 /// Choosing clips from the library for one playlist, from inside it.
 ///
-/// **Before this, clips reached a playlist only from the library**, one
-/// item or one selection at a time, so filling a playlist meant leaving
-/// it, finding each clip and coming back. Here the library opens inside
+/// **Otherwise clips reach a playlist only from the library**, one item
+/// or one selection at a time, so filling a playlist means leaving it,
+/// finding each clip and coming back. Here the library opens inside
 /// the playlist: search, a type, tick, add. What the playlist holds is
 /// marked and cannot be ticked; the rest pops back as entries in the order
 /// ticked, and the playlist's page adds them with an undo.

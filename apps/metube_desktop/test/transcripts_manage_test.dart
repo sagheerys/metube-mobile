@@ -186,8 +186,8 @@ void main() {
     final cards = (await tester.runAsync(() => results.readAll().toList()))!;
     expect(cards.single.id.canonicalUrl, _talk);
     final gone = TranscriptsGone(store: h.store, mutex: PrefsMutex());
-    // The transcript, and the summary made from it, so no device hands
-    // either back.
+    // A deletion mark for the transcript and for the summary made from
+    // it, so no synced device hands either back.
     // A speech transcript is named from its source too, beside the
     // platform's text of the same language.
     expect((await tester.runAsync(gone.since))!.keys, {

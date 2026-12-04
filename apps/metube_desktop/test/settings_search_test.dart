@@ -150,10 +150,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Whether the row marked [id] wears the search's light: a box in the
-  /// soft accent, not any box the row draws of its own (a choice's pills).
   /// Whether the row marked [id] wears the search's light: the soft
-  /// accent on the box the mark puts around it.
+  /// accent on the box the mark puts around it, not on any box the row
+  /// draws of its own (a choice's pills).
   bool lit(WidgetTester tester, String id) {
     final flash = find.byWidgetPredicate(
       (w) => w is MTSettingFlash && w.id == id,

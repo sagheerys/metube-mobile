@@ -5,8 +5,8 @@ import 'package:metube_desktop/features/reading/ask_failed.dart';
 import 'package:mt_ai/mt_ai.dart';
 import 'package:mt_ui/mt_ui.dart';
 
-/// Every kind of failure, and the way on it is given: the provider's page,
-/// asking again, or nothing.
+/// Every kind of failure, and the way forward it offers: the provider's
+/// page, asking again, or nothing.
 const _expected = {
   AiFailureKind.keyRejected: AskFix.provider,
   AiFailureKind.outOfCredit: AskFix.provider,

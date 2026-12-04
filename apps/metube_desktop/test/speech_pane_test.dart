@@ -217,7 +217,8 @@ void main() {
       );
       final l = MTLocalizations.of(tester.element(find.byType(SpeechEmpty)));
       expect(find.text(l.desktopSpeechGo), findsOneWidget);
-      // Twice its length on this computer: three minutes.
+      // This computer is estimated at twice the clip's length: three
+      // minutes.
       expect(
         find.text(l.desktopSpeechEta(l.desktopSpeechAboutMinutes(3))),
         findsOneWidget,

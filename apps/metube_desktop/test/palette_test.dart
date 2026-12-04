@@ -471,7 +471,8 @@ void main() {
         );
         // Never played: not offered.
         expect(inRow<TitleRow>('Snapshots are not backups'), findsNothing);
-        // The places and the settings sections used to fill it.
+        // No command before `>`: the places and settings sections are
+        // not listed with the recent clips.
         expect(inRow<CommandRow>('Playlists'), findsNothing);
 
         await tester.enterText(find.byType(TextField).last, '>');

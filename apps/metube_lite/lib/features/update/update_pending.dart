@@ -110,8 +110,8 @@ class UpdatePendingNotifier extends Notifier<String?> {
 }
 
 /// Where the sheet is raised from a notification, which is tapped outside
-/// any screen: the root navigator's context. The router's own; a test
-/// gives its own.
+/// any screen: the root navigator's context. In the app it is the
+/// router's navigator; a test overrides it with its own.
 final updateNoticeNavigatorProvider = Provider<BuildContext? Function()>(
   (ref) =>
       () => router.routerDelegate.navigatorKey.currentContext,

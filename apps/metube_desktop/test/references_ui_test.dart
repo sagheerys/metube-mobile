@@ -118,7 +118,8 @@ void main() {
     expect(find.text('0.6 s'), findsOneWidget);
     expect(find.text('0.9 s'), findsOneWidget);
     expect(find.text('0.6 s–0.9 s'), findsOneWidget);
-    // One times each word and one does not: no majority claimed wrongly.
+    // One clip times each word and the other does not: said as 1 of 2,
+    // not claimed as shared.
     expect(find.textContaining('in 1 of 2'), findsOneWidget);
     // The two dark colours are one, in both studied clips.
     expect(find.text('in 2 of 2'), findsOneWidget);

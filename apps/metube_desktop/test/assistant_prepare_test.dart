@@ -363,9 +363,9 @@ void main() {
       'evenly still reaches the sheets', () async {
     final raw = Directory('${dir.path}/raw')..createSync();
     for (var i = 0; i < 270; i++) {
-      // One scene that keeps moving a little, and a page shown for two
-      // frames where an even ninety, or filling the widest stretches,
-      // would not look.
+      // One scene that keeps moving a little, and a page shown for only
+      // two frames: ninety frames picked evenly, or picks that fill the
+      // widest stretches first, would both miss the page.
       File('${raw.path}/${'${i * 3000}'.padLeft(9, '0')}.jpg').writeAsBytesSync(
         i == 103 || i == 104
             ? _frame(230, width: 64, height: 36)
@@ -393,7 +393,8 @@ void main() {
   test('**the guard**: a picture a long clip keeps coming back to reaches '
       'the sheets once', () async {
     final raw = Directory('${dir.path}/raw')..createSync();
-    // A presenter cut back to after every page: every ninth frame.
+    // The same picture every ninth frame, like a presenter the clip cuts
+    // back to between pages.
     bool back(int i) => i % 9 == 4;
     for (var i = 0; i < 270; i++) {
       File('${raw.path}/${'${i * 3000}'.padLeft(9, '0')}.jpg').writeAsBytesSync(
@@ -651,7 +652,7 @@ void main() {
     testWidgets('an English title reads left to right under Arabic', (
       tester,
     ) async {
-      // Laid out right to left, the trailing underscores came first.
+      // Laid out right to left, the trailing underscores would come first.
       const title = 'Video by someone___';
       ShellHarness.useArabic(tester);
       await open(

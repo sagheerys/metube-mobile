@@ -434,7 +434,8 @@ void main() {
 
   testWidgets('**the guard**: the moments of what a clip mentions line up '
       'at the end of the row, whatever the length of the name', (tester) async {
-    // Seen in the real window: short names left their moments ragged.
+    // A moment placed right after a short name would leave the column of
+    // moments ragged.
     final player = FakePlayer();
     MentionRow row(String name) => MentionRow(
       player: player,

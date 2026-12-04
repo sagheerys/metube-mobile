@@ -19,9 +19,9 @@ import 'support/temp_dir.dart';
 const _kids = 'https://www.youtube.com/watch?v=kids0001';
 const _talk = 'https://www.youtube.com/watch?v=talk0001';
 
-/// "Erase frames" erases the prepared clips on disk. A ready status left
-/// behind is answered from by the companion for a day, so preparing the
-/// clip again does nothing.
+/// "Erase frames" erases the prepared clips on disk. The companion would
+/// keep answering from a ready status left behind for a day, so preparing
+/// the clip again would do nothing.
 void main() {
   late Directory dir, data;
   late PrepareFiles files;

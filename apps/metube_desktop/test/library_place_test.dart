@@ -154,8 +154,8 @@ void main() {
       await tester.pumpAndSettle();
       final label = tester.getSize(find.text('Transcribed')).width;
       final hint = tester.getSize(find.text('M')).width;
-      // Shared half and half, the label had the hint's half however
-      // little of it the hint used.
+      // Splitting the width evenly would hold the label to half of it,
+      // however little of its half the hint needs.
       expect(label, greaterThan(hint * 3));
       final cut = tester.renderObject<RenderParagraph>(
         find.text('Transcribed'),

@@ -322,7 +322,8 @@ void main() {
       stop: null,
     ));
     expect(find.text(l.batchTrialRest), findsOneWidget);
-    // A batch asked from another place is not this place's line.
+    // A batch started from another place (here, the library) does not
+    // show its line in this one.
     await tester.pumpWidget(
       _host(
         const BatchLine(where: (scope: 'library', label: ''), clips: []),
