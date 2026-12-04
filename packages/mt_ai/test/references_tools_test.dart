@@ -59,6 +59,7 @@ void main() {
         ],
         scope: const LinkScope.wholeLibrary(),
         privateFolders: const {'Private'},
+        serverHosts: const {},
         now: DateTime.utc(2026, 11, 28),
         prepare: prepare,
       ),

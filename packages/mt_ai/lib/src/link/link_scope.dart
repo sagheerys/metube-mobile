@@ -72,16 +72,24 @@ class LinkScope {
 
 /// The snapshot the companion reads: the clips in [scope], minus every clip
 /// in a private folder or with a private tag, whatever the scope says.
+///
+/// [serverHosts] are every address the app knows its server by (a host, or
+/// a whole address), and no clip's link on any of them is shared. Required
+/// so that no caller can forget it: a server reached through a public name
+/// (a tunnel) looks like any web page, and a clip kept only on the server
+/// is keyed by its address there.
 LibrarySnapshot buildSnapshot({
   required Iterable<LibraryEntry> entries,
   required LinkScope scope,
   Set<String> privateFolders = const {},
   Set<String> privateTags = const {},
+  required Set<String> serverHosts,
   required DateTime now,
   bool prepare = false,
   bool save = false,
   String? summaryLanguage,
 }) {
+  final servers = serverHostsOf(serverHosts);
   final clips = <SnapshotClip>[];
   for (final e in entries) {
     if (!scope._chosen(e)) continue;
@@ -92,7 +100,7 @@ LibrarySnapshot buildSnapshot({
         id: clipIdFor(e.canonicalUrl),
         title: e.title,
         platform: e.platform,
-        url: publicPageUrl(e.canonicalUrl),
+        url: publicPageUrl(e.canonicalUrl, serverHosts: servers),
         channel: e.channel,
         folder: e.folder,
         duration: e.duration,
@@ -146,10 +154,11 @@ String clipIdFor(String canonicalUrl) {
 }
 
 /// [link] when it is a page anyone on the internet can open; null when it
-/// points into the home network, carries a user name or password, or is
-/// not a web page at all. The server's address must never reach the
-/// assistant, and a clip kept only on the server has its address as a key.
-String? publicPageUrl(String link) {
+/// points into the home network, carries a user name or password, is on
+/// one of [serverHosts], or is not a web page at all. The server's address
+/// must never reach the assistant, and a clip kept only on the server has
+/// its address as a key.
+String? publicPageUrl(String link, {Set<String> serverHosts = const {}}) {
   final uri = Uri.tryParse(link.trim());
   if (uri == null || !(uri.isScheme('http') || uri.isScheme('https'))) {
     return null;
@@ -157,10 +166,26 @@ String? publicPageUrl(String link) {
   if (uri.userInfo.isNotEmpty || uri.hasPort && !_webPorts.contains(uri.port)) {
     return null;
   }
-  final host = uri.host.toLowerCase();
+  final host = _bare(uri.host);
   if (host.isEmpty || _isHomeHost(host)) return null;
+  if (serverHostsOf(serverHosts).contains(host)) return null;
   return uri.removeFragment().toString();
 }
+
+/// The host names in [addresses], each a host (`metube.example.com`) or a
+/// whole address (`https://metube.example.com:8443/base`), compared without
+/// regard to case, port or path.
+Set<String> serverHostsOf(Iterable<String> addresses) => {
+  for (final a in addresses)
+    if (Uri.tryParse(a.contains('://') ? a.trim() : 'http://${a.trim()}')
+        case final uri? when uri.host.isNotEmpty)
+      _bare(uri.host),
+};
+
+/// A host as compared: lower case, without the trailing dot a fully
+/// qualified name may carry.
+String _bare(String host) =>
+    host.toLowerCase().replaceFirst(RegExp(r'\.$'), '');
 
 const _webPorts = {80, 443};
 

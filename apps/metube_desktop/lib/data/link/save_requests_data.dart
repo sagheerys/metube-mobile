@@ -12,6 +12,7 @@ import '../ai/card_data.dart';
 import '../ai/privacy_data.dart';
 import '../library_data.dart';
 import '../lists_data.dart';
+import 'link_servers.dart';
 import 'link_settings.dart';
 import 'link_snapshot.dart';
 import 'save_pending.dart';
@@ -37,6 +38,7 @@ final linkScopeIdsProvider = Provider<Set<String>?>((ref) {
       scope: ref.watch(linkSettingsProvider.select((s) => s.scope)),
       privateFolders: private.folders,
       privateTags: private.tags,
+      serverHosts: ref.watch(linkServerHostsProvider),
       now: DateTime.now(),
     ).clips)
       c.id,

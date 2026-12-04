@@ -34,7 +34,12 @@ void main() {
     test('a link nobody narrowed shares nothing', () {
       const scope = LinkScope.chosen();
       expect(scope.isEmpty, isTrue);
-      final s = buildSnapshot(entries: [a, b, c], scope: scope, now: now);
+      final s = buildSnapshot(
+        entries: [a, b, c],
+        scope: scope,
+        serverHosts: const {},
+        now: now,
+      );
       expect(s.clips, isEmpty);
     });
 
@@ -42,6 +47,7 @@ void main() {
       final s = buildSnapshot(
         entries: [a, b, c],
         scope: const LinkScope.chosen(folders: {'Courses'}, tags: {'AI'}),
+        serverHosts: const {},
         now: now,
       );
       expect(idsOf(s), [clipIdFor(a.canonicalUrl), clipIdFor(b.canonicalUrl)]);
@@ -52,6 +58,7 @@ void main() {
         entries: [a, secret],
         scope: const LinkScope.wholeLibrary(),
         privateFolders: {'Private'},
+        serverHosts: const {},
         now: now,
       );
       expect(idsOf(s), [clipIdFor(a.canonicalUrl)]);
@@ -62,6 +69,7 @@ void main() {
         entries: [tagged, b],
         scope: const LinkScope.chosen(tags: {'AI'}),
         privateTags: {'Work'},
+        serverHosts: const {},
         now: now,
       );
       expect(idsOf(s), [clipIdFor(b.canonicalUrl)]);
@@ -77,6 +85,7 @@ void main() {
       final s = buildSnapshot(
         entries: [local],
         scope: const LinkScope.wholeLibrary(),
+        serverHosts: const {},
         now: now,
       );
       expect(s.clips.single.url, isNull);
@@ -92,6 +101,7 @@ void main() {
           entry(r'C:\Users\me\Videos\clip.mp4', folder: 'Courses'),
         ],
         scope: const LinkScope.wholeLibrary(),
+        serverHosts: const {},
         now: now,
       );
       final text = s.encode();
@@ -128,6 +138,7 @@ void main() {
       final s = buildSnapshot(
         entries: [bad],
         scope: const LinkScope.wholeLibrary(),
+        serverHosts: const {},
         now: now,
       );
       expect([for (final t in s.clips.single.transcripts) t.language], ['ar']);
@@ -168,6 +179,58 @@ void main() {
         'not a link',
       ]) {
         expect(publicPageUrl(link), isNull, reason: link);
+      }
+    });
+  });
+
+  group('the server\'s own addresses', () {
+    const tunnel = 'https://metube.example.com';
+    final onServer = entry('https://MeTube.Example.com./download/Kids/a.mp4');
+    final youtube = entry('https://www.youtube.com/watch?v=abc');
+
+    test('**the guard**: a clip kept on a server with a public name is '
+        'shared with no link, while a YouTube link still passes', () {
+      final s = buildSnapshot(
+        entries: [onServer, youtube],
+        scope: const LinkScope.wholeLibrary(),
+        serverHosts: {'$tunnel:443/base', 'http://192.168.2.245:8086'},
+        now: now,
+      );
+      expect(s.clips, hasLength(2));
+      expect(s.clips.first.url, isNull);
+      expect(s.clips.last.url, 'https://www.youtube.com/watch?v=abc');
+      expect(s.encode(), isNot(contains('example.com')));
+    });
+
+    test('**the guard**: hosts compare without regard to case, port, path '
+        'or how they were written', () {
+      for (final known in [
+        'metube.example.com',
+        'METUBE.EXAMPLE.COM',
+        'metube.example.com.',
+        'metube.example.com:8443',
+        '$tunnel/',
+        'http://metube.example.com:8086/sub/path',
+      ]) {
+        expect(
+          publicPageUrl('$tunnel/download/a.mp4', serverHosts: {known}),
+          isNull,
+          reason: known,
+        );
+      }
+    });
+
+    test('only the server\'s host is dropped, not its neighbours', () {
+      for (final other in [
+        'https://example.com/a',
+        'https://other.example.com/a',
+        'https://metube.example.com.evil.io/a',
+      ]) {
+        expect(
+          publicPageUrl(other, serverHosts: {tunnel}),
+          other,
+          reason: other,
+        );
       }
     });
   });

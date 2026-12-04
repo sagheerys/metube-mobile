@@ -138,6 +138,7 @@ void main() {
           ),
         ],
         scope: const LinkScope.wholeLibrary(),
+        serverHosts: const {},
         now: DateTime.utc(2026, 11, 14),
       ),
     );

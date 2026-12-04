@@ -15,6 +15,7 @@ import '../lists_data.dart';
 import '../screen/screen_data.dart';
 import '../text_sources_data.dart';
 import '../transcripts_data.dart';
+import 'link_servers.dart';
 import 'link_settings.dart';
 
 /// Ember's data folder (`%APPDATA%\MeTube Ember`), where the snapshot goes
@@ -166,6 +167,7 @@ final linkReachProvider = Provider<LinkReach?>((ref) {
     scope: ref.watch(linkSettingsProvider.select((s) => s.scope)),
     privateFolders: private?.folders ?? const {},
     privateTags: private?.tags ?? const {},
+    serverHosts: ref.watch(linkServerHostsProvider),
     now: DateTime.now(),
   );
   return LinkReach(
@@ -210,6 +212,7 @@ final linkSnapshotWriterProvider = Provider<void>((ref) {
     scope: settings.scope,
     privateFolders: private.requireValue.folders,
     privateTags: private.requireValue.tags,
+    serverHosts: ref.watch(linkServerHostsProvider),
     now: DateTime.now().toUtc(),
     prepare: settings.prepare,
     save: settings.save,

@@ -4,6 +4,7 @@ import 'package:mt_media/library.dart';
 
 import '../ai/privacy_data.dart';
 import '../library_data.dart';
+import 'link_servers.dart';
 import 'link_settings.dart';
 import 'link_snapshot.dart';
 
@@ -24,6 +25,7 @@ LibraryItem? linkItemOf(Ref ref, String clip) {
     scope: ref.read(linkSettingsProvider).scope,
     privateFolders: private.folders,
     privateTags: private.tags,
+    serverHosts: ref.read(linkServerHostsProvider),
     now: DateTime.now().toUtc(),
   );
   if (shared.clip(clip) == null) return null;

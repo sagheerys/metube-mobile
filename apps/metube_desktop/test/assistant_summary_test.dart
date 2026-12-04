@@ -276,6 +276,7 @@ void main() {
     final snap = buildSnapshot(
       entries: entries,
       scope: const LinkScope.wholeLibrary(),
+      serverHosts: const {},
       now: _now,
       summaryLanguage: 'ar',
     );

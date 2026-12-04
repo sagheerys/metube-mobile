@@ -6,14 +6,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:metube_desktop/data/addresses_data.dart';
 import 'package:metube_desktop/data/ai/privacy_data.dart';
 import 'package:metube_desktop/data/channels_data.dart';
 import 'package:metube_desktop/data/incoming_links.dart';
 import 'package:metube_desktop/data/library_data.dart';
 import 'package:metube_desktop/data/link/link_assistants.dart';
+import 'package:metube_desktop/data/link/link_servers.dart';
 import 'package:metube_desktop/data/link/link_settings.dart';
 import 'package:metube_desktop/data/link/link_snapshot.dart';
 import 'package:metube_desktop/data/lists_data.dart';
+import 'package:metube_desktop/data/setup_data.dart';
 import 'package:metube_desktop/data/transcripts_data.dart';
 import 'package:metube_desktop/data/update_data.dart';
 import 'package:metube_desktop/di.dart';
@@ -260,6 +263,74 @@ void main() {
       await wait();
       snap = await LinkedLibrary(data).snapshot();
       expect(snap.clips.map((x) => x.url), isNot(contains(_kids)));
+    });
+
+    test('**the guard**: a clip keyed by the server\'s public address is '
+        'shared with no link; a YouTube link still is', () async {
+      const onServer = 'https://MeTube.example.com/download/Talks/clip.mp4';
+      final c = ProviderContainer(
+        overrides: [
+          keyValueStoreProvider.overrideWithValue(MemoryKeyValueStore()),
+          libraryItemsProvider.overrideWith(
+            (ref) async => [
+              ..._library,
+              LibraryItem(
+                canonicalUrl: onServer,
+                title: 'Kept on the server',
+                onServer: true,
+                serverFilename: 'Talks/clip.mp4',
+                timestamp: DateTime(2026, 11, 4),
+              ),
+            ],
+          ),
+          playlistsProvider.overrideWith((ref) async => const []),
+          transcriptStoreProvider.overrideWithValue(null),
+          linkDataFolderProvider.overrideWithValue(data),
+          initialLinkSettingsProvider.overrideWithValue(
+            const LinkSettings(on: true, whole: true),
+          ),
+          // At home and through a tunnel: the tunnel's name is public.
+          initialAddressesProvider.overrideWithValue(
+            const ServerAddresses(
+              urls: ['http://192.168.2.245:8086', 'https://metube.example.com'],
+              active: 'http://192.168.2.245:8086',
+            ),
+          ),
+        ],
+      );
+      addTearDown(c.dispose);
+      c.listen(linkSnapshotWriterProvider, (_, _) {});
+      await until(() async => await exists() && (await titles()).length == 4);
+      final snap = await LinkedLibrary(data).snapshot();
+      final kept = snap.clips.firstWhere(
+        (x) => x.title == 'Kept on the server',
+      );
+      expect(kept.url, isNull);
+      expect(kept.id, clipIdFor(onServer));
+      expect(await urls(), contains(_kids));
+      expect(
+        LinkFiles(data).snapshot.readAsStringSync().toLowerCase(),
+        isNot(contains('metube.example.com')),
+      );
+    });
+
+    test('the server hosts hold every saved address and the set-up one', () {
+      final c = ProviderContainer(
+        overrides: [
+          keyValueStoreProvider.overrideWithValue(MemoryKeyValueStore()),
+          initialAddressesProvider.overrideWithValue(
+            const ServerAddresses(urls: ['https://Tunnel.example.com/']),
+          ),
+          initialServerSetupProvider.overrideWithValue(
+            ServerConfig(baseUrl: 'http://nas.example.org:8086'),
+          ),
+        ],
+      );
+      addTearDown(c.dispose);
+      expect(c.read(linkServerHostsProvider), {
+        'tunnel.example.com',
+        'nas.example.org',
+      });
     });
 
     test('**the guard**: "stop all AI" removes the snapshot, and turning AI '
