@@ -10,6 +10,121 @@ for Android, and MeTube Ember for Windows.
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-05
+
+AI comes to MeTube Super and MeTube Ember. It is all optional and off until
+you turn it on: you choose the provider and bring your own key (or point the
+app at a model on your own network), and nothing is sent anywhere before you
+do. The apps are complete without it. MeTube Lite has no AI at all; its
+changes in this release are listed under each heading.
+
+### Added
+
+- **A provider of your choice** (Super, Ember). DeepSeek, Anthropic, OpenAI,
+  Google Gemini, OpenRouter, Groq, any OpenAI-compatible service, or a model
+  on your own network (Ollama, LM Studio) by its address. The first setup
+  starts with the recommended provider and a paste button; the key is kept
+  only for the host it was entered for, and taken off the clipboard once
+  saved.
+- **Privacy you set.** Folders and tags you mark private never go to a
+  service outside your home. "Local only" and "Stop all AI" switches, a
+  monthly cap, and a daily cap on automatic work. A usage page shows what
+  was sent, when, and what it cost.
+- **Clip summary.** A summary of a clip from its transcript and the text
+  written on its screen, with key points that play from their moment, your
+  length, your own instructions, and names you want kept as written. Copy
+  it, search it, and export it with the transcript.
+- **Ask the clip, and ask your library.** Answers point to the second they
+  come from; a tap plays the clip from there.
+- **Automatic tags** from what a clip is about, for one clip, new clips, or
+  the whole library, and a filter by them.
+- **Translation** of a transcript into your language as its own track,
+  marked as machine translated.
+- **Course summary.** A study guide, questions, or cards from a playlist or
+  a folder, exported as Markdown, PDF or Anki cards.
+- **Text without subtitles** (Super). A clip with no transcript can be
+  transcribed and translated with a free Gemini key, or heard on the phone
+  itself.
+- **Local transcription** (Ember) on your computer, with no service at all.
+- **What is written on screen.** Ember reads a clip's screen text on the
+  computer; Super reads Latin text on the phone, or, if you allow it, sends
+  the clip's frames to Gemini, which also reads Arabic, asking before every
+  clip. Links, repositories, commands, prompts and skill names shown in a
+  reel are listed apart, to copy.
+- **"Your library"** (Super, Ember). What the library holds, what AI has
+  made in it, the month's use, the most used tags and the clips you did not
+  finish.
+- **Library batches** (Ember). Summarise, tag or translate a folder or a
+  playlist, with the cost estimated first, and pause and resume.
+- **Text sources.** Choose which transcript a clip uses, and manage and
+  delete transcripts by source or model.
+- **Link an assistant (MCP)** (Ember). Claude Desktop, Claude Code and other
+  assistants can read the clips you allow, their transcripts, screen text
+  and frames, study a clip's style, and, only with your approval, tag clips,
+  make playlists, and save a summary or a translation. Also:
+  - the assistant reads **the clips you selected** in the library (or the
+    one playing), so you can say "these clips" instead of their names;
+  - it can **point at clips**: Ember comes forward and the clips glow, with
+    arrows that step through them (a switch turns this off);
+  - an assistant that works on files can ask for **a clip's own file**; a
+    clip kept only on the server is copied by Ember as an ordinary offline
+    copy, under the "prepare clips" permission, so the assistant never
+    fetches it from the internet;
+  - a **"What you can do with the link"** card with ready prompts;
+  - a request waiting for your approval now shows a Windows notice and a
+    bar that stays until you open or dismiss it.
+
+  The companion has no network access and never sees the server's address
+  or password.
+- **A + on a playlist** (all three apps) opens the library to choose clips
+  from, with search and type; what the playlist holds is marked, the rest is
+  added in the order ticked, with an undo.
+- **A notice for a newer version** (all three apps), and a dot on Settings
+  until it is seen.
+- **What's new as a tour of pictures** (Super, Ember).
+- **Work finishes in the background** (Super), with a notice when it is
+  done or did not finish, and a retry where it failed.
+- **Results sync** between your devices through "My folder", when sync is
+  on.
+- **Settings search** (Super and Ember), and **Discover**: every feature in
+  a line, from About.
+- **One search entry** in Ember for clips, what was said, and summaries.
+- **A star question** after the third finished download (Super, Ember): a
+  star on GitHub, an idea, or a problem. Nothing is sent; "Don't show this
+  again" means never.
+
+### Changed
+
+- **The add button is a glyph** (all three apps): a plus, which turns into
+  "paste" when a link is waiting. Following a channel has its own glyph.
+- **About names the project** (all three apps), with its discussions and
+  issues, and the copyright reads "the MeTube Mobile authors".
+- **Backups no longer carry the AI provider settings** (Super, Ember). A
+  restore may turn "Stop all AI" on, never off, and may only add to the
+  private list. Set the provider again after a restore on a new device; the
+  key never travelled.
+- **Links read off a clip's screen are copied, never opened**, since they
+  come from someone else's video.
+- AI settings come before upkeep in Settings; secondary text is solid ink
+  for easier reading.
+
+### Fixed
+
+- Sync retries on its own after a failure (30 s, then 2 and 10 minutes)
+  instead of waiting for the next change.
+- Back while choosing clips leaves the choice instead of the screen (Lite,
+  Super).
+- A cover the site has taken down is replaced by a frame of the clip.
+- Sharing a TikTok link opens the sheet at once instead of waiting for the
+  page.
+- Full-screen buttons keep clear of the camera cut-out.
+- Arrows point the right way in Arabic in a few more places.
+- Shorts subtitles keep clear of the side buttons.
+- Ember starts even when its settings file was cut short.
+- A local model's template aimed at a server on the internet is no longer
+  treated as local, and the monthly cap now covers Gemini hearing and screen
+  frames.
+
 ## [2.7.1] - 2026-11-11
 
 ### Added
@@ -947,7 +1062,8 @@ each one left behind a test that fails on the old code.
 - An album pasted as one link expanding into twenty downloads on the server,
   with only one of them pulled.
 
-[Unreleased]: https://github.com/sagheerys/metube-mobile/compare/v2.7.1...HEAD
+[Unreleased]: https://github.com/sagheerys/metube-mobile/compare/v2.8.0...HEAD
+[2.8.0]: https://github.com/sagheerys/metube-mobile/compare/v2.7.1...v2.8.0
 [2.7.1]: https://github.com/sagheerys/metube-mobile/compare/v2.7.0...v2.7.1
 [2.7.0]: https://github.com/sagheerys/metube-mobile/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/sagheerys/metube-mobile/compare/v2.5.1...v2.6.0
