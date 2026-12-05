@@ -186,6 +186,11 @@ Future<void> playFromMoment(
     await handler.seek(start);
     return;
   }
+  // The router is taken before the position is saved: a page that closes
+  // itself to play (a course, the questions to the library) passes its own
+  // context, which is gone once the save outlasts its closing animation,
+  // and the player then never opened.
+  final router = context.mounted ? GoRouter.of(context) : null;
   // A moment in the first seconds clears any older position instead, so
   // the clip starts from the top rather than where it was last left.
   await read(playbackPositionsProvider).save(item.canonicalUrl, start);
@@ -193,5 +198,5 @@ Future<void> playFromMoment(
     items: [entry],
     startIndex: 0,
   );
-  if (context.mounted) await context.push('/player');
+  await router?.push('/player');
 }
