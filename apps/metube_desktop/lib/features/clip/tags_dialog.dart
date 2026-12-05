@@ -56,10 +56,12 @@ class _TagsDialogState extends ConsumerState<_TagsDialog> {
   TagsIndex get _index => ref.read(tagsIndexProvider);
 
   Future<void> _load() async {
-    final counts = await _index.allTagsWithCounts();
+    // Once: the dialog may close between reads, and its `ref` with it.
+    final index = _index;
+    final counts = await index.allTagsWithCounts();
     final carried = <String, int>{};
     for (final url in widget.urls) {
-      for (final tag in await _index.tagsOf(url)) {
+      for (final tag in await index.tagsOf(url)) {
         carried[tag] = (carried[tag] ?? 0) + 1;
       }
     }
@@ -82,12 +84,17 @@ class _TagsDialogState extends ConsumerState<_TagsDialog> {
   /// All carry it: it comes off them all. Otherwise all get it.
   Future<void> _toggle(String tag) async {
     final give = _state(tag) != true;
+    // Taken before the first write: closing the dialog while a tag went to
+    // many clips left the rest without it, since this dialog's `ref` throws
+    // once it is gone, and the library never heard of the ones written.
+    final index = _index;
+    final app = ProviderScope.containerOf(context, listen: false);
     for (final url in widget.urls) {
-      final has = (await _index.tagsOf(url)).contains(tag);
-      if (has != give) await _index.toggleTag(url, tag);
+      final has = (await index.tagsOf(url)).contains(tag);
+      if (has != give) await index.toggleTag(url, tag);
     }
-    ref.invalidate(libraryItemsProvider);
-    await _load();
+    app.invalidate(libraryItemsProvider);
+    if (mounted) await _load();
   }
 
   /// The last new name hit [MTConstants.maxTags].

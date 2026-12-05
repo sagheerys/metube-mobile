@@ -116,18 +116,19 @@ class _ItemTagsSheetState extends ConsumerState<_ItemTagsSheet> {
         _selected = {..._selected}..remove(tag);
       }
     });
+    // Taken before the first write: tagging 30 items and closing the sheet
+    // before the loop finished left the rest untagged, since this sheet's
+    // `ref` throws once it is gone, and the library never heard of the
+    // ones that were written.
+    final tags = _tags;
+    final app = ProviderScope.containerOf(context, listen: false);
     for (final url in widget.canonicalUrls) {
-      final has = (await _tags.tagsOf(url)).contains(tag);
+      final has = (await tags.tagsOf(url)).contains(tag);
       // `toggleTag` flips the state, so it is only called when the state
       // differs from what is wanted.
-      if (has != adding) await _tags.toggleTag(url, tag);
+      if (has != adding) await tags.toggleTag(url, tag);
     }
-    // **A missing guard:** tagging 30 items and then closing
-    // the sheet before the loop finished called `ref.invalidate` on a dead
-    // widget, an uncaught `StateError`. The neighbouring `_load` was
-    // guarded; this one had been forgotten.
-    if (!mounted) return;
-    _refreshHost();
+    _refreshHost(app);
   }
 
   Future<void> _createTag() async {
@@ -149,14 +150,15 @@ class _ItemTagsSheetState extends ConsumerState<_ItemTagsSheet> {
 
   /// The library and the counters refresh **after** the write, never before
   /// or during it.
-  void _refreshHost() {
-    ref.invalidate(tagCountsProvider);
-    ref.invalidate(libraryItemsProvider);
-    // **And the tags line in the details and both players**: the index
-    // reads `TagsIndex` once and nothing invalidated it after a write, so
-    // the line kept showing a tag that had just been removed (review
-    // 2026-09-04).
-    ref.invalidate(membershipIndexProvider);
+  void _refreshHost(ProviderContainer app) {
+    app
+      ..invalidate(tagCountsProvider)
+      ..invalidate(libraryItemsProvider)
+      // **And the tags line in the details and both players**: the index
+      // reads `TagsIndex` once and nothing invalidated it after a write, so
+      // the line kept showing a tag that had just been removed (review
+      // 2026-09-04).
+      ..invalidate(membershipIndexProvider);
   }
 
   @override
