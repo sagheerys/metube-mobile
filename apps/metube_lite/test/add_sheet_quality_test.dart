@@ -69,6 +69,19 @@ void main() {
     expect(engine.qualities, [Quality.q360]);
   });
 
+  testWidgets('**the guard**: a short link that takes seconds to follow is '
+      'still downloaded, under the address it ends at, after the sheet has '
+      'closed', (tester) async {
+    await open(tester, _short);
+    await tester.tap(find.text('Start download'));
+    // The sheet closes first, as it does on a phone, and only then does the
+    // slow link come back.
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(engine.urls, [_full]);
+  });
+
   testWidgets('another video site offers the heights too', (tester) async {
     await open(tester, 'https://www.tiktok.com/@u/video/7301234567890123456');
     expect(find.text('Up to 720p'), findsOneWidget);
@@ -88,6 +101,18 @@ void main() {
   });
 }
 
+/// A short link that takes seconds to follow, as TikTok's vt.tiktok.com does
+/// on a phone's connection.
+const _short = 'https://vt.tiktok.com/ZSsWpGtx5/';
+const _full = 'https://www.tiktok.com/@u/video/7714374646899936518';
+final _slowResolver = ShortLinkResolver(
+  redirectStep: (url) async {
+    if (url != _short) return null;
+    await Future<void>.delayed(const Duration(seconds: 3));
+    return _full;
+  },
+);
+
 List<Override> _overrides(DownloadEngine? engine) => [
   keyValueStoreProvider.overrideWithValue(MemoryKeyValueStore()),
   secretStoreProvider.overrideWithValue(MemorySecretStore()),
@@ -97,6 +122,7 @@ List<Override> _overrides(DownloadEngine? engine) => [
     MTLogger(filePath: '${Directory.systemTemp.path}/mtf_test.log'),
   ),
   downloadEngineProvider.overrideWithValue(engine),
+  shortLinkResolverProvider.overrideWithValue(_slowResolver),
   linkPreviewResolverProvider.overrideWithValue(
     ClipPreviewResolver(httpGet: (_) async => '{}'),
   ),
@@ -146,6 +172,7 @@ class _OpensSheetState extends ConsumerState<_OpensSheet> {
 
 class _Engine implements DownloadEngine {
   final qualities = <Quality>[];
+  final urls = <String>[];
 
   @override
   DownloadTask submit(
@@ -155,6 +182,7 @@ class _Engine implements DownloadEngine {
     String? folder,
   }) {
     qualities.add(quality);
+    urls.add(url);
     return DownloadTask(inputUrl: url, quality: quality, folder: folder);
   }
 

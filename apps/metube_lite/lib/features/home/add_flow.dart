@@ -144,6 +144,15 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
       showMTSnack(context, l10n.invalidUrl, type: MTSnackType.error);
       return;
     }
+    // Everything the download needs is taken now, while the sheet is still
+    // here: a short link (TikTok's vt.tiktok.com) takes seconds to follow,
+    // and by then the sheet is closed and its state can no longer be read,
+    // so the download was dropped without a word.
+    final resolver = ref.read(shortLinkResolverProvider);
+    final engine = ref.read(downloadEngineProvider);
+    final quality = Quality.fromWire(_quality);
+    final router = widget.router;
+    final messenger = widget.messenger;
     Navigator.pop(context, true);
 
     // **The decision is made on the final URL, not the entered one** (field
@@ -152,31 +161,19 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
     // into twenty with no selection screen. For links that are not short,
     // `needsResolution` returns false immediately, so there is no delay at
     // all.
-    final url = await ref
-        .read(shortLinkResolverProvider)
-        .resolveForRouting(input);
-    if (!mounted) return;
+    final url = await resolver.resolveForRouting(input);
 
     // A playlist URL opens the batch screen.
     if (PlaylistDetector.isPlaylist(url)) {
-      widget.router.push('/batch', extra: url);
+      router.push('/batch', extra: url);
       return;
     }
-    final engine = ref.read(downloadEngineProvider);
     if (engine == null) {
-      showMTSnackOn(
-        widget.messenger,
-        l10n.noServerTitle,
-        type: MTSnackType.error,
-      );
+      showMTSnackOn(messenger, l10n.noServerTitle, type: MTSnackType.error);
       return;
     }
-    engine.submit(url, Quality.fromWire(_quality));
-    showMTSnackOn(
-      widget.messenger,
-      l10n.downloadStarted,
-      type: MTSnackType.success,
-    );
+    engine.submit(url, quality);
+    showMTSnackOn(messenger, l10n.downloadStarted, type: MTSnackType.success);
   }
 }
 
