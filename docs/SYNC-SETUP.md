@@ -4,6 +4,11 @@ Sync keeps your **tags, favourites, playlists, resume positions and
 transcripts** the same on your phone (MeTube Super) and your computer
 (MeTube Ember). It is optional and off until you choose a folder.
 
+If you use the optional AI features, what they made travels too: summaries
+and course summaries, automatic tags, your private folders and tags, and
+*Erase everything it made* when you use it on either device. The provider key
+never does: it stays on the device where you entered it.
+
 The apps never talk to each other or to any service. Each one writes a small
 file into a folder you choose and reads the files of your other devices from
 that folder. Copying the folder between the devices is done by a sync program
@@ -81,7 +86,10 @@ a real folder on the phone that another app can read.
 ## بالعربية (ملخص)
 
 المزامنة تجعل **الوسوم والمفضلة والقوائم ومواضع التوقف والنصوص** نفسها في
-MeTube Super على الجوال وMeTube Ember على الحاسوب. اختيارية ومطفأة حتى تختار
+MeTube Super على الجوال وMeTube Ember على الحاسوب، ومعها ما أنتجته ميزات
+الذكاء الاصطناعي إن استعملتها: الملخصات وملخصات الدورات، والوسوم التلقائية،
+والمجلدات والوسوم الخاصة، و«احذف كل ما أنتجه» إن استعملته على أحد الجهازين،
+أما مفتاح المزوّد فلا ينتقل أبداً. والمزامنة اختيارية ومطفأة حتى تختار
 مجلداً، والتطبيقان لا يرسلان شيئاً إلى أي خدمة: كلٌّ منهما يكتب ملفاً صغيراً في
 مجلد تختاره، وبرنامج مزامنة تختاره أنت ينقل المجلد بين الجهازين. **ليست نسخة
 احتياطية**، وLite لا يزامن، والمقاطع نفسها تبقى على السيرفر.

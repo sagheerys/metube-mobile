@@ -16,18 +16,26 @@ server and stream it, or pull it to the device and let the server clean itself
 up. MeTube Super and MeTube Ember can also **follow a channel**: your server
 downloads each new video by itself, and the app tells you when it arrives.
 They can also **search inside your clips**, finding what was said in them and
-not only their titles. Written in Flutter as one monorepo, in Arabic and
-English, for phones, tablets and Windows, and free software under the GPL.
+not only their titles. And if you want them, they have **optional AI
+features**: a clip's summary, questions answered from what was said in it,
+subtitles in your language, and, in Ember, a link that lets an assistant such as
+Claude read the part of your library you share. Nothing is sent anywhere until
+you add a key of your own, and the apps are complete without it. Written in
+Flutter as one monorepo, in Arabic and English, for phones, tablets and
+Windows, and free software under the GPL.
 
 <p align="center">
   <img src="docs/screenshots/hero.jpg" alt="MeTube Super: the library, a video playing with its subtitles and queue, the audio player at night, and playlists">
 </p>
 <p align="center"><sub>MeTube Super — the merged library, a video streaming with its subtitles and up-next queue, the audio player at night, and playlists. Every title and cover here is invented.</sub></p>
 
+<!-- Promo video. At launch, replace VIDEO_URL_AT_LAUNCH with the URL GitHub
+     gives the uploaded video (drag the file into an issue or release editor and
+     copy the user-attachments link). The poster image stays as it is. -->
 <p align="center">
-  <img src="docs/screenshots/desktop.jpg" alt="MeTube Ember on Windows: a video playing with its transcript following beside it, and the library as a grid of covers">
+  <a href="VIDEO_URL_AT_LAUNCH"><img src="docs/screenshots/ember-ai-video.jpg" alt="MeTube Ember with a linked assistant: the assistant names clips and Ember shows them glowing in the library. Click to play the video"></a>
 </p>
-<p align="center"><sub>MeTube Ember, new in 2.7.0 — the same library on Windows: the transcript follows the video and a click jumps to any line; on the right, the library as a grid.</sub></p>
+<p align="center"><sub>MeTube Ember on Windows, and an assistant linked to it, in a short video: click the picture to play it.</sub></p>
 
 <p align="center">
   <img src="docs/screenshots/lite-share.gif" width="300" alt="MeTube Lite: a link is shared to the app, the server downloads it, the phone pulls the file and the server is cleaned up">
@@ -46,7 +54,8 @@ English, for phones, tablets and Windows, and free software under the GPL.
 | After a download completes | pulls it to the device, then **deletes it from the server** | **keeps it on the server** | **keeps it on the server**; a copy to this computer when you ask |
 | Library | a scan of the local folder | `/history` + the local index, merged into one list | the same merged library, as a grid, a table or a compact list |
 | Playback | local files | streaming from the server **and** local files | streaming and local files, in the window or a mini window |
-| Exclusive | an optional Wi-Fi-only rule, server cleanup | channel subscriptions, search inside clips, subtitles over the video, tags, batch downloads, "make available offline", server switching | everything in Super's column, plus Ctrl+K, a reading room, drag a clip out to Explorer, and the keyboard |
+| Exclusive | an optional Wi-Fi-only rule, server cleanup | channel subscriptions, search inside clips, subtitles over the video, tags, batch downloads, "make available offline", server switching, optional AI features | everything in Super's column, plus Ctrl+K, a reading room, drag a clip out to Explorer, the keyboard, and linking an assistant (MCP) |
+| AI | none, by design | optional: your own key, or a model on your network | optional, the same way; linking an assistant needs no key |
 
 The three apps share the same core, media and design packages, and all ship in
 **Arabic and English** with a right-to-left-first layout.
@@ -106,7 +115,9 @@ library, and a video plays beside its details and queue. Small 8-inch tablets
 count too; phones keep their own layout.
 
 **Favourites and playlists.** A heart on every card; playlists you create,
-reorder by dragging, play in order or shuffled; and smart playlists that keep
+reorder by dragging, play in order or shuffled; a **+** on a playlist that
+opens the library to pick clips from, with search and the type, added in the
+order you tick them and undone in one tap; and smart playlists that keep
 themselves — favourites, latest additions, and (in Super) everything available
 offline.
 
@@ -125,21 +136,22 @@ which are sent to `https://` addresses only.
 **Updating itself.** Each app checks this repository for its own newer
 release, downloads the APK, checks it against the SHA-256 fingerprint GitHub
 records for it, and hands it to the system installer. Nothing
-installs without your confirmation, and a version can be skipped. The first
-launch after an update shows what is new in it, and Settings → Updates opens
-that again at any time.
+installs without your confirmation, and a version can be skipped. A newer
+version shows as a notification and a dot on Settings until you install or
+skip it. The first launch after an update shows what is new in it (in Super,
+as a short tour of pictures), and you can open it again from Settings.
 
 </details>
 
 <details>
-<summary><strong>MeTube Ember (Windows)</strong> — the library in a window, Ctrl+K, a reading room, channels, copies to this computer, sync</summary>
+<summary><strong>MeTube Ember (Windows)</strong> — the library in a window, Ctrl+K, a reading room, channels, copies to this computer, sync, an assistant link</summary>
 
-The owner's app on a computer, new in 2.7.0, reading the same server as
-MeTube Super:
+The owner's app on a computer, reading the same server as MeTube Super:
 
 - **The library in a window**: a grid, a table or a compact list, with the
   player beside it, a mini window that stays on top, and the transcript
-  following the video in a side panel.
+  following the video in a side panel. A **+** on a playlist picks clips
+  from the library, as on the phones.
 - **Ctrl+K** searches the titles and what was said in them, and runs any
   command; `?` lists every key, and the media keys and Windows' media flyout
   work as they should.
@@ -160,6 +172,9 @@ MeTube Super:
   favourites, playlists, resume positions and transcripts travel between
   Super and Ember through a folder a program of your choice keeps in sync
   ([how to set it up](docs/SYNC-SETUP.md)).
+- **Optional AI features**, and **an assistant link (MCP)** that lets
+  Claude or another assistant on this computer read the clips you share
+  with it: both [below](#ai-features-optional).
 - Installs for your user only, with **no administrator rights**, finds your
   server on the home network when you set it up, sits by the clock when
   closed if you want it to, and updates itself.
@@ -177,6 +192,8 @@ MeTube Super:
   filter and live counts.
 - Finished files are registered with Android so they appear in the phone's
   gallery.
+- **No AI features, by design**: the family's app sends nothing to an AI
+  provider and has no setting for one.
 
 </details>
 
@@ -226,19 +243,121 @@ MeTube Super:
 - **A local address and external ones**, tried again on every network change
   so the phone uses the fast path at home and the tunnel elsewhere, with a
   live status dot for each and a server card in settings.
+- **Optional AI features**: summaries, questions, translation and more,
+  [below](#ai-features-optional).
 
 </details>
 
+## AI features (optional)
+
+MeTube Super and MeTube Ember can summarize your clips, answer questions
+about them, translate them and tag them. **None of it is needed**: every AI
+feature is off, nothing is sent anywhere until you add a key from a provider
+you choose, and the apps are complete without it. **MeTube Lite has no AI
+features, and will not have them.**
+
+- **Your provider, your key.** DeepSeek (the one the setup recommends),
+  Gemini, OpenAI, Anthropic, OpenRouter or Groq; a program on your own
+  network that needs no key, Ollama or LM Studio; or any other address that
+  speaks the OpenAI format. The setup walks you through making the key, which
+  stays on the device that uses it: it is never in a backup and never carried
+  by sync. **Local only** sends nothing outside your network.
+- **A summary in seconds.** What mattered in a clip as points, each one
+  playing from its moment, with the tools, sites and people the clip
+  mentions. A series of lessons can be summed up as a course, with a study
+  guide and review cards, and in Ember a whole folder can be summarized or
+  translated at once, its cost shown first.
+- **Ask the clip, or ask your library.** Type a question and the answer comes
+  from what was said, citing its moments, each a tap away; anything the
+  model adds from its own knowledge is marked as such. Asking the library
+  searches on your device and sends only the matching excerpts.
+- **Translate and transcribe.** A clip whose subtitles are not in your
+  language gets them translated, over the video. A clip with no text at all
+  is transcribed first: in Ember on the computer itself, with nothing sent;
+  in Super on the phone for English, or with a free Gemini key for every
+  language.
+- **On-screen text.** The links, commands and settings written on a
+  tutorial's screen, read and listed ready to copy, and never opened for you.
+  Ember reads them with Windows' own text reader; Super reads Latin script
+  on the phone, or sends the frames to Gemini after asking you, clip by clip.
+- **Automatic tags.** A topic tag for every clip, from a list you control,
+  kept or removed with a click; the tags you added by hand are never
+  touched. Ember tags the library and each new clip; Super tags a clip when
+  you ask, and receives Ember's through sync.
+- **Your library, counted.** The statistics page adds what AI made in your
+  library, the month's use, the top tags and the clips you did not finish.
+- **Privacy you can see.** For a summary, a question or a tag, the provider
+  receives the clip's text with its title and channel, never the video or
+  your server's address. Transcribing with Gemini sends the clip's sound,
+  and reading the screen with Gemini sends its frames; both say so before
+  they do. Private folders and tags keep their clips away from any provider
+  on the internet; a log lists everything sent, without its content; one
+  switch stops all of it; and **Erase everything it made** removes the
+  results from every device.
+
+### Link an assistant (MCP), in MeTube Ember
+
+Ember can let an assistant on the same computer, such as Claude Desktop,
+Claude Code or LM Studio, read the part of your library you share with it.
+Ember needs no key for this: the assistant does the work, on your own plan
+with it.
+
+- **You choose what it sees**: folders and tags, or the whole library on
+  purpose. Private clips never reach it, even when you share everything.
+- **It reads** titles, transcripts, chapters, summaries and the text on
+  screen. When you allow it to prepare clips, it also sees frames as
+  pictures, short bursts at the cuts, and figures about the sound. It does
+  not hear the sound or watch the whole video.
+- **"These clips."** Select clips in the library, or play one, and say
+  "these clips": the assistant knows which ones you mean.
+- **It points.** Ask which of your clips cover something, and Ember comes to
+  the front with those clips glowing in the library, and arrows to step
+  through them ("1 of 3"). A switch turns pointing off.
+- **It works on the file** when it can run commands, as Claude Code can. A
+  clip that lives only on your server is fetched by Ember as an ordinary
+  offline copy, shown in Downloads, under the same permission as preparing
+  clips. From there it can write the Remotion or ffmpeg code for a new video
+  in a clip's style; MeTube itself makes no video.
+- **It asks, you decide.** With saving allowed, it can ask to keep a summary
+  or a translation it wrote, to tag clips or to make a playlist. Each request
+  waits on the link page until you accept or decline it.
+- **Ready prompts.** The link page's *What you can do with the link* card
+  copies prompts to extract a tutorial's steps, analyse a style, make a video
+  in that style, find where something was said, study a series, and tidy
+  the library.
+- **It never reaches your server.** The companion program, `metube-mcp.exe`,
+  has no network access at all and never sees the server's address or
+  password: it reads a snapshot that Ember writes.
+
+What the assistant reads goes to the company that runs it, like anything else
+you send it. The setup, the permissions and every tool are in
+**[docs/MCP-SETUP.md](docs/MCP-SETUP.md)**.
+
 ## Screenshots
+
+**AI features** (Super, optional): a clip's summary with its key points, a
+question answered from what was said, and the text read off its screen:
+
+![MeTube Super: a clip's summary with key points, an answer citing the moments it came from, and the links and commands read from the clip's screen](docs/screenshots/ai.jpg)
+
+**Link an assistant** (Ember): the assistant points at clips and Ember shows
+them glowing in the library; beside it, the link page and its ready prompts:
+
+![MeTube Ember: clips an assistant pointed at, glowing in the library with "1 of 3" arrows, and the link page's card of ready prompts](docs/screenshots/desktop-ai.jpg)
+
+<details>
+<summary><strong>More screens</strong> — search inside clips, Ember's library, Ember at night, subscriptions, tablets, the players, MeTube Lite</summary>
+<br>
 
 **Search inside clips** (Super and Ember): a word found inside two clips, the
 transcript following playback, and the reading mode:
 
 ![A search for "backup" found inside two clips, the transcript following playback, and the reading mode](docs/screenshots/search.jpg)
 
-<details>
-<summary><strong>More screens</strong> — Ember at night, subscriptions, tablets, the players, MeTube Lite</summary>
-<br>
+**MeTube Ember** — the same library on Windows: the transcript follows the
+video and a click jumps to any line; on the right, the library as a grid:
+
+![MeTube Ember on Windows: a video playing with its transcript following beside it, and the library as a grid of covers](docs/screenshots/desktop.jpg)
 
 **MeTube Ember at night, and its channels** — the transcript beside a video,
 and the channels your server follows with what each has brought:
@@ -303,6 +422,8 @@ Or build from source, below.
 - A reachable MeTube server (this is a client — it downloads nothing by itself).
   Four of its settings change how the apps behave; see
   **[docs/SERVER-SETUP.md](docs/SERVER-SETUP.md)**.
+- The AI features ask nothing of the server: only a provider key of your own,
+  or a program such as Ollama on your network.
 - Using both apps? A server each is recommended — Lite clears the server and
   Super keeps it, and one instance cannot do both. The guide says why, and one
   server is still fine if you are its only user.
@@ -342,30 +463,36 @@ packages/mt_media    playback: audio_service handler, playback sources, position
 packages/mt_ui       the "Wahaj" design system: tokens, themes, shared widgets,
                      localization (ar/en)
 packages/mt_transcripts  pure Dart: transcripts, their search and reading
+packages/mt_ai       pure Dart: the AI features, and metube-mcp, the assistant
+                     link's companion — Super and Ember only
 apps/metube_lite     the edition for family and friends
 apps/metube_super    the server-owner edition
 apps/metube_desktop  MeTube Ember, the server-owner edition for Windows
-docs/                the repository map, the server contract and the server setup
+docs/                the repository map, the server contract, the server setup,
+                     sync and the assistant link
 ```
 
-Dependency direction is one-way: `apps → mt_media → mt_core`. `mt_ui` knows
-nothing about the server, `mt_core` and `mt_transcripts` contain no Flutter
-code, and Lite does not use `mt_transcripts`.
+Dependency direction is one-way: `apps → mt_media → mt_core`, and
+`Super, Ember → mt_ai → mt_transcripts → mt_core`. `mt_ui` knows nothing about
+the server, `mt_core`, `mt_transcripts` and `mt_ai` contain no Flutter code,
+and Lite uses neither `mt_transcripts` nor `mt_ai`. The companion has no
+network access, and a test walks its imports to keep it that way.
 
 ## Tests
 
 ```bash
-cd packages/mt_core        && dart test        # 805
-cd packages/mt_transcripts && dart test        # 120
-cd packages/mt_media       && flutter test     # 426
-cd packages/mt_ui          && flutter test     # 285
-cd apps/metube_lite        && flutter test     # 196
-cd apps/metube_super       && flutter test     # 522
-cd apps/metube_desktop     && flutter test     # 762
+cd packages/mt_core        && dart test
+cd packages/mt_transcripts && dart test
+cd packages/mt_ai          && dart test
+cd packages/mt_media       && flutter test
+cd packages/mt_ui          && flutter test
+cd apps/metube_lite        && flutter test
+cd apps/metube_super       && flutter test
+cd apps/metube_desktop     && flutter test
 ```
 
-**3,116 tests** at the time of writing, and `flutter analyze` is expected to be
-clean. Fixtures come from real server JSON, and every fixed defect leaves behind
+**More than 4,000 tests** at the time of writing, and `flutter analyze` is
+expected to be clean. Fixtures come from real server JSON, and every fixed defect leaves behind
 a test that fails on the old code.
 
 ## Translations
@@ -389,6 +516,7 @@ Translations are very welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 | [docs/SERVER-API.md](docs/SERVER-API.md) | The contract with the MeTube server: every request and response, the local storage schema, and the traps that each cost a debugging session. Read it before touching networking or storage code. |
 | [docs/SERVER-SETUP.md](docs/SERVER-SETUP.md) | How to configure the server, the four settings whose absence looks like an app defect, and how to reach it safely from outside. |
 | [docs/SYNC-SETUP.md](docs/SYNC-SETUP.md) | Sync between MeTube Super and MeTube Ember, step by step: at home with Syncthing, or through a cloud drive. |
+| [docs/MCP-SETUP.md](docs/MCP-SETUP.md) | Linking an assistant to MeTube Ember: the setup for Claude Desktop, Claude Code and others, what the assistant can and cannot see, every tool, and the privacy notes. |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | What a change has to satisfy before it lands. |
 | [CHANGELOG.md](CHANGELOG.md) | What changed, release by release. |
 | [SECURITY.md](SECURITY.md) | Reporting a vulnerability. |
@@ -404,6 +532,8 @@ and issues and pull requests are welcome in either language.
   — the player in MeTube Ember.
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp) — what MeTube uses to do the actual
   downloading (Unlicense).
+- [whisper.cpp](https://github.com/ggml-org/whisper.cpp) — the speech engine
+  that transcribes on the computer and on the phone (MIT).
 - The Flutter and Dart teams, and the authors of the packages listed in each
   `pubspec.yaml`.
 

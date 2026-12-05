@@ -26,6 +26,7 @@ cd packages/mt_ui && flutter gen-l10n     # only if you touched an .arb file
 flutter analyze --no-pub                  # must be clean
 cd packages/mt_core        && dart test
 cd packages/mt_transcripts && dart test
+cd packages/mt_ai          && dart test
 cd packages/mt_media       && flutter test --no-pub
 cd packages/mt_ui          && flutter test --no-pub
 cd apps/metube_lite        && flutter test --no-pub
@@ -33,7 +34,7 @@ cd apps/metube_super       && flutter test --no-pub
 cd apps/metube_desktop     && flutter test --no-pub   # Windows
 ```
 
-All seven suites must be green, and the total must not go **down**. A test that
+All eight suites must be green, and the total must not go **down**. A test that
 starts failing means either the code is wrong or a contract changed on purpose —
 the second case needs saying so in the pull request, not deleting the test.
 
@@ -50,6 +51,8 @@ both directions.
 `mt_transcripts` touches Lite, Super and Ember (Windows) at once. Some files are
 deliberately duplicated per app, and Ember has its own versions of most screens;
 a change to one copy is applied to the others, or the pull request says why not.
+`mt_ai`, the optional AI features, touches Super and Ember; Lite never depends
+on it.
 
 **Both themes.** Every colour is read from `MTPalette` through the context —
 never a literal. A hardcoded colour works in daylight and breaks at night. Any

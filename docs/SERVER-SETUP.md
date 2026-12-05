@@ -180,6 +180,10 @@ without it. So this is optional: you lose the fix, not the download.
 ### Optional: `YTDL_OPTIONS` with subtitles, for Super's search inside clips
 
 **Without it, Super has transcripts only for the clips added from the app.**
+With the optional AI features, a clip without subtitles can still be
+transcribed, by Ember on the computer or by Super's Translate button, but that
+takes time on the device or a provider's key; this line gives the platform's
+own subtitles at no cost.
 
 Super's "Search inside clips" (Settings → Transcripts) fetches a YouTube
 clip's subtitles through the server before the clip itself is added. It

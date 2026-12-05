@@ -658,8 +658,11 @@ download takes precedence over batch members.
 ### 5.2 Secure storage (`SecretStore` = flutter_secure_storage)
 
 `username` · `password` · `backup_aes_key` · `cf_access_client_id` ·
-`cf_access_client_secret` — **none of them ever enters a backup or a log**
-(§5.4). `backup_aes_key` is **a leftover**: since 2026-09-04 it is
+`cf_access_client_secret` · `ai_provider_key` · `ai_hear_key` — **none of
+them ever enters a backup or a log** (§5.4). The two `ai_*` keys are the
+optional AI provider's key and, in Super, the separate Gemini key used to
+transcribe; they are never carried by sync either, and are scrubbed from any
+provider error before it is shown or logged. `backup_aes_key` is **a leftover**: since 2026-09-04 it is
 never generated, exported or imported; it is read only if an earlier version
 left one behind, in order to open an `MTF1` backup **on the same device**.
 
@@ -709,6 +712,13 @@ Rules:
   the user types them again. Moving between the home and the outside address of
   a server already known does not count. The encrypted formats are exempt: they
   open only on the device that wrote them.
+- **A backup cannot redirect the AI.** A plain backup may come from someone
+  else, and the AI settings decide where a clip's text is sent. So the
+  provider, its limits and the switches that send on their own (`ai_*`,
+  `ember_ai_*`, and the translate, hearing, automatic-tag and link switches)
+  are neither written nor restored. A restore may turn "stop all AI" on,
+  never off, and may only add to the private folders and tags, never remove
+  from them.
 - Never `json.decode` a file before checking its header: a known header means
   decrypt, its absence together with a leading `{` means plain, and anything
   else raises `BackupFormatException`.

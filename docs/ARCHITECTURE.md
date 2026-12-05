@@ -16,7 +16,7 @@ The Arabic version of this document follows the English one.
 | After a download finishes | Pulls the file to the phone, then **deletes it from the server** | **Keeps it on the server**, does not pull | **Keeps it on the server**; a clip can be kept on the computer too |
 | Library | A scan of the local folder | `/history` and the local index, merged | `/history` and the local index, merged |
 | Playback | Local files | Streams from the server, plus local | Streams from the server, plus local (`media_kit`) |
-| Exclusive | An optional Wi-Fi-only rule, server cleanup | Tags, server switching, offline pinning, batch downloads | Super's features in a desktop layout: side panel, keyboard, floating player window |
+| Exclusive | An optional Wi-Fi-only rule, server cleanup | Tags, server switching, offline pinning, batch downloads, optional AI features | Super's features in a desktop layout: side panel, keyboard, floating player window; the assistant link (MCP) |
 | Accent colour | Petrol bay `#2F6D74` | Ember `#C25E2E` | Ember `#C25E2E`, as Super |
 
 They are separate apps, not build flavours, and they diverge in behaviour
@@ -32,9 +32,10 @@ apps/metube_lite ─┐
                   ├─► packages/mt_media ─► packages/mt_core
 apps/metube_super ┘            │                 ▲
         │                      └─► packages/mt_ui│
-        └─► packages/mt_transcripts ─────────────┘
+        ├─► packages/mt_transcripts ─────────────┤
+        └─► packages/mt_ai ─► mt_transcripts ────┘
 
-apps/metube_desktop ─► mt_core · mt_ui · mt_transcripts · mt_media
+apps/metube_desktop ─► mt_core · mt_ui · mt_transcripts · mt_media · mt_ai
 ```
 
 `apps/metube_desktop` is Ember. With Super it also uses
@@ -47,9 +48,9 @@ library types with the same names.
 | `mt_core` | MeTube API client, models, download engine, storage, backup, URL tools | **Pure Dart. No Flutter import.** Tested with `dart test`. |
 | `mt_media` | Audio handler, video playback, playback stores | Knows the server only through `mt_core` |
 | `mt_ui` | Design tokens, themes, shared widgets, localisation | **Does not know the server exists** |
-| `mt_transcripts` | Subtitle parsing, Arabic-aware search, the transcript store, fetching subtitles without disturbing the library | **Pure Dart. Super only**: Lite does not depend on it, so the family app cannot reach it |
-| `mt_ai` | AI features. First part: the library link — the snapshot of the clips a user shares, and the companion MCP executable (`bin/metube_mcp.dart`) that lets an assistant on the same computer read them | **Pure Dart. Super and Ember only.** The companion has **no network**: it imports `mt_transcripts/offline.dart` and `mt_core/platforms.dart`, never their full libraries, and a test walks its import graph to prove it |
-| `apps/*` | Screens, routing, dependency injection | May depend on the packages above; Super and Ember on `mt_transcripts`, never Lite |
+| `mt_transcripts` | Subtitle parsing, Arabic-aware search, the transcript store, fetching subtitles without disturbing the library | **Pure Dart. Super and Ember only**: Lite does not depend on it, so the family app cannot reach it |
+| `mt_ai` | The optional AI features: reaching a provider through its own HTTP client, a clip's card (summary, key points, mentions), questions, translation, the pure half of transcription and screen reading, automatic tags, course summaries; and the library link — the snapshot of the clips a user shares, and the companion MCP executable (`bin/metube_mcp.dart`) that lets an assistant on the same computer read them | **Pure Dart. Super and Ember only**; Lite never depends on it. The companion has **no network**: it imports `mt_transcripts/offline.dart` and `mt_core/platforms.dart`, never their full libraries, and a test walks its import graph to prove it |
+| `apps/*` | Screens, routing, dependency injection | May depend on the packages above; Super and Ember on `mt_transcripts` and `mt_ai`, never Lite |
 | `apps/metube_desktop/lib/platform/` | Everything specific to Windows | **The only place** that knows it runs on Windows; `mt_ui` learns it only through `MTDesktopApp` |
 
 Three consequences worth remembering:
@@ -57,8 +58,9 @@ Three consequences worth remembering:
 - **No `Dio` outside `MeTubeApiClient`.** Every call to the server goes
   through that one client. External services (YouTube page fetches,
   GitHub release checks) use the isolated helpers in
-  `mt_core/src/resolvers/http_fetch.dart`, so a server credential header
-  can never leak to a third party.
+  `mt_core/src/resolvers/http_fetch.dart`, and AI providers are reached
+  through `mt_ai`'s own client (`src/provider/ai_http.dart`), so a server
+  credential header can never leak to a third party.
 - **No hard-coded UI strings.** Every user-visible string lives in
   `packages/mt_ui/lib/src/l10n/app_en.arb` and `app_ar.arb`, and both
   files change in the same commit. A parity test enforces it.
@@ -133,7 +135,7 @@ the server replaces the clip's record there. For the rest,
 `dart run packages/mt_transcripts/bin/backfill.dart --server URL --languages ar,en`
 reads the server's list, fetches subtitles with yt-dlp on your computer
 (needs `curl_cffi` and ffmpeg), and writes one file to import in Super
-(Settings, AI, Import). It resumes where it stopped, and a wrong option
+(Settings, Transcripts & subtitles, Import). It resumes where it stopped, and a wrong option
 prints the list of options.
 
 The apps need a reachable [MeTube](https://github.com/alexta69/metube)
@@ -141,7 +143,7 @@ server. Enter its address in Settings on first launch.
 
 ## 6. Testing conventions
 
-There are 436 test files. Four conventions matter:
+There are 644 test files. Four conventions matter:
 
 - **Every fixed bug leaves a guard test** that fails on the old code.
   The proof is to reintroduce the broken code briefly and watch the test
@@ -185,7 +187,7 @@ inferred from the server's own documentation.
 | بعد اكتمال التحميل | يسحب الملف للهاتف ثم **يحذفه من الخادم** | **يبقيه على الخادم** ولا يسحب | **يبقيه على الخادم**، ويمكن حفظ المقطع على الحاسوب أيضاً |
 | المكتبة | مسح المجلد المحلي | `/history` والفهرس المحلي موحَّدين | `/history` والفهرس المحلي موحَّدين |
 | التشغيل | ملفات محلية | بث من الخادم ومحلي | بث من الخادم ومحلي (`media_kit`) |
-| الحصري | خيار الاقتصار على Wi‑Fi، تنظيف الخادم | الوسوم، تبديل الخادم، الإتاحة دون اتصال، الدفعي | مزايا Super بتخطيط الحاسوب: لوحة جانبية، ولوحة مفاتيح، ونافذة مشغّل عائمة |
+| الحصري | خيار الاقتصار على Wi‑Fi، تنظيف الخادم | الوسوم، تبديل الخادم، الإتاحة دون اتصال، الدفعي، ميزات ذكاء اصطناعي اختيارية | مزايا Super بتخطيط الحاسوب: لوحة جانبية، ولوحة مفاتيح، ونافذة مشغّل عائمة؛ وربط مساعد (MCP) |
 | لون الفعل | خليج بترولي `#2F6D74` | وهج `#C25E2E` | وهج `#C25E2E` كـSuper |
 
 تطبيقات مستقلة لا نكهات بناء، وتفترق في السلوك بقصد. وقبل أي تعديل في
@@ -200,9 +202,10 @@ apps/metube_lite ─┐
                   ├─► packages/mt_media ─► packages/mt_core
 apps/metube_super ┘            │                 ▲
         │                      └─► packages/mt_ui│
-        └─► packages/mt_transcripts ─────────────┘
+        ├─► packages/mt_transcripts ─────────────┤
+        └─► packages/mt_ai ─► mt_transcripts ────┘
 
-apps/metube_desktop ─► mt_core · mt_ui · mt_transcripts · mt_media
+apps/metube_desktop ─► mt_core · mt_ui · mt_transcripts · mt_media · mt_ai
 ```
 
 `apps/metube_desktop` هو Ember. ويستعمل مع Super أيضاً
@@ -215,16 +218,18 @@ apps/metube_desktop ─► mt_core · mt_ui · mt_transcripts · mt_media
 | `mt_core` | عميل API، النماذج، محرك التحميل، التخزين، النسخ، أدوات الروابط | **Dart خالص بلا Flutter**، ويُختبر بـ`dart test` |
 | `mt_media` | مشغّل الصوت والفيديو ومخازن التشغيل | لا يعرف الخادم إلا عبر `mt_core` |
 | `mt_ui` | الرموز التصميمية والثيمات والودجات والترجمة | **لا يعرف أن للخادم وجوداً** |
-| `mt_transcripts` | قراءة الترجمات، والبحث المراعي للعربية، ومخزن النصوص، وجلب الترجمة دون المساس بالمكتبة | **Dart خالص، وSuper وحده**: Lite لا يعتمد عليه فلا يصل إليه تطبيق العائلة |
-| `apps/*` | الشاشات والتوجيه وحقن الاعتماديات | يعتمد على الحزم أعلاه، وSuper وEmber على `mt_transcripts`، لا Lite أبداً |
+| `mt_transcripts` | قراءة الترجمات، والبحث المراعي للعربية، ومخزن النصوص، وجلب الترجمة دون المساس بالمكتبة | **Dart خالص، لـSuper وEmber وحدهما**: Lite لا يعتمد عليه فلا يصل إليه تطبيق العائلة |
+| `mt_ai` | ميزات الذكاء الاصطناعي الاختيارية: الوصول إلى المزوّد بعميل HTTP خاص به، وبطاقة المقطع (الملخص والنقاط وما ذُكر فيه)، والأسئلة، والترجمة، والنصف الخالص من التفريغ وقراءة الشاشة، والوسوم التلقائية، وملخصات الدورات؛ وربط المساعد: لقطة المقاطع التي يشاركها المستخدم، والبرنامج المرافق (`bin/metube_mcp.dart`) الذي يتيح لمساعد على الحاسوب نفسه قراءتها | **Dart خالص، لـSuper وEmber وحدهما**، وLite لا يعتمد عليه أبداً. والبرنامج المرافق **بلا شبكة**: يستورد `mt_transcripts/offline.dart` و`mt_core/platforms.dart` لا مكتبتيهما الكاملتين، واختبارٌ يتتبّع شجرة استيراده ليثبت ذلك |
+| `apps/*` | الشاشات والتوجيه وحقن الاعتماديات | يعتمد على الحزم أعلاه، وSuper وEmber على `mt_transcripts` و`mt_ai`، لا Lite أبداً |
 | `apps/metube_desktop/lib/platform/` | كل ما يخص ويندوز | **المكان الوحيد** الذي يعرف أنه على ويندوز، و`mt_ui` لا يعرفه إلا عبر `MTDesktopApp` |
 
 ثلاث نتائج تستحق الحفظ:
 
 - **لا `Dio` خارج `MeTubeApiClient`.** كل نداء للخادم يمرّ من هذا العميل
   وحده، والخدمات الخارجية تستعمل المساعدات المعزولة في
-  `mt_core/src/resolvers/http_fetch.dart` — فلا تتسرّب ترويسة اعتماد
-  الخادم إلى طرف ثالث أبداً.
+  `mt_core/src/resolvers/http_fetch.dart`، ومزوّدو الذكاء الاصطناعي يُوصَل
+  إليهم بعميل `mt_ai` الخاص (`src/provider/ai_http.dart`) — فلا تتسرّب ترويسة
+  بيانات دخول الخادم إلى طرف ثالث أبداً.
 - **صفر نص واجهة مثبَّت.** كل نص يعيش في ملفَّي `.arb`، ويتغيّران في
   الدفعة نفسها. حارس آلي يفرض ذلك.
 - **صفر لون أو مسافة مثبَّتة.** كلاهما من `tokens`. لكل تطبيق لوحتان،
@@ -262,6 +267,7 @@ flutter pub get                      # مرة واحدة من الجذر
 flutter analyze --no-pub             # صفر مشاكل هي البوابة
 cd packages/mt_core && dart test     # النواة Dart خالص
 cd packages/mt_transcripts && dart test
+cd packages/mt_ai && dart test       # ومعه حراس البرنامج المرافق
 flutter test --no-pub                # في mt_media وmt_ui والتطبيقات الثلاثة
 flutter build apk --debug            # داخل أحد تطبيقَي الجوال
 flutter build windows --debug        # داخل apps/metube_desktop (Ember)
@@ -280,7 +286,7 @@ flutter test integration_test -d windows   # محرك تشغيل Ember الحق�
 
 ## ٦ · أعراف الاختبار
 
-436 ملف اختبار، وأربعة أعراف تهمّ:
+644 ملف اختبار، وأربعة أعراف تهمّ:
 
 - **كل عطل يُصلَح يترك حارساً** يفشل على الكود القديم، ويُثبَت بإعادة
   الكود المعطوب مؤقتاً ومشاهدة الحارس يسقط. ولا يُضعَّف اختبار قائم
