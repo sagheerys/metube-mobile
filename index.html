@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MeTube Mobile — Android and Windows clients for a self-hosted MeTube server</title>
-<meta name="description" content="Open-source apps for a self-hosted MeTube (yt-dlp) server: MeTube Lite pulls each download to your phone and clears the server; MeTube Super keeps files on the server, streams them, and searches inside your clips by what was said; MeTube Ember brings the same library to Windows. Arabic and English, phones, tablets and Windows, GPL-3.0.">
+<meta name="description" content="Open-source apps for a self-hosted MeTube (yt-dlp) server: MeTube Lite pulls each download to your phone and clears the server; MeTube Super keeps files on the server, streams them, and searches inside your clips by what was said; MeTube Ember brings the same library to Windows. Optional AI features with your own key, and an assistant link for Claude on Windows. Arabic and English, phones, tablets and Windows, GPL-3.0.">
 <link rel="canonical" href="https://sagheerys.github.io/metube-mobile/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="MeTube Mobile — Android and Windows clients for MeTube">
@@ -165,6 +165,21 @@ body{transition:background-color .25s ease,color .25s ease}
   .tablets{grid-template-columns:1fr .78fr;align-items:start}
   .tablets .tall{grid-column:2;grid-row:1 / span 2;max-width:none}
 }
+/* ── AI: a video poster with a play mark, then the screenshot strips ── */
+.ai-shots{display:grid;gap:22px;margin-top:22px}
+.ai-shots .phone img{border-radius:12px}
+.video{margin:22px 0 0}
+.video a{position:relative;display:block;border-radius:14px}
+.video a:focus-visible{outline:2px solid var(--super);outline-offset:3px}
+.video img{border-radius:14px;border:1px solid var(--line);box-shadow:0 18px 40px -18px rgba(43,33,27,.55);background:var(--card)}
+.video .play{position:absolute;inset:0;margin:auto;width:clamp(56px,12vw,84px);height:clamp(56px,12vw,84px);
+  border-radius:50%;background:var(--super);color:var(--onAccent);display:grid;place-items:center;
+  box-shadow:0 10px 30px -8px rgba(43,33,27,.6);transition:transform .2s ease}
+.video a:hover .play{transform:scale(1.06)}
+@media (prefers-reduced-motion: reduce){.video .play{transition:none}}
+.video .play svg{width:42%;height:42%;margin-inline-start:6%}
+.video figcaption{font-size:.9rem;color:var(--muted);margin-top:12px;text-align:center;line-height:1.5}
+.video figcaption strong{display:block;color:var(--ink);font-weight:700}
 footer{margin-top:56px;border-top:1px solid var(--line);padding-top:22px;font-size:.9rem;color:var(--muted)}
 </style>
 </head>
@@ -225,6 +240,54 @@ footer{margin-top:56px;border-top:1px solid var(--line);padding-top:22px;font-si
       <figcaption><strong>Ctrl+K</strong>Search what was said, or run any command.</figcaption>
     </figure>
   </div>
+
+  <h2>New: AI features, if you want them</h2>
+  <p class="prose">MeTube Super and MeTube Ember can summarize a clip, answer your questions
+     from what was said in it, translate its subtitles and read what is written on
+     its screen. <strong>None of it is needed</strong>: everything is off, nothing is sent
+     anywhere until you add a key from a provider you choose, and the apps are
+     complete without it. MeTube Lite has no AI features, by design.</p>
+  <!-- Promo video. At launch, replace VIDEO_URL_AT_LAUNCH with the URL of the
+       uploaded video (the GitHub user-attachments link). The poster stays. -->
+  <figure class="video">
+    <a href="VIDEO_URL_AT_LAUNCH" aria-label="Play the video: MeTube Ember and a linked assistant">
+      <img loading="lazy" src="screenshots/ember-ai-video.jpg" alt="MeTube Ember with a linked assistant: the assistant names clips and Ember shows them glowing in the library">
+      <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg></span>
+    </a>
+    <figcaption><strong>Ember and its assistant, in a short video</strong>Ask about your library in Claude; Ember shows the clips it means.</figcaption>
+  </figure>
+  <div class="ai-shots">
+    <figure class="phone">
+      <img loading="lazy" src="screenshots/ai.jpg" alt="MeTube Super: a clip's summary with key points, an answer citing the moments it came from, and the links and commands read from the clip's screen">
+      <figcaption><strong>Summary, questions, on-screen text</strong>Key points that play from their moment, answers that cite where it was said, and links ready to copy.</figcaption>
+    </figure>
+    <figure class="phone">
+      <img loading="lazy" src="screenshots/desktop-ai.jpg" alt="MeTube Ember: clips an assistant pointed at, glowing in the library with 1 of 3 arrows, and the link page's card of ready prompts">
+      <figcaption><strong>Link an assistant</strong>Claude points at clips in your library, and the link page has prompts ready to paste.</figcaption>
+    </figure>
+  </div>
+  <ul class="shared" style="margin-top:22px">
+    <li><strong>Your provider, your key:</strong> DeepSeek, Gemini, OpenAI, Anthropic, OpenRouter or Groq, or Ollama and LM Studio on your own network with no key. The key stays on the device.</li>
+    <li><strong>A summary in seconds:</strong> what mattered in a clip as points, each playing from its moment, with the tools and sites it mentions.</li>
+    <li><strong>Ask the clip, or your library:</strong> answers from what was said, citing the moments; the library search runs on your device and sends only the matching excerpts.</li>
+    <li><strong>Translate and transcribe:</strong> subtitles in your language over the video; a clip with no text is transcribed first, on the computer in Ember.</li>
+    <li><strong>On-screen text:</strong> the links and commands written on a tutorial's screen, ready to copy.</li>
+    <li><strong>Automatic tags:</strong> a topic tag for every clip, kept or removed with a click.</li>
+    <li><strong>Privacy you can see:</strong> private folders and tags that never leave, a log of everything sent, one switch that stops it all, and an erase that removes what was made.</li>
+  </ul>
+  <h3 style="margin-top:28px">Link an assistant, in MeTube Ember</h3>
+  <p class="prose">Claude Desktop, Claude Code or another MCP assistant on the same computer
+     can read the part of your library you share with it: titles, transcripts,
+     summaries, the text on screen, and frames when you allow it. Select clips and
+     say "these clips"; ask which clips cover something and Ember comes forward with
+     them glowing. Claude Code can ask for a clip's file, and a clip that lives only
+     on your server is fetched by Ember as an ordinary offline copy, to make a new
+     video in its style with Remotion or ffmpeg. Anything it wants to save waits for
+     your approval. The assistant does not hear the sound or watch the whole video,
+     and the companion program has no network access: it never sees your server's
+     address or password. No key is needed in Ember for this;
+     <a href="https://github.com/sagheerys/metube-mobile/blob/main/docs/MCP-SETUP.md">the linking guide</a>
+     has the setup.</p>
 
   <h2>A look inside</h2>
   <p class="note">Every title, channel and cover below is invented for these screenshots; no real server or account appears in them.</p>
@@ -323,6 +386,10 @@ footer{margin-top:56px;border-top:1px solid var(--line);padding-top:22px;font-si
         <td class="lite no" data-app="Lite">—<span class="sr">Not in Lite</span></td>
         <td class="super yes" data-app="Super">Yes <span>— a notice says what arrived</span></td>
         <td class="ember yes" data-app="Ember">Yes <span>— a notice says what arrived</span></td></tr>
+      <tr><th scope="row">AI features</th>
+        <td class="lite no" data-app="Lite">—<span class="sr">Not in Lite, by design</span></td>
+        <td class="super yes" data-app="Super">Optional <span>— with your own key</span></td>
+        <td class="ember yes" data-app="Ember">Optional <span>— and an assistant link (MCP), no key needed</span></td></tr>
       <tr><th scope="row">Sync</th>
         <td class="lite no" data-app="Lite">—<span class="sr">Not in Lite</span></td>
         <td class="super" data-app="Super">Optional, through a folder you choose.</td>
@@ -385,6 +452,8 @@ footer{margin-top:56px;border-top:1px solid var(--line);padding-top:22px;font-si
     <li><a href="https://github.com/sagheerys/metube-mobile/releases/latest">Latest release</a> — one file per app: two APKs and a Windows installer</li>
     <li><a href="https://github.com/sagheerys/metube-mobile">Repository</a> — a Flutter monorepo, GPL-3.0</li>
     <li><a href="https://github.com/sagheerys/metube-mobile/blob/main/CHANGELOG.md">Changelog</a></li>
+    <li><a href="https://github.com/sagheerys/metube-mobile/blob/main/docs/MCP-SETUP.md">Linking an assistant</a> — the setup guide for Ember's MCP link</li>
+    <li><a href="https://github.com/sagheerys/metube-mobile/discussions">Discussions</a> — questions and ideas</li>
     <li><a href="https://github.com/sagheerys/metube-mobile/issues">Issues</a> — in Arabic or English</li>
   </ul>
 
@@ -404,6 +473,25 @@ footer{margin-top:56px;border-top:1px solid var(--line);padding-top:22px;font-si
       <img loading="lazy" src="screenshots/hero-ar.jpg" width="2000" height="1137" style="border-radius:18px;border-width:1px" alt="MeTube Super بالعربية: المكتبة، ومقطع فيديو مع ترجمته وقائمة «التالي»، ومشغل الصوت ليلاً، وقوائم التشغيل">
       <figcaption>الواجهة العربية من اليمين إلى اليسار. كل عنوان وغلاف هنا مخترَع.</figcaption>
     </figure>
+
+    <h3>جديد: ميزات الذكاء الاصطناعي، إن أردتها</h3>
+    <p>يستطيع MeTube Super وMeTube Ember أن يلخّصا المقطع، ويجيبا عن أسئلتك مما قيل
+      فيه، ويترجما نصه، ويقرآ المكتوب على شاشته. <strong>ولا تحتاج شيئاً من ذلك</strong>:
+      فكلها متوقفة، ولا يُرسَل شيء إلى أي جهة حتى تضيف مفتاحاً من مزوّد تختاره،
+      والتطبيقان كاملان من دونها. أما MeTube Lite فلا ذكاء اصطناعي فيه، عن قصد.</p>
+    <ul class="shared">
+      <li><strong>مزوّدك ومفتاحك:</strong> DeepSeek أو Gemini أو OpenAI أو Anthropic أو OpenRouter أو Groq، أو Ollama وLM Studio على شبكتك بلا مفتاح. ويبقى المفتاح على الجهاز.</li>
+      <li><strong>ملخص في ثوانٍ:</strong> أهمّ ما في المقطع نقاطاً، كل نقطة تشغّله من لحظتها.</li>
+      <li><strong>اسأل المقطع أو اسأل مكتبتك:</strong> أجوبة مما قيل، مستشهدة باللحظات.</li>
+      <li><strong>الترجمة والتفريغ:</strong> ترجمة بلغتك فوق الفيديو، والمقطع الذي لا نص له يُفرَّغ أولاً.</li>
+      <li><strong>نص الشاشة والوسوم التلقائية:</strong> الروابط والأوامر المكتوبة على الشاشة جاهزة للنسخ، ووسم موضوع لكل مقطع.</li>
+      <li><strong>خصوصية تراها:</strong> مقاطع خاصة لا تخرج، وسجلّ بكل ما أُرسل، وزرّ واحد يوقف كل شيء.</li>
+    </ul>
+    <p><strong>ربط مساعد (MCP) في Ember:</strong> يقرأ Claude Desktop أو Claude Code ما
+      تشاركه معه من مكتبتك، ويعرف المقاطع التي حدّدتها، ويشير إليها فيُظهرها Ember
+      متوهّجة، ولا يحفظ شيئاً إلا بموافقتك. لا يسمع الصوت ولا يشاهد الفيديو كله،
+      والبرنامج المرافق لا يتصل بالشبكة ولا يرى عنوان سيرفرك ولا كلمة مروره.
+      والتفاصيل في <a href="https://github.com/sagheerys/metube-mobile/blob/main/docs/MCP-SETUP.md">دليل الربط</a> (بالإنجليزية).</p>
 
     <table class="compare">
       <caption class="sr">مقارنة التطبيقات الثلاثة</caption>
@@ -434,6 +522,10 @@ footer{margin-top:56px;border-top:1px solid var(--line);padding-top:22px;font-si
           <td class="lite no" data-app="Lite">—<span class="sr">ليس في Lite</span></td>
           <td class="super yes" data-app="Super">نعم <span>— وإشعار بما وصل</span></td>
           <td class="ember yes" data-app="Ember">نعم <span>— وإشعار بما وصل</span></td></tr>
+        <tr><th scope="row">الذكاء الاصطناعي</th>
+          <td class="lite no" data-app="Lite">—<span class="sr">ليس في Lite، عن قصد</span></td>
+          <td class="super yes" data-app="Super">اختياري <span>— بمفتاحك أنت</span></td>
+          <td class="ember yes" data-app="Ember">اختياري <span>— وربط مساعد (MCP) بلا مفتاح</span></td></tr>
         <tr><th scope="row">المزامنة</th>
           <td class="lite no" data-app="Lite">—<span class="sr">ليس في Lite</span></td>
           <td class="super" data-app="Super">اختيارية عبر مجلد تختاره.</td>
@@ -464,15 +556,16 @@ footer{margin-top:56px;border-top:1px solid var(--line);padding-top:22px;font-si
        · <a href="https://github.com/sagheerys/metube-mobile">المصدر على GitHub</a>
        · <a href="https://github.com/sagheerys/metube-mobile/blob/main/docs/SERVER-SETUP.md">دليل إعداد السيرفر</a></p>
 
-    <p class="note">طوّره <strong>Yasir Sagheer</strong>، والأسئلة والبلاغات في
-      <a href="https://github.com/sagheerys/metube-mobile/issues">صفحة Issues</a>
+    <p class="note">الأسئلة والأفكار في
+      <a href="https://github.com/sagheerys/metube-mobile/discussions">صفحة النقاشات</a>،
+      والبلاغات في <a href="https://github.com/sagheerys/metube-mobile/issues">صفحة Issues</a>،
       بالعربية أو الإنجليزية.</p>
   </section>
 
   <footer>
-    <p>Built by <strong>Yasir Sagheer</strong>
-      (<a href="https://github.com/sagheerys">sagheerys</a>) — questions, bug
-      reports and feature requests go to
+    <p>By the MeTube Mobile authors. Questions and ideas go to
+      <a href="https://github.com/sagheerys/metube-mobile/discussions">the discussions</a>,
+      and bug reports to
       <a href="https://github.com/sagheerys/metube-mobile/issues">the issues page</a>,
       in Arabic or English.</p>
     <p><strong>Unofficial.</strong> Not affiliated with, endorsed by, or connected
@@ -512,7 +605,7 @@ footer{margin-top:56px;border-top:1px solid var(--line);padding-top:22px;font-si
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "MeTube Mobile",
-  "author": { "@type": "Person", "name": "Yasir Sagheer", "url": "https://github.com/sagheerys" },
+  "author": { "@type": "Organization", "name": "The MeTube Mobile authors", "url": "https://github.com/sagheerys/metube-mobile" },
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "Android, Windows",
   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
@@ -522,7 +615,7 @@ footer{margin-top:56px;border-top:1px solid var(--line);padding-top:22px;font-si
   "screenshot": "https://sagheerys.github.io/metube-mobile/screenshots/hero.jpg",
   "inLanguage": ["en", "ar"],
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-  "description": "Clients for a self-hosted MeTube (yt-dlp) server: Lite pulls each download to the phone and clears the server, Super keeps files on the server and streams them, and Ember brings the same library to Windows."
+  "description": "Clients for a self-hosted MeTube (yt-dlp) server: Lite pulls each download to the phone and clears the server, Super keeps files on the server and streams them, and Ember brings the same library to Windows, with optional AI features and an assistant link."
 }
 </script>
 </body>
