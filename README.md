@@ -409,7 +409,7 @@ and issues and pull requests are welcome in either language.
 
 ## License
 
-[GPL-3.0](LICENSE) — Copyright (C) 2026 Yasir Sagheer.
+[GPL-3.0](LICENSE) — Copyright (C) 2026 the MeTube Mobile authors.
 
 This program is free software: you can redistribute it and/or modify it under
 the terms of the GNU General Public License as published by the Free Software

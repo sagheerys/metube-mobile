@@ -22,9 +22,10 @@ void main() {
     expect(field('CompanyName'), isEmpty);
   });
 
-  test("**the guard**: the program's properties name its maker and its "
+  test("**the guard**: the program's properties name the project and its "
       'free license, not the template\'s "all rights reserved"', () {
-    expect(field('LegalCopyright'), contains('Yasir Sagheer'));
+    expect(field('LegalCopyright'), contains('MeTube Mobile authors'));
+    expect(field('LegalCopyright'), isNot(contains('Sagheer')));
     expect(field('LegalCopyright'), contains('GPL-3.0'));
     expect(field('LegalCopyright'), isNot(contains('reserved')));
   });

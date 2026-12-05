@@ -122,6 +122,30 @@ abstract class MTLocalizations {
   /// **'The server owner\'s edition: one library across server and device, streaming, tags, offline availability, batch downloads and server address switching.'**
   String get aboutDescriptionSuper;
 
+  /// No description provided for @aboutDiscuss.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions and ideas'**
+  String get aboutDiscuss;
+
+  /// No description provided for @aboutDiscussHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In the project\'s discussions on GitHub'**
+  String get aboutDiscussHint;
+
+  /// No description provided for @aboutOpenSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source project'**
+  String get aboutOpenSource;
+
+  /// No description provided for @aboutProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Project'**
+  String get aboutProject;
+
   /// No description provided for @activeDownloads.
   ///
   /// In en, this message translates to:
@@ -4443,7 +4467,7 @@ abstract class MTLocalizations {
   /// No description provided for @copyright.
   ///
   /// In en, this message translates to:
-  /// **'© 2026 Yasir Sagheer'**
+  /// **'© 2026 MeTube Mobile authors'**
   String get copyright;
 
   /// No description provided for @couldNotLoadPlaylist.
@@ -9111,18 +9135,6 @@ abstract class MTLocalizations {
   /// In en, this message translates to:
   /// **'Details'**
   String get details;
-
-  /// No description provided for @developer.
-  ///
-  /// In en, this message translates to:
-  /// **'Developer'**
-  String get developer;
-
-  /// No description provided for @developerName.
-  ///
-  /// In en, this message translates to:
-  /// **'Yasir Sagheer'**
-  String get developerName;
 
   /// No description provided for @diagnosticLogs.
   ///

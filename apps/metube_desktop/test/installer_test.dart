@@ -158,19 +158,22 @@ void main() {
     expect(directive('WizardImageFile'), 'wizard_large_*.bmp');
   });
 
-  test('**the guard**: the welcome page says who makes the app and links '
-      'to the project', () {
-    // The name the app's About gives, in both languages.
-    expect(define('Developer'), 'Yasir Sagheer');
-    expect(iss, contains('مفتوح المصدر من ياسر صغير'));
+  test('**the guard**: the welcome page names the project, not a person, '
+      'and links to it', () {
+    // The project, as the app's About names it (owner's decision
+    // 2026-12-05): a downloader's installer shows no personal name.
+    expect(define('Developer'), 'MeTube Mobile authors');
+    expect(iss, isNot(contains('Sagheer')));
+    expect(iss, contains('برنامج حرّ مفتوح المصدر، يعمل'));
     expect(define('ProjectPage'), 'https://sagheerys.github.io/metube-mobile/');
     expect(iss, contains('english.WelcomeLabel2=This will install'));
+    // The welcome says what the program is, not who made it.
     expect(
       RegExp(
         r'^english\.WelcomeLabel2=.*\{#Developer\}',
         multiLine: true,
       ).allMatches(iss),
-      hasLength(1),
+      isEmpty,
     );
     expect(iss, contains("CustomMessage('AboutLink')"));
     expect(iss, contains("ShellExecAsOriginalUser('open', '{#ProjectPage}'"));

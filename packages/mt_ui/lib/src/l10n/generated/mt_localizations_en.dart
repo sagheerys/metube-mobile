@@ -24,6 +24,18 @@ class MTLocalizationsEn extends MTLocalizations {
       'The server owner\'s edition: one library across server and device, streaming, tags, offline availability, batch downloads and server address switching.';
 
   @override
+  String get aboutDiscuss => 'Questions and ideas';
+
+  @override
+  String get aboutDiscussHint => 'In the project\'s discussions on GitHub';
+
+  @override
+  String get aboutOpenSource => 'Open-source project';
+
+  @override
+  String get aboutProject => 'Project';
+
+  @override
   String get activeDownloads => 'Active downloads';
 
   @override
@@ -2862,7 +2874,7 @@ class MTLocalizationsEn extends MTLocalizations {
   }
 
   @override
-  String get copyright => '© 2026 Yasir Sagheer';
+  String get copyright => '© 2026 MeTube Mobile authors';
 
   @override
   String get couldNotLoadPlaylist =>
@@ -5951,12 +5963,6 @@ class MTLocalizationsEn extends MTLocalizations {
 
   @override
   String get details => 'Details';
-
-  @override
-  String get developer => 'Developer';
-
-  @override
-  String get developerName => 'Yasir Sagheer';
 
   @override
   String get diagnosticLogs => 'Diagnostic logs';

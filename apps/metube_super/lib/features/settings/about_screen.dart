@@ -5,8 +5,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'discover_screen.dart';
 
-/// About: the version, the developer, the project, what it is built on,
-/// and the disclaimer.
+/// About: the version, the project and where to talk about it, what it is
+/// built on, and the disclaimer.
 ///
 /// **Updated 2026-09-09 with the open-sourcing**: the screen used to say
 /// "all rights reserved", which is the literal opposite of GPL-3.0, and
@@ -17,10 +17,9 @@ import 'discover_screen.dart';
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
-  static const String _github = 'https://github.com/sagheerys';
-  static const String _x = 'https://x.com/Sagheer700';
   static const String _repo = 'https://github.com/sagheerys/metube-mobile';
   static const String _issues = '$_repo/issues';
+  static const String _discussions = '$_repo/discussions';
   static const String _metube = 'https://github.com/alexta69/metube';
   static const String _ytdlp = 'https://github.com/yt-dlp/yt-dlp';
 
@@ -93,32 +92,28 @@ class AboutScreen extends StatelessWidget {
               onTap: () => DiscoverScreen.open(context),
             ),
             const SizedBox(height: MTSpace.lg),
-            MTSectionHeader(title: l10n.developer),
+            // The project, not a person: the app is what users meet, and a
+            // name on a downloader's About page invites mail it should not
+            // have to answer (owner's decision 2026-12-05).
+            MTSectionHeader(title: l10n.aboutProject),
             _LinkTile(
-              icon: MTIcons.person,
-              title: l10n.developerName,
-              subtitle: 'github.com/sagheerys',
-              url: _github,
+              icon: MTIcons.code,
+              title: l10n.aboutOpenSource,
+              subtitle: 'github.com/sagheerys/metube-mobile',
+              url: _repo,
             ),
             _LinkTile(
-              icon: MTIcons.at,
-              title: 'X',
-              subtitle: 'x.com/Sagheer700',
-              url: _x,
+              icon: MTIcons.discuss,
+              title: l10n.aboutDiscuss,
+              subtitle: l10n.aboutDiscussHint,
+              url: _discussions,
+              ltrSubtitle: false,
             ),
             _LinkTile(
               icon: MTIcons.bug,
               title: l10n.reportBug,
               subtitle: 'metube-mobile/issues',
               url: _issues,
-            ),
-            const SizedBox(height: MTSpace.xl),
-            MTSectionHeader(title: l10n.sourceCode),
-            _LinkTile(
-              icon: MTIcons.code,
-              title: l10n.sourceCode,
-              subtitle: 'sagheerys/metube-mobile',
-              url: _repo,
             ),
             MTSettingFlash(
               id: 'about.licenses',

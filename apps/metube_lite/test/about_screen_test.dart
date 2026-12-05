@@ -70,7 +70,10 @@ void main() {
   ) async {
     await open(tester);
 
-    expect(find.text(mtLtrRun('sagheerys/metube-mobile')), findsOneWidget);
+    expect(
+      find.text(mtLtrRun('github.com/sagheerys/metube-mobile')),
+      findsOneWidget,
+    );
     expect(find.text(mtLtrRun('metube-mobile/issues')), findsOneWidget);
     expect(find.text('MeTube'), findsOneWidget);
     expect(find.text('yt-dlp'), findsOneWidget);
@@ -103,10 +106,8 @@ void main() {
     await open(tester);
     final l10n = lookupMTLocalizations(const Locale('ar'));
     for (final (title, link) in [
-      (l10n.developerName, 'github.com/sagheerys'),
-      ('X', 'x.com/Sagheer700'),
+      (l10n.aboutOpenSource, 'github.com/sagheerys/metube-mobile'),
       (l10n.reportBug, 'metube-mobile/issues'),
-      (l10n.sourceCode, 'sagheerys/metube-mobile'),
     ]) {
       final heading = inked(
         tester,
@@ -130,15 +131,14 @@ void main() {
     Finder rowTitled(String title) =>
         find.ancestor(of: find.text(title), matching: find.byType(ListTile));
 
-    // Each icon says what its row is, unlike the stand-ins they replaced:
-    // an envelope for X, a folder for the source code, a code mark for the
-    // developer and a phone for yt-dlp.
-    expect(iconOf(rowOf('github.com/sagheerys')), MTIcons.person);
-    expect(iconOf(rowOf('x.com/Sagheer700')), MTIcons.at);
-    expect(iconOf(rowOf('sagheerys/metube-mobile')), MTIcons.code);
+    // Each icon says what its row leads to: code for the project, two
+    // bubbles for its discussions, a bug for issues, a download for yt-dlp.
+    expect(iconOf(rowOf('github.com/sagheerys/metube-mobile')), MTIcons.code);
+    expect(iconOf(rowTitled(l10nOf(tester).aboutDiscuss)), MTIcons.discuss);
+    expect(iconOf(rowOf('metube-mobile/issues')), MTIcons.bug);
     expect(iconOf(rowTitled('yt-dlp')), MTIcons.download);
 
-    for (final row in [rowOf('x.com/Sagheer700'), rowTitled('yt-dlp')]) {
+    for (final row in [rowOf('metube-mobile/issues'), rowTitled('yt-dlp')]) {
       final outside = iconsOf(row).last;
       expect(outside.icon, MTIcons.external);
       expect(outside.size, 16);
@@ -160,4 +160,19 @@ void main() {
   testWidgets('**device matrix**: About does not overflow', (tester) async {
     await expectNoOverflow(tester, host);
   });
+
+  testWidgets('**the guard**: the page shows the project, not a person: no '
+      "developer's name, no social account, and the copyright is the "
+      "project's", (tester) async {
+    await open(tester);
+    final l10n = l10nOf(tester);
+    expect(find.textContaining('Sagheer'), findsNothing);
+    expect(find.textContaining('x.com'), findsNothing);
+    expect(find.text(l10n.aboutProject), findsOneWidget);
+    expect(find.text(l10n.aboutDiscuss), findsOneWidget);
+    expect(l10n.copyright, contains('MeTube Mobile'));
+  });
 }
+
+MTLocalizations l10nOf(WidgetTester tester) =>
+    tester.element(find.byType(AboutScreen)).mtl;

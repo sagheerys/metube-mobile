@@ -15,16 +15,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'apps' / 'metube_desktop' / 'windows' / 'installer'
 
-DEVELOPER = {'en': 'Yasir Sagheer', 'ar': 'ياسر صغير'}
+AUTHORS = {'en': 'the MeTube Mobile authors', 'ar': 'مطوّرو MeTube Mobile'}
 PAGE = 'https://sagheerys.github.io/metube-mobile/'
 SOURCE = 'https://github.com/sagheerys/metube-mobile'
 
 PREFACE = {
     'en': [
         ('h', 'Terms of use and license'),
-        ('p', 'MeTube Ember is free, open-source software by '
-              f'{DEVELOPER["en"]}, made to work with a MeTube server you run '
-              'yourself.'),
+        ('p', 'MeTube Ember is free, open-source software, made to work with '
+              'a MeTube server you run yourself.'),
         ('b', 'License: the GNU General Public License, version 3, below. '
               'You may use, copy, change and share the program under its '
               'terms.'),
@@ -39,14 +38,14 @@ PREFACE = {
               'comes from.'),
         ('b', 'Third-party libraries and their licenses: in the app, under '
               'Settings → About → Open-source licenses.'),
-        ('p', f'Developer: {DEVELOPER["en"]}'),
+        ('p', f'Made by {AUTHORS["en"]}.'),
         ('l', f'Project page: {PAGE}'),
         ('l', f'Source and issues: {SOURCE}'),
     ],
     'ar': [
         ('h', 'شروط الاستخدام والرخصة'),
-        ('p', 'MeTube Ember برنامج حرّ مفتوح المصدر من '
-              f'{DEVELOPER["ar"]}، يعمل مع سيرفر MeTube الذي تشغّله أنت.'),
+        ('p', 'MeTube Ember برنامج حرّ مفتوح المصدر، يعمل مع سيرفر MeTube '
+              'الذي تشغّله أنت.'),
         ('b', 'الرخصة: رخصة جنو العمومية العامة، الإصدار الثالث (GNU GPL v3)، '
               'ونصها أدناه. لك أن تستعمل البرنامج وتنسخه وتعدّله وتنشره '
               'بشروطها، والنص الإنجليزي هو المعتمد.'),
@@ -59,7 +58,7 @@ PREFACE = {
               'وشروط المواقع التي يأتي منها.'),
         ('b', 'مكتبات الطرف الثالث ورخصها: في البرنامج نفسه، من الإعدادات '
               '← عن التطبيق ← تراخيص البرمجيات مفتوحة المصدر.'),
-        ('p', f'المطوّر: {DEVELOPER["ar"]}'),
+        ('p', f'صنعه {AUTHORS["ar"]}.'),
         ('l', f'صفحة المشروع: {PAGE}'),
         ('l', f'المصدر والبلاغات: {SOURCE}'),
     ],

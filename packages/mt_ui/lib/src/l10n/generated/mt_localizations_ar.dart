@@ -24,6 +24,18 @@ class MTLocalizationsAr extends MTLocalizations {
       'نسخة مالك السيرفر: مكتبة واحدة تجمع ما على السيرفر وما على جهازك، وبثّ من السيرفر، ووسوم، وإتاحة دون اتصال، وتحميل دفعي، وتبديل بين عناوين السيرفر.';
 
   @override
+  String get aboutDiscuss => 'أسئلة واقتراحات';
+
+  @override
+  String get aboutDiscussHint => 'في نقاشات المشروع على GitHub';
+
+  @override
+  String get aboutOpenSource => 'مشروع مفتوح المصدر';
+
+  @override
+  String get aboutProject => 'المشروع';
+
+  @override
   String get activeDownloads => 'التحميلات النشطة';
 
   @override
@@ -2984,7 +2996,7 @@ class MTLocalizationsAr extends MTLocalizations {
   }
 
   @override
-  String get copyright => '© 2026 ياسر صغير';
+  String get copyright => '© 2026 مطوّرو MeTube Mobile';
 
   @override
   String get couldNotLoadPlaylist =>
@@ -6174,12 +6186,6 @@ class MTLocalizationsAr extends MTLocalizations {
 
   @override
   String get details => 'التفاصيل';
-
-  @override
-  String get developer => 'المطور';
-
-  @override
-  String get developerName => 'ياسر صغير';
 
   @override
   String get diagnosticLogs => 'سجلّات التشخيص';

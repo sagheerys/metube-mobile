@@ -33,7 +33,7 @@
 #define Companion "metube-mcp"
 ; Created by the runner while the app is open (windows/runner/main.cpp).
 #define RunningMutex "MeTubeEmber.Running"
-#define Developer "Yasir Sagheer"
+#define Developer "MeTube Mobile authors"
 #define ProjectPage "https://sagheerys.github.io/metube-mobile/"
 
 #ifndef BuildDir
@@ -107,13 +107,13 @@ Name: "english"; MessagesFile: "compiler:Default.isl"; LicenseFile: "license_en.
 Name: "arabic"; MessagesFile: "compiler:Languages\Arabic.isl"; LicenseFile: "license_ar.rtf"
 
 [Messages]
-english.WelcomeLabel2=This will install [name/ver] on your computer.%n%n[name] is free, open-source software by {#Developer}, made to work with a MeTube server you run yourself.%n%nIt is recommended that you close all other applications before continuing.
+english.WelcomeLabel2=This will install [name/ver] on your computer.%n%n[name] is free, open-source software, made to work with a MeTube server you run yourself.%n%nIt is recommended that you close all other applications before continuing.
 ; The pages on the way, in plainer Arabic than the stock translation.
 arabic.SelectLanguageTitle=اختر لغة التثبيت
 arabic.SelectLanguageLabel=اختر اللغة التي تريدها أثناء التثبيت.
 arabic.ClickNext=انقر «التالي» للمتابعة، أو «إلغاء الأمر» للخروج من التثبيت.
 arabic.WelcomeLabel1=مرحباً بك في تثبيت [name]
-arabic.WelcomeLabel2=سيُثبَّت [name/ver] على هذا الكمبيوتر.%n%n[name] برنامج حرّ مفتوح المصدر من ياسر صغير، يعمل مع سيرفر MeTube الذي تشغّله أنت.%n%nيُستحسن أن تغلق البرامج الأخرى قبل المتابعة.
+arabic.WelcomeLabel2=سيُثبَّت [name/ver] على هذا الكمبيوتر.%n%n[name] برنامج حرّ مفتوح المصدر، يعمل مع سيرفر MeTube الذي تشغّله أنت.%n%nيُستحسن أن تغلق البرامج الأخرى قبل المتابعة.
 arabic.WizardLicense=الشروط والرخصة
 arabic.LicenseLabel=اقرأ المعلومات المهمة التالية قبل المتابعة.
 arabic.LicenseLabel3=اقرأ الشروط والرخصة التالية، فلا بد من قبولها قبل متابعة التثبيت.

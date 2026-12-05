@@ -13,15 +13,13 @@ import 'simple_panes.dart';
 import 'whats_new.dart';
 import '../../shell/folded_text.dart';
 
-/// About: the version, the developer, the code and its licence, what it is
+/// About: the version, the project and its licence, what it is
 /// built on, and the disclaimer. GPL-3.0 expects the copyright notice and
 /// the absence of warranty to be found **inside the program**, not in the
 /// repository alone.
 class AboutPane extends ConsumerWidget {
   const AboutPane({super.key});
 
-  static const _github = 'https://github.com/sagheerys';
-  static const _x = 'https://x.com/Sagheer700';
   static const _repo = 'https://github.com/sagheerys/metube-mobile';
   static const _metube = 'https://github.com/alexta69/metube';
   static const _ytdlp = 'https://github.com/yt-dlp/yt-dlp';
@@ -85,12 +83,18 @@ class AboutPane extends ConsumerWidget {
             onPressed: () => unawaited(showDiscoverDialog(context)),
           ),
         ),
-        heading(l.developer),
-        link(l.developerName, 'github.com/sagheerys', _github),
-        link('X', 'x.com/Sagheer700', _x),
+        // The project, not a person: the app is what users meet, and a
+        // name on a downloader's About page invites mail it should not
+        // have to answer (owner's decision 2026-12-05).
+        heading(l.aboutProject),
+        link(l.aboutOpenSource, 'sagheerys/metube-mobile', _repo),
+        link(
+          l.aboutDiscuss,
+          'metube-mobile/discussions',
+          '$_repo/discussions',
+          hint: l.aboutDiscussHint,
+        ),
         link(l.reportBug, 'metube-mobile/issues', '$_repo/issues'),
-        heading(l.sourceCode),
-        link(l.sourceCode, 'sagheerys/metube-mobile', _repo),
         SettingLine(
           title: l.licenses,
           searchId: 'about.licenses',

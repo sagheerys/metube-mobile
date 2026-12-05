@@ -245,6 +245,10 @@ ICONS = {
     "person": '<circle cx="12" cy="8.4" r="3.6"/><path d="M5.2 19.8a6.8 6.8 0 0 1 13.6 0"/>',
     # A handle on a social site, which an envelope did not say.
     "at": '<circle cx="12" cy="12" r="3.3"/><path d="M15.3 9v4.4a2.3 2.3 0 0 0 4.6 0V12a7.9 7.9 0 1 0-3.2 6.4"/>',
+    # Two speech bubbles: the project's discussions, where questions and
+    # ideas go, on the About page.
+    "discuss": '<path d="M4.6 5h9.8a2 2 0 0 1 2 2v5.2a2 2 0 0 1-2 2H9.2L5.6 17v-2.8h-1a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>'
+               '<path d="M18.4 9.6h1a2 2 0 0 1 2 2v4.6a2 2 0 0 1-2 2h-.6V21l-3.2-2.8h-3.4a2 2 0 0 1-1.6-.8"/>',
     "bug": '<rect x="7.4" y="7.8" width="9.2" height="11.6" rx="4.6"/><path d="M12 11.4v8"/><path d="M9.4 5.2l1.2 2.2"/>'
            '<path d="M14.6 5.2l-1.2 2.2"/><path d="M7.4 12.6h-3"/><path d="M16.6 12.6h3"/><path d="M7.6 16.6L5 18.2"/><path d="M16.4 16.6l2.6 1.6"/>',
     # A star for GitHub, with the heart's gap at the same place on its edge.
