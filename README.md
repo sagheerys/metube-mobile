@@ -338,12 +338,12 @@ you send it. The setup, the permissions and every tool are in
 **AI features** (Super, optional): a clip's summary with its key points, a
 question answered from what was said, and the text read off its screen:
 
-![MeTube Super: a clip's summary with key points, an answer citing the moments it came from, and the links and commands read from the clip's screen](docs/screenshots/ai.jpg)
+![MeTube Super: a clip's summary with key points that play from their moment, and the Your library page with what AI has done in the library](docs/screenshots/ai.jpg)
 
 **Link an assistant** (Ember): the assistant points at clips and Ember shows
 them glowing in the library; beside it, the link page and its ready prompts:
 
-![MeTube Ember: clips an assistant pointed at, glowing in the library with "1 of 3" arrows, and the link page's card of ready prompts](docs/screenshots/desktop-ai.jpg)
+![MeTube Ember: clips an assistant pointed at, glowing in the library with arrows that step through them, and the link page's card of ready prompts](docs/screenshots/desktop-ai.jpg)
 
 <details>
 <summary><strong>More screens</strong> — search inside clips, Ember's library, Ember at night, subscriptions, tablets, the players, MeTube Lite</summary>
