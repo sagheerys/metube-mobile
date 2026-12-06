@@ -26,11 +26,10 @@
 </p>
 <p align="center"><sub>MeTube Super — المكتبة الموحَّدة، وبثّ فيديو مع ترجمته وقائمة «التالي»، ومشغل الصوت ليلاً، وقوائم التشغيل. كل عنوان وغلاف هنا مخترَع.</sub></p>
 
-<!-- Promo video. At launch, replace VIDEO_URL_AT_LAUNCH with the URL GitHub
-     gives the uploaded video (drag the file into an issue or release editor and
-     copy the user-attachments link). The poster image stays as it is. -->
+<!-- Promo video. The picture opens the 2.8.0 release page, where the video
+     plays; it may later point at the video's own user-attachments link. -->
 <p align="center">
-  <a href="VIDEO_URL_AT_LAUNCH"><img src="docs/screenshots/ember-ai-video.jpg" alt="MeTube Ember ومساعد مربوط به: المساعد يسمّي مقاطع فيُظهرها Ember متوهّجة في المكتبة. انقر لتشغيل الفيديو"></a>
+  <a href="https://github.com/sagheerys/metube-mobile/releases/tag/v2.8.0"><img src="docs/screenshots/ember-ai-video.jpg" alt="MeTube Ember ومساعد مربوط به: المساعد يسمّي مقاطع فيُظهرها Ember متوهّجة في المكتبة. انقر لتشغيل الفيديو"></a>
 </p>
 <p align="center"><sub>MeTube Ember على ويندوز ومساعد مربوط به، في فيديو قصير: انقر الصورة لتشغيله.</sub></p>
 

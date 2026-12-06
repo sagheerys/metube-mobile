@@ -29,11 +29,10 @@ Windows, and free software under the GPL.
 </p>
 <p align="center"><sub>MeTube Super — the merged library, a video streaming with its subtitles and up-next queue, the audio player at night, and playlists. Every title and cover here is invented.</sub></p>
 
-<!-- Promo video. At launch, replace VIDEO_URL_AT_LAUNCH with the URL GitHub
-     gives the uploaded video (drag the file into an issue or release editor and
-     copy the user-attachments link). The poster image stays as it is. -->
+<!-- Promo video. The picture opens the 2.8.0 release page, where the video
+     plays; it may later point at the video's own user-attachments link. -->
 <p align="center">
-  <a href="VIDEO_URL_AT_LAUNCH"><img src="docs/screenshots/ember-ai-video.jpg" alt="MeTube Ember with a linked assistant: the assistant names clips and Ember shows them glowing in the library. Click to play the video"></a>
+  <a href="https://github.com/sagheerys/metube-mobile/releases/tag/v2.8.0"><img src="docs/screenshots/ember-ai-video.jpg" alt="MeTube Ember with a linked assistant: the assistant names clips and Ember shows them glowing in the library. Click to play the video"></a>
 </p>
 <p align="center"><sub>MeTube Ember on Windows, and an assistant linked to it, in a short video: click the picture to play it.</sub></p>
 
